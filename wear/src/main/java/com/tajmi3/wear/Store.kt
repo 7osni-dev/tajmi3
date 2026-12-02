@@ -19,7 +19,8 @@ object Store {
             .putString("cur", m.getString("cur") ?: "₪")
             .putString("name", m.getString("name") ?: "")
             .putString("quick", m.getString("quick") ?: "")
-            .putBoolean("has", true)
+            // the phone sends an empty page when every page was deleted
+            .putBoolean("has", !((m.getString("name") ?: "").isBlank() && m.getDouble("target") <= 0))
             .apply()
     }
 

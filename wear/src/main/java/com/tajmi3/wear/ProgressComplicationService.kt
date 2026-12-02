@@ -28,7 +28,7 @@ class ProgressComplicationService : SuspendingComplicationDataSourceService() {
     private fun build(type: ComplicationType, d: Store.Data?): ComplicationData? {
         val pct = if (d != null && d.target > 0) min(100.0, d.saved / d.target * 100) else 0.0
         val name = (d?.name?.takeIf { it.isNotBlank() }) ?: "تجميع"
-        val percent = if (d == null) "--" else "${pct.roundToInt()}%"
+        val percent = if (d == null || d.target <= 0) "--" else "${pct.roundToInt()}%"
 
         val tap = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),

@@ -256,6 +256,8 @@ nav button.on svg{transform:translateY(-1px) scale(1.12)}
 .gbtn:active{background:#2a2a2c}
 .gbtn svg{width:20px;height:20px;flex:none;display:block}
 .gbtn:disabled{opacity:.45;cursor:default}
+.warn{margin-top:12px;padding:14px;border-radius:16px;background:rgba(var(--danger-r),.1);border:1px solid rgba(var(--danger-r),.35);display:grid;gap:4px}
+.warn b{color:var(--danger)}
 </style>
 </head>
 <body>
@@ -295,9 +297,9 @@ let AC={token:'',user:null,srv:'',last:0};
 try{Object.assign(AC,JSON.parse(localStorage.getItem(AK))||{})}catch(e){}
 if(!AC.srv)AC.srv=DEFAULT_SRV;
 const saveAC=()=>{try{localStorage.setItem(AK,JSON.stringify(AC))}catch(e){}};
-let syncBusy=false,acT=null,syncMsg='';
+let syncBusy=false,acT=null,syncMsg='',syncSkip=false,ready=false;
 const srvUrl=()=>String(DEFAULT_SRV||AC.srv||'').trim().replace(/\/+$/,'');
-const localTs=()=>{try{return +localStorage.getItem(KEY+'_t')||0}catch(e){return 0}};
+const localTs=()=>{try{return +localStorage.getItem(KEY+'_m')||+localStorage.getItem(KEY+'_t')||0}catch(e){return 0}};
 async function api(path,opt){
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
  try{
@@ -309,21 +311,25 @@ async function api(path,opt){
 }
 function applyRemote(data,ts){
  const r=JSON.parse(data);Object.assign(S,norm(r));useP(S.pid);
- try{localStorage.setItem(KEY,data);localStorage.setItem(KEY+'_t',String(ts))}catch(e){}
+ try{localStorage.setItem(KEY,data);localStorage.setItem(KEY+'_t',String(ts))}catch(e){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_t')}catch(x){}}
+ try{localStorage.setItem(KEY+'_m',String(ts))}catch(e){}
  idbPut({ts,d:data}).catch(()=>{});
  resetPrev();theme();render();push();
 }
 async function acSync(manual){
- if(!AC.token||!srvUrl()||syncBusy)return;
+ if(!ready||!AC.token||!srvUrl()||syncBusy)return;
  syncBusy=true;
  try{
   const g=await api('/sync');
   if(!g.ok){syncMsg='ما قدرت أوصل للسيرفر';if(manual)toast(syncMsg);return}
   const lt=localTs(),has=S.pages.length>0,sv=g.j.data,st=g.j.ts||0;
   if(sv&&!AC.last&&has&&lt){
-   // first sync on this device and both sides have data: ask once
-   if(confirm('في بيانات على السيرفر وبهالجهاز كمان.\nموافق = استعمل نسخة السيرفر\nإلغاء = ارفع بيانات هالجهاز مكانها'))applyRemote(sv,st);
-   else{const p=await api('/sync',{method:'PUT',body:JSON.stringify({data:dump(),ts:Date.now()})});if(p.ok){try{localStorage.setItem(KEY+'_t',String(p.j.ts))}catch(e){}}}
+   // first sync on this device and both sides have data: ask which copy to keep
+   if(!manual&&syncSkip){syncMsg='المزامنة بتستنى اختيارك، اضغط «زامن هلأ»';return}
+   const ch=await ask('في بيانات بمكانين','في نسخة من بياناتك على السيرفر، وفي بيانات على هالجهاز كمان. أي وحدة بدك تخلّيها؟ التانية رح تنمسح.',[{t:'استعمل نسخة السيرفر',v:'srv'},{t:'ارفع بيانات هالجهاز',v:'loc',c:'g'}]);
+   if(!ch){syncSkip=true;syncMsg='المزامنة بتستنى اختيارك، اضغط «زامن هلأ»';return}
+   if(ch==='srv')applyRemote(sv,st);
+   else{const p=await api('/sync',{method:'PUT',body:JSON.stringify({data:dump(),ts:Date.now()})});if(p.ok){try{localStorage.setItem(KEY+'_m',String(p.j.ts))}catch(e){}}}
   }else if(sv&&st>lt){applyRemote(sv,st);if(manual)toast('تم تحديث البيانات من السيرفر')}
   else if(has&&(!sv||lt>st)){
    const p=await api('/sync',{method:'PUT',body:JSON.stringify({data:dump(),ts:lt||Date.now()})});
@@ -371,8 +377,9 @@ const idbPut=v=>getdb().then(db=>new Promise((res,rej)=>{const t=db.transaction(
 const idbGet=()=>getdb().then(db=>new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
 function save(){const d=dump(),ts=Date.now();let ok=false;
  try{localStorage.setItem(KEY,d);localStorage.setItem(KEY+'_t',String(ts));ok=true}catch(e){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_t')}catch(x){}}
+ try{localStorage.setItem(KEY+'_m',String(ts))}catch(e){}
  idbPut({ts,d}).catch(()=>{if(!ok)toast('ما قدرت أحفظ، المساحة ممتلية')});push();schedSync()}
-function push(){if(!S.pages.length)return;try{if(window.TajmiAndroid){try{TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
+function push(){if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
 
 /* ---------- icons ---------- */
 const IC={
@@ -550,6 +557,11 @@ function custHtml(){
  <button class="btn d w" style="margin-top:18px" data-a="delpage">${svg('trash')}حذف هذه الصفحة</button>`}
 function csheet(){cust=true;sheet(`<div class="row sp" style="margin-bottom:6px"><b style="font-size:19px;font-weight:900">${esc(S.p.name)}</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>${custHtml()}`)}
 const refresh=()=>{save();theme();if(cust)csheet();else render()};
+function bkInfo(){let t=0;try{t=+localStorage.getItem('tajmi3_bk')||0}catch(e){}
+ const n=S.pages.reduce((a,g)=>a+g.tx.length,0);
+ if(!t)return 'ما عملت نسخة احتياطية لسا. إذا انحذف التطبيق بتروح البيانات، فاحفظ نسخة بملف كل فترة.';
+ const days=Math.floor((Date.now()-t)/864e5);
+ return 'آخر نسخة: '+dstr(new Date(t))+(days>=14?' · صار لها '+days+' يوم، احفظ وحدة جديدة':'')+' · عندك '+S.pages.length+' صفحة و'+n+' عملية'}
 function sets(){
  const b=S.bg;
  const tg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${S[k]!==false?' on':''}" data-a="tog" data-v="${k}" aria-label="${t}"></button></div>`;
@@ -558,13 +570,14 @@ function sets(){
   <label>المبالغ السريعة (افصل بفاصلة)</label><input data-c="quick" value="${S.quick.join(', ')}"></div>
  <div class="card">${custHtml()}</div>
  <div class="card">${tg('anim','الحركات','أنيميشن وكونفيتي وانتقالات')}${tg('haptic','الاهتزاز','اهتزاز خفيف عند التسجيل')}</div>
- <div class="card"><h2>نسخة احتياطية</h2><div class="row"><button class="btn g" style="flex:1" data-a="exp">${svg('copy')}نسخ البيانات</button><button class="btn g" style="flex:1" data-a="imp">${svg('doc')}استرجاع</button></div></div>
+ <div class="card"><h2>نسخة احتياطية</h2><span class="mute" style="display:block;margin-bottom:12px;line-height:1.7">${bkInfo()}</span><div class="row"><button class="btn" style="flex:1" data-a="exp">${svg('doc')}حفظ بملف</button><button class="btn g" style="flex:1" data-a="imp">${svg('ext')}استرجاع</button></div><button class="btn g s w" style="margin-top:10px" data-a="expc">${svg('copy')}نسخ البيانات كنص</button></div>
  <button class="btn d w" data-a="reset">${svg('trash')}تصفير رصيد وسجل هذه الصفحة</button>`;
 }
 const G_ICON='<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" xmlns:xlink="http://www.w3.org/1999/xlink" style="display:block"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path><path fill="none" d="M0 0h48v48H0z"></path></svg>';
 const gbtn=on=>`<button class="gbtn"${on?' data-a="signin"':' disabled'} aria-label="تسجيل الدخول باستخدام Google">${G_ICON}<span>تسجيل الدخول باستخدام Google</span></button>`;
 function acct(){
  const A=!!window.TajmiAndroid,u=AC.user;
+ let nOk=true,ver='';try{if(A&&TajmiAndroid.notifAllowed)nOk=!!TajmiAndroid.notifAllowed();if(A&&TajmiAndroid.version)ver=TajmiAndroid.version()}catch(e){}
  const tg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${S[k]!==false?' on':''}" data-a="tog" data-v="${k}" aria-label="${t}"></button></div>`;
   const login=AC.token&&u?`<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
    ${u.picture?`<img src="${esc(u.picture)}" referrerpolicy="no-referrer" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none">`:''}
@@ -579,7 +592,9 @@ function acct(){
  <div class="card"><h2>الإشعارات</h2>
   ${A?tg('notif','إشعار التقدّم','يعرض المتبقي والنسبة بشريط الإشعارات والـ Now Bar')
      :'<span class="mute">إشعار التقدّم متوفر بتطبيق الأندرويد بس.</span>'}
-  ${A?`<div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" data-a="nset">إعدادات الإشعارات</button><button class="btn g" style="flex:1" data-a="nlive">الإشعارات الحية</button></div>`:''}</div>`;
+  ${A&&!nOk?`<div class="warn"><b>الإشعارات مسكّرة لتجميع</b><span class="mute">عشان يظهر التقدّم بشريط الإشعارات والـ Now Bar لازم تسمح فيها.</span><button class="btn w s" style="margin-top:10px" data-a="nask">اسمح بالإشعارات</button></div>`:''}
+  ${A?`<div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" data-a="nset">إعدادات الإشعارات</button><button class="btn g" style="flex:1" data-a="nlive">الإشعارات الحية</button></div>`:''}</div>
+ <div class="mute" style="text-align:center;font-size:13px;margin:4px 0 10px">${esc(S.app)}${ver?' · نسخة '+esc(ver):''}</div>`;
 }
 function welcome(){
  return `<div class="top"><div class="logo">${LOGO}${esc(S.app)}</div><button class="ib" data-a="tt" aria-label="الوضع">${svg(S.theme==='dark'?'sun':'moon')}</button></div>
@@ -683,7 +698,19 @@ function bindGal(){
 
 /* ---------- sheet ---------- */
 function sheet(h){const c=$('sc'),st=c.scrollTop;c.innerHTML=h;c.scrollTop=st;$('sheet').classList.add('on')}
-function closeS(){$('sheet').classList.remove('on');dr=null;td=null;cust=false;document.activeElement&&document.activeElement.blur()}
+function closeS(){$('sheet').classList.remove('on');dr=null;td=null;cust=false;document.activeElement&&document.activeElement.blur();if(askCb){const c=askCb;askCb=null;c(null)}}
+let askCb=null,askVals=[];
+function ask(title,msg,opts){
+ if(askCb){const c=askCb;askCb=null;c(null)}
+ return new Promise(res=>{
+  sheet(`<div class="row sp" style="margin-bottom:6px"><b style="font-size:19px;font-weight:900">${esc(title)}</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div><p class="mute" style="line-height:1.8;margin:4px 0 8px">${esc(msg)}</p>`+opts.map((o,i)=>o.h?o.h:`<button class="btn ${o.c||''} w" style="margin-top:10px" data-a="askr" data-v="${i}">${o.t}</button>`).join(''));
+  askVals=opts.map(o=>o.v);askCb=res})}
+/* Android back button: close what is open first */
+window.onBack=()=>{
+ if($('lb').classList.contains('on')){$('lb').classList.remove('on');return true}
+ if($('sheet').classList.contains('on')){closeS();return true}
+ if(S.pages.length&&tab!=='home'){setTab('home');return true}
+ return false};
 function pickFile(cb){let i=document.getElementById('fp');
  if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.id='fp';i.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';document.body.appendChild(i)}
  i.value='';i.onchange=()=>{const f=i.files&&i.files[0];i.onchange=null;if(f)cb(f)};i.click()}
@@ -713,7 +740,19 @@ function procSq(f,max,q,cb){toast('عم تتجهز الصورة...');
  decode(f).then(o=>{let u;try{const k=Math.min(o.w,o.h),z=Math.min(max,k),c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(o.d,(o.w-k)/2,(o.h-k)/2,k,k,0,0,z,z);u=c.toDataURL('image/jpeg',q)}catch(e){u=null}
   if(o.d.close)try{o.d.close()}catch(e){}
   if(u)cb(u);else rawAccept(f,cb)},e=>rawAccept(f,cb,e))}
+function bkName(){const d=new Date();return 'tajmi3-backup-'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.json'}
+function bkDone(){try{localStorage.setItem('tajmi3_bk',String(Date.now()))}catch(e){}}
+window.onBackupSaved=ok=>{if(ok===true){bkDone();toast('انحفظت النسخة الاحتياطية بالملف');if(tab==='set'&&!cust&&!$('sheet').classList.contains('on'))render()}else toast(ok===false?'ما قدرت أحفظ الملف':'انلغى الحفظ')};
+function saveFile(){
+ const d=dump();
+ if(window.TajmiAndroid&&TajmiAndroid.saveBackup){try{TajmiAndroid.saveBackup(bkName(),d);return}catch(e){}}
+ try{const b=new Blob([d],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=bkName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);bkDone();toast('انحفظ الملف بالتنزيلات')}catch(e){toast('ما قدرت أحفظ الملف')}}
+function doImport(v){
+ let n;try{const o=JSON.parse(v);if(!(o.pages||o.p))throw 0;n=norm(o);if(!n.pages.length)throw 0}catch(e){toast('البيانات مش صحيحة');return}
+ if(S.pages.length&&!confirm('الاسترجاع رح يستبدل كل البيانات اللي على هالجهاز ('+S.pages.length+' صفحة). متأكد؟'))return;
+ Object.assign(S,n);useP(n.pid);save();closeS();resetPrev();tab='home';navSet();render(true);toast('انسترجعت البيانات')}
 const PKH={
+ bkf:f=>{if(f.size>60e6){toast('الملف كبير كتير');return}const r=new FileReader();r.onload=()=>doImport(String(r.result||''));r.onerror=()=>toast('ما قدرت أقرأ الملف');r.readAsText(f)},
  aimgf:f=>{sync();procImg(f,900,.8,u=>{dr.imgs.push(u);psheet()})},
  avf:f=>{sync();procSq(f,400,.8,u=>{dr.avatar=u;psheet()})},
  timgf:f=>{syncT();procImg(f,800,.7,u=>{td.imgs.push(u);tsheet()})},
@@ -785,7 +824,7 @@ const A={
   const o=S.tx.find(t=>t.id===td.id);if(!o){closeS();return}
   o.a=td.s*td.amt;o.d=td.d;if(td.n)o.n=td.n;else delete o.n;if(td.imgs.length)o.imgs=td.imgs;else delete o.imgs;
   S.tx.sort((x,y)=>tm(y)-tm(x));save();closeS();render();hap(12);toast('انعدلت العملية')},
- delt:()=>{const i=S.tx.findIndex(t=>t.id===td.id);if(i<0)return;const o=S.tx[i];S.tx.splice(i,1);save();closeS();render();hap(15);toast('انحذفت العملية',()=>{S.tx.splice(i,0,o);S.tx.sort((x,y)=>tm(y)-tm(x));save();render()})},
+ delt:()=>{const arr=S.tx,i=arr.findIndex(t=>t.id===td.id);if(i<0)return;const o=arr[i];arr.splice(i,1);save();closeS();render();hap(15);toast('انحذفت العملية',()=>{arr.push(o);arr.sort((x,y)=>tm(y)-tm(x));save();render()})},
  mode:d=>setMode(+d.v),
  add:d=>tx(+d.v*mode,($('note').value||'').trim()),
  addc:()=>{const v=parseFloat($('amt').value);if(!(v>0)){hap(30);const b=$('amt').closest('.amtbox');b.animate([{transform:'translateX(0)'},{transform:'translateX(8px)'},{transform:'translateX(-8px)'},{transform:'translateX(0)'}],{duration:300});return toast('اكتب مبلغ صحيح')}
@@ -793,7 +832,7 @@ const A={
  tt:()=>{S.theme=S.theme==='dark'?'light':'dark';save();theme();const b=document.querySelector('[data-a=tt]');if(b)b.innerHTML=svg(S.theme==='dark'?'sun':'moon')},
  del:(d,e)=>{
   const row=e.target.closest('.tx'),i=S.tx.findIndex(t=>t.id==d.v);if(i<0)return;
-  const o=S.tx[i],go=()=>{S.tx.splice(i,1);save();render();hap(15);toast('انحذفت العملية',()=>{S.tx.splice(i,0,o);save();render()})};
+  const arr=S.tx,o=arr[i],go=()=>{const j=arr.indexOf(o);if(j<0)return;arr.splice(j,1);save();render();hap(15);toast('انحذفت العملية',()=>{arr.push(o);arr.sort((x,y)=>tm(y)-tm(x));save();render()})};
   if(row&&fx()){row.classList.add('out');setTimeout(go,300)}else go()},
  editp:()=>{dr=JSON.parse(JSON.stringify(S.p));psheet()},
  close:closeS,
@@ -816,8 +855,11 @@ const A={
  bgg:d=>{S.bg={t:'grad',v:GR[+d.v],dim:S.bg.dim};refresh()},
  bgf:()=>pick(1200,.7,u=>{S.bg={t:'img',v:u,dim:S.bg.dim};refresh()}),
  bgu:()=>{const u=prompt('الصق رابط الصورة');if(u){S.bg={t:'img',v:url(u),dim:S.bg.dim};refresh()}},
- exp:()=>copyText(dump(),'اننسخت البيانات، الصقها بمكان آمن'),
- imp:()=>{const v=prompt('الصق البيانات المنسوخة');if(!v)return;try{const o=JSON.parse(v);if(!(o.pages||o.p))throw 0;const n=norm(o);if(!n.pages.length)throw 0;Object.assign(S,n);useP(n.pid);save();resetPrev();render(true);toast('انسترجعت البيانات')}catch(e){toast('البيانات مش صحيحة')}},
+ exp:()=>saveFile(),
+ expc:()=>copyText(dump(),'اننسخت البيانات، الصقها بمكان آمن'),
+ imp:()=>{ask('استرجاع نسخة احتياطية','اختار ملف النسخة (tajmi3-backup…json) أو الصق النص اللي نسخته قبل. البيانات الحالية رح تتبدّل.',[{h:`<label class="btn w fpl" style="margin-top:10px">${svg('doc')}اختيار ملف<input type="file" data-pick="bkf"></label>`},{t:'لصق نص منسوخ',v:'paste',c:'g'}]).then(c=>{if(c==='paste'){const v=prompt('الصق البيانات المنسوخة');if(v)doImport(v)}})},
+ askr:d=>{const c=askCb,v=askVals[+d.v];askCb=null;closeS();if(c)c(v)},
+ nask:()=>{try{TajmiAndroid.askNotif()}catch(e){}},
  reset:()=>{if(confirm('تصفّر الرصيد والسجل؟ (المنتج والإعدادات بضلوا)')){S.tx=[];save();render();toast('تصفّر الرصيد')}}
 };
 function tx(a,n){
@@ -828,25 +870,24 @@ function tx(a,n){
  S.tx.unshift(o);S.tx.sort((x,y)=>tm(y)-tm(x));lastNew=o.id;adate='';aimgs=[];note='';save();
  fxPending={a,before,after:saved()};hap(a>0?14:[10,30,10]);
  render();
- const rem=()=>{S.tx=S.tx.filter(t=>t!==o);save();render()};
+ const arr=S.tx,rem=()=>{const i=arr.indexOf(o);if(i>=0)arr.splice(i,1);save();render()};
  toast((a>0?'انضاف ':'انسحب ')+fmt(Math.abs(a))+' '+S.cur,rem);
 }
 
 /* amounts added from the watch arrive through the phone's queue */
 window.pullWatch=()=>{
  try{
-  if(!window.TajmiAndroid||!S.pages.length)return;
+  if(!ready||!window.TajmiAndroid||!S.pages.length)return;
   JSON.parse(TajmiAndroid.pending()||'[]').forEach(x=>{x=+x;if(x>0)tx(x,'من الساعة')});
  }catch(e){}
 };
-setTimeout(()=>window.pullWatch(),900);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset,e)});
 document.addEventListener('pointerdown',ripple);
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-srv')){AC.srv=t.value.trim();saveAC();toast('انحفظ العنوان')}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){window.pullWatch();acSync(false)}});
-setTimeout(()=>acSync(false),1200);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){window.pullWatch();acSync(false)}});
+window.onAppResume=()=>{if(!ready)return;push();if(tab==='acct'&&!$('sheet').classList.contains('on'))render()};
 document.addEventListener('input',e=>{
  if(e.target.id==='amt')amt=e.target.value;
  else if(e.target.id==='note')note=e.target.value;
@@ -875,7 +916,8 @@ function health(){
  const d=document.createElement('div');d.className='ios-tip';
  d.innerHTML='<div style="flex:1"><b>'+(bad?'الحفظ مش شغّال':'مفتوح من ملف مباشرة')+'</b><p>'+(bad?'المتصفح مانع تخزين البيانات، فالصور والمبالغ ممكن تروح. افتحه من رابط (https) وثبّته على الشاشة الرئيسية.':'لما الملف ينفتح من واتساب أو تطبيق الملفات، الصور والحفظ ممكن ما يشتغلوا. ارفعه على رابط وافتحه بـ Safari.')+'</p></div><button aria-label="إغلاق">✕</button>';
  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
-function start(){buildNav();resetPrev();render(true);push();try{health()}catch(e){}}
+function start(){buildNav();resetPrev();ready=true;render(true);push();try{health()}catch(e){}
+ setTimeout(()=>window.pullWatch(),300);setTimeout(()=>acSync(false),1200)}
 let lsT=0;try{lsT=+localStorage.getItem(KEY+'_t')||0}catch(e){}
 Promise.race([idbGet(),new Promise(r=>setTimeout(()=>r(null),1500))]).then(rec=>{
  if(rec&&rec.d&&rec.ts>lsT){const n=norm(JSON.parse(rec.d));Object.assign(S,n);useP(n.pid)}
