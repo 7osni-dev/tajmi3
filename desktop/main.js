@@ -270,6 +270,8 @@ function setWidgets(json) {
     const a = sizeOf(o), b = sizeOf(w);
     if (a.w === b.w && a.h === b.h) return;
     w.x = Math.round(o.x + (a.w - b.w) / 2); w.y = Math.round(o.y + (a.h - b.h) / 2);
+    const d = screen.getDisplayNearestPoint({ x: o.x + a.w / 2, y: o.y + a.h / 2 }).workArea;
+    w.x = Math.min(Math.max(w.x, d.x), d.x + d.width - b.w); w.y = Math.min(Math.max(w.y, d.y), d.y + d.height - b.h);
     if (overlaps(w, opts.widgets)) Object.assign(w, freePos(w, opts.widgets));
   });
   applyWidgets(); persist(); rerenderAcct();
