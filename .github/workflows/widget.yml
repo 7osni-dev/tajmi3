@@ -89,18 +89,11 @@ jobs:
           name: tajmi3-widget
           path: tajmi3-widget.zip
 
-      - name: Publish to Releases (main)
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          files: tajmi3-widget.zip
-
-      - name: Publish as preview (branches)
-        if: github.ref != 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: preview
-          files: tajmi3-widget.zip
-          prerelease: true
-          make_latest: false
+      # upload only the file (updating the release itself is refused for this workflow's token)
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = if ('${{ github.ref }}' -eq 'refs/heads/main') { 'latest' } else { 'preview' }
+          gh release upload $tag tajmi3-widget.zip --clobber --repo '${{ github.repository }}'
+          Write-Host "uploaded to $tag"
