@@ -7,7 +7,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
-import android.view.WindowManager
 import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.Wearable
 
@@ -20,7 +19,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // (no keep-screen-on here: it drained the watch battery)
         ring = RingView(this)
         ring.setOnClickListener { startActivity(Intent(this, AmountActivity::class.java)) }
         setContentView(ring)

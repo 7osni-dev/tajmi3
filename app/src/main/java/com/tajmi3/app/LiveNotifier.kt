@@ -28,18 +28,64 @@ object LiveNotifier {
     private val ACCENT = Color.parseColor("#FFC247")
     private val CHIP_BG = Color.parseColor("#B86E00")
 
+    private const val PREFS = "tajmi3_live"
+
     private var saved = 0.0
     private var target = 0.0
     private var cur = "₪"
     private var name = "tajmi3"
     private var hasData = false
     private var enabled = true
+    private var loaded = false
+
+    /** Keeps the last values on disk, so the notification can come back after a reboot or app update. */
+    private fun persist(ctx: Context) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("saved", saved.toString())
+            .putString("target", target.toString())
+            .putString("cur", cur)
+            .putString("name", name)
+            .putBoolean("has", hasData)
+            .putBoolean("enabled", enabled)
+            .apply()
+    }
+
+    private fun load(ctx: Context) {
+        if (loaded) return
+        loaded = true
+        val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (hasData) return
+        saved = p.getString("saved", "0")?.toDoubleOrNull() ?: 0.0
+        target = p.getString("target", "0")?.toDoubleOrNull() ?: 0.0
+        cur = p.getString("cur", "₪") ?: "₪"
+        name = p.getString("name", "tajmi3") ?: "tajmi3"
+        hasData = p.getBoolean("has", false)
+        enabled = p.getBoolean("enabled", true)
+    }
 
     fun setEnabled(ctx: Context, on: Boolean) {
+        load(ctx)
         if (enabled == on) return
         enabled = on
-        if (on) { if (hasData) post(ctx) }
+        persist(ctx)
+        if (on) { if (hasData) post(ctx, true) }
         else ctx.getSystemService(NotificationManager::class.java).cancel(NOTIF_ID)
+    }
+
+    /** Shows the saved notification again (after a reboot or an app update). */
+    fun restore(ctx: Context) {
+        load(ctx)
+        if (enabled && hasData) post(ctx, false)
+    }
+
+    /** An amount came from the watch while the phone app is closed: show it right away. */
+    fun addLocal(ctx: Context, amount: Double): Double {
+        load(ctx)
+        if (!hasData) return -1.0
+        saved += amount
+        persist(ctx)
+        if (enabled) post(ctx, false)
+        return saved
     }
 
     private fun df(pattern: String) =
@@ -53,21 +99,17 @@ object LiveNotifier {
         this.cur = cur
         this.name = name
         hasData = true
-        post(ctx)
+        loaded = true
+        persist(ctx)
+        post(ctx, true)
     }
 
     fun showLast(ctx: Context) {
-        if (hasData) post(ctx)
+        load(ctx)
+        if (hasData) post(ctx, true)
     }
 
-    private fun shortText(remaining: Double): String {
-        if (remaining <= 0) return "🎉"
-        val full = fmt(remaining) + cur
-        if (full.length <= 7) return full
-        return df("0.#").format(remaining / 1000.0) + "K" + cur
-    }
-
-    private fun post(ctx: Context) {
+    private fun post(ctx: Context, interactive: Boolean) {
         if (!enabled) return
         if (Build.VERSION.SDK_INT >= 33 &&
             ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -93,8 +135,14 @@ object LiveNotifier {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val title = if (done) "وصلت للهدف، مبروك! 🎉" else "$pct% · المتبقي ${fmt(remaining)} $cur"
-        val text = "$name · جمعت ${fmt(saved)} من ${fmt(target)} $cur"
+        val noTarget = target <= 0
+        val title = when {
+            done -> "وصلت للهدف، مبروك! 🎉"
+            noTarget -> "جمعت ${fmt(saved)} $cur"
+            else -> "$pct% · المتبقي ${fmt(remaining)} $cur"
+        }
+        val text = if (noTarget) "$name · حط سعر المنتج عشان تشوف النسبة"
+        else "$name · جمعت ${fmt(saved)} من ${fmt(target)} $cur"
 
         val b = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
@@ -120,7 +168,7 @@ object LiveNotifier {
         samsungNowBar(ctx, b, title, text, pct, remaining)
 
         nm.notify(NOTIF_ID, b.build())
-        if (Build.VERSION.SDK_INT >= 36) checkPromotion(ctx, nm)
+        if (interactive && Build.VERSION.SDK_INT >= 36) checkPromotion(ctx, nm)
     }
 
     /**

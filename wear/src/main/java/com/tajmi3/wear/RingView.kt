@@ -76,10 +76,16 @@ class RingView(ctx: Context) : View(ctx) {
         } else {
             val remaining = max(0.0, d.target - d.saved)
             if (d.name.isNotBlank()) rows += Row(d.name, side * 0.075f, muted, false)
-            rows += Row("${pct.roundToInt()}%", side * 0.21f, if (pct >= 100) green else amber, true)
-            rows += if (pct >= 100) Row("وصلت للهدف", side * 0.07f, green, true)
-            else Row("المتبقي ${fmt(remaining)} ${d.cur}", side * 0.07f, white, true)
-            rows += Row("${fmt(d.saved)} / ${fmt(d.target)} ${d.cur}", side * 0.055f, muted, false)
+            if (d.target <= 0) {
+                // no price yet: show what was saved instead of a meaningless 0%
+                rows += Row("${fmt(d.saved)} ${d.cur}", side * 0.17f, amber, true)
+                rows += Row("حط سعر المنتج بالجوال", side * 0.06f, white, false)
+            } else {
+                rows += Row("${pct.roundToInt()}%", side * 0.21f, if (pct >= 100) green else amber, true)
+                rows += if (pct >= 100) Row("وصلت للهدف", side * 0.07f, green, true)
+                else Row("المتبقي ${fmt(remaining)} ${d.cur}", side * 0.07f, white, true)
+                rows += Row("${fmt(d.saved)} / ${fmt(d.target)} ${d.cur}", side * 0.055f, muted, false)
+            }
             rows += Row("اضغط لإضافة مبلغ", side * 0.045f, amber, false)
         }
 

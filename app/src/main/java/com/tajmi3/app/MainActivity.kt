@@ -10,6 +10,8 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
+import android.window.OnBackInvokedDispatcher
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -33,6 +35,7 @@ import androidx.credentials.GetCredentialResponse
 import androidx.credentials.exceptions.ClearCredentialException
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
+import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -43,6 +46,9 @@ class MainActivity : Activity() {
     private lateinit var root: FrameLayout
     private lateinit var web: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var camUri: Uri? = null
+    private var backupText: String? = null
+    private var askedFromPage = false
 
     private val bgDark = Color.parseColor("#0F1115")
     private val bgLight = Color.parseColor("#ECEEF2")
@@ -142,6 +148,8 @@ class MainActivity : Activity() {
             ): Boolean {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = filePathCallback
+                // "كاميرا" buttons: open the camera directly instead of the gallery
+                if (fileChooserParams?.isCaptureEnabled == true && openCamera()) return true
                 return try {
                     startActivityForResult(fileChooserParams!!.createIntent(), REQ_FILE)
                     true
@@ -158,7 +166,46 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
         }
 
+        // Back closes the open sheet / photo / tab first, and only then leaves the app
+        if (Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handleBack() }
+        }
+
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() = handleBack()
+
+    private fun handleBack() {
+        web.evaluateJavascript("(window.onBack&&window.onBack())?1:0") { r ->
+            if (r != "1") moveTaskToBack(true)
+        }
+    }
+
+    private fun openCamera(): Boolean {
+        return try {
+            val dir = java.io.File(cacheDir, "cam").apply { mkdirs() }
+            val old = System.currentTimeMillis() - 86_400_000L
+            dir.listFiles()?.forEach { if (it.lastModified() < old) it.delete() }
+            val f = java.io.File(dir, "photo_" + System.currentTimeMillis() + ".jpg")
+            val uri = FileProvider.getUriForFile(this, "com.tajmi3.app.files", f)
+            val i = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                .putExtra(MediaStore.EXTRA_OUTPUT, uri)
+                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            startActivityForResult(i, REQ_CAM)
+            camUri = uri
+            true
+        } catch (e: Exception) {
+            camUri = null
+            false
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // permission may have been changed in Settings: let the page refresh
+        js("window.onAppResume&&window.onAppResume()")
     }
 
     @Deprecated("Deprecated in Java")
@@ -166,6 +213,30 @@ class MainActivity : Activity() {
         if (requestCode == REQ_FILE) {
             fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
             fileCallback = null
+        } else if (requestCode == REQ_CAM) {
+            val u = camUri
+            camUri = null
+            fileCallback?.onReceiveValue(if (resultCode == RESULT_OK && u != null) arrayOf(u) else null)
+            fileCallback = null
+        } else if (requestCode == REQ_SAVE) {
+            val text = backupText
+            backupText = null
+            val uri = data?.data
+            if (resultCode == RESULT_OK && uri != null && text != null) {
+                Thread {
+                    val ok = try {
+                        contentResolver.openOutputStream(uri, "wt")?.use {
+                            it.write(text.toByteArray(Charsets.UTF_8))
+                            true
+                        } ?: false
+                    } catch (e: Exception) {
+                        false
+                    }
+                    js("window.onBackupSaved&&window.onBackupSaved($ok)")
+                }.start()
+            } else {
+                js("window.onBackupSaved&&window.onBackupSaved(null)")
+            }
         } else {
             @Suppress("DEPRECATION")
             super.onActivityResult(requestCode, resultCode, data)
@@ -174,7 +245,24 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_NOTIF) LiveNotifier.showLast(applicationContext)
+        if (requestCode == REQ_NOTIF) {
+            val denied = grantResults.isEmpty() || grantResults[0] != PackageManager.PERMISSION_GRANTED
+            // Android stops showing the question after two "no"s: send the user to Settings instead
+            if (denied && askedFromPage && Build.VERSION.SDK_INT >= 33 &&
+                !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+            ) {
+                try {
+                    startActivity(
+                        Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                    )
+                } catch (e: Exception) {
+                }
+            }
+            askedFromPage = false
+            LiveNotifier.showLast(applicationContext)
+            js("window.onAppResume&&window.onAppResume()")
+        }
     }
 
     /** Called when the watch sent a new amount while the app is open. */
@@ -285,6 +373,49 @@ class MainActivity : Activity() {
             }
         }
 
+        /** Saves the backup as a file the user picks (Downloads, Drive, ...). */
+        @JavascriptInterface
+        fun saveBackup(fileName: String, text: String) {
+            runOnUiThread {
+                backupText = text
+                val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/json")
+                    .putExtra(Intent.EXTRA_TITLE, fileName)
+                try {
+                    startActivityForResult(i, REQ_SAVE)
+                } catch (e: Exception) {
+                    backupText = null
+                    js("window.onBackupSaved&&window.onBackupSaved(false)")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun notifAllowed(): Boolean =
+            getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()
+
+        @JavascriptInterface
+        fun askNotif() {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    askedFromPage = true
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
+                } else {
+                    openNotifSettings()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun version(): String = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        } catch (e: Exception) {
+            ""
+        }
+
         @JavascriptInterface
         fun theme(dark: Boolean) {
             runOnUiThread { applyTheme(dark) }
@@ -294,6 +425,8 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_FILE = 11
         private const val REQ_NOTIF = 12
+        private const val REQ_CAM = 13
+        private const val REQ_SAVE = 14
 
         @Volatile
         var live: MainActivity? = null

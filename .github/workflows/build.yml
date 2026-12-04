@@ -4,6 +4,8 @@ on:
   push:
     paths-ignore:
       - 'server/**'
+      - 'desktop/**'
+      - '.github/workflows/desktop.yml'
   workflow_dispatch:
 
 permissions:
@@ -55,14 +57,30 @@ jobs:
             tajmi3.apk
             tajmi3-watch.apk
 
-      # رابط تحميل مباشر ثابت للـ APK (صفحة Releases)
-      - name: Publish APK to Releases
+      # main: the fixed download link (Releases → latest)
+      - name: Publish APK to Releases (main)
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: tajmi3 (latest APK)
-          body: "آخر نسخة APK. نزّل tajmi3.apk وثبّته."
+          body: "آخر نسخة APK (بناء رقم ${{ github.run_number }}). نزّل tajmi3.apk للجوال وtajmi3-watch.apk للساعة."
           files: |
             tajmi3.apk
             tajmi3-watch.apk
           make_latest: true
+
+      # other branches: a separate "preview" pre-release, so testing never replaces the main download
+      - name: Publish APK as preview (branches)
+        if: github.ref != 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: preview
+          target_commitish: ${{ github.sha }}
+          name: tajmi3 (preview APK)
+          body: "نسخة تجريبية من الفرع ${{ github.ref_name }} (بناء رقم ${{ github.run_number }})."
+          files: |
+            tajmi3.apk
+            tajmi3-watch.apk
+          prerelease: true
+          make_latest: false
