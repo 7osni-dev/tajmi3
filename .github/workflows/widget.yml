@@ -80,6 +80,9 @@ jobs:
           $test = Get-ChildItem -Recurse -Directory widget-provider/AppPackages -Filter '*_Test' | Select-Object -First 1
           $dst = "$env:RUNNER_TEMP\tajmi3-widget"
           Copy-Item $test.FullName $dst -Recurse
+          # 64-bit PCs only: drop the other processor types and the debug symbols
+          Get-ChildItem "$dst\Dependencies" -Directory | Where-Object Name -ne 'x64' | Remove-Item -Recurse -Force
+          Remove-Item "$dst\*.appxsym" -Force -ErrorAction SilentlyContinue
           Copy-Item "widget-provider/ثبّت.cmd", "widget-provider/اقرأني.txt" $dst
           Compress-Archive -Path "$dst\*" -DestinationPath tajmi3-widget.zip -Force
           Get-Item tajmi3-widget.zip | Select-Object Name, Length
