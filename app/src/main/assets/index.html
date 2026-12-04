@@ -198,6 +198,10 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
 
 .pbar{display:flex;gap:8px;overflow-x:auto;margin:-4px -14px 14px;padding:4px 14px;scrollbar-width:none}
 .pbar::-webkit-scrollbar{display:none}
+#app>.pbar{position:sticky;top:calc(var(--tbh,0px) + env(safe-area-inset-top));z-index:30;transition:background .2s,box-shadow .2s}
+body.scr #tbar{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#app>.pbar.stuck{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 20px -10px rgba(0,0,0,.35)}
+body.wide #app>.pbar.stuck{border-radius:0 0 22px 22px;margin-inline:-14px;padding-inline:16px;padding-bottom:10px}
 .pchip{position:relative;overflow:hidden;flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-weight:800;font-size:13px;padding:6px 14px 6px 8px;border-radius:99px;cursor:pointer;transition:all .35s var(--ease)}
 .pchip img,.pchip i{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none;background:var(--soft)}
 .pchip span{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -267,6 +271,9 @@ nav button.on svg{transform:translateY(-1px) scale(1.12)}
 .wh .ib{width:36px;height:36px}
 .wopt{display:flex;flex-wrap:wrap;gap:6px}
 .wopt+.wopt{margin-top:8px}
+.wpv{display:block;width:100%;height:190px;border:0;border-radius:12px;background:#1d2533;pointer-events:none;margin-bottom:2px}
+.wsty button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 6px 8px}
+.wsty svg{width:32px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .wl{display:block;font-size:12px;font-weight:800;color:var(--mute);margin:10px 2px 6px}
 .wopt button{flex:1;min-width:70px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:13px;padding:9px 8px;border-radius:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wopt button.on{background:var(--acc);color:var(--ai);border-color:transparent}
@@ -433,7 +440,8 @@ function save(){const d=dump(),ts=Date.now();let ok=false;
  try{localStorage.setItem(KEY,d);localStorage.setItem(KEY+'_t',String(ts));ok=true}catch(e){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_t')}catch(x){}}
  try{localStorage.setItem(KEY+'_m',String(ts))}catch(e){}
  idbPut({ts,d}).catch(()=>{if(!ok)toast('ما قدرت أحفظ، المساحة ممتلية')});push();schedSync()}
-function pushD(){try{if(window.TajmiDesktop){const n=S.pages.length;flush();const accNow=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||S.accHex||'#f5a300',av=a=>{a=String(a||'');return a.length<400000?a:''};TajmiDesktop.update(JSON.stringify(n?{name:String(S.p.name||''),avatar:av(S.p.avatar),saved:saved(),target:+S.p.price||0,cur:String(S.cur),acc:accNow,dark:S.theme==='dark',app:String(S.app||''),pid:S.pid,pages:S.pages.map(g=>({id:g.id,name:String(g.p.name||''),avatar:av(g.p.avatar),saved:Math.max(0,g.tx.reduce((a,t)=>a+t.a,0)),target:+g.p.price||0,acc:g.id===S.pid?accNow:(g.accHex||'#f5a300'),dark:(g.theme||S.theme)==='dark'}))}:{empty:true,app:String(S.app||''),dark:S.theme==='dark',pages:[]}))}}catch(e){}}
+function dState(){const n=S.pages.length;const accNow=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||S.accHex||'#f5a300',av=a=>{a=String(a||'');return a.length<400000?a:''};return n?{name:String(S.p.name||''),avatar:av(S.p.avatar),saved:saved(),target:+S.p.price||0,cur:String(S.cur),acc:accNow,dark:S.theme==='dark',app:String(S.app||''),pid:S.pid,pages:S.pages.map(g=>({id:g.id,name:String(g.p.name||''),avatar:av(g.p.avatar),saved:Math.max(0,g.tx.reduce((a,t)=>a+t.a,0)),target:+g.p.price||0,acc:g.id===S.pid?accNow:(g.acc==='custom'?g.accHex:(ACC[g.acc]||ACC.amber)[0])||'#f5a300',dark:(g.theme||S.theme)==='dark'}))}:{empty:true,app:String(S.app||''),dark:S.theme==='dark',pages:[]}}
+function pushD(){try{if(window.TajmiDesktop){flush();TajmiDesktop.update(JSON.stringify(dState()));wprev()}}catch(e){}}
 function push(){pushD();if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
 
 /* ---------- icons ---------- */
@@ -656,6 +664,8 @@ const G_ICON='<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0
 const gbtn=on=>`<button class="gbtn"${on?' data-a="signin"':' disabled'} aria-label="تسجيل الدخول باستخدام Google">${G_ICON}<span>تسجيل الدخول باستخدام Google</span></button>`;
 function wset(fn){try{const l=fn(JSON.parse(TajmiDesktop.getOpts()).widgets||[]);TajmiDesktop.widgets(JSON.stringify(l))}catch(e){}hap(10)}
 const WST=[['card','بطاقة'],['ring','دائرة'],['mini','صغير'],['bar','شريط']];
+const WIC={card:'<rect x="1" y="3" width="30" height="16" rx="4"/><circle cx="24" cy="11" r="4.5"/><path d="M5 9h10M5 13h7"/>',ring:'<circle cx="16" cy="10" r="8.5"/><path d="M16 1.5a8.5 8.5 0 0 1 8.2 6.3"/>',mini:'<rect x="1" y="5" width="30" height="12" rx="6"/><circle cx="25" cy="11" r="3.5"/><path d="M5 11h12"/>',bar:'<rect x="1" y="4" width="30" height="14" rx="4"/><path d="M5 13h16"/><path d="M5 9h8"/>'};
+function wprev(){document.querySelectorAll('iframe.wpv').forEach(f=>{const send=()=>{try{f.contentWindow.postMessage({s:dState(),cfg:JSON.parse(f.dataset.cfg),locked:true},'*')}catch(e){}};f.onload=send;send()})}
 const WSZ=[[.75,'أصغر'],[.9,'صغير'],[1,'عادي'],[1.25,'كبير'],[1.5,'أكبر']];
 const WLK=[['page','تلقائي'],['glass','زجاجي'],['dark','غامق'],['light','فاتح'],['clear','شفاف']];
 function acct(){
@@ -676,7 +686,8 @@ function acct(){
  ${D?`<div class="card"><h2>ويدجتات سطح المكتب</h2>
   <span class="mute" style="display:block;margin-bottom:10px">بتقعد على الخلفية تحت كل الشبابيك. اختار شكل كل وحدة وأي صفحة تعرض.</span>
   ${(DO.widgets||[]).map((w,i)=>`<div class="wrow"><div class="wh"><b>ويدجت ${i+1}</b><button class="ib" data-a="wdel" data-v="${w.id}" aria-label="احذف الويدجت">${svg('trash')}</button></div>
-   <div class="wopt">${WST.map(([k,l])=>`<button class="${w.style===k?'on':''}" data-a="wsty" data-v="${w.id}:${k}">${l}</button>`).join('')}</div>
+   <iframe class="wpv" src="../widget.html?pv=1" data-cfg="${esc(JSON.stringify(w))}" title="شكل الويدجت" tabindex="-1"></iframe>
+   <span class="wl">الشكل</span><div class="wopt wsty">${WST.map(([k,l])=>`<button class="${w.style===k?'on':''}" data-a="wsty" data-v="${w.id}:${k}"><svg viewBox="0 0 32 20">${WIC[k]}</svg>${l}</button>`).join('')}</div>
    <span class="wl">الحجم</span><div class="wopt">${WSZ.map(([k,l])=>`<button class="${(+w.size||1)===k?'on':''}" data-a="wsize" data-v="${w.id}:${k}">${l}</button>`).join('')}</div>
    <span class="wl">المظهر</span><div class="wopt">${WLK.map(([k,l])=>`<button class="${(w.look||'page')===k?'on':''}" data-a="wlook" data-v="${w.id}:${k}">${l}</button>`).join('')}</div>
    <span class="wl">بيعرض</span><div class="wopt wpg"><button class="${w.page==='cur'?'on':''}" data-a="wpage" data-v="${w.id}:cur">الصفحة المفتوحة</button>${S.pages.map(g=>`<button class="${w.page===g.id?'on':''}" data-a="wpage" data-v="${w.id}:${g.id}">${esc(g.p.name)}</button>`).join('')}</div></div>`).join('')}
@@ -713,6 +724,8 @@ const isWide=()=>innerWidth>=760;
 document.body.classList.toggle('wide',isWide());
 let wideT;addEventListener('resize',()=>{clearTimeout(wideT);wideT=setTimeout(()=>{const w=isWide();if(w!==document.body.classList.contains('wide')){document.body.classList.toggle('wide',w);if(typeof ready!=='undefined'&&ready)render()}else if(w)masonry()},120)});
 // two columns of cards on wide screens, each card goes to the shorter column
+function stuckPb(){const b=document.querySelector('#app>.pbar');if(!b)return;const t=parseFloat(getComputedStyle(b).top)||0;b.classList.toggle('stuck',scrollY>0&&b.getBoundingClientRect().top<=t+1);document.body.classList.toggle('scr',scrollY>0)}
+addEventListener('scroll',stuckPb,{passive:true});
 function masonry(){
  const el=$('app');if(!document.body.classList.contains('wide'))return;
  let kids=[].slice.call(el.children);const old=el.querySelector(':scope>.cols');
@@ -733,6 +746,7 @@ function render(enter){
  $('nav').style.display=S.pages.length?'':'none';
  [].forEach.call(el.children,(c,i)=>c.style.setProperty('--i',i));
  masonry();
+ stuckPb();wprev();
  el.classList.remove('enter');
  if(enter&&fx()){void el.offsetWidth;el.classList.add('enter')}
  if(enter)window.scrollTo(0,0);
