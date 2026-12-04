@@ -1,0 +1,18 @@
+// الجسر بين صفحة التطبيق وويندوز (مثل TajmiAndroid بالأندرويد)
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
+
+contextBridge.exposeInMainWorld('TajmiDesktop', {
+  update: json => ipcRenderer.send('state', String(json)),
+  version: () => ipcRenderer.sendSync('version'),
+  getOpts: () => ipcRenderer.sendSync('opts-get'),
+  setOpt: (k, v) => ipcRenderer.send('opt-set', String(k), !!v),
+  signIn: cid => ipcRenderer.send('signin', String(cid)),
+  theme: dark => ipcRenderer.send('theme', !!dark),
+  confirm: m => ipcRenderer.sendSync('confirm', m == null ? '' : String(m)),
+  prompt: (m, d) => ipcRenderer.sendSync('prompt', m == null ? '' : String(m), d == null ? null : String(d))
+});
+
+// Electron has no window.prompt, and the default confirm has English buttons
+webFrame.executeJavaScript(
+  "window.confirm=m=>window.TajmiDesktop.confirm(m);window.prompt=(m,d)=>window.TajmiDesktop.prompt(m,d);"
+);

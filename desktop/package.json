@@ -1,0 +1,40 @@
+{
+  "name": "tajmi3-desktop",
+  "productName": "Tajmi3",
+  "version": "2.0.0",
+  "description": "tajmi3 savings app for Windows",
+  "main": "main.js",
+  "author": "tajmi3",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "dependencies": {
+    "koffi": "2.16.4"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.tajmi3.desktop",
+    "productName": "Tajmi3",
+    "executableName": "tajmi3",
+    "artifactName": "tajmi3-setup.${ext}",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "widget-preload.js", "widget.html", "dialog.html", "assets/**", "app/**", "package.json"],
+    "asarUnpack": ["node_modules/koffi/**"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "تجميع",
+      "uninstallDisplayName": "تجميع",
+      "runAfterFinish": true
+    }
+  }
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head><meta charset="utf-8"><title>تجميع</title>
+<style>
+html,body{margin:0;height:100%;background:#16181d;color:#f3f4f6;font-family:Tajawal,"Segoe UI",Tahoma,sans-serif}
+body{display:flex;flex-direction:column;gap:14px;padding:20px;box-sizing:border-box}
+p{margin:0;font-size:16px;white-space:pre-wrap}
+input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #333842;background:#0f1115;color:inherit;outline:none}
+input:focus{border-color:#f5a300}
+.row{display:flex;gap:10px;margin-top:auto}
+button{flex:1;font:inherit;font-size:15px;font-weight:700;padding:10px;border-radius:10px;border:0;cursor:pointer}
+.ok{background:#f5a300;color:#111}.no{background:#262a32;color:#eee}
+</style></head>
+<body>
+<p id="m"></p>
+<input id="v" dir="auto">
+<div class="row"><button class="ok" id="ok">موافق</button><button class="no" id="no">إلغاء</button></div>
+<script>
+const q=new URLSearchParams(location.search),id=q.get('id');
+document.getElementById('m').textContent=q.get('m')||'';
+const v=document.getElementById('v');v.value=q.get('d')||'';v.focus();v.select();
+const ok=()=>TW.done(id,v.value),no=()=>TW.done(id,null);
+document.getElementById('ok').onclick=ok;document.getElementById('no').onclick=no;
+addEventListener('keydown',e=>{if(e.key==='Enter')ok();if(e.key==='Escape')no()});
+</script>
+</body></html>

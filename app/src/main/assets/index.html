@@ -379,7 +379,8 @@ function save(){const d=dump(),ts=Date.now();let ok=false;
  try{localStorage.setItem(KEY,d);localStorage.setItem(KEY+'_t',String(ts));ok=true}catch(e){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_t')}catch(x){}}
  try{localStorage.setItem(KEY+'_m',String(ts))}catch(e){}
  idbPut({ts,d}).catch(()=>{if(!ok)toast('ما قدرت أحفظ، المساحة ممتلية')});push();schedSync()}
-function push(){if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
+function pushD(){try{if(window.TajmiDesktop){const n=S.pages.length;TajmiDesktop.update(JSON.stringify(n?{name:String(S.p.name||''),avatar:String(S.p.avatar||''),saved:saved(),target:+S.p.price||0,cur:String(S.cur),acc:getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||S.accHex||'#f5a300',dark:S.theme==='dark',app:String(S.app||'')}:{empty:true,app:String(S.app||''),dark:S.theme==='dark'}))}}catch(e){}}
+function push(){pushD();if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
 
 /* ---------- icons ---------- */
 const IC={
@@ -422,7 +423,8 @@ function theme(){
  ov.style.opacity=b.t==='none'?1:(b.t==='img'?b.dim:Math.min(b.dim,.35));
  document.body.classList.toggle('has-bg',b.t!=='none');
  document.querySelector('meta[name=theme-color]').content=S.theme==='dark'?'#0f1115':'#eceef2';
- try{if(window.TajmiAndroid)TajmiAndroid.theme(S.theme==='dark')}catch(e){}
+ try{if(window.TajmiAndroid)TajmiAndroid.theme(S.theme==='dark');if(window.TajmiDesktop)TajmiDesktop.theme(S.theme==='dark')}catch(e){}
+ pushD();
 }
 
 /* ---------- nav (built once so the indicator can slide) ---------- */
@@ -576,8 +578,9 @@ function sets(){
 const G_ICON='<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" xmlns:xlink="http://www.w3.org/1999/xlink" style="display:block"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path><path fill="none" d="M0 0h48v48H0z"></path></svg>';
 const gbtn=on=>`<button class="gbtn"${on?' data-a="signin"':' disabled'} aria-label="تسجيل الدخول باستخدام Google">${G_ICON}<span>تسجيل الدخول باستخدام Google</span></button>`;
 function acct(){
- const A=!!window.TajmiAndroid,u=AC.user;
- let nOk=true,ver='';try{if(A&&TajmiAndroid.notifAllowed)nOk=!!TajmiAndroid.notifAllowed();if(A&&TajmiAndroid.version)ver=TajmiAndroid.version()}catch(e){}
+ const A=!!window.TajmiAndroid,D=!!window.TajmiDesktop,u=AC.user;
+ let nOk=true,ver='',DO={};try{if(A&&TajmiAndroid.notifAllowed)nOk=!!TajmiAndroid.notifAllowed();if(A&&TajmiAndroid.version)ver=TajmiAndroid.version();if(D){ver=TajmiDesktop.version();DO=JSON.parse(TajmiDesktop.getOpts())}}catch(e){}
+ const dtg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${DO[k]?' on':''}" data-a="dtog" data-v="${k}" aria-label="${t}"></button></div>`;
  const tg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${S[k]!==false?' on':''}" data-a="tog" data-v="${k}" aria-label="${t}"></button></div>`;
   const login=AC.token&&u?`<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
    ${u.picture?`<img src="${esc(u.picture)}" referrerpolicy="no-referrer" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none">`:''}
@@ -586,14 +589,19 @@ function acct(){
    <div class="row"><button class="btn" style="flex:1" data-a="syncnow">زامن هلأ</button><button class="btn g" style="flex:1" data-a="signout">تسجيل الخروج</button></div>
 `
   :`<span class="mute">سجّل دخول بحساب جوجل عشان بياناتك تنحفظ على السيرفر وتتزامن بين أجهزتك.</span>
-   ${gbtn(A)}${A?'':'<span class="mute" style="display:block;margin-top:8px;text-align:center">متوفر بتطبيق الأندرويد حالياً</span>'}`;
+   ${gbtn(A||D)}${A||D?'':'<span class="mute" style="display:block;margin-top:8px;text-align:center">متوفر بتطبيق الأندرويد حالياً</span>'}`;
  return `<div class="top"><div class="logo">الحساب</div></div>${pbar()}
  <div class="card"><h2>${AC.token&&u?'حسابك':'تسجيل الدخول'}</h2>${login}</div>
- <div class="card"><h2>الإشعارات</h2>
+ ${D?`<div class="card"><h2>ويدجت سطح المكتب</h2>
+  ${dtg('widget','الويدجت على الخلفية','يعرض النسبة والمتبقي بنص سطح المكتب، تحت كل الشبابيك')}
+  ${dtg('locked','تثبيت مكانه','لما يكون مطفي بتقدر تسحب الويدجت لأي مكان')}
+  ${dtg('autostart','يشتغل مع تشغيل الكمبيوتر','بيفتح الويدجت لحاله أول ما تفتح الجهاز')}
+  <div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" data-a="dcenter">رجّعه للنص</button></div></div>`:''}
+ ${D?'':`<div class="card"><h2>الإشعارات</h2>
   ${A?tg('notif','إشعار التقدّم','يعرض المتبقي والنسبة بشريط الإشعارات والـ Now Bar')
      :'<span class="mute">إشعار التقدّم متوفر بتطبيق الأندرويد بس.</span>'}
   ${A&&!nOk?`<div class="warn"><b>الإشعارات مسكّرة لتجميع</b><span class="mute">عشان يظهر التقدّم بشريط الإشعارات والـ Now Bar لازم تسمح فيها.</span><button class="btn w s" style="margin-top:10px" data-a="nask">اسمح بالإشعارات</button></div>`:''}
-  ${A?`<div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" data-a="nset">إعدادات الإشعارات</button><button class="btn g" style="flex:1" data-a="nlive">الإشعارات الحية</button></div>`:''}</div>
+  ${A?`<div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" data-a="nset">إعدادات الإشعارات</button><button class="btn g" style="flex:1" data-a="nlive">الإشعارات الحية</button></div>`:''}</div>`}
  <div class="mute" style="text-align:center;font-size:13px;margin:4px 0 10px">${esc(S.app)}${ver?' · نسخة '+esc(ver):''}</div>`;
 }
 function welcome(){
@@ -846,9 +854,11 @@ const A={
  zoom:(d,e)=>{const l=$('lb');l.firstElementChild.src=e.target.src;l.classList.add('on')},
  theme:d=>{S.theme=d.v;save();theme();const g=$('tseg');if(g){g.style.setProperty('--m',d.v==='dark'?1:0);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',b.dataset.v===d.v))}},
  acc:d=>{S.acc=d.v;refresh()},
- signin:()=>{if(!srvUrl()){toast('اكتب عنوان السيرفر أول');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر بالأندرويد بس')}},
+ signin:()=>{if(!srvUrl()){toast('اكتب عنوان السيرفر أول');return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('كمّل تسجيل الدخول بالمتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر بالأندرويد بس')}},
  signout:()=>{if(!confirm('تسجّل خروج؟ البيانات بتضل على جهازك وعلى السيرفر.'))return;AC.token='';AC.user=null;AC.last=0;saveAC();try{TajmiAndroid.signOut()}catch(e){}render()},
  syncnow:()=>acSync(true),
+ dtog:d=>{try{const o=JSON.parse(TajmiDesktop.getOpts());TajmiDesktop.setOpt(d.v,!o[d.v])}catch(e){}render();hap(10)},
+ dcenter:()=>{try{TajmiDesktop.setOpt('center',true)}catch(e){}toast('رجع الويدجت لنص الشاشة')},
  nset:()=>{try{TajmiAndroid.openNotifSettings()}catch(e){}},nlive:()=>{try{TajmiAndroid.openLiveSettings()}catch(e){}},
  tog:d=>{S[d.v]=S[d.v]===false;save();theme();render();hap(10)},
  bgn:()=>{S.bg={t:'none',v:'',dim:S.bg.dim};refresh()},

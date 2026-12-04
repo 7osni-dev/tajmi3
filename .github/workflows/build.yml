@@ -4,6 +4,8 @@ on:
   push:
     paths-ignore:
       - 'server/**'
+      - 'desktop/**'
+      - '.github/workflows/desktop.yml'
   workflow_dispatch:
 
 permissions:

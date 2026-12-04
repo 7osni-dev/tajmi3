@@ -1,0 +1,77 @@
+name: Build Windows app
+
+# نسخة الكمبيوتر (ويندوز): نفس صفحة التطبيق app/src/main/assets/index.html + ويدجت سطح المكتب
+on:
+  push:
+    paths:
+      - 'desktop/**'
+      - 'app/src/main/assets/index.html'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Copy the app page
+        shell: bash
+        run: |
+          mkdir -p desktop/app
+          cp app/src/main/assets/index.html desktop/app/index.html
+
+      - name: Install
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npm pkg set version=2.0.${{ github.run_number }}
+
+      - name: Build installer (.exe)
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win --x64 --publish never
+
+      # quick check: open the built app, take screenshots of the app and the widget, then quit
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'smoke'
+          $p = Start-Process -FilePath "desktop\dist\win-unpacked\tajmi3.exe" -ArgumentList "--smoke=$out" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Host "timeout" }
+          Get-Content (Join-Path $out 'log.txt')
+          if (-not (Select-String -Path (Join-Path $out 'log.txt') -Pattern '^OK$' -Quiet)) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tajmi3-windows
+          path: |
+            desktop/dist/tajmi3-setup.exe
+            ${{ runner.temp }}/smoke/*.png
+            ${{ runner.temp }}/smoke/log.txt
+
+      - name: Publish to Releases (main)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          files: desktop/dist/tajmi3-setup.exe
+          make_latest: true
+
+      - name: Publish as preview (branches)
+        if: github.ref != 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: preview
+          files: desktop/dist/tajmi3-setup.exe
+          prerelease: true
+          make_latest: false
