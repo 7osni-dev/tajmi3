@@ -259,6 +259,15 @@ nav button.on svg{transform:translateY(-1px) scale(1.12)}
 .warn{margin-top:12px;padding:14px;border-radius:16px;background:rgba(var(--danger-r),.1);border:1px solid rgba(var(--danger-r),.35);display:grid;gap:4px}
 .warn b{color:var(--danger)}
 
+
+.wrow{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:var(--soft)}
+.wh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.wh .ib{width:36px;height:36px}
+.wopt{display:flex;flex-wrap:wrap;gap:6px}
+.wopt+.wopt{margin-top:8px}
+.wopt button{flex:1;min-width:70px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:13px;padding:9px 8px;border-radius:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wopt button.on{background:var(--acc);color:var(--ai);border-color:transparent}
+.wpg button{flex:0 1 auto;font-weight:700}
 /* ---------- tablet + computer (wide screens) ---------- */
 .cols{display:flex;gap:16px;align-items:flex-start}
 .cols>.col{flex:1;min-width:0}
@@ -381,6 +390,7 @@ window.onGoogleToken=async t=>{
   AC.token=j.token;AC.user=j.user;AC.last=0;saveAC();toast('أهلاً '+j.user.name);render();acSync(true);
  }catch(e){toast('ما قدرت أوصل للسيرفر، تأكد من العنوان')}
 };
+window.tajmiRefresh=()=>{try{if(tab==='acct'&&!cust)render()}catch(e){}};
 window.onGoogleError=m=>toast(m==='cancel'?'انلغى تسجيل الدخول':'ما تم تسجيل الدخول');
 
 let tab='home',cust=false,mode=1,amt='',note='',adate='',aimgs=[],dr=null,td=null,tT,lastNew=null,fxPending=null,bgKey='';
@@ -409,7 +419,7 @@ function save(){const d=dump(),ts=Date.now();let ok=false;
  try{localStorage.setItem(KEY,d);localStorage.setItem(KEY+'_t',String(ts));ok=true}catch(e){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_t')}catch(x){}}
  try{localStorage.setItem(KEY+'_m',String(ts))}catch(e){}
  idbPut({ts,d}).catch(()=>{if(!ok)toast('ما قدرت أحفظ، المساحة ممتلية')});push();schedSync()}
-function pushD(){try{if(window.TajmiDesktop){const n=S.pages.length;TajmiDesktop.update(JSON.stringify(n?{name:String(S.p.name||''),avatar:String(S.p.avatar||''),saved:saved(),target:+S.p.price||0,cur:String(S.cur),acc:getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||S.accHex||'#f5a300',dark:S.theme==='dark',app:String(S.app||'')}:{empty:true,app:String(S.app||''),dark:S.theme==='dark'}))}}catch(e){}}
+function pushD(){try{if(window.TajmiDesktop){const n=S.pages.length;flush();const accNow=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||S.accHex||'#f5a300',av=a=>{a=String(a||'');return a.length<400000?a:''};TajmiDesktop.update(JSON.stringify(n?{name:String(S.p.name||''),avatar:av(S.p.avatar),saved:saved(),target:+S.p.price||0,cur:String(S.cur),acc:accNow,dark:S.theme==='dark',app:String(S.app||''),pid:S.pid,pages:S.pages.map(g=>({id:g.id,name:String(g.p.name||''),avatar:av(g.p.avatar),saved:Math.max(0,g.tx.reduce((a,t)=>a+t.a,0)),target:+g.p.price||0,acc:g.id===S.pid?accNow:(g.accHex||'#f5a300'),dark:(g.theme||S.theme)==='dark'}))}:{empty:true,app:String(S.app||''),dark:S.theme==='dark',pages:[]}))}}catch(e){}}
 function push(){pushD();if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
 
 /* ---------- icons ---------- */
@@ -608,6 +618,8 @@ function sets(){
 }
 const G_ICON='<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" xmlns:xlink="http://www.w3.org/1999/xlink" style="display:block"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path><path fill="none" d="M0 0h48v48H0z"></path></svg>';
 const gbtn=on=>`<button class="gbtn"${on?' data-a="signin"':' disabled'} aria-label="تسجيل الدخول باستخدام Google">${G_ICON}<span>تسجيل الدخول باستخدام Google</span></button>`;
+function wset(fn){try{const l=fn(JSON.parse(TajmiDesktop.getOpts()).widgets||[]);TajmiDesktop.widgets(JSON.stringify(l))}catch(e){}hap(10)}
+const WST=[['card','بطاقة'],['ring','دائرة'],['mini','صغير'],['bar','شريط']];
 function acct(){
  const A=!!window.TajmiAndroid,D=!!window.TajmiDesktop,u=AC.user;
  let nOk=true,ver='',DO={};try{if(A&&TajmiAndroid.notifAllowed)nOk=!!TajmiAndroid.notifAllowed();if(A&&TajmiAndroid.version)ver=TajmiAndroid.version();if(D){ver=TajmiDesktop.version();DO=JSON.parse(TajmiDesktop.getOpts())}}catch(e){}
@@ -623,11 +635,15 @@ function acct(){
    ${gbtn(A||D)}${A||D?'':'<span class="mute" style="display:block;margin-top:8px;text-align:center">متوفر بتطبيق الأندرويد حالياً</span>'}`;
  return `<div class="top"><div class="logo">الحساب</div></div>${pbar()}
  <div class="card"><h2>${AC.token&&u?'حسابك':'تسجيل الدخول'}</h2>${login}</div>
- ${D?`<div class="card"><h2>ويدجت سطح المكتب</h2>
-  ${dtg('widget','الويدجت على الخلفية','يعرض النسبة والمتبقي بنص سطح المكتب، تحت كل الشبابيك')}
-  ${dtg('locked','تثبيت مكانه','لما يكون مطفي بتقدر تسحب الويدجت لأي مكان')}
-  ${dtg('autostart','يشتغل مع تشغيل الكمبيوتر','بيفتح الويدجت لحاله أول ما تفتح الجهاز')}
-  <div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" data-a="dcenter">رجّعه للنص</button></div></div>`:''}
+ ${D?`<div class="card"><h2>ويدجتات سطح المكتب</h2>
+  <span class="mute" style="display:block;margin-bottom:10px">بتقعد على الخلفية تحت كل الشبابيك. اختار شكل كل وحدة وأي صفحة تعرض.</span>
+  ${(DO.widgets||[]).map((w,i)=>`<div class="wrow"><div class="wh"><b>ويدجت ${i+1}</b><button class="ib" data-a="wdel" data-v="${w.id}" aria-label="احذف الويدجت">${svg('trash')}</button></div>
+   <div class="wopt">${WST.map(([k,l])=>`<button class="${w.style===k?'on':''}" data-a="wsty" data-v="${w.id}:${k}">${l}</button>`).join('')}</div>
+   <div class="wopt wpg"><button class="${w.page==='cur'?'on':''}" data-a="wpage" data-v="${w.id}:cur">الصفحة المفتوحة</button>${S.pages.map(g=>`<button class="${w.page===g.id?'on':''}" data-a="wpage" data-v="${w.id}:${g.id}">${esc(g.p.name)}</button>`).join('')}</div></div>`).join('')}
+  ${(DO.widgets||[]).length<8?`<button class="btn g w" style="margin:4px 0 8px" data-a="wadd">${svg('plus')}زيد ويدجت</button>`:''}
+  ${dtg('locked','تثبيت مكانهم','لما يكون مطفي بتقدر تسحب كل ويدجت لأي مكان')}
+  ${dtg('autostart','يشتغل مع تشغيل الكمبيوتر','بتطلع الويدجتات لحالها أول ما تفتح الجهاز')}
+  <div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" data-a="dcenter">رجّعهم للنص</button></div></div>`:''}
  ${D?'':`<div class="card"><h2>الإشعارات</h2>
   ${A?tg('notif','إشعار التقدّم','يعرض المتبقي والنسبة بشريط الإشعارات والـ Now Bar')
      :'<span class="mute">إشعار التقدّم متوفر بتطبيق الأندرويد بس.</span>'}
@@ -912,7 +928,11 @@ const A={
  signout:()=>{if(!confirm('تسجّل خروج؟ البيانات بتضل على جهازك وعلى السيرفر.'))return;AC.token='';AC.user=null;AC.last=0;saveAC();try{TajmiAndroid.signOut()}catch(e){}render()},
  syncnow:()=>acSync(true),
  dtog:d=>{try{const o=JSON.parse(TajmiDesktop.getOpts());TajmiDesktop.setOpt(d.v,!o[d.v])}catch(e){}render();hap(10)},
- dcenter:()=>{try{TajmiDesktop.setOpt('center',true)}catch(e){}toast('رجع الويدجت لنص الشاشة')},
+ dcenter:()=>{try{TajmiDesktop.setOpt('center',true)}catch(e){}toast('رجعوا لنص الشاشة')},
+ wadd:()=>{try{TajmiDesktop.addWidget('card')}catch(e){}hap(10)},
+ wdel:d=>{wset(l=>l.filter(w=>w.id!==+d.v))},
+ wsty:d=>{const [id,k]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{style:k}):w))},
+ wpage:d=>{const [id,p]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{page:p==='cur'?'cur':+p}):w))},
  nset:()=>{try{TajmiAndroid.openNotifSettings()}catch(e){}},nlive:()=>{try{TajmiAndroid.openLiveSettings()}catch(e){}},
  tog:d=>{S[d.v]=S[d.v]===false;save();theme();render();hap(10)},
  bgn:()=>{S.bg={t:'none',v:'',dim:S.bg.dim};refresh()},

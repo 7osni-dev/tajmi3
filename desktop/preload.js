@@ -6,6 +6,8 @@ contextBridge.exposeInMainWorld('TajmiDesktop', {
   version: () => ipcRenderer.sendSync('version'),
   getOpts: () => ipcRenderer.sendSync('opts-get'),
   setOpt: (k, v) => ipcRenderer.send('opt-set', String(k), !!v),
+  widgets: json => ipcRenderer.send('widgets-set', String(json)),
+  addWidget: style => ipcRenderer.send('widget-add', String(style || 'card')),
   signIn: cid => ipcRenderer.send('signin', String(cid)),
   theme: dark => ipcRenderer.send('theme', !!dark),
   confirm: m => ipcRenderer.sendSync('confirm', m == null ? '' : String(m)),
