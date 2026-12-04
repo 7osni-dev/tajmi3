@@ -131,7 +131,12 @@ let keepTimer = null;
 function startKeeper() { if (!keepTimer && process.platform === 'win32') keepTimer = setInterval(keepOnDesktop, 400); }
 
 /* ---------- desktop widgets ---------- */
-const sizeOf = w => STYLES[w.style] || STYLES.card;
+const SIZES = [0.75, 0.9, 1, 1.25, 1.5];
+const LOOKS = ['page', 'glass', 'dark', 'light', 'clear'];
+const scaleOf = w => SIZES.includes(+w.size) ? +w.size : 1;
+const sizeOf = w => { const b = STYLES[w.style] || STYLES.card, k = scaleOf(w); return { w: Math.round(b.w * k), h: Math.round(b.h * k) }; };
+const lookOf = w => LOOKS.includes(w.look) ? w.look : 'page';
+const glassOK = () => process.platform === 'win32' && parseInt(require('os').release().split('.')[2] || '0', 10) >= 22621;
 // first widget in the middle, the next ones around it so they don't cover each other
 const SPOTS = [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1]];
 function centerPos(w, k) {
@@ -155,14 +160,19 @@ function widgetSend(id) {
 function createWidget(cfg, k) {
   if (!validPos(cfg)) Object.assign(cfg, centerPos(cfg, k));
   const s = sizeOf(cfg);
+  // glass: Windows 11 acrylic behind the widget (blurred wallpaper); other looks are drawn by the page
+  const glass = lookOf(cfg) === 'glass' && glassOK();
   const bw = new BrowserWindow({
-    width: s.w, height: s.h, x: cfg.x, y: cfg.y, frame: false, transparent: true, resizable: false,
-    maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, hasShadow: false,
+    width: s.w, height: s.h, x: cfg.x, y: cfg.y, frame: false, transparent: !glass, resizable: false,
+    maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, hasShadow: glass,
     show: false, title: 'ويدجت تجميع', backgroundColor: '#00000000',
-    webPreferences: { preload: path.join(__dirname, 'widget-preload.js'), spellcheck: false, backgroundThrottling: false }
+    ...(glass ? { backgroundMaterial: 'acrylic', roundedCorners: true } : {}),
+    webPreferences: { preload: path.join(__dirname, 'widget-preload.js'), spellcheck: false, backgroundThrottling: false, zoomFactor: scaleOf(cfg) }
   });
+  bw._look = lookOf(cfg) + (glass ? '+' : '');
   wins.set(cfg.id, bw);
-  bw.loadFile(path.join(__dirname, 'widget.html'), { query: { id: String(cfg.id) } });
+  bw.loadFile(path.join(__dirname, 'widget.html'), { query: { id: String(cfg.id), glass: glass ? '1' : '' } });
+  bw.webContents.on('did-finish-load', () => bw.webContents.setZoomFactor(scaleOf(cfg)));
   bw.once('ready-to-show', () => { toolWindow(bw); bw.showInactive(); keepOnDesktop(); });
   bw.on('focus', () => setTimeout(keepOnDesktop, 20));
   bw.on('blur', keepOnDesktop);
@@ -178,7 +188,8 @@ function applyWidgets() {
   for (const [id, bw] of [...wins]) {
     const cfg = opts.widgets.find(w => w.id === id);
     const s = cfg && sizeOf(cfg), b = bw.isDestroyed() ? null : bw.getBounds();
-    if (!cfg || !b || b.width !== s.w || b.height !== s.h) { wins.delete(id); if (!bw.isDestroyed()) bw.destroy(); }
+    const lookChanged = cfg && (bw._look || '').replace('+', '') !== lookOf(cfg) && (lookOf(cfg) === 'glass' || (bw._look || '').endsWith('+'));
+    if (!cfg || !b || b.width !== s.w || b.height !== s.h || lookChanged) { wins.delete(id); if (!bw.isDestroyed()) bw.destroy(); }
   }
   opts.widgets.forEach((cfg, k) => { if (!wins.has(cfg.id)) createWidget(cfg, k); });
   widgetSend(); refreshTray();
@@ -207,7 +218,7 @@ function rerenderAcct() { if (win && !win.isDestroyed()) win.webContents.execute
 function addWidget(style) {
   if (opts.widgets.length >= 8) return;
   const id = Math.max(0, ...opts.widgets.map(w => w.id)) + 1;
-  const cfg = { id, style: STYLES[style] ? style : 'card', page: 'cur', x: null, y: null };
+  const cfg = { id, style: STYLES[style] ? style : 'card', page: 'cur', size: 1, look: 'page', x: null, y: null };
   Object.assign(cfg, centerPos(cfg, opts.widgets.length)); opts.widgets.push(cfg);
   applyWidgets(); persist(); rerenderAcct();
 }
@@ -230,7 +241,8 @@ function setWidgets(json) {
   opts.widgets = list.slice(0, 8).map((w, i) => {
     const o = old.get(+w.id) || {};
     const style = STYLES[w.style] ? w.style : 'card';
-    return { id: +w.id || (i + 1), style, page: w.page === 'cur' ? 'cur' : (+w.page || 'cur'), x: o.x, y: o.y };
+    return { id: +w.id || (i + 1), style, page: w.page === 'cur' ? 'cur' : (+w.page || 'cur'),
+      size: SIZES.includes(+w.size) ? +w.size : 1, look: LOOKS.includes(w.look) ? w.look : 'page', x: o.x, y: o.y };
   });
   applyWidgets(); persist(); rerenderAcct();
 }
@@ -298,7 +310,7 @@ function writeWidgetFile() {
     try {
       const s = state || {};
       const slim = { app: s.app || 'تجميع', cur: s.cur || '₪', pid: s.pid, updated: Date.now(),
-        pages: (s.pages || []).map(p => ({ id: p.id, name: p.name, saved: p.saved, target: p.target })) };
+        pages: (s.pages || []).map(p => ({ id: p.id, name: p.name, saved: p.saved, target: p.target, acc: p.acc, dark: p.dark })) };
       const dir = path.join(os.homedir(), '.tajmi3');
       fs.mkdirSync(dir, { recursive: true });
       const tmp = path.join(dir, 'widget.json.tmp');
@@ -370,14 +382,19 @@ async function smoke() {
     await win.webContents.executeJavaScript(`(()=>{const r=[...document.querySelectorAll('[data-a="wpage"]')].pop();r&&r.click();return 1})()`);
     await wait(1500);
     fs.writeFileSync(path.join(out, 'account.png'), (await win.capturePage()).toPNG());
+    // looks and sizes
+    const looks = [['glass', 1], ['clear', 1.25], ['light', 0.9], ['dark', 1]];
+    setWidgets(JSON.stringify(opts.widgets.map((w, i) => Object.assign({}, w, { look: looks[i][0], size: looks[i][1] }))));
+    await wait(2500);
+    fs.writeFileSync(path.join(out, 'account-looks.png'), (await win.capturePage()).toPNG());
     log('dbg: ' + await win.webContents.executeJavaScript("(()=>{try{return typeof window.tajmiRefresh}catch(e){return 'ERR '+e.message}})()"));
     log('widgets: ' + JSON.stringify(opts.widgets.map(w => [w.id, w.style, w.page])));
     if (opts.widgets.length !== 4) { fail = true; log('FAIL expected 4 widgets'); }
     await wait(1500);
     for (const [id, bw] of wins) {
       const cfg = opts.widgets.find(w => w.id === id);
-      log(`widget ${id} ${cfg.style} ${JSON.stringify(bw.getBounds())}: ` + (await bw.webContents.executeJavaScript('document.body.innerText')).replace(/\s+/g, ' '));
-      fs.writeFileSync(path.join(out, `widget-${cfg.style}.png`), (await bw.capturePage()).toPNG());
+      log(`widget ${id} ${cfg.style}/${cfg.look}/${cfg.size} zoom=${bw.webContents.getZoomFactor()} ${JSON.stringify(bw.getBounds())}: ` + (await bw.webContents.executeJavaScript('document.body.innerText')).replace(/\s+/g, ' '));
+      fs.writeFileSync(path.join(out, `widget-${cfg.style}-${cfg.look}.png`), (await bw.capturePage()).toPNG());
     }
     // z-order on real Windows: widgets right above the desktop, under app windows, and back after Win+D
     const W = w32();

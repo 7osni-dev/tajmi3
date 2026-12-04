@@ -7,6 +7,21 @@
 <style>
 :root{--acc:#f5a300;--bg:rgba(15,17,21,.8);--fg:#f3f4f6;--mute:rgba(243,244,246,.64);--line:rgba(255,255,255,.13)}
 body.light{--bg:rgba(250,250,252,.86);--fg:#15171c;--mute:rgba(21,23,28,.6);--line:rgba(0,0,0,.1)}
+/* looks the user picks per widget */
+body.look-dark{--bg:rgba(12,13,17,.94);--fg:#f3f4f6;--mute:rgba(243,244,246,.64);--line:rgba(255,255,255,.12)}
+body.look-light{--bg:rgba(255,255,255,.95);--fg:#15171c;--mute:rgba(21,23,28,.6);--line:rgba(0,0,0,.1)}
+body.look-glass{--bg:rgba(255,255,255,.10);--fg:#fff;--mute:rgba(255,255,255,.78);--line:rgba(255,255,255,.22)}
+body.look-glass .panel,body.look-glass .disc,body.look-glass .st-ring .name{box-shadow:inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(2px)}
+body.look-glass .w{text-shadow:0 1px 6px rgba(0,0,0,.35)}
+body.look-glass.light{--bg:rgba(255,255,255,.35);--fg:#111;--mute:rgba(0,0,0,.62);--line:rgba(255,255,255,.5)}
+body.look-glass.light .w{text-shadow:none}
+body.acrylic{padding:0}
+body.acrylic .panel{border-radius:0;border:0;background:rgba(255,255,255,.04)}
+body.acrylic .st-ring .disc,body.acrylic .st-ring .name{background:rgba(255,255,255,.06)}
+body.look-clear{--bg:transparent;--fg:#fff;--mute:rgba(255,255,255,.85);--line:rgba(255,255,255,.28)}
+body.look-clear .panel,body.look-clear .disc,body.look-clear .st-ring .name{background:none;border-color:transparent}
+body.look-clear .w{text-shadow:0 1px 3px rgba(0,0,0,.8),0 0 14px rgba(0,0,0,.45)}
+body.look-clear .ring svg{filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none;-webkit-user-select:none}
 body{font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;color:var(--fg);padding:6px}
@@ -86,7 +101,11 @@ function draw(m){
   locked=!!m.locked;document.body.classList.toggle('move',!locked);
   const s=m.s||{},cfg=m.cfg||{style:'card',page:'cur'},st=cfg.style||'card';
   const g=pick(s,cfg),cur=esc(s.cur||'₪');
-  document.body.classList.toggle('light',(g?g.dark:s.dark)===false);
+  const look=cfg.look||'page';
+  ['page','glass','dark','light','clear'].forEach(k=>document.body.classList.toggle('look-'+k,look===k));
+  document.body.classList.toggle('acrylic',look==='glass'&&new URLSearchParams(location.search).get('glass')==='1');
+  // light text colours only when the widget follows the page and the page is light
+  document.body.classList.toggle('light',(look==='page'||look==='glass')&&(g?g.dark:s.dark)===false);
   document.documentElement.style.setProperty('--acc',(g&&g.acc)||s.acc||'#f5a300');
   const empty=!g;
   const t=g?+g.target||0:0,v=g?Math.max(0,+g.saved||0):0;

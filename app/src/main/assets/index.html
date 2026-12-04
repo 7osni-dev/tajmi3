@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--acc-r:245,163,0;--acc-l:#fbc760;--danger-r:229,72,77;--ok-r:22,163,74;--card-r:255,255,255;--ink-r:20,22,26;--bg:#eceef2;--card:#fff;--ink:#14161a;--mute:#667085;--line:#dde1e8;--acc:#f5a300;--ai:#1a1200;--danger:#e5484d;--ok:#16a34a;--r:22px;
+:root{--acc-t:#b87a00;--acc-r:245,163,0;--acc-l:#fbc760;--danger-r:229,72,77;--ok-r:22,163,74;--card-r:255,255,255;--ink-r:20,22,26;--bg:#eceef2;--card:#fff;--ink:#14161a;--mute:#667085;--line:#dde1e8;--acc:#f5a300;--ai:#1a1200;--danger:#e5484d;--ok:#16a34a;--r:22px;
  --sh:0 1px 0 #fff inset,0 12px 32px -16px #1b244033;--ease:cubic-bezier(.22,1,.36,1);--soft:rgba(var(--ink-r),0.05)}
 :root[data-t=dark]{--ok-r:74,222,128;--card-r:23,26,33;--ink-r:242,243,245;--bg:#0f1115;--card:#171a21;--ink:#f2f3f5;--mute:#8b93a1;--line:#262a33;--ok:#4ade80;--sh:0 1px 0 #ffffff0d inset,0 16px 36px -16px #000c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -79,7 +79,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .ringc .lbl{font-size:13px;color:var(--mute);font-weight:700;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ringc .big{font-size:46px;font-weight:900;line-height:1.05;direction:ltr}
 .ringc .big small{font-size:20px;color:var(--mute);margin-inline-start:3px;font-weight:700}
-.pct{margin-top:4px;font-size:13px;font-weight:800;padding:4px 12px;border-radius:99px;background:rgba(var(--acc-r),0.18);color:var(--acc)}
+.pct{margin-top:4px;font-size:13px;font-weight:800;padding:4px 12px;border-radius:99px;background:rgba(var(--acc-r),0.18);color:var(--acc-t)}
 .done .rg{animation:glow 1.6s ease-in-out infinite alternate}
 @keyframes glow{to{filter:drop-shadow(0 0 20px var(--acc))}}
 .fl{position:absolute;left:50%;top:40%;font-weight:900;font-size:26px;direction:ltr;pointer-events:none;animation:flt 1.5s var(--ease) forwards}
@@ -98,7 +98,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 /* ---------- insights ---------- */
 .ins{display:flex;gap:12px;align-items:center;padding:10px 0}
 .ins+.ins{border-top:1px solid var(--line)}
-.ins .ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(var(--acc-r),0.16);color:var(--acc);flex:none}
+.ins .ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(var(--acc-r),0.16);color:var(--acc-t);flex:none}
 .ins b{display:block;font-size:14px;font-weight:800}
 .ins .mute{display:block;margin-top:1px;line-height:1.5}
 .tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;margin-inline-start:6px}
@@ -139,7 +139,7 @@ label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px;font-weig
 .dots i{width:7px;height:7px;border-radius:9px;background:var(--line);transition:all .35s var(--ease)}
 .dots i.on{width:22px;background:var(--acc)}
 .noimg{aspect-ratio:16/9;border-radius:18px;background:var(--soft);display:grid;place-items:center;color:var(--mute);margin-bottom:14px;text-align:center;gap:6px;align-content:center;border:1.5px dashed var(--line)}
-.price{font-size:34px;font-weight:900;direction:ltr;text-align:start;color:var(--acc);line-height:1.2}
+.price{font-size:34px;font-weight:900;direction:ltr;text-align:start;color:var(--acc-t);line-height:1.2}
 .bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,var(--acc),var(--acc-l));border-radius:9px;transform-origin:right}
 .enter .bar i{animation:grow 1.2s var(--ease) .3s both}
@@ -217,7 +217,7 @@ input[type=color]{height:44px;padding:4px;width:90px}
 .wring{position:relative;width:140px;height:140px;margin:0 auto 14px}
 .wring svg{width:100%;height:100%;animation:spin 6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.wc{position:absolute;inset:0;display:grid;place-items:center;color:var(--acc)}.wc svg{width:44px;height:44px;animation:none}
+.wc{position:absolute;inset:0;display:grid;place-items:center;color:var(--acc-t)}.wc svg{width:44px;height:44px;animation:none}
 .wel h1{font-size:25px;font-weight:900;margin:4px 0 8px}
 .wel p{color:var(--mute);line-height:1.9;margin:0 0 20px;font-size:14px}
 .fpl{position:relative;overflow:hidden;cursor:pointer}
@@ -241,7 +241,7 @@ nav button.on svg{transform:translateY(-1px) scale(1.12)}
 #sc::before{content:"";display:block;width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
 #toast{position:fixed;bottom:calc(98px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,30px) scale(.9);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:16px;font-weight:800;z-index:60;display:flex;gap:14px;align-items:center;white-space:normal;text-align:center;line-height:1.6;opacity:0;pointer-events:none;transition:all .45s var(--ease);box-shadow:0 14px 30px -10px #0008;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
-#toast button{background:none;border:0;color:var(--acc);font:inherit;font-weight:900;padding:0;filter:brightness(.85) saturate(1.3)}
+#toast button{background:none;border:0;color:var(--acc-t);font:inherit;font-weight:900;padding:0;filter:brightness(.85) saturate(1.3)}
 #lb{position:fixed;inset:0;background:#000d;z-index:70;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 #lb.on{opacity:1;visibility:visible;transition:opacity .3s}
 #lb img{max-width:96vw;max-height:88vh;border-radius:14px;transform:scale(.85);transition:transform .45s var(--ease)}
@@ -265,9 +265,14 @@ nav button.on svg{transform:translateY(-1px) scale(1.12)}
 .wh .ib{width:36px;height:36px}
 .wopt{display:flex;flex-wrap:wrap;gap:6px}
 .wopt+.wopt{margin-top:8px}
+.wl{display:block;font-size:12px;font-weight:800;color:var(--mute);margin:10px 2px 6px}
 .wopt button{flex:1;min-width:70px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:13px;padding:9px 8px;border-radius:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wopt button.on{background:var(--acc);color:var(--ai);border-color:transparent}
 .wpg button{flex:0 1 auto;font-weight:700}
+
+/* text that sits straight on the page background follows how dark that background is */
+.on-dark #app .top .logo,.on-dark #app .top h1,.on-dark #app>.mute,.on-dark .col>.mute{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.on-light #app .top .logo,.on-light #app .top h1,.on-light #app>.mute,.on-light .col>.mute{color:#15171c;text-shadow:0 1px 8px rgba(255,255,255,.5)}
 /* ---------- tablet + computer (wide screens) ---------- */
 .cols{display:flex;gap:16px;align-items:flex-start}
 .cols>.col{flex:1;min-width:0}
@@ -452,9 +457,29 @@ const LOGO='<svg width="32" height="32" viewBox="22 22 64 64" fill="none" stroke
 const ph=()=>`<div class="ph"><svg class="i" style="width:28px;height:28px" viewBox="0 0 24 24">${IC.prod}</svg></div>`;
 
 /* ---------- theme ---------- */
+/* colours: keep the page colour readable on the dark/light theme and on any background */
+const hx=h=>{h=String(h||'').trim();if(/^#[0-9a-f]{3}$/i.test(h))h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];const n=parseInt((/^#[0-9a-f]{6}$/i.test(h)?h:'#f5a300').slice(1),16);return[n>>16,(n>>8)&255,n&255]};
+const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+const cr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const mixc=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const hexc=c=>'#'+c.map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('');
+function fitc(c,bg,min){const to=lum(bg)<.4?[255,255,255]:[0,0,0];let t=0,x=c;while(cr(x,bg)<min&&t<1){t+=.04;x=mixc(c,to,t)}return x}
+let bgLumKey='',bgDark=null;
+function bgTone(b,cb){
+ // brightness of the page background behind the cards (null = no background)
+ if(b.t==='color')return cb(hx(b.v));
+ if(b.t==='grad'){const m=String(b.v).match(/#[0-9a-f]{6}/ig)||[];if(!m.length)return cb(null);const cs=m.map(hx);return cb(cs.reduce((a,c)=>a.map((v,i)=>v+c[i]/cs.length),[0,0,0]))}
+ if(b.t==='img'){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=cv.height=16;const x=cv.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let r=0,g=0,bl=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];bl+=d[i+2]}const k=d.length/4;cb([r/k,g/k,bl/k])}catch(e){cb(null)}};im.onerror=()=>cb(null);im.src=b.v;return}
+ cb(null);
+}
 function theme(){
- let a=ACC[S.acc];if(S.acc==='custom'){const h=S.accHex||'#f5a300',n=parseInt(h.slice(1),16),L=(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255;a=[h,L>.55?'#14100a':'#fff']}a=a||ACC.amber;const r=document.documentElement;
- r.dataset.t=S.theme;r.style.setProperty('--acc',a[0]);{const n=parseInt(a[0].slice(1),16),R=n>>16,G=(n>>8)&255,B=n&255,w=v=>Math.round(v+(255-v)*.45);r.style.setProperty('--acc-r',R+','+G+','+B);r.style.setProperty('--acc-l','rgb('+w(R)+','+w(G)+','+w(B)+')')}r.style.setProperty('--ai',a[1]);
+ const dark=S.theme==='dark',r=document.documentElement;
+ const base=S.acc==='custom'?hx(S.accHex):hx((ACC[S.acc]||ACC.amber)[0]);
+ const pageBg=dark?[15,17,21]:[236,238,242],cardBg=dark?[23,26,33]:[255,255,255];
+ const acc=fitc(base,pageBg,2.2),accT=fitc(acc,cardBg,3.6);
+ const ai=cr([255,255,255],acc)>=cr([20,16,10],acc)?'#fff':'#14100a';
+ r.dataset.t=S.theme;r.style.setProperty('--acc',hexc(acc));r.style.setProperty('--acc-t',hexc(accT));
+ r.style.setProperty('--acc-r',acc.join(','));r.style.setProperty('--acc-l',hexc(mixc(acc,[255,255,255],.45)));r.style.setProperty('--ai',ai);
  r.classList.toggle('noanim',!fx());
  const b=S.bg,bg=$('bg'),ov=$('ov'),k=b.t+'|'+b.v;
  if(k!==bgKey){bgKey=k;bg.style.background='';bg.style.backgroundImage='';
@@ -462,6 +487,8 @@ function theme(){
   else if(b.t==='img'){bg.style.backgroundImage='url("'+b.v+'")';bg.style.backgroundSize='cover'}}
  ov.style.opacity=b.t==='none'?1:(b.t==='img'?b.dim:Math.min(b.dim,.35));
  document.body.classList.toggle('has-bg',b.t!=='none');
+ {const key=b.t+'|'+String(b.v).slice(0,200)+'|'+S.theme+'|'+b.dim;if(key!==bgLumKey){bgLumKey=key;const op=+ov.style.opacity||0;
+  bgTone(b,c=>{if(bgLumKey!==key)return;let on='';if(c){const eff=mixc(c,pageBg,op);on=lum(eff)<.3?'dark':'light'}document.body.classList.toggle('on-dark',on==='dark');document.body.classList.toggle('on-light',on==='light')})}}
  document.querySelector('meta[name=theme-color]').content=S.theme==='dark'?'#0f1115':'#eceef2';
  try{if(window.TajmiAndroid)TajmiAndroid.theme(S.theme==='dark');if(window.TajmiDesktop)TajmiDesktop.theme(S.theme==='dark')}catch(e){}
  pushD();
@@ -620,6 +647,8 @@ const G_ICON='<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0
 const gbtn=on=>`<button class="gbtn"${on?' data-a="signin"':' disabled'} aria-label="تسجيل الدخول باستخدام Google">${G_ICON}<span>تسجيل الدخول باستخدام Google</span></button>`;
 function wset(fn){try{const l=fn(JSON.parse(TajmiDesktop.getOpts()).widgets||[]);TajmiDesktop.widgets(JSON.stringify(l))}catch(e){}hap(10)}
 const WST=[['card','بطاقة'],['ring','دائرة'],['mini','صغير'],['bar','شريط']];
+const WSZ=[[.75,'أصغر'],[.9,'صغير'],[1,'عادي'],[1.25,'كبير'],[1.5,'أكبر']];
+const WLK=[['page','تلقائي'],['glass','زجاجي'],['dark','غامق'],['light','فاتح'],['clear','شفاف']];
 function acct(){
  const A=!!window.TajmiAndroid,D=!!window.TajmiDesktop,u=AC.user;
  let nOk=true,ver='',DO={};try{if(A&&TajmiAndroid.notifAllowed)nOk=!!TajmiAndroid.notifAllowed();if(A&&TajmiAndroid.version)ver=TajmiAndroid.version();if(D){ver=TajmiDesktop.version();DO=JSON.parse(TajmiDesktop.getOpts())}}catch(e){}
@@ -639,7 +668,9 @@ function acct(){
   <span class="mute" style="display:block;margin-bottom:10px">بتقعد على الخلفية تحت كل الشبابيك. اختار شكل كل وحدة وأي صفحة تعرض.</span>
   ${(DO.widgets||[]).map((w,i)=>`<div class="wrow"><div class="wh"><b>ويدجت ${i+1}</b><button class="ib" data-a="wdel" data-v="${w.id}" aria-label="احذف الويدجت">${svg('trash')}</button></div>
    <div class="wopt">${WST.map(([k,l])=>`<button class="${w.style===k?'on':''}" data-a="wsty" data-v="${w.id}:${k}">${l}</button>`).join('')}</div>
-   <div class="wopt wpg"><button class="${w.page==='cur'?'on':''}" data-a="wpage" data-v="${w.id}:cur">الصفحة المفتوحة</button>${S.pages.map(g=>`<button class="${w.page===g.id?'on':''}" data-a="wpage" data-v="${w.id}:${g.id}">${esc(g.p.name)}</button>`).join('')}</div></div>`).join('')}
+   <span class="wl">الحجم</span><div class="wopt">${WSZ.map(([k,l])=>`<button class="${(+w.size||1)===k?'on':''}" data-a="wsize" data-v="${w.id}:${k}">${l}</button>`).join('')}</div>
+   <span class="wl">المظهر</span><div class="wopt">${WLK.map(([k,l])=>`<button class="${(w.look||'page')===k?'on':''}" data-a="wlook" data-v="${w.id}:${k}">${l}</button>`).join('')}</div>
+   <span class="wl">بيعرض</span><div class="wopt wpg"><button class="${w.page==='cur'?'on':''}" data-a="wpage" data-v="${w.id}:cur">الصفحة المفتوحة</button>${S.pages.map(g=>`<button class="${w.page===g.id?'on':''}" data-a="wpage" data-v="${w.id}:${g.id}">${esc(g.p.name)}</button>`).join('')}</div></div>`).join('')}
   ${(DO.widgets||[]).length<8?`<button class="btn g w" style="margin:4px 0 8px" data-a="wadd">${svg('plus')}زيد ويدجت</button>`:''}
   ${dtg('locked','تثبيت مكانهم','لما يكون مطفي بتقدر تسحب كل ويدجت لأي مكان')}
   ${dtg('autostart','يشتغل مع تشغيل الكمبيوتر','بتطلع الويدجتات لحالها أول ما تفتح الجهاز')}
@@ -932,6 +963,8 @@ const A={
  wadd:()=>{try{TajmiDesktop.addWidget('card')}catch(e){}hap(10)},
  wdel:d=>{wset(l=>l.filter(w=>w.id!==+d.v))},
  wsty:d=>{const [id,k]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{style:k}):w))},
+ wsize:d=>{const [id,k]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{size:+k}):w))},
+ wlook:d=>{const [id,k]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{look:k}):w))},
  wpage:d=>{const [id,p]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{page:p==='cur'?'cur':+p}):w))},
  nset:()=>{try{TajmiAndroid.openNotifSettings()}catch(e){}},nlive:()=>{try{TajmiAndroid.openLiveSettings()}catch(e){}},
  tog:d=>{S[d.v]=S[d.v]===false;save();theme();render();hap(10)},
