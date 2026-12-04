@@ -21,6 +21,9 @@
     <AppxBundle>Never</AppxBundle>
     <GenerateTestArtifacts>true</GenerateTestArtifacts>
     <GenerateAppInstallerFile>false</GenerateAppInstallerFile>
+    <!-- packaged app: no runtime bootstrap at startup (also lets the self test run outside the package) -->
+    <WindowsAppSdkDeploymentManagerInitialize>false</WindowsAppSdkDeploymentManagerInitialize>
+    <WindowsAppSdkBootstrapInitialize>false</WindowsAppSdkBootstrapInitialize>
     <AppxPackageDir>$(MSBuildProjectDirectory)\AppPackages\</AppxPackageDir>
   </PropertyGroup>
   <ItemGroup>

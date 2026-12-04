@@ -40,13 +40,18 @@ jobs:
           $pw = ConvertTo-SecureString -String "tajmi3" -Force -AsPlainText
           Export-PfxCertificate -Cert $cert -FilePath "$env:RUNNER_TEMP\tajmi3.pfx" -Password $pw | Out-Null
           Export-Certificate -Cert $cert -FilePath "$env:RUNNER_TEMP\tajmi3.cer" | Out-Null
+          "CERT_THUMB=$($cert.Thumbprint)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Build MSIX
         run: |
           msbuild widget-provider/Tajmi3Widgets.csproj /restore /m /v:minimal `
             /p:Configuration=Release /p:Platform=x64 `
-            /p:PackageCertificateKeyFile="$env:RUNNER_TEMP\tajmi3.pfx" /p:PackageCertificatePassword=tajmi3
-          Get-ChildItem -Recurse widget-provider/AppPackages | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 300
+            /p:PackageCertificateThumbprint=$env:CERT_THUMB
+          Get-ChildItem -Recurse widget-provider/AppPackages -File | Where-Object { $_.FullName -notmatch 'resources' } | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 300
+          $msix = Get-ChildItem -Recurse widget-provider/AppPackages -Filter *.msix | Where-Object { $_.Name -like 'Tajmi3*' } | Select-Object -First 1
+          $sig = Get-AuthenticodeSignature $msix.FullName
+          Write-Host "signature: $($sig.Status) $($sig.SignerCertificate.Subject)"
+          if (-not $sig.SignerCertificate) { exit 1 }
 
       - name: Self test (cards from sample data)
         run: |
