@@ -145,6 +145,23 @@ function centerPos(w, k) {
   const x = wa.x + (wa.width - s.w) / 2 + dx * 380, y = wa.y + (wa.height - s.h) / 2 + dy * 210;
   return { x: Math.round(Math.min(Math.max(x, wa.x), wa.x + wa.width - s.w)), y: Math.round(Math.min(Math.max(y, wa.y), wa.y + wa.height - s.h)) };
 }
+// a free spot for a widget: near the middle of the screen, not on top of another widget
+const rectOf = w => { const s = sizeOf(w); return { x: w.x, y: w.y, w: s.w, h: s.h }; };
+const hits = (a, b, g = 14) => a.x < b.x + b.w + g && b.x < a.x + a.w + g && a.y < b.y + b.h + g && b.y < a.y + a.h + g;
+function overlaps(w, others) { const r = rectOf(w); return others.some(o => o !== w && o.x != null && o.y != null && hits(r, rectOf(o))); }
+function freePos(w, others) {
+  const wa = screen.getPrimaryDisplay().workArea, s = sizeOf(w);
+  const clamp = p => ({ x: Math.round(Math.min(Math.max(p.x, wa.x), wa.x + wa.width - s.w)), y: Math.round(Math.min(Math.max(p.y, wa.y), wa.y + wa.height - s.h)) });
+  const ok = p => !overlaps(Object.assign({}, w, p), others);
+  for (let k = 0; k < SPOTS.length; k++) { const p = centerPos(w, k); if (ok(p)) return p; }
+  // walk outwards from the middle in rings until something fits
+  const cx = wa.x + (wa.width - s.w) / 2, cy = wa.y + (wa.height - s.h) / 2;
+  for (let r = 1; r < 40; r++) for (let a = 0; a < 16; a++) {
+    const t = a / 16 * Math.PI * 2, p = clamp({ x: cx + Math.cos(t) * r * 40, y: cy + Math.sin(t) * r * 28 });
+    if (ok(p)) return p;
+  }
+  return centerPos(w, others.length);
+}
 function validPos(w) {
   const s = sizeOf(w);
   return w.x != null && w.y != null && screen.getAllDisplays().some(d => {
@@ -159,7 +176,7 @@ function widgetSend(id) {
   }
 }
 function createWidget(cfg, k) {
-  if (!validPos(cfg)) Object.assign(cfg, centerPos(cfg, k));
+  if (!validPos(cfg)) Object.assign(cfg, freePos(cfg, opts.widgets.filter(o => o !== cfg && validPos(o))));
   const s = sizeOf(cfg);
   // glass: Windows 11 acrylic behind the widget (blurred wallpaper); other looks are drawn by the page
   const glass = lookOf(cfg) === 'glass' && glassOK();
@@ -220,12 +237,13 @@ function addWidget(style) {
   if (opts.widgets.length >= 8) return;
   const id = Math.max(0, ...opts.widgets.map(w => w.id)) + 1;
   const cfg = { id, style: STYLES[style] ? style : 'card', page: 'cur', size: 1, look: 'page', x: null, y: null };
-  Object.assign(cfg, centerPos(cfg, opts.widgets.length)); opts.widgets.push(cfg);
+  Object.assign(cfg, freePos(cfg, opts.widgets)); opts.widgets.push(cfg);
   applyWidgets(); persist(); rerenderAcct();
 }
 function setOpt(k, v) {
   if (k === 'center') {
-    opts.widgets.forEach((w, i) => { Object.assign(w, centerPos(w, i)); const bw = wins.get(w.id); if (bw && !bw.isDestroyed()) bw.setPosition(w.x, w.y); });
+    const done = [];
+    opts.widgets.forEach(w => { Object.assign(w, freePos(w, done)); done.push(w); const bw = wins.get(w.id); if (bw && !bw.isDestroyed()) bw.setPosition(w.x, w.y); });
     keepOnDesktop();
   } else if (k === 'locked' || k === 'autostart') {
     opts[k] = !!v;
@@ -244,6 +262,15 @@ function setWidgets(json) {
     const style = STYLES[w.style] ? w.style : 'card';
     return { id: +w.id || (i + 1), style, page: w.page === 'cur' ? 'cur' : (+w.page || 'cur'),
       size: SIZES.includes(+w.size) ? +w.size : 1, look: LOOKS.includes(w.look) ? w.look : 'page', x: o.x, y: o.y };
+  });
+  // a widget that changed size grows from its middle, and moves aside if it now covers another one
+  opts.widgets.forEach(w => {
+    const o = old.get(w.id);
+    if (!o || o.x == null || o.y == null) return;
+    const a = sizeOf(o), b = sizeOf(w);
+    if (a.w === b.w && a.h === b.h) return;
+    w.x = Math.round(o.x + (a.w - b.w) / 2); w.y = Math.round(o.y + (a.h - b.h) / 2);
+    if (overlaps(w, opts.widgets)) Object.assign(w, freePos(w, opts.widgets));
   });
   applyWidgets(); persist(); rerenderAcct();
 }
