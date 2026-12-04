@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "تجميع",
+  "short_name": "تجميع",
+  "description": "تابع هدف التوفير وزيد مبلغ بكبسة، متزامن مع تطبيق الموبايل والكمبيوتر.",
+  "version": "2.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApzTwJgERU8D9v7tN9FGBauo31fUk2HTowDPv0zeDBQMinSzufNUxXqxYl//day+NkI52fhLvodUS+AW1rUEWQqT1FDCmZ4+pwQ8f4Bdxor7ztk/BvKFkYbRQQ51/kQ1TACRH2rbIiOX7xh5w+xpyYBPOkcjuIqhzRVT8Mi/064xMJEqWVr1KlhsqeWiaBA31mLguaCM27ESqqSKxs5JIm+8KKX4av8TtSUclN5F5sx+IsWL6baRcF/5qRfjyuZfgc5BW9PISXnrdfFAB2dIpd/aURkFjXQ0SJ43VupZgjBEFcy4Q5y2TgE5EWjJVKBzNMfCoSh5hqYGHNudLASfifQIDAQAB",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "تجميع",
+    "default_popup": "app.html?popup=1",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "sw.js"
+  },
+  "permissions": [
+    "identity",
+    "storage",
+    "alarms",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "https://*.ts.net/*"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+T"
+      },
+      "description": "افتح تجميع"
+    }
+  }
+}

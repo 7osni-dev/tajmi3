@@ -1,0 +1,12 @@
+/* النافذة الصغيرة اللي بتطلع من أيقونة الإضافة */
+html.ext-popup, html.ext-popup body { width: 400px; height: 600px; }
+html.ext-popup body { overflow-x: hidden; overflow-y: auto; }
+#extOpen {
+  position: fixed; top: 22px; left: 50%; transform: translateX(-50%); z-index: 40;
+  width: 30px; height: 30px; border-radius: 10px; border: 0; padding: 6px;
+  background: rgba(var(--ink-r), .08); color: var(--mute); cursor: pointer;
+  display: grid; place-items: center; opacity: .75; transition: opacity .15s, visibility .15s;
+}
+#extOpen:hover { opacity: 1; color: var(--ink); }
+#extOpen svg { width: 16px; height: 16px; display: block; }
+html.ext-scrolled #extOpen { opacity: 0; visibility: hidden; }

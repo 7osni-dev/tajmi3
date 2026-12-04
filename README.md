@@ -26,6 +26,7 @@
 | 📱 التلفون والتابلت (أندرويد) | [tajmi3.apk](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3.apk) | نزّله وافتحه، ووافق على "التثبيت من مصادر غير معروفة". |
 | ⌚ الساعة (Galaxy Watch / Wear OS) | [tajmi3-watch.apk](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-watch.apk) | بينزل على الساعة عن طريق الكمبيوتر بأمر `adb install`. |
 | 💻 الكمبيوتر (ويندوز) | [tajmi3-setup.exe](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-setup.exe) | إذا طلع تحذير ويندوز اضغط "More info" وبعدين "Run anyway". |
+| 🧩 إضافة كروم | [tajmi3-chrome.zip](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-chrome.zip) | فك الضغط لمجلد، وبعدين من `chrome://extensions` شغّل Developer mode واضغط Load unpacked. |
 
 كل النسخ موجودة كمان بصفحة [الإصدارات](https://github.com/hosni12gg-create/tajmi3/releases).
 
@@ -38,6 +39,7 @@
 - **الساعة:** دائرة التقدم على الوجه، وبتقدر تضيف مبلغ من الساعة مباشرة.
 - **إشعار التقدّم:** النسبة والمبلغ المتبقي بيبينوا على شاشة القفل وبالـ Now Bar بأجهزة سامسونج.
 - **الكمبيوتر:** نفس التطبيق على ويندوز، مع ودجت صغيرة على سطح المكتب.
+- **إضافة كروم:** النسبة على أيقونة الإضافة، وبكبسة بتفتح التطبيق بنافذة صغيرة وبتزيد مبلغ، ومتزامنة مع حسابك.
 - **نسخة احتياطية:** حفظ واسترجاع البيانات بملف، ومزامنة بحساب جوجل.
 - **ألوان وخلفيات:** ثيم فاتح وغامق ولون خاص لكل صفحة.
 - **بيشتغل بدون إنترنت:** البيانات محفوظة على جهازك.
