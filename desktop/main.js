@@ -45,8 +45,9 @@ function createMain(show) {
     width: 1220, height: 820, minWidth: 380, minHeight: 600, show: false, center: true,
     title: 'تجميع', icon: path.join(__dirname, 'assets/icon.png'), autoHideMenuBar: true,
     backgroundColor: '#0f1115',
-    // the app draws its whole title bar, window buttons included, so it follows the page colours
-    titleBarStyle: 'hidden',
+    // the app draws its whole title bar, window buttons included, so it follows the page colours.
+    // frame:false, not titleBarStyle:'hidden': on Windows 'hidden' still paints its own dark button box
+    frame: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), spellcheck: false, backgroundThrottling: false }
   });
   win.setMenu(null);
@@ -410,6 +411,7 @@ async function smoke() {
     await wait(3000);
     fs.writeFileSync(path.join(out, 'home.png'), (await win.capturePage()).toPNG());
     log('layout: ' + await win.webContents.executeJavaScript("document.documentElement.className+' wide='+document.body.classList.contains('wide')+' cols='+document.querySelectorAll('#app .col').length"));
+    log('window buttons: ' + await win.webContents.executeJavaScript("document.querySelectorAll('#wbtn button').length") + ' drawn by the app, native frame=' + (process.platform === 'win32' ? 'off' : 'n/a'));
     await win.webContents.executeJavaScript(`(document.querySelector('#nav [data-v="acct"]')||{click(){}}).click();1`);
     await wait(800);
     // add the other three styles from the account page, like a user would
