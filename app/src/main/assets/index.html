@@ -300,6 +300,13 @@ body.wide .ios-tip{bottom:24px}
 /* computer app: own title bar strip (window buttons are drawn by Windows on top of it) */
 .dev-pc #tbar{position:fixed;top:0;inset-inline:0;height:var(--tbh);-webkit-app-region:drag;z-index:35;display:flex;align-items:center;justify-content:flex-end;padding-inline:16px;font-size:13px;font-weight:800;color:var(--mute);gap:8px;pointer-events:none}
 .dev-pc #tbar svg{width:18px;height:18px}
+.on-dark #tbar,.on-dark #wbtn{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.on-light #tbar,.on-light #wbtn{color:#15171c}
+#wbtn{position:fixed;top:0;right:0;height:var(--tbh);display:flex;z-index:36;-webkit-app-region:no-drag;color:var(--mute);direction:ltr}
+#wbtn button{width:46px;height:100%;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:default;border-radius:0;padding:0}
+#wbtn button:hover{background:rgba(128,128,128,.22)}
+#wbtn button.x:hover{background:#e81123;color:#fff}
+#wbtn svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:1.1}
 .dev-pc #sheet.on,.dev-pc #lb.on{-webkit-app-region:no-drag}
 .dev-pc #app{padding-top:calc(16px + var(--tbh,0px))}
 </style>
@@ -699,7 +706,7 @@ const VIEWS={home,prod,hist,set:sets,acct};
 /* ---------- device type + wide layout ---------- */
 const DEV=(()=>{try{if(window.TajmiDesktop)return'pc';const sw=Math.min(screen.width,screen.height),touch=navigator.maxTouchPoints>0;if(touch&&sw>=600)return'tablet';return touch?'phone':'pc'}catch(e){return'phone'}})();
 document.documentElement.classList.add('dev-'+DEV);
-if(DEV==='pc'&&window.TajmiDesktop){document.documentElement.style.setProperty('--tbh','36px');const t=document.createElement('div');t.id='tbar';document.body.appendChild(t)}
+if(DEV==='pc'&&window.TajmiDesktop){document.documentElement.style.setProperty('--tbh','36px');const t=document.createElement('div');t.id='tbar';document.body.appendChild(t);if(TajmiDesktop.win){const w=document.createElement('div');w.id='wbtn';const MX='<rect x=".5" y=".5" width="9" height="9"/>',RS='<path d="M2.5 2.5V.5h7v7h-2"/><rect x=".5" y="2.5" width="7" height="7"/>';w.innerHTML='<button data-a="min" title="تصغير"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button><button data-a="max" title="تكبير"><svg viewBox="0 0 10 10">'+MX+'</svg></button><button class="x" data-a="close" title="إغلاق"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button>';w.onclick=e=>{const b=e.target.closest('button');if(b)TajmiDesktop.win(b.dataset.a)};w.querySelector('[data-a=max]').ondblclick=e=>e.stopPropagation();document.body.appendChild(w);TajmiDesktop.onMax(m=>{const b=w.querySelector('[data-a=max]');b.title=m?'استعادة':'تكبير';b.firstChild.innerHTML=m?RS:MX})}}
 const isWide=()=>innerWidth>=760;
 document.body.classList.toggle('wide',isWide());
 let wideT;addEventListener('resize',()=>{clearTimeout(wideT);wideT=setTimeout(()=>{const w=isWide();if(w!==document.body.classList.contains('wide')){document.body.classList.toggle('wide',w);if(typeof ready!=='undefined'&&ready)render()}else if(w)masonry()},120)});

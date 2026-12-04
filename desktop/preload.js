@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('TajmiDesktop', {
   addWidget: style => ipcRenderer.send('widget-add', String(style || 'card')),
   signIn: cid => ipcRenderer.send('signin', String(cid)),
   theme: dark => ipcRenderer.send('theme', !!dark),
+  win: a => ipcRenderer.send('win', String(a)),
+  onMax: cb => ipcRenderer.on('maxed', (e, m) => { try { cb(!!m); } catch (x) {} }),
   confirm: m => ipcRenderer.sendSync('confirm', m == null ? '' : String(m)),
   prompt: (m, d) => ipcRenderer.sendSync('prompt', m == null ? '' : String(m), d == null ? null : String(d))
 });

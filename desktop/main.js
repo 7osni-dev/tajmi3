@@ -45,9 +45,8 @@ function createMain(show) {
     width: 1220, height: 820, minWidth: 380, minHeight: 600, show: false, center: true,
     title: 'تجميع', icon: path.join(__dirname, 'assets/icon.png'), autoHideMenuBar: true,
     backgroundColor: '#0f1115',
-    // the app draws its own dark title bar; Windows keeps its own minimize/maximize/close buttons
+    // the app draws its whole title bar, window buttons included, so it follows the page colours
     titleBarStyle: 'hidden',
-    titleBarOverlay: process.platform === 'win32' ? { color: '#0f1115', symbolColor: '#c9ccd3', height: 36 } : false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), spellcheck: false, backgroundThrottling: false }
   });
   win.setMenu(null);
@@ -57,6 +56,8 @@ function createMain(show) {
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); } });
   // closing keeps the app in the tray so the widgets stay and data keeps syncing
+  const maxed = () => { try { win.webContents.send('maxed', win.isMaximized()); } catch (x) {} };
+  win.on('maximize', maxed); win.on('unmaximize', maxed);
   win.on('close', e => { if (!quitting && !SMOKE) { e.preventDefault(); win.hide(); } });
 }
 function openMain() {
@@ -326,7 +327,13 @@ ipcMain.on('theme', (e, dark) => {
   nativeTheme.themeSource = dark ? 'dark' : 'light';
   if (!win || win.isDestroyed()) return;
   win.setBackgroundColor(dark ? '#0f1115' : '#eceef2');
-  if (process.platform === 'win32') try { win.setTitleBarOverlay({ color: dark ? '#0f1115' : '#eceef2', symbolColor: dark ? '#c9ccd3' : '#3a3d45', height: 36 }); } catch (x) {}
+});
+ipcMain.on('win', (e, a) => {
+  const w = BrowserWindow.fromWebContents(e.sender);
+  if (!w) return;
+  if (a === 'min') w.minimize();
+  else if (a === 'max') w.isMaximized() ? w.unmaximize() : w.maximize();
+  else if (a === 'close') w.close();
 });
 ipcMain.on('signin', (e, cid) => googleSignIn(String(cid)));
 ipcMain.on('widget-open', () => openMain());
