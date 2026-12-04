@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.png" alt="تجميع على الساعة والتلفون والتابلت والكمبيوتر" width="100%">
+<img src="docs/banner.jpg" alt="تجميع على الساعة والتلفون والتابلت والكمبيوتر" width="100%">
 
 # تجميع
 
