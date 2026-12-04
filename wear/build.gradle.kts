@@ -12,8 +12,10 @@ android {
         applicationId = "com.tajmi3.app"
         minSdk = 30
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        // Every GitHub build gets a higher number, so a new APK always installs as an update
+        val runNo = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionCode = runNo
+        versionName = "2.$runNo"
     }
 
     val ksFile = System.getenv("KEYSTORE_FILE")

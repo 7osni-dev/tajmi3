@@ -2,8 +2,8 @@
 ================================================
 
 التركيب على اللينكس:
-  git clone https://github.com/hosni12gg-create/tajmi3-android
-  cd tajmi3-android/server
+  git clone https://github.com/hosni12gg-create/tajmi3
+  cd tajmi3/server
   ./install.sh
 
 بعدين الوصول من برّا (Tailscale Funnel، مجاني، بدون دومين):

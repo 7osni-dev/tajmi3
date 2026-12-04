@@ -11,8 +11,10 @@ android {
         applicationId = "com.tajmi3.app"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        // Every GitHub build gets a higher number, so a new APK always installs as an update
+        val runNo = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionCode = runNo
+        versionName = "2.$runNo"
     }
 
     // Fixed signing key (from GitHub secrets) so every build has the same SHA-1.
@@ -47,6 +49,7 @@ android {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.core:core:1.13.1")
     implementation("com.google.android.gms:play-services-wearable:18.2.0")
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
