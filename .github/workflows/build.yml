@@ -6,6 +6,8 @@ on:
       - 'server/**'
       - 'desktop/**'
       - '.github/workflows/desktop.yml'
+      - 'widget-provider/**'
+      - '.github/workflows/widget.yml'
   workflow_dispatch:
 
 permissions:

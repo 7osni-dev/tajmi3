@@ -1,0 +1,101 @@
+name: Build Windows lock screen widget
+
+# ويدجت تجميع للوحة Widgets وشاشة القفل (MSIX)
+on:
+  push:
+    paths:
+      - 'widget-provider/**'
+      - '.github/workflows/widget.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Version
+        run: |
+          $v = "1.0.${{ github.run_number }}.0"
+          (Get-Content widget-provider/Package.appxmanifest -Raw) -replace 'Version="1\.0\.0\.0"', "Version=""$v""" | Set-Content widget-provider/Package.appxmanifest -Encoding utf8
+          Select-String -Path widget-provider/Package.appxmanifest -Pattern '<Identity'
+
+      # a new self-signed certificate each build: the installer script trusts it on the PC
+      - name: Signing certificate
+        run: |
+          $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=Tajmi3" -KeyUsage DigitalSignature -FriendlyName "Tajmi3 Widgets" `
+            -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+          $pw = ConvertTo-SecureString -String "tajmi3" -Force -AsPlainText
+          Export-PfxCertificate -Cert $cert -FilePath "$env:RUNNER_TEMP\tajmi3.pfx" -Password $pw | Out-Null
+          Export-Certificate -Cert $cert -FilePath "$env:RUNNER_TEMP\tajmi3.cer" | Out-Null
+
+      - name: Build MSIX
+        run: |
+          msbuild widget-provider/Tajmi3Widgets.csproj /restore /m /v:minimal `
+            /p:Configuration=Release /p:Platform=x64 `
+            /p:PackageCertificateKeyFile="$env:RUNNER_TEMP\tajmi3.pfx" /p:PackageCertificatePassword=tajmi3
+          Get-ChildItem -Recurse widget-provider/AppPackages | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 300
+
+      - name: Self test (cards from sample data)
+        run: |
+          $exe = Get-ChildItem -Recurse widget-provider/bin -Filter Tajmi3Widgets.exe | Select-Object -First 1
+          & $exe.FullName --selftest widget-provider/test/sample.json | Tee-Object -Variable out
+          if ($LASTEXITCODE -ne 0 -or -not ($out -match 'template: ok')) { exit 1 }
+
+      - name: Install test (like on the user's PC)
+        run: |
+          Import-Certificate -FilePath "$env:RUNNER_TEMP\tajmi3.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          $test = Get-ChildItem -Recurse -Directory widget-provider/AppPackages -Filter '*_Test' | Select-Object -First 1
+          $msix = Get-ChildItem $test.FullName -Filter *.msix | Select-Object -First 1
+          $deps = @(Get-ChildItem -Recurse "$($test.FullName)\Dependencies\x64" -Filter *.msix -ErrorAction SilentlyContinue | ForEach-Object FullName)
+          Write-Host "package: $($msix.Name)  deps: $($deps -join ', ')"
+          if ($deps.Count) { Add-AppxPackage -Path $msix.FullName -DependencyPath $deps -ForceApplicationShutdown } else { Add-AppxPackage -Path $msix.FullName }
+          $p = Get-AppxPackage Tajmi3.Widgets
+          if (-not $p) { Write-Host "not installed"; exit 1 }
+          Write-Host "installed $($p.PackageFullName)"
+          $m = Get-Content (Join-Path $p.InstallLocation 'AppxManifest.xml') -Raw
+          if ($m -notmatch 'com.microsoft.windows.widgets') { Write-Host "widget extension missing"; exit 1 }
+          Write-Host "widget extension registered"
+          Get-AppxPackage Microsoft.WindowsAppRuntime* | Select-Object Name, Version | Format-Table | Out-String
+
+      - name: Zip for download
+        run: |
+          $test = Get-ChildItem -Recurse -Directory widget-provider/AppPackages -Filter '*_Test' | Select-Object -First 1
+          $dst = "$env:RUNNER_TEMP\tajmi3-widget"
+          Copy-Item $test.FullName $dst -Recurse
+          Copy-Item "widget-provider/ثبّت.cmd", "widget-provider/اقرأني.txt" $dst
+          Compress-Archive -Path "$dst\*" -DestinationPath tajmi3-widget.zip -Force
+          Get-Item tajmi3-widget.zip | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tajmi3-widget
+          path: tajmi3-widget.zip
+
+      - name: Publish to Releases (main)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          files: tajmi3-widget.zip
+
+      - name: Publish as preview (branches)
+        if: github.ref != 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: preview
+          files: tajmi3-widget.zip
+          prerelease: true
+          make_latest: false

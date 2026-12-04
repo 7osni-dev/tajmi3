@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const http = require('http');
 const crypto = require('crypto');
+const os = require('os');
 
 const arg = k => { const a = process.argv.find(x => x === '--' + k || x.startsWith('--' + k + '=')); return a ? (a.split('=')[1] || true) : null; };
 const SMOKE = arg('smoke');            // CI: take screenshots and quit
@@ -287,8 +288,25 @@ function googleSignIn(clientId) {
 /* ---------- IPC from the app page ---------- */
 ipcMain.on('state', (e, json) => {
   try { state = JSON.parse(json); } catch (x) { return; }
-  persist(); widgetSend();
+  persist(); widgetSend(); writeWidgetFile();
 });
+// numbers for the Windows Widgets board / lock screen widget (widget-provider/), no photos
+let wfT = null;
+function writeWidgetFile() {
+  clearTimeout(wfT);
+  wfT = setTimeout(() => {
+    try {
+      const s = state || {};
+      const slim = { app: s.app || 'تجميع', cur: s.cur || '₪', pid: s.pid, updated: Date.now(),
+        pages: (s.pages || []).map(p => ({ id: p.id, name: p.name, saved: p.saved, target: p.target })) };
+      const dir = path.join(os.homedir(), '.tajmi3');
+      fs.mkdirSync(dir, { recursive: true });
+      const tmp = path.join(dir, 'widget.json.tmp');
+      fs.writeFileSync(tmp, JSON.stringify(slim));
+      fs.renameSync(tmp, path.join(dir, 'widget.json'));
+    } catch (e) {}
+  }, 500);
+}
 ipcMain.on('opts-get', e => { e.returnValue = JSON.stringify(opts); });
 ipcMain.on('opt-set', (e, k, v) => setOpt(String(k), v));
 ipcMain.on('version', e => { e.returnValue = app.getVersion(); });
