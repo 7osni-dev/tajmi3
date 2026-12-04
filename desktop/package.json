@@ -27,7 +27,7 @@
     "asarUnpack": ["node_modules/koffi/**"],
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }],
-      "icon": "build/icon.png"
+      "icon": "assets/icon.png"
     },
     "nsis": {
       "oneClick": true,
