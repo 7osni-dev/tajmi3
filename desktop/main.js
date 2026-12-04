@@ -9,6 +9,7 @@ const arg = k => { const a = process.argv.find(x => x === '--' + k || x.startsWi
 const SMOKE = arg('smoke');            // CI: take screenshots and quit
 const HIDDEN = !!arg('hidden');        // started with Windows: widget + tray only
 if (SMOKE) app.setPath('userData', path.join(String(SMOKE), 'profile'));
+app.commandLine.appendSwitch('lang', 'en-GB');   // dates as day/month/year like the rest of the app
 
 const AUTH_PORT = 47615;               // http://127.0.0.1:47615/cb must be in the Google OAuth client
 const WW = 340, WH = 156;              // widget size
@@ -25,9 +26,12 @@ function persist() { clearTimeout(saveT); saveT = setTimeout(() => { try { fs.wr
 /* ---------- main window ---------- */
 function createMain(show) {
   win = new BrowserWindow({
-    width: 470, height: 900, minWidth: 360, minHeight: 560, show: false,
+    width: 1220, height: 820, minWidth: 380, minHeight: 600, show: false, center: true,
     title: 'تجميع', icon: path.join(__dirname, 'assets/icon.png'), autoHideMenuBar: true,
     backgroundColor: '#0f1115',
+    // the app draws its own dark title bar; Windows keeps its own minimize/maximize/close buttons
+    titleBarStyle: 'hidden',
+    titleBarOverlay: process.platform === 'win32' ? { color: '#0f1115', symbolColor: '#c9ccd3', height: 36 } : false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), spellcheck: false, backgroundThrottling: false }
   });
   win.setMenu(null);
@@ -189,7 +193,12 @@ ipcMain.on('state', (e, json) => {
 ipcMain.on('opts-get', e => { e.returnValue = JSON.stringify(opts); });
 ipcMain.on('opt-set', (e, k, v) => setOpt(String(k), v));
 ipcMain.on('version', e => { e.returnValue = app.getVersion(); });
-ipcMain.on('theme', (e, dark) => { nativeTheme.themeSource = dark ? 'dark' : 'light'; if (win) win.setBackgroundColor(dark ? '#0f1115' : '#eceef2'); });
+ipcMain.on('theme', (e, dark) => {
+  nativeTheme.themeSource = dark ? 'dark' : 'light';
+  if (!win || win.isDestroyed()) return;
+  win.setBackgroundColor(dark ? '#0f1115' : '#eceef2');
+  if (process.platform === 'win32') try { win.setTitleBarOverlay({ color: dark ? '#0f1115' : '#eceef2', symbolColor: dark ? '#c9ccd3' : '#3a3d45', height: 36 }); } catch (x) {}
+});
 ipcMain.on('signin', (e, cid) => googleSignIn(String(cid)));
 ipcMain.on('widget-open', () => openMain());
 ipcMain.on('widget-ready', () => widgetSend());
@@ -232,6 +241,7 @@ async function smoke() {
     await new Promise(r => win.webContents.once('did-finish-load', r));
     await wait(3000);
     fs.writeFileSync(path.join(out, 'home.png'), (await win.capturePage()).toPNG());
+    log('layout: ' + await win.webContents.executeJavaScript("document.documentElement.className+' wide='+document.body.classList.contains('wide')+' cols='+document.querySelectorAll('#app .col').length"));
     await win.webContents.executeJavaScript(`(document.querySelector('#nav [data-v="acct"]')||{click(){}}).click();1`);
     await wait(1200);
     fs.writeFileSync(path.join(out, 'account.png'), (await win.capturePage()).toPNG());
