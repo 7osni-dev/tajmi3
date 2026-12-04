@@ -1,0 +1,58 @@
+name: Build Chrome extension
+
+# إضافة كروم: نفس صفحة التطبيق app/src/main/assets/index.html كنافذة صغيرة من أيقونة الإضافة
+on:
+  push:
+    paths:
+      - 'chrome-ext/**'
+      - 'app/src/main/assets/index.html'
+      - '.github/workflows/chrome.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build
+        run: node chrome-ext/build.js build/tajmi3-chrome 2.0.${{ github.run_number }}
+
+      # quick check: load the extension in Chromium, open the popup page, check the badge
+      - name: Smoke test
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+          node chrome-ext/smoke.js build/tajmi3-chrome
+
+      - name: Zip
+        run: cd build/tajmi3-chrome && zip -r -X ../../tajmi3-chrome.zip .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tajmi3-chrome
+          path: tajmi3-chrome.zip
+
+      - name: Publish to Releases (main)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          files: tajmi3-chrome.zip
+          make_latest: true
+
+      - name: Publish as preview (branches)
+        if: github.ref != 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: preview
+          files: tajmi3-chrome.zip
+          prerelease: true
+          make_latest: false

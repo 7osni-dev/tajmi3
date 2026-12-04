@@ -1,0 +1,74 @@
+// الجسر بين صفحة التطبيق وكروم (مثل TajmiDesktop بنسخة الكمبيوتر)
+(function () {
+  'use strict';
+  const Q = new URLSearchParams(location.search);
+  const POPUP = Q.get('popup') === '1';
+  const KEY = 'tajmi3_v1', AK = 'tajmi3_acct';
+  const WEB_CID = '194654000626-2efd9v4gtctt20k1pco63si2iuldnd7v.apps.googleusercontent.com';
+  if (POPUP) document.documentElement.classList.add('ext-popup');
+
+  const tab = (extra) => chrome.tabs.create({ url: chrome.runtime.getURL('app.html' + (extra || '')) });
+
+  // Google sign-in: chrome.identity opens Google's page in its own small window.
+  // The popup closes as soon as that window takes focus, so from the popup we
+  // continue in a full tab, which stays open while the user picks the account.
+  function signIn(cid) {
+    if (POPUP) { tab('?signin=1'); window.close(); return; }
+    const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    const state = rnd(), nonce = rnd();
+    const p = new URLSearchParams({
+      client_id: cid, redirect_uri: chrome.identity.getRedirectURL(), response_type: 'id_token',
+      scope: 'openid email profile', nonce, state, prompt: 'select_account'
+    });
+    chrome.identity.launchWebAuthFlow({ url: 'https://accounts.google.com/o/oauth2/v2/auth?' + p, interactive: true }, (resp) => {
+      const err = chrome.runtime.lastError;
+      if (err || !resp) {
+        const m = String((err && err.message) || '');
+        window.onGoogleError && window.onGoogleError(/cancel|closed|did not approve/i.test(m) ? 'cancel' : 'error');
+        if (m) console.warn('signin:', m);
+        return;
+      }
+      const h = new URLSearchParams((new URL(resp).hash || '').slice(1));
+      if (h.get('state') !== state || !h.get('id_token')) { window.onGoogleError && window.onGoogleError(h.get('error') === 'access_denied' ? 'cancel' : 'error'); return; }
+      window.onGoogleToken && window.onGoogleToken(h.get('id_token'));
+    });
+  }
+
+  // after every change the app calls update(): hand the summary (for the toolbar
+  // badge) and the saved data to the background worker. The worker uploads it to
+  // the server even if the popup closes before the app's own sync gets to run.
+  let t = null;
+  function update(json) {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      let ac = {}, data = null, ts = 0;
+      try { ac = JSON.parse(localStorage.getItem(AK)) || {}; } catch (e) {}
+      try { data = localStorage.getItem(KEY); ts = +localStorage.getItem(KEY + '_t') || 0; } catch (e) {}
+      try { chrome.runtime.sendMessage({ type: 'state', state: String(json), data, ts, token: ac.token || '', srv: ac.srv || '' }); } catch (e) {}
+    }, 300);
+  }
+
+  window.TajmiExt = {
+    popup: POPUP,
+    signIn,
+    update,
+    theme: () => {},
+    version: () => chrome.runtime.getManifest().version,
+    openTab: () => { tab(''); if (POPUP) window.close(); }
+  };
+
+  addEventListener('load', () => {
+    if (POPUP) {
+      const b = document.createElement('button');
+      b.id = 'extOpen'; b.title = 'افتح بصفحة كاملة'; b.setAttribute('aria-label', b.title);
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></svg>';
+      b.onclick = () => window.TajmiExt.openTab();
+      document.body.appendChild(b);
+      addEventListener('scroll', () => document.documentElement.classList.toggle('ext-scrolled', scrollY > 8), { passive: true });
+    }
+    if (Q.get('signin') === '1') {
+      history.replaceState(null, '', 'app.html');
+      setTimeout(() => { signIn(WEB_CID); }, 400);
+    }
+  });
+})();
