@@ -1,0 +1,20 @@
+<p align="center"><img src="https://raw.githubusercontent.com/hosni12gg-create/tajmi3/main/docs/banner.jpg" alt="تجميع" width="100%"></p>
+
+<div dir="rtl">
+
+## تجميع، آخر نسخة
+
+نزّلي الملف يلي بيناسب جهازك من تحت (قسم **Assets**):
+
+| الجهاز | الملف |
+|---|---|
+| 📱 التلفون والتابلت (أندرويد) | [tajmi3.apk](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3.apk) |
+| ⌚ الساعة (Galaxy Watch / Wear OS) | [tajmi3-watch.apk](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-watch.apk) |
+| 💻 الكمبيوتر (ويندوز) | [tajmi3-setup.exe](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-setup.exe) |
+
+**ملاحظات التثبيت**
+- **أندرويد:** افتح الملف ووافق على "التثبيت من مصادر غير معروفة". النسخة الجديدة بتنزل فوق القديمة وبتضل بياناتك.
+- **الساعة:** بتنزل عن طريق الكمبيوتر بأمر `adb install -r tajmi3-watch.apk`.
+- **ويندوز:** إذا طلع تحذير "Windows protected your PC" اضغط **More info** وبعدين **Run anyway**.
+
+</div>

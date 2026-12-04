@@ -13,7 +13,7 @@
 &nbsp;
 <a href="https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-watch.apk"><img src="docs/btn-watch.png" alt="تحميل تطبيق الساعة" width="300"></a>
 &nbsp;
-<a href="https://github.com/hosni12gg-create/tajmi3/releases/download/preview/tajmi3-setup.exe"><img src="docs/btn-windows.png" alt="تحميل برنامج الكمبيوتر" width="300"></a>
+<a href="https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-setup.exe"><img src="docs/btn-windows.png" alt="تحميل برنامج الكمبيوتر" width="300"></a>
 
 </div>
 
@@ -25,7 +25,7 @@
 |---|---|---|
 | 📱 التلفون والتابلت (أندرويد) | [tajmi3.apk](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3.apk) | نزّله وافتحه، ووافق على "التثبيت من مصادر غير معروفة". |
 | ⌚ الساعة (Galaxy Watch / Wear OS) | [tajmi3-watch.apk](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-watch.apk) | بينزل على الساعة عن طريق الكمبيوتر بأمر `adb install`. |
-| 💻 الكمبيوتر (ويندوز) | [tajmi3-setup.exe](https://github.com/hosni12gg-create/tajmi3/releases/download/preview/tajmi3-setup.exe) | نسخة تجريبية. إذا طلع تحذير ويندوز اضغط "More info" وبعدين "Run anyway". |
+| 💻 الكمبيوتر (ويندوز) | [tajmi3-setup.exe](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-setup.exe) | إذا طلع تحذير ويندوز اضغط "More info" وبعدين "Run anyway". |
 
 كل النسخ موجودة كمان بصفحة [الإصدارات](https://github.com/hosni12gg-create/tajmi3/releases).
 

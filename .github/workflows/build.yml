@@ -63,8 +63,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: tajmi3 (latest APK)
-          body: "آخر نسخة APK (بناء رقم ${{ github.run_number }}). نزّل tajmi3.apk للجوال وtajmi3-watch.apk للساعة."
+          name: "تجميع · آخر نسخة (2.${{ github.run_number }})"
+          body_path: .github/release-notes.md
           files: |
             tajmi3.apk
             tajmi3-watch.apk
