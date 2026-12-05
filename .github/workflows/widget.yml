@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -92,11 +92,4 @@ jobs:
           name: tajmi3-widget
           path: tajmi3-widget.zip
 
-      # upload only the file (updating the release itself is refused for this workflow's token)
-      - name: Publish to Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $tag = if ('${{ github.ref }}' -eq 'refs/heads/main') { 'latest' } else { 'preview' }
-          gh release upload $tag tajmi3-widget.zip --clobber --repo '${{ github.repository }}'
-          Write-Host "uploaded to $tag"
+      # not published to Releases on purpose: the zip stays only as this run's artifact

@@ -671,6 +671,8 @@ const WLK=[['page','تلقائي'],['glass','زجاجي'],['dark','غامق'],['
 function acct(){
  const A=!!window.TajmiAndroid,D=!!window.TajmiDesktop,X=!!window.TajmiExt,u=AC.user;
  let nOk=true,ver='',DO={};try{if(A&&TajmiAndroid.notifAllowed)nOk=!!TajmiAndroid.notifAllowed();if(A&&TajmiAndroid.version)ver=TajmiAndroid.version();if(D){ver=TajmiDesktop.version();DO=JSON.parse(TajmiDesktop.getOpts())}if(X)ver=TajmiExt.version()}catch(e){}
+ // show only the release number (3.0); the build number stays inside so updates still install over old ones
+ ver=String(ver||'').split('.').slice(0,2).join('.');
  const dtg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${DO[k]?' on':''}" data-a="dtog" data-v="${k}" aria-label="${t}"></button></div>`;
  const tg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${S[k]!==false?' on':''}" data-a="tog" data-v="${k}" aria-label="${t}"></button></div>`;
   const login=AC.token&&u?`<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
