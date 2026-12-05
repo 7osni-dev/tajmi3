@@ -26,6 +26,6 @@ fs.writeFileSync(path.join(out, 'app.html'), html);
 for (const f of ['bridge.js', 'sw.js', 'ext.css']) fs.copyFileSync(path.join(__dirname, f), path.join(out, f));
 for (const f of fs.readdirSync(path.join(__dirname, 'icons'))) fs.copyFileSync(path.join(__dirname, 'icons', f), path.join(out, 'icons', f));
 const m = JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.json'), 'utf8'));
-if (version) m.version = version;
+if (version) { m.version = version; m.version_name = version.split('.').slice(0, 2).join('.'); }
 fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(m, null, 2));
 console.log('built', out, 'version', m.version);

@@ -15,7 +15,7 @@ android {
         // Every GitHub build gets a higher number, so a new APK always installs as an update
         val runNo = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = runNo
-        versionName = "2.$runNo"
+        versionName = "3.0"
     }
 
     val ksFile = System.getenv("KEYSTORE_FILE")
