@@ -6,6 +6,8 @@ on:
       - 'server/**'
       - 'desktop/**'
       - '.github/workflows/desktop.yml'
+      - 'widget-provider/**'
+      - '.github/workflows/widget.yml'
   workflow_dispatch:
 
 permissions:
@@ -63,7 +65,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: "تجميع · آخر نسخة (2.${{ github.run_number }})"
+          name: "تجميع 3.0 · آخر نسخة (3.0.${{ github.run_number }})"
           body_path: .github/release-notes.md
           files: |
             tajmi3.apk

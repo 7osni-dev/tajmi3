@@ -23,7 +23,7 @@ jobs:
           node-version: 22
 
       - name: Build
-        run: node chrome-ext/build.js build/tajmi3-chrome 2.0.${{ github.run_number }}
+        run: node chrome-ext/build.js build/tajmi3-chrome 3.0.${{ github.run_number }}
 
       # quick check: load the extension in Chromium, open the popup page, check the badge
       - name: Smoke test

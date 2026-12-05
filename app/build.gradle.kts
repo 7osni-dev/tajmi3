@@ -14,7 +14,7 @@ android {
         // Every GitHub build gets a higher number, so a new APK always installs as an update
         val runNo = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = runNo
-        versionName = "2.$runNo"
+        versionName = "3.0.$runNo"
     }
 
     // Fixed signing key (from GitHub secrets) so every build has the same SHA-1.
