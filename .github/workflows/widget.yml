@@ -28,7 +28,7 @@ jobs:
 
       - name: Version
         run: |
-          $v = "1.0.${{ github.run_number }}.0"
+          $v = "3.0.${{ github.run_number }}.0"
           (Get-Content widget-provider/Package.appxmanifest -Raw) -replace 'Version="1\.0\.0\.0"', "Version=""$v""" | Set-Content widget-provider/Package.appxmanifest -Encoding utf8
           Select-String -Path widget-provider/Package.appxmanifest -Pattern '<Identity'
 
