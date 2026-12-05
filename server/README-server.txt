@@ -2,7 +2,7 @@
 ================================================
 
 التركيب على اللينكس:
-  git clone https://github.com/hosni12gg-create/tajmi3
+  git clone https://github.com/7osni-dev/tajmi3
   cd tajmi3/server
   ./install.sh
 
