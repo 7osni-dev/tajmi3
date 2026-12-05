@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hosni12gg-create.github.io/tajmi3/sitemap.xml

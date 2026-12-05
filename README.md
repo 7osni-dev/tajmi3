@@ -28,6 +28,8 @@
 | 💻 الكمبيوتر (ويندوز) | [tajmi3-setup.exe](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-setup.exe) | إذا طلع تحذير ويندوز اضغط "More info" وبعدين "Run anyway". |
 | 🧩 إضافة كروم | [tajmi3-chrome.zip](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-chrome.zip) | فك الضغط لمجلد، وبعدين من `chrome://extensions` شغّل Developer mode واضغط Load unpacked. |
 
+🌐 موقع التطبيق: https://hosni12gg-create.github.io/tajmi3/
+
 كل النسخ موجودة كمان بصفحة [الإصدارات](https://github.com/hosni12gg-create/tajmi3/releases).
 
 ## شو فيه؟
