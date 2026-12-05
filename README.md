@@ -26,14 +26,7 @@
 | 📱 التلفون والتابلت (أندرويد) | [tajmi3.apk](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3.apk) | نزّله وافتحه، ووافق على "التثبيت من مصادر غير معروفة". |
 | ⌚ الساعة (Galaxy Watch / Wear OS) | [tajmi3-watch.apk](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-watch.apk) | بينزل على الساعة عن طريق الكمبيوتر بأمر `adb install`. |
 | 💻 الكمبيوتر (ويندوز) | [tajmi3-setup.exe](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-setup.exe) | إذا طلع تحذير ويندوز اضغط "More info" وبعدين "Run anyway". |
-| 🔒 ويدجت شاشة القفل (ويندوز 11) | [tajmi3-widget.zip](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-widget.zip) | فك الضغط ودبل كليك على `ثبّت.cmd`. بعدها بتلاقيه بلوحة Widgets (Win + W) وبشاشة القفل. لازم يكون برنامج الكمبيوتر مثبّت. |
 | 🧩 إضافة كروم | [tajmi3-chrome.zip](https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-chrome.zip) | فك الضغط لمجلد، وبعدين من `chrome://extensions` شغّل Developer mode واضغط Load unpacked. |
-
-**ويدجت شاشة القفل خطوة بخطوة:**
-1. نزّل `tajmi3-widget.zip` وفك الضغط عنه لمجلد.
-2. دبل كليك على `ثبّت.cmd`. لما يسألك عن الشهادة اكتب `Y` واكبس Enter، ووافق على الصلاحيات.
-3. لوحة Widgets: اكبس Win + W ← زر (+) ← اختار "تجميع".
-4. شاشة القفل: الإعدادات ← تخصيص ← شاشة القفل ← الويدجت ← زيد "تجميع".
 
 كل النسخ موجودة كمان بصفحة [الإصدارات](https://github.com/hosni12gg-create/tajmi3/releases).
 
