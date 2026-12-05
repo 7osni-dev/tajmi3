@@ -15,6 +15,9 @@
 <meta property="og:url" content="https://hosni12gg-create.github.io/tajmi3/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/phone-home.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0b0d12">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"تجميع (tajmi3)","alternateName":["tajmi3","Tajmi3","تجميع"],
 "applicationCategory":"FinanceApplication","operatingSystem":"Android, Wear OS, Windows, Chrome",
@@ -24,66 +27,217 @@
 "image":"https://hosni12gg-create.github.io/tajmi3/banner.jpg","inLanguage":"ar"}
 </script>
 <style>
-:root{--acc:#f5a300;--bg:#0f1115;--card:#171a21;--ink:#f2f3f5;--mute:#9aa1ad;--line:#262a33}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;line-height:1.7}
-a{color:var(--acc)}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-header img{width:100%;display:block;border-radius:0 0 24px 24px}
-h1{font-size:44px;margin:28px 0 4px;letter-spacing:-.5px}
-h1 small{font-size:.5em;color:var(--mute);font-weight:600;margin-inline-start:8px}
-.lead{font-size:20px;color:var(--mute);margin:0 0 24px}
-.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:24px 0 40px}
-.dl a{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;text-decoration:none;color:var(--ink);font-weight:700}
-.dl a:hover{border-color:var(--acc)}
-.dl a.main{background:var(--acc);color:#1a1200;border-color:transparent}
-.dl span{font-size:26px}.dl small{display:block;font-weight:500;opacity:.75;font-size:13px}
-h2{font-size:28px;margin:44px 0 14px}
-.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.feat div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
-.feat b{display:block;font-size:17px;margin-bottom:4px}.feat p{margin:0;color:var(--mute)}
-.shots{display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:start}
-.shots img{width:100%;border-radius:16px;border:1px solid var(--line)}
-.shots .col{display:grid;gap:12px}
-@media(max-width:700px){h1{font-size:34px}.shots{grid-template-columns:1fr}}
-footer{color:var(--mute);font-size:14px;padding:40px 0;border-top:1px solid var(--line);margin-top:50px}
+:root{--acc:#f5a300;--acc2:#ffcf5a;--bg:#0b0d12;--card:#141821;--card2:#1a1f2b;--ink:#f4f5f7;--mute:#a3aab7;--line:rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;line-height:1.7;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+/* nav */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(11,13,18,.72);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:66px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px}
+.brand i{width:34px;height:34px;border-radius:11px;background:conic-gradient(from 200deg,var(--acc) 0 70%,rgba(255,255,255,.12) 0);display:grid;place-items:center}
+.brand i::after{content:"";width:22px;height:22px;border-radius:8px;background:var(--bg)}
+.brand small{font-weight:500;color:var(--mute);font-size:14px}
+.nl{display:flex;gap:26px;font-weight:700;color:var(--mute);font-size:15px}
+.nl a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border-radius:16px;font-weight:800;font-size:17px;transition:transform .2s,box-shadow .2s,background .2s}
+.btn.p{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#1d1300;box-shadow:0 10px 30px -8px rgba(245,163,0,.6)}
+.btn.p:hover{transform:translateY(-2px);box-shadow:0 16px 40px -8px rgba(245,163,0,.75)}
+.btn.g{background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.btn.g:hover{background:rgba(255,255,255,.11)}
+.btn.s{padding:9px 16px;font-size:15px;border-radius:12px}
+/* hero */
+.hero{position:relative;padding:70px 0 40px;text-align:center;isolation:isolate}
+.glow{position:absolute;inset:-200px 0 auto;height:900px;z-index:-1;background:
+ radial-gradient(600px 400px at 50% 20%,rgba(245,163,0,.25),transparent 70%),
+ radial-gradient(500px 380px at 15% 60%,rgba(91,124,255,.16),transparent 70%),
+ radial-gradient(500px 380px at 85% 55%,rgba(47,214,166,.12),transparent 70%)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:30px;background:rgba(245,163,0,.12);color:var(--acc2);font-weight:700;font-size:14px;border:1px solid rgba(245,163,0,.25)}
+.hero h1{font-size:clamp(44px,7vw,84px);line-height:1.1;font-weight:900;margin:22px 0 16px;letter-spacing:-1px}
+.hero h1 em{font-style:normal;background:linear-gradient(120deg,var(--acc2),var(--acc) 60%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:clamp(18px,2.2vw,22px);color:var(--mute);max-width:680px;margin:0 auto 30px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.trust{margin-top:22px;color:var(--mute);font-size:15px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.trust span::before{content:"✓";color:#3ecf8e;font-weight:900;margin-inline-end:6px}
+.stage{margin-top:54px;position:relative}
+.stage img{width:100%;border-radius:28px;border:1px solid var(--line);box-shadow:0 40px 120px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.03);display:block}
+.float{position:absolute;background:rgba(20,24,33,.85);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;font-weight:800;box-shadow:0 20px 50px -20px #000;animation:bob 6s ease-in-out infinite}
+.float b{font-size:22px;color:var(--acc)}.float small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.f1{top:12%;right:-14px}.f2{bottom:14%;left:-14px;animation-delay:-3s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+/* sections */
+section{padding:90px 0}
+.kick{color:var(--acc);font-weight:800;font-size:15px;letter-spacing:.5px}
+h2{font-size:clamp(32px,4.2vw,48px);line-height:1.2;font-weight:900;margin:8px 0 14px}
+.sub{color:var(--mute);font-size:19px;max-width:640px}
+.center{text-align:center}.center .sub{margin:0 auto}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;position:relative;overflow:hidden}
+.step .n{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-weight:900;font-size:22px;background:rgba(245,163,0,.14);color:var(--acc);margin-bottom:16px}
+.step h3{font-size:21px;margin-bottom:6px}.step p{color:var(--mute)}
+/* features */
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+.fc{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:24px;padding:26px;transition:transform .25s,border-color .25s}
+.fc:hover{transform:translateY(-4px);border-color:rgba(245,163,0,.35)}
+.fc .ic{font-size:30px;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.05);margin-bottom:14px}
+.fc h3{font-size:19px;margin-bottom:4px}.fc p{color:var(--mute);font-size:15.5px}
+/* split showcase */
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:50px;align-items:center}
+.split.rev{grid-template-columns:1fr 1.1fr}
+.split.rev .media{order:-1}
+.media img{width:100%;border-radius:24px;border:1px solid var(--line);box-shadow:0 30px 80px -30px #000;display:block}
+.media.phone{display:flex;gap:16px;justify-content:center}
+.media.phone img{width:46%;border-radius:30px}
+.media.phone img:last-child{margin-top:60px}
+ul.ck{list-style:none;padding:0;margin-top:20px;display:grid;gap:12px}
+ul.ck li{display:flex;gap:12px;align-items:flex-start;font-size:17px}
+ul.ck li::before{content:"";flex:none;width:24px;height:24px;margin-top:3px;border-radius:8px;background:rgba(62,207,142,.15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233ecf8e' stroke-width='3'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/16px no-repeat}
+/* devices / download */
+.dl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.dc{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px 22px;display:flex;flex-direction:column;gap:6px;transition:transform .25s,border-color .25s}
+.dc:hover{transform:translateY(-4px);border-color:var(--acc)}
+.dc .e{font-size:38px}.dc h3{font-size:20px}.dc p{color:var(--mute);font-size:14.5px;flex:1}
+.dc .go{margin-top:12px;color:var(--acc);font-weight:800}
+.dc.main{background:linear-gradient(160deg,rgba(245,163,0,.22),var(--card) 60%);border-color:rgba(245,163,0,.4)}
+/* faq */
+.faq{max-width:780px;margin:40px auto 0;display:grid;gap:10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 22px}
+summary{cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::after{content:"+";color:var(--acc);font-size:24px;line-height:1;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mute);margin-top:10px}
+/* final cta */
+.final{margin:0 22px 70px;border-radius:36px;padding:70px 24px;text-align:center;background:
+ radial-gradient(500px 300px at 80% 0%,rgba(255,207,90,.35),transparent 70%),linear-gradient(135deg,#f5a300,#e27a00);color:#1d1300}
+.final h2{color:#1d1300}.final p{font-size:19px;opacity:.85;margin-bottom:26px}
+.final .btn.p{background:#1d1300;color:#ffd77a;box-shadow:0 14px 40px -12px rgba(0,0,0,.6)}
+.final .btn.g{border-color:rgba(29,19,0,.25);background:rgba(255,255,255,.25)}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a:hover{color:var(--ink)}
+.en{direction:ltr;text-align:left;color:var(--mute);font-size:15px;max-width:780px;margin:30px auto 0}
+/* reveal */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+@media(max-width:900px){.steps,.feat{grid-template-columns:1fr 1fr}.dl{grid-template-columns:1fr 1fr}.split,.split.rev{grid-template-columns:1fr}.split.rev .media{order:0}.nl{display:none}.f1,.f2{display:none}}
+@media(max-width:560px){.steps,.feat,.dl{grid-template-columns:1fr}section{padding:64px 0}.hero{padding-top:44px}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.float{animation:none}}
 </style>
 </head>
 <body>
-<header class="wrap"><img src="banner.jpg" alt="تطبيق تجميع على التلفون والساعة والتابلت والكمبيوتر"></header>
-<main class="wrap">
-<h1>تجميع <small>tajmi3</small></h1>
-<p class="lead">تطبيق مجاني بيساعدك تحوّش لحلمك خطوة بخطوة. حط هدفك، سجّل كل مبلغ بتجمعه، وشوف قديش ضلّك، على التلفون والساعة والتابلت والكمبيوتر.</p>
+<nav><div class="wrap">
+ <a class="brand" href="#"><i></i>تجميع <small>tajmi3</small></a>
+ <div class="nl"><a href="#how">كيف بيشتغل</a><a href="#features">المميزات</a><a href="#devices">الأجهزة</a><a href="#faq">أسئلة</a></div>
+ <a class="btn p s" href="#download">حمّل مجانًا</a>
+</div></nav>
 
-<div class="dl">
- <a class="main" href="https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3.apk"><span>📱</span><div>التلفون والتابلت<small>أندرويد (APK)</small></div></a>
- <a href="https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-setup.exe"><span>💻</span><div>الكمبيوتر<small>ويندوز</small></div></a>
- <a href="https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-watch.apk"><span>⌚</span><div>الساعة<small>Galaxy Watch / Wear OS</small></div></a>
- <a href="https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-chrome.zip"><span>🧩</span><div>إضافة كروم<small>Chrome</small></div></a>
+<header class="hero"><div class="glow"></div><div class="wrap">
+ <span class="pill">✨ النسخة 3.0 نزلت · مجاني 100%</span>
+ <h1>حوّش لحلمك<br><em>خطوة بخطوة</em></h1>
+ <p class="lead">تجميع تطبيق بسيط بيخليك تحط هدف للشي اللي نفسك فيه، تسجّل كل مبلغ بتحطه على جنب، وتشوف الدائرة تتعبى لحد ما توصل.</p>
+ <div class="cta">
+  <a class="btn p" href="https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3.apk">📱 حمّل للأندرويد</a>
+  <a class="btn g" href="https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-setup.exe">💻 حمّل للكمبيوتر</a>
+ </div>
+ <div class="trust"><span>بدون إعلانات</span><span>بيشتغل بدون إنترنت</span><span>بالعربي</span><span>متزامن بين أجهزتك</span></div>
+ <div class="stage rv">
+  <img src="banner.jpg" alt="تطبيق تجميع على الساعة والتلفون والكمبيوتر والتابلت">
+  <div class="float f1"><b>45%</b><div>DJI Mini 5 Pro<small>ضلّك 1,650 ₪</small></div></div>
+  <div class="float f2"><b>+200</b><div>انضافت من الساعة<small>قبل دقيقة</small></div></div>
+ </div>
+</div></header>
+
+<section id="how"><div class="wrap center">
+ <div class="kick rv">كيف بيشتغل؟</div>
+ <h2 class="rv">ثلاث خطوات وبتبلّش</h2>
+ <p class="sub rv">ما في حسابات معقدة ولا جداول. بس إنت وهدفك.</p>
+ <div class="steps">
+  <div class="step rv"><div class="n">1</div><h3>حط حلمك</h3><p>اسم الشي اللي بدك إياه، صورته، وسعره. تلفون جديد؟ درون؟ سفرة؟</p></div>
+  <div class="step rv"><div class="n">2</div><h3>سجّل كل مبلغ</h3><p>بكبسة وحدة من التلفون أو الساعة أو الكمبيوتر، ومع ملاحظة إذا بدك.</p></div>
+  <div class="step rv"><div class="n">3</div><h3>شوفه يكبر</h3><p>الدائرة بتتعبى، وبيقلك قديش ضلّك ومتى تقريبًا رح توصل.</p></div>
+ </div>
+</div></section>
+
+<section id="features" style="padding-top:20px"><div class="wrap center">
+ <div class="kick rv">المميزات</div>
+ <h2 class="rv">كل اللي بتحتاجه، ولا إشي زيادة</h2>
+ <div class="feat" style="text-align:right">
+  <div class="fc rv"><div class="ic">🎯</div><h3>صفحة لكل حلم</h3><p>كذا هدف بنفس الوقت، كل واحد بلونه وصورته وخلفيته.</p></div>
+  <div class="fc rv"><div class="ic">⭕</div><h3>دائرة تقدّم</h3><p>قديش جمعت، قديش ضلّك، والنسبة، بنظرة وحدة.</p></div>
+  <div class="fc rv"><div class="ic">⚡</div><h3>إضافة بسرعة</h3><p>أزرار مبالغ جاهزة (+10، +50، +100…) وسحب لما تحتاج.</p></div>
+  <div class="fc rv"><div class="ic">⌚</div><h3>على الساعة</h3><p>النسبة على وجه الساعة، وبتزيد مبلغ من إيدك مباشرة.</p></div>
+  <div class="fc rv"><div class="ic">🔔</div><h3>على شاشة القفل</h3><p>إشعار التقدم بيبين على شاشة القفل وبالـ Now Bar بسامسونج.</p></div>
+  <div class="fc rv"><div class="ic">🪟</div><h3>ويدجتات للكمبيوتر</h3><p>لحد 8 ويدجتات على سطح المكتب: زجاجي، غامق، فاتح أو شفاف.</p></div>
+  <div class="fc rv"><div class="ic">☁️</div><h3>مزامنة بحساب جوجل</h3><p>نفس الأرقام على كل أجهزتك، ونسخة احتياطية بملف.</p></div>
+  <div class="fc rv"><div class="ic">🎨</div><h3>شكلك إنت</h3><p>فاتح أو غامق، ألوان وخلفيات وصور لكل صفحة.</p></div>
+  <div class="fc rv"><div class="ic">📴</div><h3>بدون إنترنت</h3><p>بياناتك على جهازك، والتطبيق بيشتغل وين ما كنت.</p></div>
+ </div>
+</div></section>
+
+<section><div class="wrap split">
+ <div class="rv">
+  <div class="kick">على التلفون</div>
+  <h2>حلمك بجيبتك</h2>
+  <p class="sub">افتح التطبيق، اكبس +50، وخلص. كل عملية محفوظة بالسجل مع تاريخها، وبتقدر تعدّل أو تحذف أي وحدة.</p>
+  <ul class="ck"><li>توقّع متى رح توصل لهدفك حسب معدّلك</li><li>رسم بياني لتطور التحويش</li><li>صور المنتج وروابط المحلات بنفس المكان</li></ul>
+ </div>
+ <div class="media phone rv"><img src="img/phone-home.jpg" alt="تجميع على التلفون" loading="lazy"><img src="img/tablet-portrait-home.jpg" alt="تجميع على التابلت" loading="lazy"></div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap split rev">
+ <div class="rv">
+  <div class="kick">على الكمبيوتر</div>
+  <h2>شاشة كبيرة، وويدجت على الخلفية</h2>
+  <p class="sub">نفس التطبيق على ويندوز بتصميم عريض مرتب، وويدجتات بتقعد على سطح المكتب تذكّرك كل ما تفتح الجهاز.</p>
+  <ul class="ck"><li>4 أشكال و5 أحجام للويدجت، مع معاينة قبل ما تختار</li><li>زجاجي أو غامق أو فاتح أو شفاف</li><li>بيشتغل لحاله مع تشغيل الكمبيوتر</li></ul>
+ </div>
+ <div class="media rv"><img src="img/pc-home.jpg" alt="تجميع على الكمبيوتر" loading="lazy"></div>
+</div></section>
+
+<section id="devices" style="padding-top:20px"><div class="wrap center" id="download">
+ <div class="kick rv">التحميل</div>
+ <h2 class="rv">اختار جهازك وبلّش اليوم</h2>
+ <p class="sub rv">كل النسخ مجانية، ونفس حسابك بيشتغل عليها كلها.</p>
+ <div class="dl" style="text-align:right">
+  <a class="dc main rv" href="https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3.apk"><span class="e">📱</span><h3>التلفون والتابلت</h3><p>أندرويد. افتح الملف ووافق على التثبيت من مصادر غير معروفة.</p><span class="go">حمّل APK ←</span></a>
+  <a class="dc rv" href="https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-setup.exe"><span class="e">💻</span><h3>الكمبيوتر</h3><p>ويندوز. إذا طلع تحذير اكبس More info ثم Run anyway.</p><span class="go">حمّل للويندوز ←</span></a>
+  <a class="dc rv" href="https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-watch.apk"><span class="e">⌚</span><h3>الساعة</h3><p>Galaxy Watch و Wear OS، بتنزل عن طريق الكمبيوتر.</p><span class="go">حمّل للساعة ←</span></a>
+  <a class="dc rv" href="https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3-chrome.zip"><span class="e">🧩</span><h3>إضافة كروم</h3><p>النسبة على أيقونة الإضافة، وبتزيد مبلغ بكبسة.</p><span class="go">حمّل الإضافة ←</span></a>
+ </div>
+</div></section>
+
+<section id="faq" style="padding-top:20px"><div class="wrap center">
+ <div class="kick rv">أسئلة</div>
+ <h2 class="rv">بتسأل حالك…</h2>
+ <div class="faq" style="text-align:right">
+  <details class="rv"><summary>بكم التطبيق؟</summary><p>مجاني بالكامل، بدون إعلانات وبدون اشتراكات.</p></details>
+  <details class="rv"><summary>وين بتنحفظ بياناتي؟</summary><p>على جهازك. وإذا سجلت دخول بحساب جوجل، بتتزامن بين أجهزتك.</p></details>
+  <details class="rv"><summary>لازم يكون في إنترنت؟</summary><p>لا، التطبيق بيشتغل أوفلاين بالكامل، والمزامنة بتصير لما يرجع النت.</p></details>
+  <details class="rv"><summary>بيشتغل على آيفون؟</summary><p>هلأ النسخ الأساسية للأندرويد والساعة والويندوز وكروم.</p></details>
+  <details class="rv"><summary>كيف بحدّث لنسخة جديدة؟</summary><p>نزّل الملف من جديد وثبّته فوق القديم، وبياناتك بتضل زي ما هي.</p></details>
+ </div>
+ <p class="en">Tajmi3 (تجميع) is a free Arabic savings-goal app: set a target for the thing you dream of, log every amount you put aside and watch the progress ring fill up. Available for Android phones and tablets, Wear OS watches, Windows (with desktop widgets) and as a Chrome extension. Works offline, with optional Google sign-in sync.</p>
+</div></section>
+
+<div class="final rv">
+ <h2>الحلم مش بعيد. بس بدّه أول خطوة.</h2>
+ <p>نزّل تجميع وحط أول مبلغ اليوم.</p>
+ <div class="cta">
+  <a class="btn p" href="https://github.com/hosni12gg-create/tajmi3/releases/latest/download/tajmi3.apk">📱 حمّل للأندرويد</a>
+  <a class="btn g" href="#download">كل الأجهزة</a>
+ </div>
 </div>
 
-<h2>شو فيه؟</h2>
-<div class="feat">
- <div><b>صفحة لكل حلم</b><p>اسم المنتج، سعره، صورته، المحل والملاحظات.</p></div>
- <div><b>دائرة تقدّم</b><p>قديش جمعت، قديش ضلّك، والنسبة المئوية.</p></div>
- <div><b>إضافة وسحب بسرعة</b><p>أزرار مبالغ جاهزة، مع ملاحظة وتاريخ لكل عملية.</p></div>
- <div><b>الساعة</b><p>دائرة التقدم على الوجه، وبتزيد مبلغ من الساعة مباشرة.</p></div>
- <div><b>إشعار على شاشة القفل</b><p>النسبة والمتبقي على شاشة القفل وبالـ Now Bar بأجهزة سامسونج.</p></div>
- <div><b>ويدجتات سطح المكتب</b><p>لحد 8 ويدجتات بأشكال وأحجام ومظاهر مختلفة على ويندوز.</p></div>
- <div><b>إضافة كروم</b><p>النسبة على أيقونة الإضافة، وبتزيد مبلغ بكبسة.</p></div>
- <div><b>مزامنة ونسخة احتياطية</b><p>حساب جوجل، وحفظ واسترجاع البيانات بملف.</p></div>
- <div><b>بدون إنترنت</b><p>البيانات محفوظة على جهازك، وبيشتغل أوفلاين.</p></div>
-</div>
-
-<h2>صور من التطبيق</h2>
-<div class="shots">
- <div class="col"><img src="img/pc-home.jpg" alt="تجميع على الكمبيوتر" loading="lazy"><img src="img/tablet-landscape-home.jpg" alt="تجميع على التابلت" loading="lazy"><img src="img/pc-widget.jpg" alt="ويدجت تجميع على سطح المكتب" loading="lazy"></div>
- <img src="img/phone-home.jpg" alt="تجميع على التلفون" loading="lazy">
-</div>
-
-<h2>About (English)</h2>
-<p lang="en" dir="ltr" style="text-align:left">Tajmi3 (تجميع) is a free savings-goal app in Arabic: set a target for the thing you dream of, log every amount you put aside and watch the progress ring fill up. Available for Android phones and tablets, Wear OS watches, Windows (with desktop widgets) and as a Chrome extension. Works offline, with optional Google sign-in sync.</p>
-</main>
-<footer class="wrap">تجميع · tajmi3 · <a href="https://github.com/hosni12gg-create/tajmi3">الكود على GitHub</a> · <a href="https://github.com/hosni12gg-create/tajmi3/releases">كل الإصدارات</a></footer>
+<footer><div class="wrap">
+ <span>تجميع · tajmi3 · النسخة 3.0</span>
+ <span><a href="https://github.com/hosni12gg-create/tajmi3">الكود على GitHub</a> · <a href="https://github.com/hosni12gg-create/tajmi3/releases">كل الإصدارات</a></span>
+</div></footer>
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*80+'ms';io.observe(el)});
+</script>
 </body>
 </html>
