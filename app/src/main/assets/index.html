@@ -452,7 +452,7 @@ window.onGoogleToken=async t=>{
  toast('أهلاً '+user.name+'. السيرفر طافي هلأ، فأجهزتك رح تتزامن مع بعض مباشرة');
  syncMsg='السيرفر طافي، أجهزتك بتتزامن مع بعض مباشرة';srvMark(false);render()};
 window.tajmiRefresh=()=>{try{if(tab==='acct'&&!cust)render()}catch(e){}};
-window.onGoogleError=m=>toast(m==='cancel'?'انلغى تسجيل الدخول':'ما تم تسجيل الدخول');
+window.onGoogleError=m=>toast(m==='cancel'?'انلغى تسجيل الدخول':m==='busy'?'في نافذة جوجل مفتوحة، كمّل فيها أو سكّرها وجرّب مرة تانية':'ما تم تسجيل الدخول');
 
 /* ---------- server down: devices sync with each other on the same Wi-Fi ----------
    While the sync server can't be reached, every device signed in to the same account announces itself on the
