@@ -166,7 +166,8 @@ async def auth_google(request: Request):
 @app.get("/me")
 def me(authorization: str | None = Header(default=None)):
     u = current_user(authorization)
-    return {"email": u["email"], "name": u["name"], "picture": u["picture"]}
+    # sub: the Google account id; the app uses it for the backup sync between devices while the server is off
+    return {"email": u["email"], "name": u["name"], "picture": u["picture"], "sub": u["sub"]}
 
 
 @app.get("/sync")

@@ -27,6 +27,9 @@ jobs:
         run: |
           mkdir -p desktop/app
           cp app/src/main/assets/index.html desktop/app/index.html
+          V=$(git log -1 --format=%ct)
+          sed -i "s/const WEB_V=0;/const WEB_V=$V;/" desktop/app/index.html
+          grep -q "const WEB_V=$V;" desktop/app/index.html
 
       - name: Install
         working-directory: desktop
@@ -39,6 +42,12 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder --win --x64 --publish never
+
+      # the app reads this to know a newer build is out (in-app update, desktop/updater.js)
+      - name: Version file
+        shell: bash
+        run: |
+          echo '{"version": "3.0.${{ github.run_number }}"}' > desktop/dist/tajmi3-windows.json
 
       # quick check: open the built app, take screenshots of the app and the widget, then quit
       - name: Smoke test
@@ -64,14 +73,29 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          files: desktop/dist/tajmi3-setup.exe
+          files: |
+            desktop/dist/tajmi3-setup.exe
+            desktop/dist/tajmi3-windows.json
           make_latest: true
 
+      # GitHub shows the date the release was first published, not when its files were replaced:
+      # publish it again (draft then back) so the release page shows today's date
+      - name: Show today's date on the release (main)
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/latest" --jq .id)
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F draft=true > /dev/null
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F draft=false -f make_latest=true --jq .published_at || \
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F draft=false --jq .published_at
+
+      # the preview release is also updated by the APK workflow; softprops' "update release" call gets a 403
+      # here, so just upload the files to the existing pre-release instead
       - name: Publish as preview (branches)
         if: github.ref != 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: preview
-          files: desktop/dist/tajmi3-setup.exe
-          prerelease: true
-          make_latest: false
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload preview desktop/dist/tajmi3-setup.exe desktop/dist/tajmi3-windows.json --clobber --repo "$GITHUB_REPOSITORY"

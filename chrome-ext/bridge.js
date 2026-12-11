@@ -12,8 +12,12 @@
   // Google sign-in: chrome.identity opens Google's page in its own small window.
   // The popup closes as soon as that window takes focus, so from the popup we
   // continue in a full tab, which stays open while the user picks the account.
+  let flowBusy = false;
   function signIn(cid) {
     if (POPUP) { tab('?signin=1'); window.close(); return; }
+    // Chrome allows one Google window at a time: a second press would only fail
+    if (flowBusy) { window.onGoogleError && window.onGoogleError('busy'); return; }
+    flowBusy = true;
     const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
     const state = rnd(), nonce = rnd();
     const p = new URLSearchParams({
@@ -21,10 +25,11 @@
       scope: 'openid email profile', nonce, state, prompt: 'select_account'
     });
     chrome.identity.launchWebAuthFlow({ url: 'https://accounts.google.com/o/oauth2/v2/auth?' + p, interactive: true }, (resp) => {
+      flowBusy = false;
       const err = chrome.runtime.lastError;
       if (err || !resp) {
         const m = String((err && err.message) || '');
-        window.onGoogleError && window.onGoogleError(/cancel|closed|did not approve/i.test(m) ? 'cancel' : 'error');
+        window.onGoogleError && window.onGoogleError(/only one/i.test(m) ? 'busy' : /cancel|closed|did not approve/i.test(m) ? 'cancel' : 'error');
         if (m) console.warn('signin:', m);
         return;
       }
@@ -44,7 +49,7 @@
       let ac = {}, data = null, ts = 0;
       try { ac = JSON.parse(localStorage.getItem(AK)) || {}; } catch (e) {}
       try { data = localStorage.getItem(KEY); ts = +localStorage.getItem(KEY + '_t') || 0; } catch (e) {}
-      try { chrome.runtime.sendMessage({ type: 'state', state: String(json), data, ts, token: ac.token || '', srv: ac.srv || '' }); } catch (e) {}
+      try { chrome.runtime.sendMessage({ type: 'state', state: String(json), data, ts, token: ac.local ? '' : (ac.token || ''), srv: ac.srv || '' }); } catch (e) {}
     }, 300);
   }
 

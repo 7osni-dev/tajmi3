@@ -49,6 +49,8 @@ class MainActivity : Activity() {
     private var camUri: Uri? = null
     private var backupText: String? = null
     private var askedFromPage = false
+    private val peer by lazy { PeerSync(applicationContext) { n -> js("window.onPeers&&window.onPeers($n)") } }
+    private val updater by lazy { Updater(this) { c -> js(c) } }
 
     private val bgDark = Color.parseColor("#0F1115")
     private val bgLight = Color.parseColor("#ECEEF2")
@@ -84,6 +86,8 @@ class MainActivity : Activity() {
 
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            // quick in-app updates of the page are kept here (Updater.webDownload)
+            .addPathHandler("/web/", WebViewAssetLoader.InternalStoragePathHandler(this, Updater.webDir(this).apply { mkdirs() }))
             .build()
 
         web.webViewClient = object : WebViewClient() {
@@ -171,7 +175,7 @@ class MainActivity : Activity() {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handleBack() }
         }
 
-        web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+        web.loadUrl("https://appassets.androidplatform.net" + Updater.startPath(this))
     }
 
     @Deprecated("Deprecated in Java")
@@ -269,6 +273,7 @@ class MainActivity : Activity() {
     fun kick() = js("window.pullWatch&&window.pullWatch()")
 
     override fun onDestroy() {
+        try { peer.stop() } catch (e: Exception) {}
         if (live === this) live = null
         super.onDestroy()
     }
@@ -415,6 +420,41 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             ""
         }
+
+        // ---- in-app update ----
+        @JavascriptInterface
+        fun updateCheck() = updater.check()
+
+        @JavascriptInterface
+        fun updateInstall() = updater.install()
+
+        @JavascriptInterface
+        fun nativeApi(): Int = Updater.NATIVE_API
+
+        @JavascriptInterface
+        fun webDownload() = updater.webDownload()
+
+        /** Restart the page on the newly downloaded version. */
+        @JavascriptInterface
+        fun webApply() {
+            runOnUiThread { web.loadUrl("https://appassets.androidplatform.net" + Updater.startPath(this@MainActivity)) }
+        }
+
+        // ---- device-to-device sync (server down) ----
+        @JavascriptInterface
+        fun peerStart(tag: String, blob: String) = peer.start(tag, blob)
+
+        @JavascriptInterface
+        fun peerSet(blob: String) = peer.set(blob)
+
+        @JavascriptInterface
+        fun peerStop() = peer.stop()
+
+        @JavascriptInterface
+        fun peerScan() = peer.scan()
+
+        @JavascriptInterface
+        fun peerTake(): String = peer.take()
 
         @JavascriptInterface
         fun theme(dark: Boolean) {

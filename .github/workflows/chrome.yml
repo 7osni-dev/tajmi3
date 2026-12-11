@@ -48,11 +48,9 @@ jobs:
           files: tajmi3-chrome.zip
           make_latest: true
 
+      # softprops' "update release" call gets a 403 on the shared preview pre-release: just upload the file
       - name: Publish as preview (branches)
         if: github.ref != 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: preview
-          files: tajmi3-chrome.zip
-          prerelease: true
-          make_latest: false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload preview tajmi3-chrome.zip --clobber --repo "$GITHUB_REPOSITORY"
