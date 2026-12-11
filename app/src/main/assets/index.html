@@ -386,10 +386,24 @@ function applyRemote(data,ts){
  idbPut({ts,d:data}).catch(()=>{});
  resetPrev();theme();render();push();peerPub();
 }
+/* Signed in while the server was off (power cut at home): AC.local=true. The Google sign-in itself was done
+   on the device, so the app knows who you are and the backup sync between your devices works. When the server
+   is back we hand it the same Google token (valid ~1 hour) or ask for one tap on "sign in" to finish. */
+let needRelogin=false;
+async function localSync(manual){
+ let up=false;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);const h=await fetch(srvUrl()+'/health',{signal:ac.signal});clearTimeout(to);up=h.ok}catch(e){}
+ if(!up){needRelogin=false;syncMsg='السيرفر طافي، أجهزتك بتتزامن مع بعض مباشرة';srvMark(false);if(manual)toast('السيرفر لسا طافي');return false}
+ if(AC.idt&&(AC.idtExp||0)*1000>Date.now()+60000){
+  try{const r=await fetch(srvUrl()+'/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id_token:AC.idt})});
+   const j=await r.json().catch(()=>({}));
+   if(r.ok&&j.token){AC.token=j.token;AC.local=false;AC.idt='';saveAC();needRelogin=false;return true}}catch(e){}
+ }
+ needRelogin=true;syncMsg='السيرفر رجع! اضغط «سجّل دخول بجوجل» مرة وحدة عشان نكمّل';srvUI();if(manual)toast(syncMsg);return false}
 async function acSync(manual){
  if(!ready||!AC.token||!srvUrl()||syncBusy)return;
  syncBusy=true;
  try{
+  if(AC.local){const ok=await localSync(manual);if(!ok)return}
   const g=await api('/sync');
   if(!g.ok){syncMsg='ما قدرت أوصل للسيرفر';if(g.status!==401&&g.status!==403)srvMark(false);if(manual)toast(syncMsg);return}
   const lt=localTs(),has=S.pages.length>0,sv=g.j.data,st=g.j.ts||0;
@@ -407,21 +421,36 @@ async function acSync(manual){
    else if(!p.ok){syncMsg='فشل رفع البيانات';return}
   }
   AC.last=Date.now();saveAC();srvMark(true);
-  if(!AC.peer){const k=await api('/peer').catch(()=>null);if(k&&k.ok&&k.j.key){AC.peer=k.j.key;saveAC()}}
+  if(!AC.user||!AC.user.sub){const k=await api('/me').catch(()=>null);if(k&&k.ok&&k.j.sub){AC.user=Object.assign({},AC.user,{sub:k.j.sub});saveAC();setPeerKey()}}
   const d=new Date();syncMsg='آخر مزامنة '+p2(d.getHours())+':'+p2(d.getMinutes());
   if(manual)toast('تمت المزامنة');
  }catch(e){syncMsg='السيرفر مش متاح هلأ';srvMark(false);if(manual)toast(syncMsg)}
  finally{syncBusy=false;if(tab==='acct'&&!cust)render()}
 }
 function schedSync(){if(!AC.token)return;clearTimeout(acT);acT=setTimeout(()=>acSync(false),2500)}
+// the Google ID token's own content (name, email, account id). Google signed it and handed it straight to this device.
+function jwt(t){try{return JSON.parse(new TextDecoder().decode(b64d(String(t).split('.')[1])))}catch(e){return null}}
+// key for the backup sync between devices: made from the Google account itself, so it works with the server off
+async function setPeerKey(){
+ const u=AC.user;if(!u||!u.sub||!window.crypto||!crypto.subtle)return;
+ const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tajmi3-peer-v1|'+u.sub+'|'+String(u.email||'').toLowerCase())));
+ const k=b64e(h);if(AC.peer!==k){AC.peer=k;saveAC();if(srvDown){peerDown();srvDown=false;srvMark(false)}}}
 window.onGoogleToken=async t=>{
- try{
-  const r=await fetch(srvUrl()+'/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id_token:t})});
-  let j={};try{j=await r.json()}catch(e){}
-  if(!r.ok){toast(r.status===403?'هالإيميل مش مسموح له':'السيرفر رفض تسجيل الدخول');return}
-  AC.token=j.token;AC.user=j.user;AC.last=0;saveAC();toast('أهلاً '+j.user.name);render();acSync(true);
- }catch(e){toast('ما قدرت أوصل للسيرفر، تأكد من العنوان')}
-};
+ const info=jwt(t);
+ if(!info||!info.sub||!info.email){toast('ما تم تسجيل الدخول');return}
+ const user={name:info.name||info.email,email:String(info.email).toLowerCase(),picture:info.picture||'',sub:info.sub};
+ let r=null,j={};
+ try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
+  r=await fetch(srvUrl()+'/auth/google',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({id_token:t})});clearTimeout(to);
+  try{j=await r.json()}catch(e){}}catch(e){r=null}
+ if(r&&r.ok&&j.token){AC.token=j.token;AC.user=Object.assign({},j.user,{sub:info.sub});AC.local=false;AC.idt='';AC.last=0;saveAC();needRelogin=false;await setPeerKey();toast('أهلاً '+AC.user.name);render();acSync(true);return}
+ if(r&&(r.status===403||r.status===401)){toast(r.status===403?'هالإيميل مش مسموح له':'السيرفر رفض تسجيل الدخول');return}
+ // server off or unreachable: sign in on this device anyway
+ const same=AC.user&&AC.user.sub===info.sub;
+ AC.token='local';AC.local=true;AC.idt=t;AC.idtExp=+info.exp||0;AC.user=user;if(!same)AC.last=0;saveAC();needRelogin=false;
+ await setPeerKey();
+ toast('أهلاً '+user.name+'. السيرفر طافي هلأ، فأجهزتك رح تتزامن مع بعض مباشرة');
+ syncMsg='السيرفر طافي، أجهزتك بتتزامن مع بعض مباشرة';srvMark(false);render()};
 window.tajmiRefresh=()=>{try{if(tab==='acct'&&!cust)render()}catch(e){}};
 window.onGoogleError=m=>toast(m==='cancel'?'انلغى تسجيل الدخول':'ما تم تسجيل الدخول');
 
@@ -507,11 +536,12 @@ function srvMark(up){
  else{peerDown();clearInterval(srvRetry);srvRetry=null}
  srvUI()}
 function srvBanner(){
+ if(needRelogin&&AC.token)return `<div id="srvw" class="ok" role="status"><span class="d"></span><div style="flex:1;min-width:0"><b>السيرفر رجع</b><p>سجّل دخول بجوجل مرة وحدة عشان بياناتك ترجع تنحفظ عليه.</p></div><button class="btn s" data-a="signin">سجّل دخول</button></div>`;
  if(!srvDown||!AC.token)return'';
  const off=navigator.onLine===false,can=!!AC.peer;
  const t=off?'الجهاز مش متصل بالإنترنت':'في مشكلة بالسيرفر (قاعدة البيانات)';
  const how=[];if(PB())how.push('مباشرة على نفس الواي فاي'+(peerN?` (لقينا ${peerN===1?'جهاز واحد':peerN+' أجهزة'})`:''));if(relayOk&&!off)how.push('عبر وسيط مشفّر على الإنترنت');
- const m=!can?'بياناتك محفوظة على هالجهاز، والمزامنة بترجع لحالها أول ما يشتغل السيرفر.'
+ const m=!can?'بياناتك محفوظة على هالجهاز. سجّل خروج ودخول مرة وحدة عشان تشتغل المزامنة الاحتياطية بين أجهزتك.'
   :`مؤقتاً أجهزتك بتتزامن مع بعض ${how.length?how.join(' و'):'لما يرجع الاتصال'}${peerFrom?' (آخر تحديث من '+esc(peerFrom)+')':''}. ولما يرجع السيرفر بنرفعله آخر نسخة لحالها.`;
  return `<div id="srvw" role="status"><span class="d"></span><div style="flex:1;min-width:0"><b>${t}</b><p>${m}</p></div><button class="btn s g" data-a="syncnow">جرّب</button></div>`}
 function srvUI(){try{const e=$('srvw'),h=srvBanner();if(e){if(h)e.outerHTML=h;else e.remove()}else if(h&&ready&&S.pages.length&&!cust)$('app').insertAdjacentHTML('afterbegin',h)}catch(e){}}
@@ -1126,7 +1156,7 @@ const A={
  theme:d=>{S.theme=d.v;save();theme();const g=$('tseg');if(g){g.style.setProperty('--m',d.v==='dark'?1:0);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',b.dataset.v===d.v))}},
  acc:d=>{S.acc=d.v;refresh()},
  signin:()=>{if(!srvUrl()){toast('اكتب عنوان السيرفر أول');return}if(window.TajmiExt){TajmiExt.signIn(WEB_CID);return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('كمّل تسجيل الدخول بالمتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر بالأندرويد بس')}},
- signout:()=>{if(!confirm('تسجّل خروج؟ البيانات بتضل على جهازك وعلى السيرفر.'))return;AC.token='';AC.user=null;AC.last=0;AC.peer='';saveAC();srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()},
+ signout:()=>{if(!confirm('تسجّل خروج؟ البيانات بتضل على جهازك وعلى السيرفر.'))return;AC.token='';AC.user=null;AC.last=0;AC.peer='';AC.local=false;AC.idt='';needRelogin=false;saveAC();srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()},
  syncnow:()=>acSync(true),
  updchk:()=>updCheck(true),
  updgo:()=>updGo(),
