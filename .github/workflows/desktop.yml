@@ -43,7 +43,8 @@ jobs:
       # the app reads this to know a newer build is out (in-app update, desktop/updater.js)
       - name: Version file
         shell: bash
-        run: echo '{"version": "3.0.${{ github.run_number }}"}' > desktop/dist/tajmi3-windows.json
+        run: |
+          echo '{"version": "3.0.${{ github.run_number }}"}' > desktop/dist/tajmi3-windows.json
 
       # quick check: open the built app, take screenshots of the app and the widget, then quit
       - name: Smoke test
