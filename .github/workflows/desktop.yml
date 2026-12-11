@@ -78,6 +78,19 @@ jobs:
             desktop/dist/tajmi3-windows.json
           make_latest: true
 
+      # GitHub shows the date the release was first published, not when its files were replaced:
+      # publish it again (draft then back) so the release page shows today's date
+      - name: Show today's date on the release (main)
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/latest" --jq .id)
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F draft=true > /dev/null
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F draft=false -f make_latest=true --jq .published_at || \
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F draft=false --jq .published_at
+
       # the preview release is also updated by the APK workflow; softprops' "update release" call gets a 403
       # here, so just upload the files to the existing pre-release instead
       - name: Publish as preview (branches)
