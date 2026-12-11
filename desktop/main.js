@@ -353,6 +353,21 @@ function writeWidgetFile() {
 ipcMain.on('opts-get', e => { e.returnValue = JSON.stringify(opts); });
 ipcMain.on('opt-set', (e, k, v) => setOpt(String(k), v));
 ipcMain.on('version', e => { e.returnValue = app.getVersion(); });
+// in-app update (updater.js)
+const updater = require('./updater');
+ipcMain.on('update-check', async () => { const r = await updater.check(app.getVersion()); toRenderer(`window.onUpdateInfo&&window.onUpdateInfo(${JSON.stringify(r)})`); });
+ipcMain.on('update-install', () => {
+  if (SMOKE) return;
+  updater.install(p => toRenderer(`window.onUpdateProgress&&window.onUpdateProgress(${+p})`), () => { quitting = true; app.quit(); })
+    .catch(() => toRenderer('window.onUpdateProgress&&window.onUpdateProgress(-1)'));
+});
+// device-to-device sync while the server is down (peer.js)
+const peer = require('./peer')(n => toRenderer(`window.onPeers&&window.onPeers(${+n})`));
+ipcMain.on('peer-start', (e, tag, blob) => peer.start(String(tag), String(blob)));
+ipcMain.on('peer-set', (e, blob) => peer.set(String(blob)));
+ipcMain.on('peer-stop', () => peer.stop());
+ipcMain.on('peer-scan', () => peer.scan());
+ipcMain.on('peer-take', e => { e.returnValue = peer.take(); });
 ipcMain.on('theme', (e, dark) => {
   nativeTheme.themeSource = dark ? 'dark' : 'light';
   if (!win || win.isDestroyed()) return;

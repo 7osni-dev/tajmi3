@@ -169,6 +169,14 @@ def me(authorization: str | None = Header(default=None)):
     return {"email": u["email"], "name": u["name"], "picture": u["picture"]}
 
 
+@app.get("/peer")
+def peer_key(authorization: str | None = Header(default=None)):
+    """Per-account key the devices keep, so they can sync with each other (encrypted) while this server is down."""
+    u = current_user(authorization)
+    key = hmac.new(SECRET, b"peer:" + u["sub"].encode(), hashlib.sha256).digest()
+    return {"key": _b64(key)}
+
+
 @app.get("/sync")
 def get_sync(authorization: str | None = Header(default=None)):
     u = current_user(authorization)

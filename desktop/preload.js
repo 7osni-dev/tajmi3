@@ -11,6 +11,13 @@ contextBridge.exposeInMainWorld('TajmiDesktop', {
   signIn: cid => ipcRenderer.send('signin', String(cid)),
   theme: dark => ipcRenderer.send('theme', !!dark),
   win: a => ipcRenderer.send('win', String(a)),
+  updateCheck: () => ipcRenderer.send('update-check'),
+  updateInstall: () => ipcRenderer.send('update-install'),
+  peerStart: (tag, blob) => ipcRenderer.send('peer-start', String(tag), String(blob)),
+  peerSet: blob => ipcRenderer.send('peer-set', String(blob)),
+  peerStop: () => ipcRenderer.send('peer-stop'),
+  peerScan: () => ipcRenderer.send('peer-scan'),
+  peerTake: () => ipcRenderer.sendSync('peer-take'),
   onMax: cb => ipcRenderer.on('maxed', (e, m) => { try { cb(!!m); } catch (x) {} }),
   confirm: m => ipcRenderer.sendSync('confirm', m == null ? '' : String(m)),
   prompt: (m, d) => ipcRenderer.sendSync('prompt', m == null ? '' : String(m), d == null ? null : String(d))

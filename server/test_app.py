@@ -28,6 +28,9 @@ def test_flow():
     r = c.post("/auth/google", json={"id_token": "x"}); assert r.status_code == 200
     tok = r.json()["token"]; H = {"Authorization": "Bearer " + tok}
     assert c.get("/me", headers=H).json()["email"] == "a@gmail.com"
+    k1 = c.get("/peer", headers=H).json()["key"]
+    assert len(k1) >= 40 and c.get("/peer", headers=H).json()["key"] == k1   # stable per account
+    assert c.get("/peer").status_code == 401
     assert c.get("/sync").status_code == 401
     assert c.get("/sync", headers={"Authorization": "Bearer abc.def"}).status_code == 401
     assert c.get("/sync", headers=H).json() == {"data": None, "ts": 0}

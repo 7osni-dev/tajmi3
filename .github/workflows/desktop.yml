@@ -40,6 +40,11 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder --win --x64 --publish never
 
+      # the app reads this to know a newer build is out (in-app update, desktop/updater.js)
+      - name: Version file
+        shell: bash
+        run: echo '{"version": "3.0.${{ github.run_number }}"}' > desktop/dist/tajmi3-windows.json
+
       # quick check: open the built app, take screenshots of the app and the widget, then quit
       - name: Smoke test
         shell: pwsh
@@ -64,7 +69,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          files: desktop/dist/tajmi3-setup.exe
+          files: |
+            desktop/dist/tajmi3-setup.exe
+            desktop/dist/tajmi3-windows.json
           make_latest: true
 
       - name: Publish as preview (branches)
@@ -72,6 +79,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: preview
-          files: desktop/dist/tajmi3-setup.exe
+          files: |
+            desktop/dist/tajmi3-setup.exe
+            desktop/dist/tajmi3-windows.json
           prerelease: true
           make_latest: false

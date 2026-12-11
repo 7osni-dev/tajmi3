@@ -23,7 +23,7 @@
     "executableName": "tajmi3",
     "artifactName": "tajmi3-setup.${ext}",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "widget-preload.js", "widget.html", "dialog.html", "assets/**", "app/**", "package.json"],
+    "files": ["main.js", "preload.js", "peer.js", "updater.js", "widget-preload.js", "widget.html", "dialog.html", "assets/**", "app/**", "package.json"],
     "asarUnpack": ["node_modules/koffi/**"],
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }],

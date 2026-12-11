@@ -51,6 +51,8 @@ jobs:
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk tajmi3.apk
           cp wear/build/outputs/apk/debug/wear-debug.apk tajmi3-watch.apk
+          # the app reads this to know a newer build is out (in-app update, Updater.kt)
+          echo '{"code": ${{ github.run_number }}}' > tajmi3-android.json
 
       - uses: actions/upload-artifact@v4
         with:
@@ -58,6 +60,7 @@ jobs:
           path: |
             tajmi3.apk
             tajmi3-watch.apk
+            tajmi3-android.json
 
       # main: the fixed download link (Releases → latest)
       - name: Publish APK to Releases (main)
@@ -70,6 +73,7 @@ jobs:
           files: |
             tajmi3.apk
             tajmi3-watch.apk
+            tajmi3-android.json
           make_latest: true
 
       # other branches: a separate "preview" pre-release, so testing never replaces the main download
@@ -84,5 +88,6 @@ jobs:
           files: |
             tajmi3.apk
             tajmi3-watch.apk
+            tajmi3-android.json
           prerelease: true
           make_latest: false
