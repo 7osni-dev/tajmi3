@@ -75,13 +75,11 @@ jobs:
             desktop/dist/tajmi3-windows.json
           make_latest: true
 
+      # the preview release is also updated by the APK workflow; softprops' "update release" call gets a 403
+      # here, so just upload the files to the existing pre-release instead
       - name: Publish as preview (branches)
         if: github.ref != 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: preview
-          files: |
-            desktop/dist/tajmi3-setup.exe
-            desktop/dist/tajmi3-windows.json
-          prerelease: true
-          make_latest: false
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload preview desktop/dist/tajmi3-setup.exe desktop/dist/tajmi3-windows.json --clobber --repo "$GITHUB_REPOSITORY"
