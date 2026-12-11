@@ -44,6 +44,13 @@ jobs:
             echo "No signing secrets, using default debug key"
           fi
 
+      # stamp the page with this build's time: the app compares it to offer quick in-app updates
+      - name: Stamp page version
+        run: |
+          V=$(git log -1 --format=%ct)
+          sed -i "s/const WEB_V=0;/const WEB_V=$V;/" app/src/main/assets/index.html
+          grep -q "const WEB_V=$V;" app/src/main/assets/index.html
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
 
@@ -53,6 +60,13 @@ jobs:
           cp wear/build/outputs/apk/debug/wear-debug.apk tajmi3-watch.apk
           # the app reads this to know a newer build is out (in-app update, Updater.kt)
           echo '{"code": ${{ github.run_number }}}' > tajmi3-android.json
+          # quick in-app update: the page itself + its version, needed native api and checksum
+          cp app/src/main/assets/index.html tajmi3-web.html
+          V=$(grep -o 'const WEB_V=[0-9]*' tajmi3-web.html | cut -d= -f2)
+          API=$(grep -o 'const NEED_API=[0-9]*' tajmi3-web.html | cut -d= -f2)
+          SUM=$(sha256sum tajmi3-web.html | cut -d' ' -f1)
+          echo "{\"v\": $V, \"api\": $API, \"sha256\": \"$SUM\"}" > tajmi3-web.json
+          cat tajmi3-web.json
 
       - uses: actions/upload-artifact@v4
         with:
@@ -61,6 +75,8 @@ jobs:
             tajmi3.apk
             tajmi3-watch.apk
             tajmi3-android.json
+            tajmi3-web.html
+            tajmi3-web.json
 
       # main: the fixed download link (Releases → latest)
       - name: Publish APK to Releases (main)
@@ -74,6 +90,8 @@ jobs:
             tajmi3.apk
             tajmi3-watch.apk
             tajmi3-android.json
+            tajmi3-web.html
+            tajmi3-web.json
           make_latest: true
 
       # other branches: a separate "preview" pre-release, so testing never replaces the main download
@@ -89,5 +107,7 @@ jobs:
             tajmi3.apk
             tajmi3-watch.apk
             tajmi3-android.json
+            tajmi3-web.html
+            tajmi3-web.json
           prerelease: true
           make_latest: false

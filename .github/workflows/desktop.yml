@@ -27,6 +27,9 @@ jobs:
         run: |
           mkdir -p desktop/app
           cp app/src/main/assets/index.html desktop/app/index.html
+          V=$(git log -1 --format=%ct)
+          sed -i "s/const WEB_V=0;/const WEB_V=$V;/" desktop/app/index.html
+          grep -q "const WEB_V=$V;" desktop/app/index.html
 
       - name: Install
         working-directory: desktop

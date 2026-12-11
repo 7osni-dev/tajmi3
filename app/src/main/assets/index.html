@@ -338,6 +338,10 @@ body.wide .ios-tip{bottom:24px}
 (function(){
 'use strict';
 const KEY='tajmi3_v1';
+/* WEB_V: when this page was built (the build stamps it). NEED_API: the native bridge version this page needs.
+   Raise NEED_API (and NATIVE_API in MainActivity.kt + desktop/main.js) only when the page starts using a new
+   native function: then devices with an older app get a full app update instead of the quick in-app one. */
+const WEB_V=0;const NEED_API=1;
 const ACC={amber:['#f5a300','#1a1200'],green:['#22c55e','#04210f'],blue:['#3b82f6','#fff'],rose:['#f43f5e','#fff'],violet:['#8b5cf6','#fff']};
 const GR=['linear-gradient(160deg,#1b2a49,#0b1020)','linear-gradient(160deg,#3a1c71,#d76d77)','linear-gradient(160deg,#0f2027,#2c5364)','linear-gradient(160deg,#f5af19,#f12711)','linear-gradient(160deg,#a8edea,#fed6e3)','linear-gradient(160deg,#134e5e,#71b280)'];
 const NP=()=>({name:'منتج جديد',price:0,store:'',notes:'',url:'',avatar:'',links:[],imgs:[]});
@@ -436,21 +440,59 @@ async function pkey(){
  const raw=b64d(AC.peer),te=new TextEncoder(),cat=t=>{const a=te.encode(t),o=new Uint8Array(raw.length+a.length);o.set(raw);o.set(a,raw.length);return o};
  const k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',cat('enc')),'AES-GCM',false,['encrypt','decrypt']);
  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',cat('tag')));
- PK={s:AC.peer,k,tag:[].map.call(h.slice(0,8),x=>('0'+x.toString(16)).slice(-2)).join('')};return PK}
-async function seal(){const P=await pkey(),iv=crypto.getRandomValues(new Uint8Array(12));
- const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},P.k,new TextEncoder().encode(JSON.stringify({ts:localTs(),d:dump()}))));
- const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64e(o)}
-async function unseal(b){const P=await pkey(),u=b64d(b);
- return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},P.k,u.slice(12))))}
+ const hx=[].map.call(h,x=>('0'+x.toString(16)).slice(-2)).join('');
+ PK={s:AC.peer,k,tag:hx.slice(0,16),topic:'tajmi3_'+hx.slice(16,56)};return PK}
+async function gz(u,on){if(!window.CompressionStream)return null;try{const st=new Blob([u]).stream().pipeThrough(on?new CompressionStream('gzip'):new DecompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer())}catch(e){return null}}
+// [1 byte: 1=gzip 0=plain][12 bytes iv][AES-GCM ciphertext of {ts,d}]
+async function sealB(){const P=await pkey(),iv=crypto.getRandomValues(new Uint8Array(12));
+ let pt=new TextEncoder().encode(JSON.stringify({ts:localTs(),d:dump()})),z=await gz(pt,true),f=0;if(z){pt=z;f=1}
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},P.k,pt));
+ const o=new Uint8Array(13+ct.length);o[0]=f;o.set(iv,1);o.set(ct,13);return o}
+async function unsealB(u){const P=await pkey();
+ let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(1,13)},P.k,u.slice(13)));
+ if(u[0]===1){pt=await gz(pt,false);if(!pt)throw new Error('gzip')}
+ return JSON.parse(new TextDecoder().decode(pt))}
+const seal=async()=>b64e(await sealB()),unseal=b=>unsealB(b64d(b));
 async function peerUp(){
+ relayStart();
  const B=PB();if(!B||!AC.peer||!AC.token||peerOn||!window.crypto||!crypto.subtle)return;
  peerOn=true;
  try{const b=await seal();B.peerStart(PK.tag,b)}catch(e){peerOn=false;return}
  clearInterval(peerT);peerT=setInterval(()=>{if(!document.hidden)try{B.peerScan()}catch(e){}},8000);
  setTimeout(()=>{try{B.peerScan()}catch(e){}},2500);
 }
-function peerDown(){clearInterval(peerT);peerT=null;if(!peerOn)return;peerOn=false;peerN=0;try{PB().peerStop()}catch(e){}}
-function peerPub(){if(!peerOn)return;clearTimeout(peerPubT);peerPubT=setTimeout(async()=>{try{if(peerOn)PB().peerSet(await seal())}catch(e){}},800)}
+function peerDown(){clearInterval(peerT);peerT=null;relayStop();if(!peerOn)return;peerOn=false;peerN=0;try{PB().peerStop()}catch(e){}}
+function peerPub(){relayPub();if(!peerOn)return;clearTimeout(peerPubT);peerPubT=setTimeout(async()=>{try{if(peerOn)PB().peerSet(await seal())}catch(e){}},800)}
+
+/* Internet relay (devices on different networks): the free public service ntfy.sh holds the encrypted copy
+   for up to 3 hours under a secret topic name made from the account key. It can't read it (AES-GCM, key never
+   leaves the devices). Used only while the server is down; every device uploads its copy when it changes and
+   checks every 30 s for a newer one. */
+const RELAY='https://ntfy.sh/';
+let relayOn=false,relayT=null,relayPubT=null,relayMine=new Set(),relayLast=0,relayOk=null,relayGot=0;
+function relayStart(){if(relayOn||!AC.peer||!AC.token||!window.crypto||!crypto.subtle)return;relayOn=true;
+ relayPubNow();clearInterval(relayT);relayT=setInterval(()=>{if(!document.hidden)relayPoll();if(Date.now()-relayLast>2.5*3600e3)relayPubNow()},30000);setTimeout(relayPoll,4000)}
+function relayStop(){relayOn=false;clearInterval(relayT);relayT=null;clearTimeout(relayPubT)}
+function relayPub(){if(!relayOn)return;clearTimeout(relayPubT);relayPubT=setTimeout(relayPubNow,3000)}
+async function relayPubNow(){
+ if(!relayOn)return;
+ try{const P=await pkey(),b=await sealB();if(b.length>14.5*1024*1024){relayOk=false;srvUI();return}
+  const r=await fetch(RELAY+P.topic+'?filename=t'+localTs()+'.bin',{method:'POST',body:new Blob([b])});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status);
+  if(j.id)relayMine.add(j.id);relayLast=Date.now();relayOk=true}catch(e){relayOk=false}
+ srvUI()}
+async function relayPoll(){
+ if(!relayOn)return;
+ try{const P=await pkey(),r=await fetch(RELAY+P.topic+'/json?poll=1&since=3h',{cache:'no-store'});if(!r.ok)throw new Error(r.status);
+  let best=null;(await r.text()).split('\n').forEach(l=>{try{const m=JSON.parse(l),a=m.attachment;if(m.event!=='message'||!a||!a.url||relayMine.has(m.id))return;
+   const ts=+(String(a.name||'').match(/^t(\d+)\.bin$/)||[])[1]||0;if(ts&&(!best||ts>best.ts))best={ts,url:a.url}}catch(e){}});
+  relayOk=true;
+  if(best&&best.ts>localTs()&&best.ts!==relayGot){
+   const f=await fetch(best.url);if(!f.ok)throw new Error(f.status);
+   const x=await unsealB(new Uint8Array(await f.arrayBuffer()));relayGot=best.ts;
+   if(x&&x.d&&+x.ts>localTs()){applyRemote(x.d,+x.ts);peerFrom='جهاز تاني عبر الإنترنت';peerAt=Date.now();toast('اتحدّثت بياناتك من جهاز تاني')}}
+ }catch(e){relayOk=false}
+ srvUI()}
 window.onPeers=async n=>{
  peerN=+n||0;let best=null;
  try{const L=JSON.parse(PB().peerTake()||'[]');
@@ -466,11 +508,11 @@ function srvMark(up){
  srvUI()}
 function srvBanner(){
  if(!srvDown||!AC.token)return'';
- const off=navigator.onLine===false,p2p=!!PB()&&!!AC.peer;
+ const off=navigator.onLine===false,can=!!AC.peer;
  const t=off?'الجهاز مش متصل بالإنترنت':'في مشكلة بالسيرفر (قاعدة البيانات)';
- const m=!p2p?'بياناتك محفوظة على هالجهاز، والمزامنة بترجع لحالها أول ما يشتغل السيرفر.'
-  :peerN?`عم نزامن مباشرة مع ${peerN===1?'جهاز تاني':peerN+' أجهزة'} من أجهزتك على نفس الواي فاي${peerFrom?' (آخر تحديث من '+esc(peerFrom)+')':''}. ولما يرجع السيرفر بنرفعله آخر نسخة لحالها.`
-  :'مؤقتاً أجهزتك بتتزامن مع بعض مباشرة إذا كانت على نفس الواي فاي وتجميع مفتوح عليها. ولما يرجع السيرفر بنرفعله آخر نسخة لحالها.';
+ const how=[];if(PB())how.push('مباشرة على نفس الواي فاي'+(peerN?` (لقينا ${peerN===1?'جهاز واحد':peerN+' أجهزة'})`:''));if(relayOk&&!off)how.push('عبر وسيط مشفّر على الإنترنت');
+ const m=!can?'بياناتك محفوظة على هالجهاز، والمزامنة بترجع لحالها أول ما يشتغل السيرفر.'
+  :`مؤقتاً أجهزتك بتتزامن مع بعض ${how.length?how.join(' و'):'لما يرجع الاتصال'}${peerFrom?' (آخر تحديث من '+esc(peerFrom)+')':''}. ولما يرجع السيرفر بنرفعله آخر نسخة لحالها.`;
  return `<div id="srvw" role="status"><span class="d"></span><div style="flex:1;min-width:0"><b>${t}</b><p>${m}</p></div><button class="btn s g" data-a="syncnow">جرّب</button></div>`}
 function srvUI(){try{const e=$('srvw'),h=srvBanner();if(e){if(h)e.outerHTML=h;else e.remove()}else if(h&&ready&&S.pages.length&&!cust)$('app').insertAdjacentHTML('afterbegin',h)}catch(e){}}
 addEventListener('online',()=>{if(ready)acSync(false)});addEventListener('offline',srvUI);
@@ -479,28 +521,42 @@ addEventListener('online',()=>{if(ready)acSync(false)});addEventListener('offlin
    Android: Updater.kt, Windows: desktop/updater.js. They read the small version file that every build
    publishes next to the app on the GitHub release, and install the new build over this one (data stays). */
 const UB=()=>{const B=window.TajmiAndroid||window.TajmiDesktop;return B&&B.updateCheck?B:null};
-let UPD=null,updManual=false,updPct=-1;
+const napi=()=>{try{const B=UB();return B&&B.nativeApi?+B.nativeApi():0}catch(e){return 0}};
+let UPD=null,updManual=false,updPct=-1,webReady=0;
+// quick update = only the app's page (the code you see) is replaced, no install: download, then restart the app
 function updCheck(manual){const B=UB();if(!B)return;updManual=!!manual;if(manual)toast('عم دوّر على تحديث…');try{localStorage.setItem('tajmi3_updchk',String(Date.now()))}catch(e){}try{B.updateCheck()}catch(e){}}
+const updKind=()=>{const w=UPD&&UPD.web;if(webReady)return'ready';if(!w||!(+w.v>WEB_V))return'';return +w.api<=napi()?'web':'app'};
 window.onUpdateInfo=r=>{
- UPD=r||{};if(tab==='acct'&&!cust&&!$('sheet').classList.contains('on'))render();
- if(!UPD.ok){if(updManual)toast('ما قدرت أوصل لصفحة التحديثات، جرّب بعدين');return}
- if(!UPD.has){if(updManual)toast('عندك آخر نسخة');return}
- if(updPct<0)updAsk()};
+ UPD=r||{};const k=updKind();
+ if(!UPD.ok){if(updManual)toast('ما قدرت أوصل لصفحة التحديثات، جرّب بعدين')}
+ else if(!k){if(updManual)toast('عندك آخر نسخة')}
+ else if(k==='web'){if(updPct<0){updPct=0;try{UB().webDownload()}catch(e){updPct=-1}}}
+ else if(k==='app'&&updPct<0)updAsk();
+ rAcct()};
+const rAcct=()=>{if(tab==='acct'&&!cust&&!$('sheet').classList.contains('on'))render()};
+window.onWebReady=v=>{updPct=-1;if(!(+v>0)){if(updManual)toast('ما زبط تنزيل التحديث، جرّب كمان شوي');rAcct();return}
+ webReady=+v;rAcct();webAsk()};
+async function webAsk(){
+ const ch=await ask('في تحديث جديد جاهز','التطبيق رح يسكّر ويرجع يفتح بالنسخة الجديدة خلال ثانية. بياناتك بتضل زي ما هي.',[{t:'أعد التشغيل هلأ',v:'go'},{t:'بعدين (بيتطبّق لحاله لما تفتح التطبيق المرة الجاية)',v:'no',c:'g'}]);
+ if(ch==='go')webGo()}
+function webGo(){try{flush();save()}catch(e){}setTimeout(()=>{try{UB().webApply()}catch(e){}},300)}
 async function updAsk(){
- const ch=await ask('في نسخة جديدة من تجميع','بدك تحمّلها وتثبّتها هلأ؟ بياناتك بتضل زي ما هي.',[{t:'حدّث هلأ',v:'go'},{t:'بعدين',v:'no',c:'g'}]);
+ const ch=await ask('في نسخة جديدة كاملة من تجميع','هالتحديث فيه تغييرات بقلب التطبيق، فلازم يتثبّت مرة وحدة. بياناتك بتضل زي ما هي.',[{t:'حدّث هلأ',v:'go'},{t:'بعدين',v:'no',c:'g'}]);
  if(ch==='go')updGo()}
-function updGo(){const B=UB();if(!B)return;updPct=0;toast(window.TajmiDesktop?'عم نحمّل التحديث… البرنامج رح يسكّر ويرجع يفتح لحاله':'عم نحمّل التحديث…');try{B.updateInstall()}catch(e){updPct=-1}if(tab==='acct')render()}
+function updGo(){const B=UB();if(!B)return;if(webReady)return webGo();if(updKind()==='web'){updPct=0;try{B.webDownload()}catch(e){updPct=-1}rAcct();return}
+ updPct=0;toast(window.TajmiDesktop?'عم نحمّل التحديث… البرنامج رح يسكّر ويرجع يفتح لحاله':'عم نحمّل التحديث…');try{B.updateInstall()}catch(e){updPct=-1}rAcct()}
 window.onUpdateProgress=p=>{
  p=+p;
  if(p===-2){updPct=-1;toast('اسمح لتجميع يثبّت التحديثات من الشاشة اللي فتحت، وبعدين ارجع واضغط «حدّث هلأ»')}
  else if(p===-1){updPct=-1;toast('ما زبط تحميل التحديث، جرّب كمان شوي')}
  else{updPct=p;if(p>=100){updPct=-1;if(window.TajmiAndroid)toast('خلص التحميل، اضغط «تثبيت» عشان يكمّل')}}
- const b=document.querySelector('.upb i'),l=document.querySelector('.ups');if(b&&updPct>=0){b.style.width=updPct+'%';if(l)l.textContent='عم نحمّل التحديث… '+updPct+'%'}else if(tab==='acct'&&!cust&&!$('sheet').classList.contains('on'))render()};
+ const b=document.querySelector('.upb i'),l=document.querySelector('.ups');if(b&&updPct>=0){b.style.width=updPct+'%';if(l)l.textContent='عم نحمّل التحديث… '+updPct+'%'}else rAcct()};
 function updCard(){
- if(!UB())return'';
- const st=updPct>=0?'عم نحمّل التحديث… '+updPct+'%':UPD&&UPD.ok?(UPD.has?'في نسخة جديدة جاهزة':'عندك آخر نسخة'):'التطبيق بيدوّر على التحديثات لحاله';
+ if(!UB())return'';const k=updKind();
+ const st=updPct>=0?'عم نحمّل التحديث… '+(updPct||'')+(updPct?'%':''):k==='ready'?'التحديث جاهز، بس أعد تشغيل التطبيق':k==='app'?'في نسخة جديدة كاملة':UPD&&UPD.ok?'عندك آخر نسخة':'التطبيق بيدوّر على التحديثات وبيحدّث حاله لحاله';
+ const btn=k==='ready'?'<button class="btn" style="flex:1" data-a="updgo">أعد التشغيل هلأ</button>':k?'<button class="btn" style="flex:1" data-a="updgo">حدّث هلأ</button>':'<button class="btn g" style="flex:1" data-a="updchk">دوّر على تحديث</button>';
  return `<div class="card"><h2>التحديثات</h2><span class="mute ups" style="display:block">${st}</span>
-  ${updPct>=0?`<div class="upb"><i style="width:${updPct}%"></i></div>`:`<div class="row" style="margin-top:12px">${UPD&&UPD.has?'<button class="btn" style="flex:1" data-a="updgo">حدّث هلأ</button>':'<button class="btn g" style="flex:1" data-a="updchk">دوّر على تحديث</button>'}</div>`}</div>`}
+  ${updPct>0?`<div class="upb"><i style="width:${updPct}%"></i></div>`:updPct===0?'':`<div class="row" style="margin-top:12px">${btn}</div>`}</div>`}
 
 let tab='home',cust=false,mode=1,amt='',note='',adate='',aimgs=[],dr=null,td=null,tT,lastNew=null,fxPending=null,bgKey='';
 let prev={pc:0,rem:0,s:0},cur={pc:0,rem:0,s:0};
@@ -776,7 +832,7 @@ function acct(){
  ${D?`<div class="card"><h2>ويدجتات سطح المكتب</h2>
   <span class="mute" style="display:block;margin-bottom:10px">بتقعد على الخلفية تحت كل الشبابيك. اختار شكل كل وحدة وأي صفحة تعرض.</span>
   ${(DO.widgets||[]).map((w,i)=>`<div class="wrow"><div class="wh"><b>ويدجت ${i+1}</b><button class="ib" data-a="wdel" data-v="${w.id}" aria-label="احذف الويدجت">${svg('trash')}</button></div>
-   <iframe class="wpv" src="../widget.html?pv=1" data-cfg="${esc(JSON.stringify(w))}" title="شكل الويدجت" tabindex="-1"></iframe>
+   <iframe class="wpv" src="${window.TajmiDesktop&&TajmiDesktop.widgetUrl?TajmiDesktop.widgetUrl():'../widget.html'}?pv=1" data-cfg="${esc(JSON.stringify(w))}" title="شكل الويدجت" tabindex="-1"></iframe>
    <span class="wl">الشكل</span><div class="wopt wsty">${WST.map(([k,l])=>`<button class="${w.style===k?'on':''}" data-a="wsty" data-v="${w.id}:${k}"><svg viewBox="0 0 32 20">${WIC[k]}</svg>${l}</button>`).join('')}</div>
    <span class="wl">الحجم</span><div class="wopt">${WSZ.map(([k,l])=>`<button class="${(+w.size||1)===k?'on':''}" data-a="wsize" data-v="${w.id}:${k}">${l}</button>`).join('')}</div>
    <span class="wl">المظهر</span><div class="wopt">${WLK.map(([k,l])=>`<button class="${(w.look||'page')===k?'on':''}" data-a="wlook" data-v="${w.id}:${k}">${l}</button>`).join('')}</div>
@@ -791,7 +847,7 @@ function acct(){
   ${A&&!nOk?`<div class="warn"><b>الإشعارات مسكّرة لتجميع</b><span class="mute">عشان يظهر التقدّم بشريط الإشعارات والـ Now Bar لازم تسمح فيها.</span><button class="btn w s" style="margin-top:10px" data-a="nask">اسمح بالإشعارات</button></div>`:''}
   ${A?`<div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" data-a="nset">إعدادات الإشعارات</button><button class="btn g" style="flex:1" data-a="nlive">الإشعارات الحية</button></div>`:''}</div>`}
  ${updCard()}
- <div class="mute" style="text-align:center;font-size:13px;margin:4px 0 10px">${esc(S.app)}${ver?' · نسخة '+esc(ver):''}</div>`;
+ <div class="mute" style="text-align:center;font-size:13px;margin:4px 0 10px">${esc(S.app)}${ver?' · نسخة '+esc(ver):''}${WEB_V?' · تحديث '+dstr(new Date(WEB_V*1000)):''}</div>`;
 }
 function welcome(){
  return `<div class="top"><div class="logo">${LOGO}${esc(S.app)}</div><button class="ib" data-a="tt" aria-label="الوضع">${svg(S.theme==='dark'?'sun':'moon')}</button></div>

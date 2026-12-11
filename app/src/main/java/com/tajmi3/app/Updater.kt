@@ -12,7 +12,12 @@ import java.net.URL
 import kotlin.concurrent.thread
 
 /**
- * In-app update: every GitHub build publishes tajmi3-android.json ({"code": <versionCode>}) next to tajmi3.apk
+ * In-app update, two kinds:
+ *  - quick (usual): only the app's page (index.html, which is almost the whole app) is replaced. We download
+ *    tajmi3-web.html, check its SHA-256 against tajmi3-web.json, keep it in files/web/, and the app reloads
+ *    from there. No APK, no installer. Only when the page needs newer native code (its "api" is higher than
+ *    NATIVE_API) does the app fall back to the full update below.
+ *  - full: every GitHub build publishes tajmi3-android.json ({"code": <versionCode>}) next to tajmi3.apk
  * on the "latest" release. If its code is higher than ours, the page offers the update; we download the APK
  * and hand it to Android's installer (same signing key, so it installs over the old one and keeps the data).
  */
@@ -26,7 +31,7 @@ class Updater(private val act: Activity, private val js: (String) -> Unit) {
         0
     }
 
-    /** Result goes to window.onUpdateInfo({ok, has, code, cur}). */
+    /** Result goes to window.onUpdateInfo({ok, has, code, cur, web: {v, api, sha256}}). */
     fun check() {
         thread(isDaemon = true) {
             val res = JSONObject().put("cur", myCode())
@@ -34,6 +39,7 @@ class Updater(private val act: Activity, private val js: (String) -> Unit) {
                 val j = JSONObject(get(INFO_URL))
                 val code = j.optLong("code")
                 res.put("ok", true).put("code", code).put("has", code > myCode())
+                try { res.put("web", JSONObject(get(WEB_INFO_URL))) } catch (e: Exception) {}
             } catch (e: Exception) {
                 res.put("ok", false)
             }
@@ -103,6 +109,29 @@ class Updater(private val act: Activity, private val js: (String) -> Unit) {
         }
     }
 
+    /** Quick update: download the new page into files/web/. Calls window.onWebReady(v), 0 = failed. */
+    fun webDownload() {
+        thread(isDaemon = true) {
+            var v = 0L
+            try {
+                val info = JSONObject(get(WEB_INFO_URL))
+                if (info.optInt("api") > NATIVE_API) throw IllegalStateException("needs app update")
+                val html = open(WEB_URL).inputStream.use { it.readBytes() }
+                val sum = java.security.MessageDigest.getInstance("SHA-256").digest(html)
+                    .joinToString("") { "%02x".format(it) }
+                if (!sum.equals(info.optString("sha256"), true)) throw IllegalStateException("bad checksum")
+                val dir = webDir(act).apply { mkdirs() }
+                File(dir, "index.html.tmp").writeBytes(html)
+                File(dir, "index.html.tmp").renameTo(File(dir, "index.html"))
+                File(dir, "web.json").writeText(info.toString())
+                v = info.optLong("v")
+            } catch (e: Exception) {
+                v = 0
+            }
+            js("window.onWebReady&&window.onWebReady($v)")
+        }
+    }
+
     private fun open(u: String): HttpURLConnection {
         var url = URL(u)
         // follow GitHub's redirect to the file host ourselves (https → https only)
@@ -134,8 +163,33 @@ class Updater(private val act: Activity, private val js: (String) -> Unit) {
     }
 
     companion object {
+        /** Version of the native bridge (TajmiAndroid functions). Raise it together with NEED_API in index.html. */
+        const val NATIVE_API = 1
         private const val BASE = "https://github.com/7osni-dev/tajmi3/releases/latest/download/"
         const val INFO_URL = BASE + "tajmi3-android.json"
         const val APK_URL = BASE + "tajmi3.apk"
+        const val WEB_INFO_URL = BASE + "tajmi3-web.json"
+        const val WEB_URL = BASE + "tajmi3-web.html"
+
+        fun webDir(ctx: android.content.Context) = File(ctx.filesDir, "web")
+
+        private val VRE = Regex("const WEB_V=(\\d+);")
+
+        /** Page to open: the downloaded one if it is newer than the one inside the APK and fits this app. */
+        fun startPath(ctx: android.content.Context): String {
+            try {
+                val dir = webDir(ctx)
+                val f = File(dir, "index.html")
+                if (!f.exists()) return "/assets/index.html"
+                val info = JSONObject(File(dir, "web.json").readText())
+                val bundled = ctx.assets.open("index.html").use { it.readBytes().toString(Charsets.UTF_8) }
+                val bv = VRE.find(bundled)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+                if (info.optLong("v") > bv && info.optInt("api") <= NATIVE_API) return "/web/index.html"
+                // the APK has a newer page (it was updated by a full install): drop the old download
+                dir.listFiles()?.forEach { it.delete() }
+            } catch (e: Exception) {
+            }
+            return "/assets/index.html"
+        }
     }
 }

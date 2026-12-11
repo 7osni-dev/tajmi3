@@ -29,12 +29,44 @@ function get(url, onRes, hops = 0) {
 const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
   for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 
+const text = (url, max) => get(url, (r, ok, bad) => { const c = []; let n = 0; r.on('data', d => { n += d.length; if (n > max) r.destroy(new Error('too big')); else c.push(d); }); r.on('end', () => ok(Buffer.concat(c))); r.on('error', bad); });
+
 async function check(cur) {
   try {
-    const txt = await get(BASE + 'tajmi3-windows.json', (r, ok, bad) => { let s = ''; r.on('data', d => { s += d; if (s.length > 10000) r.destroy(); }); r.on('end', () => ok(s)); r.on('error', bad); });
-    const v = String(JSON.parse(txt).version || '');
-    return { ok: true, has: !!v && newer(v, cur), code: v, cur };
+    const v = String(JSON.parse(await text(BASE + 'tajmi3-windows.json', 10000)).version || '');
+    const res = { ok: true, has: !!v && newer(v, cur), code: v, cur };
+    try { res.web = JSON.parse(await text(BASE + 'tajmi3-web.json', 10000)); } catch (e) {}
+    return res;
   } catch (e) { return { ok: false, cur }; }
+}
+
+// Quick update: only the app page (index.html) is replaced, kept in <userData>/web. No installer.
+const NATIVE_API = 1;   // raise together with NEED_API in index.html when the page needs new desktop functions
+async function webDownload(dir) {
+  try {
+    const info = JSON.parse(await text(BASE + 'tajmi3-web.json', 10000));
+    if (+info.api > NATIVE_API) return 0;
+    const html = await text(BASE + 'tajmi3-web.html', 20 * 1024 * 1024);
+    if (require('crypto').createHash('sha256').update(html).digest('hex') !== String(info.sha256).toLowerCase()) return 0;
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html.tmp'), html);
+    fs.renameSync(path.join(dir, 'index.html.tmp'), path.join(dir, 'index.html'));
+    fs.writeFileSync(path.join(dir, 'web.json'), JSON.stringify(info));
+    return +info.v || 0;
+  } catch (e) { return 0; }
+}
+
+// Page to open: the downloaded one if it is newer than the one inside the app and fits this app
+function startPage(dir, bundled) {
+  try {
+    const f = path.join(dir, 'index.html');
+    if (!fs.existsSync(f)) return bundled;
+    const info = JSON.parse(fs.readFileSync(path.join(dir, 'web.json'), 'utf8'));
+    const m = fs.readFileSync(bundled, 'utf8').match(/const WEB_V=(\d+);/);
+    if (+info.v > (m ? +m[1] : 0) && +info.api <= NATIVE_API) return f;
+    fs.rmSync(dir, { recursive: true, force: true });   // a full update brought a newer page: drop the old download
+  } catch (e) {}
+  return bundled;
 }
 
 async function install(onProgress, quit) {
@@ -55,4 +87,4 @@ async function install(onProgress, quit) {
   setTimeout(quit, 800);
 }
 
-module.exports = { check, install };
+module.exports = { check, install, webDownload, startPage, NATIVE_API };

@@ -51,7 +51,7 @@ function createMain(show) {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), spellcheck: false, backgroundThrottling: false }
   });
   win.setMenu(null);
-  win.loadFile(path.join(__dirname, 'app/index.html'));
+  win.loadFile(require('./updater').startPage(path.join(app.getPath('userData'), 'web'), path.join(__dirname, 'app/index.html')));
   win.webContents.on('did-finish-load', () => win.webContents.insertCSS('::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35);border-radius:8px}::-webkit-scrollbar-track{background:transparent}'));
   if (show) win.once('ready-to-show', () => win.show());
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
@@ -356,6 +356,10 @@ ipcMain.on('version', e => { e.returnValue = app.getVersion(); });
 // in-app update (updater.js)
 const updater = require('./updater');
 ipcMain.on('update-check', async () => { const r = await updater.check(app.getVersion()); toRenderer(`window.onUpdateInfo&&window.onUpdateInfo(${JSON.stringify(r)})`); });
+ipcMain.on('native-api', e => { e.returnValue = updater.NATIVE_API; });
+ipcMain.on('widget-url', e => { e.returnValue = require('url').pathToFileURL(path.join(__dirname, 'widget.html')).href; });
+ipcMain.on('web-download', async () => { const v = await updater.webDownload(path.join(app.getPath('userData'), 'web')); toRenderer(`window.onWebReady&&window.onWebReady(${+v})`); });
+ipcMain.on('web-apply', () => { if (win && !win.isDestroyed()) win.loadFile(updater.startPage(path.join(app.getPath('userData'), 'web'), path.join(__dirname, 'app/index.html'))); });
 ipcMain.on('update-install', () => {
   if (SMOKE) return;
   updater.install(p => toRenderer(`window.onUpdateProgress&&window.onUpdateProgress(${+p})`), () => { quitting = true; app.quit(); })
