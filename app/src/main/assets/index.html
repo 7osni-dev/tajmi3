@@ -264,7 +264,7 @@ nav button.on svg{transform:translateY(-1px) scale(1.12)}
 .gbtn:disabled{opacity:.45;cursor:default}
 .warn{margin-top:12px;padding:14px;border-radius:16px;background:rgba(var(--danger-r),.1);border:1px solid rgba(var(--danger-r),.35);display:grid;gap:4px}
 .warn b{color:var(--danger)}
-#srvw{margin:0 2px 14px;padding:12px 14px;border-radius:16px;background:rgba(var(--danger-r),.12);border:1px solid rgba(var(--danger-r),.4);display:flex;gap:10px;align-items:flex-start;animation:rise .5s var(--ease) both}
+#srvw{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:rgba(var(--danger-r),.12);border:1px solid rgba(var(--danger-r),.4);display:flex;gap:10px;align-items:flex-start;animation:rise .5s var(--ease) both}
 #srvw .d{flex:none;width:10px;height:10px;border-radius:50%;background:var(--danger);margin-top:7px;box-shadow:0 0 0 4px rgba(var(--danger-r),.2)}
 #srvw b{display:block;color:var(--danger);font-weight:900;margin-bottom:2px}#srvw p{margin:0;font-size:13px;color:var(--mute);line-height:1.7}
 #srvw button{flex:none;align-self:center}
@@ -543,8 +543,9 @@ function srvBanner(){
  const how=[];if(PB())how.push('مباشرة على نفس الواي فاي'+(peerN?` (لقينا ${peerN===1?'جهاز واحد':peerN+' أجهزة'})`:''));if(relayOk&&!off)how.push('عبر وسيط مشفّر على الإنترنت');
  const m=!can?'بياناتك محفوظة على هالجهاز. سجّل خروج ودخول مرة وحدة عشان تشتغل المزامنة الاحتياطية بين أجهزتك.'
   :`مؤقتاً أجهزتك بتتزامن مع بعض ${how.length?how.join(' و'):'لما يرجع الاتصال'}${peerFrom?' (آخر تحديث من '+esc(peerFrom)+')':''}. ولما يرجع السيرفر بنرفعله آخر نسخة لحالها.`;
- return `<div id="srvw" role="status"><span class="d"></span><div style="flex:1;min-width:0"><b>${t}</b><p>${m}</p></div><button class="btn s g" data-a="syncnow">جرّب</button></div>`}
-function srvUI(){try{const e=$('srvw'),h=srvBanner();if(e){if(h)e.outerHTML=h;else e.remove()}else if(h&&ready&&S.pages.length&&!cust)$('app').insertAdjacentHTML('afterbegin',h)}catch(e){}}
+ return `<div id="srvw" role="status"><span class="d"></span><div style="flex:1;min-width:0"><b>${t}</b><p>${m}</p></div></div>`}
+// the server notice lives on the Account page only (inside the account card)
+function srvUI(){try{const e=$('srvw'),h=srvBanner();if(e){if(h)e.outerHTML=h;else e.remove()}else if(h&&ready&&tab==='acct'&&!cust&&!$('sheet').classList.contains('on'))render()}catch(e){}}
 addEventListener('online',()=>{if(ready)acSync(false)});addEventListener('offline',srvUI);
 
 /* ---------- in-app update ----------
@@ -853,6 +854,7 @@ function acct(){
    ${u.picture?`<img src="${esc(u.picture)}" referrerpolicy="no-referrer" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none">`:''}
    <div style="min-width:0"><b style="font-size:17px">${esc(u.name)}</b><span class="mute" dir="ltr" style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(u.email)}</span></div></div>
    <span class="mute" style="display:block;margin-bottom:12px">${esc(syncMsg||'مسجّل دخول')}</span>
+   ${srvBanner()}
    <div class="row"><button class="btn" style="flex:1" data-a="syncnow">زامن هلأ</button><button class="btn g" style="flex:1" data-a="signout">تسجيل الخروج</button></div>
 `
   :`<span class="mute">سجّل دخول بحساب جوجل عشان بياناتك تنحفظ على السيرفر وتتزامن بين أجهزتك.</span>
@@ -919,7 +921,7 @@ function masonry(){
 function render(enter){
  theme();
  const el=$('app');
- el.innerHTML=S.pages.length?srvBanner()+VIEWS[tab]():welcome();
+ el.innerHTML=S.pages.length?VIEWS[tab]():welcome();
  $('nav').style.display=S.pages.length?'':'none';
  [].forEach.call(el.children,(c,i)=>c.style.setProperty('--i',i));
  masonry();
