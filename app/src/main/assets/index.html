@@ -218,7 +218,7 @@ body.wide #app>.pbar.stuck{border-radius:0 0 22px 22px;margin-inline:-14px;paddi
 .th2{position:relative;width:60px;height:60px}.th2 img{width:100%;height:100%;object-fit:cover;border-radius:12px}
 .th2 button{position:absolute;top:-6px;inset-inline-start:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--danger);color:#fff;font-weight:900;font-size:12px;padding:0}
 .av0{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--acc);box-shadow:0 0 14px rgba(var(--acc-r),0.45);animation:rise .6s var(--ease) both}
-.pick2>*,.pick3>*{margin:0}.pick2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pick2 .btn{font-size:14px;padding-inline:10px}
+.pick2>*,.pick3>*{margin:0}.pick2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pick2 .btn{font-size:14px;padding-inline:8px;white-space:nowrap;min-width:0}
 .pick3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pick3 .btn{white-space:nowrap;padding-inline:8px;min-width:0}
 .avedit{display:flex;align-items:center;gap:14px;margin:6px 0 2px}
 .avbig{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;background:var(--soft);border:2px solid var(--acc);display:grid;place-items:center;color:var(--mute)}
@@ -351,7 +351,7 @@ const NP=()=>({name:'منتج جديد',price:0,store:'',notes:'',url:'',avatar:
 const NB=()=>({t:'none',v:'',dim:.6});
 let S={app:'تجميع',theme:'dark',acc:'amber',accHex:'#f5a300',cur:'₪',quick:[200,100,50,10,5,1],anim:true,haptic:true,notif:true,pages:[],pid:0};
 function norm(r){
- const o={};['app','theme','cur','quick','anim','haptic','notif'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});if(o.app==='tajmi3')o.app='تجميع';
+ const o={};['app','theme','cur','quick','anim','haptic','notif'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});if(/^(tajmi3|pay ?cash)$/i.test(String(o.app||'').trim()))o.app='تجميع';
  let pages=Array.isArray(r.pages)?r.pages:[];
  if(!pages.length&&(r.p||r.tx))pages=[{id:1,p:r.p,tx:r.tx,target:r.target,acc:r.acc,bg:r.bg}];
  o.pages=pages.map((g,i)=>({id:+g.id||Date.now()+i,p:Object.assign(NP(),g.p||{}),tx:Array.isArray(g.tx)?g.tx:[],target:g.target||'',acc:g.acc||'amber',accHex:g.accHex||'#f5a300',theme:g.theme||r.theme||'dark',bg:Object.assign(NB(),g.bg||{})}));
@@ -854,7 +854,7 @@ const WLK=[['page','تلقائي'],['glass','زجاجي'],['dark','غامق'],['
 function acct(){
  const A=!!window.TajmiAndroid,D=!!window.TajmiDesktop,X=!!window.TajmiExt,u=AC.user;
  let nOk=true,ver='',DO={};try{if(A&&TajmiAndroid.notifAllowed)nOk=!!TajmiAndroid.notifAllowed();if(A&&TajmiAndroid.version)ver=TajmiAndroid.version();if(D){ver=TajmiDesktop.version();DO=JSON.parse(TajmiDesktop.getOpts())}if(X)ver=TajmiExt.version()}catch(e){}
- // show only the release number (3.0); the build number stays inside so updates still install over old ones
+ // show only the release number (4.0); the build number stays inside so updates still install over old ones
  ver=String(ver||'').split('.').slice(0,2).join('.');
  const dtg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${DO[k]?' on':''}" data-a="dtog" data-v="${k}" aria-label="${t}"></button></div>`;
  const tg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${S[k]!==false?' on':''}" data-a="tog" data-v="${k}" aria-label="${t}"></button></div>`;

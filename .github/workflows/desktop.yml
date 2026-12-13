@@ -35,7 +35,7 @@ jobs:
         working-directory: desktop
         run: |
           npm install --no-audit --no-fund
-          npm pkg set version=3.0.${{ github.run_number }}
+          npm pkg set version=4.0.${{ github.run_number }}
 
       - name: Build installer (.exe)
         working-directory: desktop
@@ -47,7 +47,7 @@ jobs:
       - name: Version file
         shell: bash
         run: |
-          echo '{"version": "3.0.${{ github.run_number }}"}' > desktop/dist/tajmi3-windows.json
+          echo '{"version": "4.0.${{ github.run_number }}"}' > desktop/dist/tajmi3-windows.json
 
       # quick check: open the built app, take screenshots of the app and the widget, then quit
       - name: Smoke test

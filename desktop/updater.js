@@ -1,4 +1,4 @@
-// In-app update for Windows: the build publishes tajmi3-windows.json ({"version":"3.0.<run>"}) next to
+// In-app update for Windows: the build publishes tajmi3-windows.json ({"version":"4.0.<run>"}) next to
 // tajmi3-setup.exe on the "latest" release. If it is newer than this app, the page offers the update;
 // we download the installer and run it silently (it closes this app, installs over it and starts it again).
 const https = require('https');

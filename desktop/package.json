@@ -1,7 +1,7 @@
 {
   "name": "tajmi3-desktop",
   "productName": "Tajmi3",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "tajmi3 savings app for Windows",
   "main": "main.js",
   "author": "tajmi3",
