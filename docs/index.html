@@ -20,6 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#0b0d12">
+<script>try{if(localStorage.getItem('tajmi3-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"تجميع (tajmi3)","alternateName":["tajmi3","Tajmi3","تجميع"],
 "applicationCategory":"FinanceApplication","operatingSystem":"Android, Wear OS, Windows, Chrome",
@@ -29,7 +30,7 @@
 "image":"https://7osni-dev.github.io/tajmi3/banner.jpg","inLanguage":"ar"}
 </script>
 <style>
-:root{--acc:#f5a300;--acc2:#ffcf5a;--bg:#0b0d12;--card:#141821;--card2:#1a1f2b;--ink:#f4f5f7;--mute:#a3aab7;--line:rgba(255,255,255,.08)}
+:root{--acc:#f5a300;--acc2:#ffcf5a;--bg:#0b0d12;--card:#141821;--card2:#1a1f2b;--ink:#f4f5f7;--mute:#a3aab7;--line:rgba(255,255,255,.08);--trk:rgba(255,255,255,.08)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;line-height:1.7;overflow-x:hidden}
@@ -223,6 +224,36 @@ nav .end{display:flex;align-items:center;gap:10px}
  .duo .card{grid-template-columns:1fr;justify-items:center;text-align:center;padding:34px 24px}
  .chip.c1{right:0}.hstage .phone.back{display:none}section{padding:70px 0}
 }
+
+/* light theme (toggle in nav, saved in localStorage) */
+.thm{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .2s}
+.thm:hover{background:rgba(255,255,255,.1)}.thm .i{width:21px;height:21px}
+.thm .sun{display:none}[data-theme=light] .thm .sun{display:block}[data-theme=light] .thm .moon{display:none}
+html[data-theme=light]{color-scheme:light;--bg:#fbfaf6;--card:#fff;--card2:#fffdf8;--ink:#17140e;--mute:#5f5a4f;--line:rgba(23,20,14,.1);--trk:rgba(23,20,14,.08)}
+[data-theme=light] body::before{background-image:linear-gradient(rgba(0,0,0,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.035) 1px,transparent 1px)}
+[data-theme=light] nav{background:rgba(251,250,246,.8)}
+[data-theme=light] .thm,[data-theme=light] .menu,[data-theme=light] .plats .row span{background:rgba(0,0,0,.03)}
+[data-theme=light] .thm:hover{background:rgba(0,0,0,.07)}
+[data-theme=light] .btn.g{background:rgba(0,0,0,.04)}[data-theme=light] .btn.g:hover{background:rgba(0,0,0,.08)}
+[data-theme=light] .kick{color:#c27800}
+[data-theme=light] .pill{color:#9a5d00;background:rgba(245,163,0,.14)}
+[data-theme=light] .hero h1 em{background-image:linear-gradient(120deg,#f5a300,#e27a00 55%,#d4561a)}
+[data-theme=light] .hero .glow{opacity:.75}
+[data-theme=light] .chip{background:rgba(255,255,255,.92);box-shadow:0 20px 50px -24px rgba(60,40,0,.35)}
+[data-theme=light] .chip b,[data-theme=light] .watch b{color:#e08a00}
+[data-theme=light] .chip .ci,[data-theme=light] .ib{color:#b56f00;background:rgba(245,163,0,.12);border-color:rgba(245,163,0,.3)}
+[data-theme=light] .chip .ci.ok,[data-theme=light] .ib.green{color:#178a5a;background:rgba(62,207,142,.14);border-color:rgba(62,207,142,.35)}
+[data-theme=light] .ib.blue{color:#3f5bd6;background:rgba(110,140,255,.12);border-color:rgba(110,140,255,.32)}
+[data-theme=light] .ib{box-shadow:none}
+[data-theme=light] .b .amts span{color:#9a5d00}
+[data-theme=light] .st,[data-theme=light] .b,[data-theme=light] .dr,[data-theme=light] details,[data-theme=light] .duo .card{box-shadow:0 10px 30px -22px rgba(60,40,0,.3)}
+[data-theme=light] .panel.amber{background:radial-gradient(600px 400px at 0% 100%,rgba(255,138,61,.28),transparent 70%),linear-gradient(140deg,#fff1d2,#fde6bd 60%,#fbdcae)}
+[data-theme=light] .panel.amber .sub,[data-theme=light] .panel.amber ul.ck li{color:#5b4a2c}
+[data-theme=light] .pc.light{background:linear-gradient(180deg,#f2ecdf,#ebe2cf)}
+[data-theme=light] .phone{box-shadow:0 40px 80px -34px rgba(40,30,10,.55),inset 0 0 0 1.5px rgba(255,255,255,.12)}
+[data-theme=light] .laptop .base{box-shadow:0 30px 60px -24px rgba(40,30,10,.5)}
+[data-theme=light] .watch .face,[data-theme=light] .ext{box-shadow:0 30px 60px -24px rgba(40,30,10,.5)}
+[data-theme=light] .ext{border-color:transparent}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.chip{animation:none}}
 </style>
 </head>
@@ -247,6 +278,8 @@ nav .end{display:flex;align-items:center;gap:10px}
 <symbol id="i-code" viewBox="0 0 24 24"><path d="m15.5 17.5 5.5-5.5-5.5-5.5M8.5 6.5 3 12l5.5 5.5"/></symbol>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 3.5v17h17"/><path d="m7.5 14.5 4-4 3 3 5.5-5.5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 <symbol id="i-lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.5 2.8 3.8 6 3.8 9.5s-1.3 6.7-3.8 9.5c-2.5-2.8-3.8-6-3.8-9.5S9.5 5.3 12 2.5z"/></symbol>
 <symbol id="i-noads" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M5.3 5.3l13.4 13.4"/></symbol>
@@ -254,7 +287,7 @@ nav .end{display:flex;align-items:center;gap:10px}
 <nav><div class="wrap">
  <a class="brand" href="#"><img src="logo.svg" alt="شعار تجميع" width="40" height="40">تجميع <small>tajmi3</small></a>
  <div class="nl"><a href="#how">كيف بيشتغل</a><a href="#features">المميزات</a><a href="#download">التحميل</a><a href="#faq">أسئلة</a></div>
- <div class="end"><a class="btn p s" href="#download"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg> حمّل مجانًا</a><button class="menu" aria-label="القائمة" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button></div>
+ <div class="end"><a class="btn p s" href="#download"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg> حمّل مجانًا</a><button class="thm" type="button" aria-label="الوضع الفاتح" title="الوضع الفاتح" aria-pressed="false"><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg></button><button class="menu" aria-label="القائمة" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button></div>
 </div><div class="mnav"><a href="#how">كيف بيشتغل</a><a href="#features">المميزات</a><a href="#download">التحميل</a><a href="#faq">أسئلة</a></div></nav>
 
 <header class="hero"><div class="glow"></div><div class="wrap">
@@ -298,7 +331,7 @@ nav .end{display:flex;align-items:center;gap:10px}
  <div class="rv"><div class="kick">المميزات</div><h2>كل اللي بتحتاجه، ولا إشي زيادة</h2></div>
  <div class="bento">
   <div class="b ring h2 rv"><div><h3>دائرة تقدّم</h3><p>قديش جمعت، قديش ضلّك، والنسبة، بنظرة وحدة.</p></div>
-   <div class="big"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="226 400"/><defs><linearGradient id="g"><stop offset="0" stop-color="#ffcf5a"/><stop offset="1" stop-color="#f5a300"/></linearGradient></defs></svg><span>72%</span></div></div>
+   <div class="big"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" style="stroke:var(--trk)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="226 400"/><defs><linearGradient id="g"><stop offset="0" stop-color="#ffcf5a"/><stop offset="1" stop-color="#f5a300"/></linearGradient></defs></svg><span>72%</span></div></div>
   <div class="b w2 rv"><div class="ib"><svg class="i" aria-hidden="true"><use href="#i-zap"/></svg></div><h3>إضافة بثانية</h3><p>أزرار مبالغ جاهزة، وسحب لما تحتاج، وكل إشي بالسجل.</p><div class="amts"><span>+10</span><span>+50</span><span>+100</span><span>+200</span></div></div>
   <div class="b rv"><div class="ib"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg></div><h3>كذا حلم</h3><p>صفحة لكل هدف بلونه وصورته.</p></div>
   <div class="b blue rv"><div class="ib blue"><svg class="i" aria-hidden="true"><use href="#i-cloud"/></svg></div><h3>مزامنة</h3><p>بحساب جوجل، على كل أجهزتك.</p></div>
@@ -368,6 +401,9 @@ nav .end{display:flex;align-items:center;gap:10px}
 <script>
 const mb=document.querySelector('.menu'),mn=document.querySelector('.mnav');
 mb.onclick=()=>{const o=mn.classList.toggle('open');mb.setAttribute('aria-expanded',o)};mn.querySelectorAll('a').forEach(a=>a.onclick=()=>{mn.classList.remove('open');mb.setAttribute('aria-expanded',false)});
+const de=document.documentElement,tb=document.querySelector('.thm'),tc=document.querySelector('meta[name=theme-color]');
+function th(l){if(l)de.dataset.theme='light';else delete de.dataset.theme;tc.content=l?'#fbfaf6':'#0b0d12';tb.setAttribute('aria-pressed',l);const t=l?'الوضع الداكن':'الوضع الفاتح';tb.title=t;tb.setAttribute('aria-label',t)}
+th(de.dataset.theme==='light');tb.onclick=()=>{const l=de.dataset.theme!=='light';th(l);try{localStorage.setItem('tajmi3-theme',l?'light':'dark')}catch(e){}};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
 document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*80+'ms';io.observe(el)});
 </script>
