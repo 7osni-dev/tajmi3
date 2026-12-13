@@ -73,7 +73,7 @@ async function poll() {
 function setup() {
   chrome.alarms.create('poll', { periodInMinutes: 15, delayInMinutes: 1 });
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: 'open', title: 'افتح تجميع بصفحة كاملة', contexts: ['action'] });
+    chrome.contextMenus.create({ id: 'open', title: 'افتح تجميع في صفحة كاملة', contexts: ['action'] });
   });
 }
 chrome.runtime.onInstalled.addListener(setup);

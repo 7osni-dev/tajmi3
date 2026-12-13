@@ -125,15 +125,15 @@ function draw(m){
   const t=g?+g.target||0:0,v=g?Math.max(0,+g.saved||0):0;
   const pc=t>0?Math.min(100,Math.floor(v/t*100)):0,rem=Math.max(0,t-v),done=t>0&&rem<=0;
   const name=empty?esc(s.app||'تجميع'):esc(g.name);
-  const sub=empty?'افتح التطبيق وسوّي أول صفحة':(t>0?`وفّرت ${fmt(v)} من ${fmt(t)} ${cur}`:`وفّرت ${fmt(v)} ${cur}`);
-  const remH=empty?'':(t>0?(rem>0?`المتبقي <b>${fmt(rem)} ${cur}</b>`:`<b>وصلت للهدف 🎉</b>`):'');
+  const sub=empty?'افتح التطبيق وأنشئ أول صفحة':(t>0?`ادّخرت ${fmt(v)} من ${fmt(t)} ${cur}`:`ادّخرت ${fmt(v)} ${cur}`);
+  const remH=empty?'':(t>0?(rem>0?`المتبقي <b>${fmt(rem)} ${cur}</b>`:`<b>وصلت إلى الهدف</b>`):'');
   const img=g&&g.avatar?`<img src="${esc(g.avatar)}" alt="">`:'';
   const pcH=`${pc}<small>%</small>`;
   let h='';
   if(st==='ring')h=`<div class="w st-ring${done?' done':''}"><div class="disc"><div class="ring">${img}${ringSvg(pc,10)}<div class="pc"><div><span>${pcH}</span><div class="rem">${remH||esc(sub)}</div></div></div></div></div><div class="name">${name}</div></div>`;
   else if(st==='mini')h=`<div class="w panel st-mini${done?' done':''}"><div class="ring">${ringSvg(pc,13)}<div class="pc"><span>${pcH}</span></div></div><div class="txt"><div class="name">${name}</div><div class="rem">${remH||esc(sub)}</div><div class="hint">اسحبني</div></div></div>`;
-  else if(st==='bar')h=`<div class="w panel st-bar${done?' done':''}"><div class="row"><div class="name">${name}</div><div class="big">${pcH}</div></div><div class="bar"><i style="width:${pc}%"></i></div><div class="row"><div class="sub">${esc(sub)}</div><div class="rem">${remH}</div></div><div class="hint">اسحبني لأي مكان، وثبّتني من التطبيق</div></div>`;
-  else h=`<div class="w panel st-card${done?' done':''}"><div class="ring">${img}${ringSvg(pc,11)}<div class="pc"><span>${pcH}</span></div></div><div class="txt"><div class="name">${name}</div><div class="sub">${esc(sub)}</div><div class="rem">${remH}</div><div class="bar"><i style="width:${pc}%"></i></div><div class="hint">اسحبني لأي مكان، وثبّتني من التطبيق</div></div></div>`;
+  else if(st==='bar')h=`<div class="w panel st-bar${done?' done':''}"><div class="row"><div class="name">${name}</div><div class="big">${pcH}</div></div><div class="bar"><i style="width:${pc}%"></i></div><div class="row"><div class="sub">${esc(sub)}</div><div class="rem">${remH}</div></div><div class="hint">اسحبني إلى أي مكان، ثم ثبّتني من التطبيق</div></div>`;
+  else h=`<div class="w panel st-card${done?' done':''}"><div class="ring">${img}${ringSvg(pc,11)}<div class="pc"><span>${pcH}</span></div></div><div class="txt"><div class="name">${name}</div><div class="sub">${esc(sub)}</div><div class="rem">${remH}</div><div class="bar"><i style="width:${pc}%"></i></div><div class="hint">اسحبني إلى أي مكان، ثم ثبّتني من التطبيق</div></div></div>`;
   $('root').innerHTML=h;
   if(PV){// same proportions as on the desktop, scaled so the biggest choice still fits
     const [W,H]=SZ[st]||SZ.card,k=+cfg.size||1,f=Math.min(1,(innerWidth-24)/660,(innerHeight-16)/354);

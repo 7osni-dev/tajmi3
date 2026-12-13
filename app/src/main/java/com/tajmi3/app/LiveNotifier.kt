@@ -58,7 +58,7 @@ object LiveNotifier {
         saved = p.getString("saved", "0")?.toDoubleOrNull() ?: 0.0
         target = p.getString("target", "0")?.toDoubleOrNull() ?: 0.0
         cur = p.getString("cur", "₪") ?: "₪"
-        name = p.getString("name", "tajmi3") ?: "tajmi3"
+        name = p.getString("name", "تجميع") ?: "تجميع"
         hasData = p.getBoolean("has", false)
         enabled = p.getBoolean("enabled", true)
     }
@@ -137,11 +137,11 @@ object LiveNotifier {
 
         val noTarget = target <= 0
         val title = when {
-            done -> "وصلت للهدف، مبروك! 🎉"
+            done -> "وصلت إلى هدفك، مبروك!"
             noTarget -> "جمعت ${fmt(saved)} $cur"
             else -> "$pct% · المتبقي ${fmt(remaining)} $cur"
         }
-        val text = if (noTarget) "$name · حط سعر المنتج عشان تشوف النسبة"
+        val text = if (noTarget) "$name · أدخل سعر المنتج لتظهر النسبة"
         else "$name · جمعت ${fmt(saved)} من ${fmt(target)} $cur"
 
         val b = Notification.Builder(ctx, CHANNEL)
@@ -222,7 +222,7 @@ object LiveNotifier {
         prefs.edit().putBoolean("asked", true).apply()
 
         android.os.Handler(android.os.Looper.getMainLooper()).post {
-            android.widget.Toast.makeText(ctx, "فعّل «الإشعارات الحية» لتجميع عشان يظهر بالـ Now Bar", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(ctx, "فعّل «الإشعارات الحية» لتطبيق تجميع ليظهر التقدّم في Now Bar", android.widget.Toast.LENGTH_LONG).show()
         }
         val pkg = ctx.packageName
         val intents = listOf(

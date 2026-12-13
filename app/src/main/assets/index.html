@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>tajmi3</title>
+<title>تجميع</title>
 <meta name="theme-color" content="#0f1115">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="tajmi3">
+<meta name="apple-mobile-web-app-title" content="تجميع">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -87,7 +87,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 @keyframes flt{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-90px) scale(1)}}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:var(--soft);border-radius:16px;padding:12px 14px;text-align:start}
-.stat span{font-size:12px;color:var(--mute);font-weight:700}
+.stat>span{font-size:12px;color:var(--mute);font-weight:700}
 .stat b{display:block;font-size:20px;font-weight:900;margin-top:2px;unicode-bidi:isolate;text-align:start}
 .ms{display:flex;justify-content:space-between;gap:6px;margin-top:14px}
 .ms span{flex:1;text-align:center;font-size:12px;font-weight:800;padding:7px 0;border-radius:11px;background:var(--soft);color:var(--mute);transition:all .5s var(--ease)}
@@ -127,7 +127,7 @@ input:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 4px rgba(var
 .amtbox input:focus{box-shadow:none}
 textarea{min-height:90px;resize:vertical;line-height:1.7}
 label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px;font-weight:700}
-.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.chips{display:grid;grid-template-columns:repeat(var(--qc,3),1fr);gap:8px;margin-top:12px}
 .chips button{border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:900;font-size:18px;padding:14px 0;border-radius:15px;direction:ltr}
 .chips button:hover{border-color:var(--acc)}
 
@@ -153,6 +153,7 @@ label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px;font-weig
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .g3 .stat{padding:11px 10px;text-align:center}.g3 .stat b{text-align:center;font-size:17px}
 .chart{width:100%;height:auto;display:block;overflow:visible}
+.chx{font-size:11.5px;font-weight:700;margin-top:6px}
 .chart .ln{fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
 .enter .chart .ln{animation:draw 1.6s var(--ease) .35s both}
 @keyframes draw{from{stroke-dashoffset:1}}
@@ -181,8 +182,8 @@ label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px;font-weig
 @keyframes bob{50%{transform:translateY(-6px)}}
 
 /* ---------- settings ---------- */
-.sw{display:flex;gap:11px;flex-wrap:wrap}
-.sw button{width:42px;height:42px;border-radius:50%;border:3px solid var(--card);outline:2px solid var(--line);transition:transform .25s var(--ease),outline-color .2s;cursor:pointer}
+.sw{display:grid;grid-template-columns:repeat(7,minmax(0,42px));justify-content:space-between;gap:10px 4px}
+.sw button{width:100%;max-width:42px;aspect-ratio:1;height:auto;border-radius:50%;border:3px solid var(--card);outline:2px solid var(--line);transition:transform .25s var(--ease),outline-color .2s;cursor:pointer}
 .sw button:active{transform:scale(.88)}
 .sw button.on{outline:2.5px solid var(--ink);transform:scale(1.1)}
 .tg{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
@@ -217,6 +218,8 @@ body.wide #app>.pbar.stuck{border-radius:0 0 22px 22px;margin-inline:-14px;paddi
 .th2{position:relative;width:60px;height:60px}.th2 img{width:100%;height:100%;object-fit:cover;border-radius:12px}
 .th2 button{position:absolute;top:-6px;inset-inline-start:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--danger);color:#fff;font-weight:900;font-size:12px;padding:0}
 .av0{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--acc);box-shadow:0 0 14px rgba(var(--acc-r),0.45);animation:rise .6s var(--ease) both}
+.pick2>*,.pick3>*{margin:0}.pick2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pick2 .btn{font-size:14px;padding-inline:10px}
+.pick3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pick3 .btn{white-space:nowrap;padding-inline:8px;min-width:0}
 .avedit{display:flex;align-items:center;gap:14px;margin:6px 0 2px}
 .avbig{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;background:var(--soft);border:2px solid var(--acc);display:grid;place-items:center;color:var(--mute)}
 .wel{padding:28px 20px 22px}
@@ -297,7 +300,7 @@ body.wide .top{margin:0 4px 16px}
 body.wide .top .logo{font-size:26px}
 body.wide .pbar{margin:-4px 0 18px;padding:4px 2px;flex-wrap:wrap;overflow:visible}
 body.wide .card{padding:22px;margin-bottom:16px}
-body.wide .chips{grid-template-columns:repeat(4,1fr)}
+
 body.wide nav{top:50%;bottom:auto;transform:translateY(-50%);inset-inline-start:18px;inset-inline-end:auto;left:auto;margin:0;width:92px;max-width:none;grid-template-columns:1fr;grid-auto-rows:74px;padding:8px;border-radius:30px}
 body.wide nav .ind{top:8px;bottom:auto;right:8px;left:8px;width:auto;height:74px;transform:translateY(calc(var(--n,0)*100%));border-radius:22px}
 body.wide nav button{font-size:12.5px;gap:5px;padding:0;justify-content:center;border-radius:22px}
@@ -346,9 +349,9 @@ const ACC={amber:['#f5a300','#1a1200'],green:['#22c55e','#04210f'],blue:['#3b82f
 const GR=['linear-gradient(160deg,#1b2a49,#0b1020)','linear-gradient(160deg,#3a1c71,#d76d77)','linear-gradient(160deg,#0f2027,#2c5364)','linear-gradient(160deg,#f5af19,#f12711)','linear-gradient(160deg,#a8edea,#fed6e3)','linear-gradient(160deg,#134e5e,#71b280)'];
 const NP=()=>({name:'منتج جديد',price:0,store:'',notes:'',url:'',avatar:'',links:[],imgs:[]});
 const NB=()=>({t:'none',v:'',dim:.6});
-let S={app:'tajmi3',theme:'dark',acc:'amber',accHex:'#f5a300',cur:'₪',quick:[200,100,50,10,5,1],anim:true,haptic:true,notif:true,pages:[],pid:0};
+let S={app:'تجميع',theme:'dark',acc:'amber',accHex:'#f5a300',cur:'₪',quick:[200,100,50,10,5,1],anim:true,haptic:true,notif:true,pages:[],pid:0};
 function norm(r){
- const o={};['app','theme','cur','quick','anim','haptic','notif'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});
+ const o={};['app','theme','cur','quick','anim','haptic','notif'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});if(o.app==='tajmi3')o.app='تجميع';
  let pages=Array.isArray(r.pages)?r.pages:[];
  if(!pages.length&&(r.p||r.tx))pages=[{id:1,p:r.p,tx:r.tx,target:r.target,acc:r.acc,bg:r.bg}];
  o.pages=pages.map((g,i)=>({id:+g.id||Date.now()+i,p:Object.assign(NP(),g.p||{}),tx:Array.isArray(g.tx)?g.tx:[],target:g.target||'',acc:g.acc||'amber',accHex:g.accHex||'#f5a300',theme:g.theme||r.theme||'dark',bg:Object.assign(NB(),g.bg||{})}));
@@ -375,7 +378,7 @@ async function api(path,opt){
  try{
   const r=await fetch(srvUrl()+path,Object.assign({signal:ac.signal,headers:{'Authorization':'Bearer '+AC.token,'Content-Type':'application/json'}},opt||{}));
   let j={};try{j=await r.json()}catch(e){}
-  if(r.status===401){AC.token='';AC.user=null;saveAC();toast('انتهت الجلسة، سجّل دخول من جديد');if(tab==='acct')render()}
+  if(r.status===401){AC.token='';AC.user=null;saveAC();toast('انتهت الجلسة، سجّل الدخول من جديد');if(tab==='acct')render()}
   return{ok:r.ok,status:r.status,j};
  }finally{clearTimeout(to)}
 }
@@ -392,29 +395,29 @@ function applyRemote(data,ts){
 let needRelogin=false;
 async function localSync(manual){
  let up=false;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);const h=await fetch(srvUrl()+'/health',{signal:ac.signal});clearTimeout(to);up=h.ok}catch(e){}
- if(!up){needRelogin=false;syncMsg='السيرفر طافي، أجهزتك بتتزامن مع بعض مباشرة';srvMark(false);if(manual)toast('السيرفر لسا طافي');return false}
+ if(!up){needRelogin=false;syncMsg='الخادم متوقف، وأجهزتك تتزامن مع بعضها مباشرة';srvMark(false);if(manual)toast('الخادم ما زال متوقفاً');return false}
  if(AC.idt&&(AC.idtExp||0)*1000>Date.now()+60000){
   try{const r=await fetch(srvUrl()+'/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id_token:AC.idt})});
    const j=await r.json().catch(()=>({}));
    if(r.ok&&j.token){AC.token=j.token;AC.local=false;AC.idt='';saveAC();needRelogin=false;return true}}catch(e){}
  }
- needRelogin=true;syncMsg='السيرفر رجع! اضغط «سجّل دخول بجوجل» مرة وحدة عشان نكمّل';srvUI();if(manual)toast(syncMsg);return false}
+ needRelogin=true;syncMsg='عاد الخادم للعمل! اضغط «تسجيل الدخول» مرة واحدة للمتابعة';srvUI();if(manual)toast(syncMsg);return false}
 async function acSync(manual){
  if(!ready||!AC.token||!srvUrl()||syncBusy)return;
  syncBusy=true;
  try{
   if(AC.local){const ok=await localSync(manual);if(!ok)return}
   const g=await api('/sync');
-  if(!g.ok){syncMsg='ما قدرت أوصل للسيرفر';if(g.status!==401&&g.status!==403)srvMark(false);if(manual)toast(syncMsg);return}
+  if(!g.ok){syncMsg='تعذّر الاتصال بالخادم';if(g.status!==401&&g.status!==403)srvMark(false);if(manual)toast(syncMsg);return}
   const lt=localTs(),has=S.pages.length>0,sv=g.j.data,st=g.j.ts||0;
   if(sv&&!AC.last&&has&&lt){
    // first sync on this device and both sides have data: ask which copy to keep
-   if(!manual&&syncSkip){syncMsg='المزامنة بتستنى اختيارك، اضغط «زامن هلأ»';return}
-   const ch=await ask('في بيانات بمكانين','في نسخة من بياناتك على السيرفر، وفي بيانات على هالجهاز كمان. أي وحدة بدك تخلّيها؟ التانية رح تنمسح.',[{t:'استعمل نسخة السيرفر',v:'srv'},{t:'ارفع بيانات هالجهاز',v:'loc',c:'g'}]);
-   if(!ch){syncSkip=true;syncMsg='المزامنة بتستنى اختيارك، اضغط «زامن هلأ»';return}
+   if(!manual&&syncSkip){syncMsg='المزامنة بانتظار اختيارك، اضغط «زامن الآن»';return}
+   const ch=await ask('توجد بيانات في مكانين','توجد نسخة من بياناتك على الخادم، وبيانات أخرى على هذا الجهاز. أيّهما تريد الاحتفاظ بها؟ سيتم حذف الأخرى.',[{t:'استخدم نسخة الخادم',v:'srv'},{t:'ارفع بيانات هذا الجهاز',v:'loc',c:'g'}]);
+   if(!ch){syncSkip=true;syncMsg='المزامنة بانتظار اختيارك، اضغط «زامن الآن»';return}
    if(ch==='srv')applyRemote(sv,st);
    else{const p=await api('/sync',{method:'PUT',body:JSON.stringify({data:dump(),ts:Date.now()})});if(p.ok){try{localStorage.setItem(KEY+'_m',String(p.j.ts))}catch(e){}}}
-  }else if(sv&&st>lt){applyRemote(sv,st);if(manual)toast('تم تحديث البيانات من السيرفر')}
+  }else if(sv&&st>lt){applyRemote(sv,st);if(manual)toast('تم تحديث البيانات من الخادم')}
   else if(has&&(!sv||lt>st)){
    const p=await api('/sync',{method:'PUT',body:JSON.stringify({data:dump(),ts:lt||Date.now()})});
    if(p.status===409&&p.j.ts>lt){const g2=await api('/sync');if(g2.ok&&g2.j.data)applyRemote(g2.j.data,g2.j.ts)}
@@ -424,7 +427,7 @@ async function acSync(manual){
   if(!AC.user||!AC.user.sub){const k=await api('/me').catch(()=>null);if(k&&k.ok&&k.j.sub){AC.user=Object.assign({},AC.user,{sub:k.j.sub});saveAC();setPeerKey()}}
   const d=new Date();syncMsg='آخر مزامنة '+p2(d.getHours())+':'+p2(d.getMinutes());
   if(manual)toast('تمت المزامنة');
- }catch(e){syncMsg='السيرفر مش متاح هلأ';srvMark(false);if(manual)toast(syncMsg)}
+ }catch(e){syncMsg='الخادم غير متاح حالياً';srvMark(false);if(manual)toast(syncMsg)}
  finally{syncBusy=false;if(tab==='acct'&&!cust)render()}
 }
 function schedSync(){if(!AC.token)return;clearTimeout(acT);acT=setTimeout(()=>acSync(false),2500)}
@@ -437,22 +440,22 @@ async function setPeerKey(){
  const k=b64e(h);if(AC.peer!==k){AC.peer=k;saveAC();if(srvDown){peerDown();srvDown=false;srvMark(false)}}}
 window.onGoogleToken=async t=>{
  const info=jwt(t);
- if(!info||!info.sub||!info.email){toast('ما تم تسجيل الدخول');return}
+ if(!info||!info.sub||!info.email){toast('لم يتم تسجيل الدخول');return}
  const user={name:info.name||info.email,email:String(info.email).toLowerCase(),picture:info.picture||'',sub:info.sub};
  let r=null,j={};
  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
   r=await fetch(srvUrl()+'/auth/google',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({id_token:t})});clearTimeout(to);
   try{j=await r.json()}catch(e){}}catch(e){r=null}
  if(r&&r.ok&&j.token){AC.token=j.token;AC.user=Object.assign({},j.user,{sub:info.sub});AC.local=false;AC.idt='';AC.last=0;saveAC();needRelogin=false;await setPeerKey();toast('أهلاً '+AC.user.name);render();acSync(true);return}
- if(r&&(r.status===403||r.status===401)){toast(r.status===403?'هالإيميل مش مسموح له':'السيرفر رفض تسجيل الدخول');return}
+ if(r&&(r.status===403||r.status===401)){toast(r.status===403?'هذا البريد غير مسموح له بالدخول':'رفض الخادم تسجيل الدخول');return}
  // server off or unreachable: sign in on this device anyway
  const same=AC.user&&AC.user.sub===info.sub;
  AC.token='local';AC.local=true;AC.idt=t;AC.idtExp=+info.exp||0;AC.user=user;if(!same)AC.last=0;saveAC();needRelogin=false;
  await setPeerKey();
- toast('أهلاً '+user.name+'. السيرفر طافي هلأ، فأجهزتك رح تتزامن مع بعض مباشرة');
- syncMsg='السيرفر طافي، أجهزتك بتتزامن مع بعض مباشرة';srvMark(false);render()};
+ toast('أهلاً '+user.name+'. الخادم متوقف حالياً، لذلك ستتزامن أجهزتك مع بعضها مباشرة');
+ syncMsg='الخادم متوقف، وأجهزتك تتزامن مع بعضها مباشرة';srvMark(false);render()};
 window.tajmiRefresh=()=>{try{if(tab==='acct'&&!cust)render()}catch(e){}};
-window.onGoogleError=m=>toast(m==='cancel'?'انلغى تسجيل الدخول':m==='busy'?'في نافذة جوجل مفتوحة، كمّل فيها أو سكّرها وجرّب مرة تانية':'ما تم تسجيل الدخول');
+window.onGoogleError=m=>toast(m==='cancel'?'تم إلغاء تسجيل الدخول':m==='busy'?'نافذة جوجل مفتوحة بالفعل، أكمل فيها أو أغلقها وحاول مرة أخرى':'لم يتم تسجيل الدخول');
 
 /* ---------- server down: devices sync with each other on the same Wi-Fi ----------
    While the sync server can't be reached, every device signed in to the same account announces itself on the
@@ -519,14 +522,14 @@ async function relayPoll(){
   if(best&&best.ts>localTs()&&best.ts!==relayGot){
    const f=await fetch(best.url);if(!f.ok)throw new Error(f.status);
    const x=await unsealB(new Uint8Array(await f.arrayBuffer()));relayGot=best.ts;
-   if(x&&x.d&&+x.ts>localTs()){applyRemote(x.d,+x.ts);peerFrom='جهاز تاني عبر الإنترنت';peerAt=Date.now();toast('اتحدّثت بياناتك من جهاز تاني')}}
+   if(x&&x.d&&+x.ts>localTs()){applyRemote(x.d,+x.ts);peerFrom='جهاز آخر عبر الإنترنت';peerAt=Date.now();toast('تم تحديث بياناتك من جهاز آخر')}}
  }catch(e){relayOk=false}
  srvUI()}
 window.onPeers=async n=>{
  peerN=+n||0;let best=null;
  try{const L=JSON.parse(PB().peerTake()||'[]');
   for(const x of L){try{const r=await unseal(x.b);if(r&&r.d&&r.ts&&(!best||r.ts>best.ts))best={ts:+r.ts,d:r.d,n:x.n}}catch(e){}}}catch(e){}
- if(best&&best.ts>localTs()){applyRemote(best.d,best.ts);peerFrom=best.n||'جهاز تاني';peerAt=Date.now();toast('اتحدّثت بياناتك من '+peerFrom)}
+ if(best&&best.ts>localTs()){applyRemote(best.d,best.ts);peerFrom=best.n||'جهاز آخر';peerAt=Date.now();toast('تم تحديث بياناتك من '+peerFrom)}
  srvUI()};
 function srvMark(up){
  if(!AC.token)up=true;
@@ -536,13 +539,13 @@ function srvMark(up){
  else{peerDown();clearInterval(srvRetry);srvRetry=null}
  srvUI()}
 function srvBanner(){
- if(needRelogin&&AC.token)return `<div id="srvw" class="ok" role="status"><span class="d"></span><div style="flex:1;min-width:0"><b>السيرفر رجع</b><p>سجّل دخول بجوجل مرة وحدة عشان بياناتك ترجع تنحفظ عليه.</p></div><button class="btn s" data-a="signin">سجّل دخول</button></div>`;
+ if(needRelogin&&AC.token)return `<div id="srvw" class="ok" role="status"><span class="d"></span><div style="flex:1;min-width:0"><b>عاد الخادم للعمل</b><p>سجّل الدخول بجوجل مرة واحدة لتعود بياناتك للحفظ عليه.</p></div><button class="btn s" data-a="signin">تسجيل الدخول</button></div>`;
  if(!srvDown||!AC.token)return'';
  const off=navigator.onLine===false,can=!!AC.peer;
- const t=off?'الجهاز مش متصل بالإنترنت':'في مشكلة بالسيرفر (قاعدة البيانات)';
- const how=[];if(PB())how.push('مباشرة على نفس الواي فاي'+(peerN?` (لقينا ${peerN===1?'جهاز واحد':peerN+' أجهزة'})`:''));if(relayOk&&!off)how.push('عبر وسيط مشفّر على الإنترنت');
- const m=!can?'بياناتك محفوظة على هالجهاز. سجّل خروج ودخول مرة وحدة عشان تشتغل المزامنة الاحتياطية بين أجهزتك.'
-  :`مؤقتاً أجهزتك بتتزامن مع بعض ${how.length?how.join(' و'):'لما يرجع الاتصال'}${peerFrom?' (آخر تحديث من '+esc(peerFrom)+')':''}. ولما يرجع السيرفر بنرفعله آخر نسخة لحالها.`;
+ const t=off?'الجهاز غير متصل بالإنترنت':'توجد مشكلة في الخادم (قاعدة البيانات)';
+ const how=[];if(PB())how.push('مباشرةً عبر شبكة الواي فاي نفسها'+(peerN?` (تم العثور على ${peerN===1?'جهاز واحد':peerN+' أجهزة'})`:''));if(relayOk&&!off)how.push('عبر وسيط مشفّر على الإنترنت');
+ const m=!can?'بياناتك محفوظة على هذا الجهاز. سجّل الخروج ثم الدخول مرة واحدة لتفعيل المزامنة الاحتياطية بين أجهزتك.'
+  :`مؤقتاً، تتزامن أجهزتك مع بعضها ${how.length?how.join(' و'):'عند عودة الاتصال'}${peerFrom?' (آخر تحديث من '+esc(peerFrom)+')':''}. وعند عودة الخادم سنرفع إليه آخر نسخة تلقائياً.`;
  return `<div id="srvw" role="status"><span class="d"></span><div style="flex:1;min-width:0"><b>${t}</b><p>${m}</p></div></div>`}
 // the server notice lives on the Account page only (inside the account card)
 function srvUI(){try{const e=$('srvw'),h=srvBanner();if(e){if(h)e.outerHTML=h;else e.remove()}else if(h&&ready&&tab==='acct'&&!cust&&!$('sheet').classList.contains('on'))render()}catch(e){}}
@@ -555,37 +558,37 @@ const UB=()=>{const B=window.TajmiAndroid||window.TajmiDesktop;return B&&B.updat
 const napi=()=>{try{const B=UB();return B&&B.nativeApi?+B.nativeApi():0}catch(e){return 0}};
 let UPD=null,updManual=false,updPct=-1,webReady=0;
 // quick update = only the app's page (the code you see) is replaced, no install: download, then restart the app
-function updCheck(manual){const B=UB();if(!B)return;updManual=!!manual;if(manual)toast('عم دوّر على تحديث…');try{localStorage.setItem('tajmi3_updchk',String(Date.now()))}catch(e){}try{B.updateCheck()}catch(e){}}
+function updCheck(manual){const B=UB();if(!B)return;updManual=!!manual;if(manual)toast('جارٍ البحث عن تحديث…');try{localStorage.setItem('tajmi3_updchk',String(Date.now()))}catch(e){}try{B.updateCheck()}catch(e){}}
 const updKind=()=>{const w=UPD&&UPD.web;if(webReady)return'ready';if(!w||!(+w.v>WEB_V))return'';return +w.api<=napi()?'web':'app'};
 window.onUpdateInfo=r=>{
  UPD=r||{};const k=updKind();
- if(!UPD.ok){if(updManual)toast('ما قدرت أوصل لصفحة التحديثات، جرّب بعدين')}
- else if(!k){if(updManual)toast('عندك آخر نسخة')}
+ if(!UPD.ok){if(updManual)toast('تعذّر الوصول إلى صفحة التحديثات، حاول لاحقاً')}
+ else if(!k){if(updManual)toast('لديك أحدث نسخة')}
  else if(k==='web'){if(updPct<0){updPct=0;try{UB().webDownload()}catch(e){updPct=-1}}}
  else if(k==='app'&&updPct<0)updAsk();
  rAcct()};
 const rAcct=()=>{if(tab==='acct'&&!cust&&!$('sheet').classList.contains('on'))render()};
-window.onWebReady=v=>{updPct=-1;if(!(+v>0)){if(updManual)toast('ما زبط تنزيل التحديث، جرّب كمان شوي');rAcct();return}
+window.onWebReady=v=>{updPct=-1;if(!(+v>0)){if(updManual)toast('تعذّر تنزيل التحديث، حاول بعد قليل');rAcct();return}
  webReady=+v;rAcct();webAsk()};
 async function webAsk(){
- const ch=await ask('في تحديث جديد جاهز','التطبيق رح يسكّر ويرجع يفتح بالنسخة الجديدة خلال ثانية. بياناتك بتضل زي ما هي.',[{t:'أعد التشغيل هلأ',v:'go'},{t:'بعدين (بيتطبّق لحاله لما تفتح التطبيق المرة الجاية)',v:'no',c:'g'}]);
+ const ch=await ask('يوجد تحديث جديد جاهز','سيُغلق التطبيق ويُعاد فتحه بالنسخة الجديدة خلال ثانية. ستبقى بياناتك كما هي.',[{t:'أعد التشغيل الآن',v:'go'},{t:'لاحقاً (يُطبَّق تلقائياً عند فتح التطبيق في المرة القادمة)',v:'no',c:'g'}]);
  if(ch==='go')webGo()}
 function webGo(){try{flush();save()}catch(e){}setTimeout(()=>{try{UB().webApply()}catch(e){}},300)}
 async function updAsk(){
- const ch=await ask('في نسخة جديدة كاملة من تجميع','هالتحديث فيه تغييرات بقلب التطبيق، فلازم يتثبّت مرة وحدة. بياناتك بتضل زي ما هي.',[{t:'حدّث هلأ',v:'go'},{t:'بعدين',v:'no',c:'g'}]);
+ const ch=await ask('تتوفر نسخة كاملة جديدة من تجميع','يتضمن هذا التحديث تغييرات في أساس التطبيق، لذلك يجب تثبيته مرة واحدة. ستبقى بياناتك كما هي.',[{t:'حدّث الآن',v:'go'},{t:'لاحقاً',v:'no',c:'g'}]);
  if(ch==='go')updGo()}
 function updGo(){const B=UB();if(!B)return;if(webReady)return webGo();if(updKind()==='web'){updPct=0;try{B.webDownload()}catch(e){updPct=-1}rAcct();return}
- updPct=0;toast(window.TajmiDesktop?'عم نحمّل التحديث… البرنامج رح يسكّر ويرجع يفتح لحاله':'عم نحمّل التحديث…');try{B.updateInstall()}catch(e){updPct=-1}rAcct()}
+ updPct=0;toast(window.TajmiDesktop?'جارٍ تنزيل التحديث… سيُغلق البرنامج ويُعاد فتحه تلقائياً':'جارٍ تنزيل التحديث…');try{B.updateInstall()}catch(e){updPct=-1}rAcct()}
 window.onUpdateProgress=p=>{
  p=+p;
- if(p===-2){updPct=-1;toast('اسمح لتجميع يثبّت التحديثات من الشاشة اللي فتحت، وبعدين ارجع واضغط «حدّث هلأ»')}
- else if(p===-1){updPct=-1;toast('ما زبط تحميل التحديث، جرّب كمان شوي')}
- else{updPct=p;if(p>=100){updPct=-1;if(window.TajmiAndroid)toast('خلص التحميل، اضغط «تثبيت» عشان يكمّل')}}
- const b=document.querySelector('.upb i'),l=document.querySelector('.ups');if(b&&updPct>=0){b.style.width=updPct+'%';if(l)l.textContent='عم نحمّل التحديث… '+updPct+'%'}else rAcct()};
+ if(p===-2){updPct=-1;toast('اسمح لتطبيق تجميع بتثبيت التحديثات من الشاشة التي فُتحت، ثم عُد واضغط «حدّث الآن»')}
+ else if(p===-1){updPct=-1;toast('تعذّر تنزيل التحديث، حاول بعد قليل')}
+ else{updPct=p;if(p>=100){updPct=-1;if(window.TajmiAndroid)toast('اكتمل التنزيل، اضغط «تثبيت» للمتابعة')}}
+ const b=document.querySelector('.upb i'),l=document.querySelector('.ups');if(b&&updPct>=0){b.style.width=updPct+'%';if(l)l.textContent='جارٍ تنزيل التحديث… '+updPct+'%'}else rAcct()};
 function updCard(){
  if(!UB())return'';const k=updKind();
- const st=updPct>=0?'عم نحمّل التحديث… '+(updPct||'')+(updPct?'%':''):k==='ready'?'التحديث جاهز، بس أعد تشغيل التطبيق':k==='app'?'في نسخة جديدة كاملة':UPD&&UPD.ok?'عندك آخر نسخة':'التطبيق بيدوّر على التحديثات وبيحدّث حاله لحاله';
- const btn=k==='ready'?'<button class="btn" style="flex:1" data-a="updgo">أعد التشغيل هلأ</button>':k?'<button class="btn" style="flex:1" data-a="updgo">حدّث هلأ</button>':'<button class="btn g" style="flex:1" data-a="updchk">دوّر على تحديث</button>';
+ const st=updPct>=0?'جارٍ تنزيل التحديث… '+(updPct||'')+(updPct?'%':''):k==='ready'?'التحديث جاهز، أعد تشغيل التطبيق فقط':k==='app'?'تتوفر نسخة كاملة جديدة':UPD&&UPD.ok?'لديك أحدث نسخة':'يبحث التطبيق عن التحديثات ويحدّث نفسه تلقائياً';
+ const btn=k==='ready'?'<button class="btn" style="flex:1" data-a="updgo">أعد التشغيل الآن</button>':k?'<button class="btn" style="flex:1" data-a="updgo">حدّث الآن</button>':'<button class="btn g" style="flex:1" data-a="updchk">ابحث عن تحديث</button>';
  return `<div class="card"><h2>التحديثات</h2><span class="mute ups" style="display:block">${st}</span>
   ${updPct>0?`<div class="upb"><i style="width:${updPct}%"></i></div>`:updPct===0?'':`<div class="row" style="margin-top:12px">${btn}</div>`}</div>`}
 
@@ -603,6 +606,7 @@ const url=u=>{u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:(u?'https:
 const host=u=>{try{return new URL(url(u)).hostname.replace(/^www\./,'')}catch(e){return''}};
 const saved=()=>Math.max(0,S.tx.reduce((s,t)=>s+t.a,0));
 const p2=n=>('0'+n).slice(-2);
+const dys=n=>n===1?'يوم واحد':n===2?'يومين':n+' '+(n<=10?'أيام':'يوماً');
 const dstr=d=>d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
 const tstr=ts=>{const d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())};
 const dkey=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
@@ -614,7 +618,7 @@ const idbGet=()=>getdb().then(db=>new Promise((res,rej)=>{const q=db.transaction
 function save(){const d=dump(),ts=Date.now();let ok=false;
  try{localStorage.setItem(KEY,d);localStorage.setItem(KEY+'_t',String(ts));ok=true}catch(e){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_t')}catch(x){}}
  try{localStorage.setItem(KEY+'_m',String(ts))}catch(e){}
- idbPut({ts,d}).catch(()=>{if(!ok)toast('ما قدرت أحفظ، المساحة ممتلية')});push();schedSync();peerPub()}
+ idbPut({ts,d}).catch(()=>{if(!ok)toast('تعذّر الحفظ، المساحة ممتلئة')});push();schedSync();peerPub()}
 function dState(){const n=S.pages.length;const accNow=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||S.accHex||'#f5a300',av=a=>{a=String(a||'');return a.length<400000?a:''};return n?{name:String(S.p.name||''),avatar:av(S.p.avatar),saved:saved(),target:+S.p.price||0,cur:String(S.cur),acc:accNow,dark:S.theme==='dark',app:String(S.app||''),pid:S.pid,pages:S.pages.map(g=>({id:g.id,name:String(g.p.name||''),avatar:av(g.p.avatar),saved:Math.max(0,g.tx.reduce((a,t)=>a+t.a,0)),target:+g.p.price||0,acc:g.id===S.pid?accNow:(g.acc==='custom'?g.accHex:(ACC[g.acc]||ACC.amber)[0])||'#f5a300',dark:(g.theme||S.theme)==='dark'}))}:{empty:true,app:String(S.app||''),dark:S.theme==='dark',pages:[]}}
 function pushD(){try{const B=window.TajmiDesktop||window.TajmiExt;if(B){flush();B.update(JSON.stringify(dState()));if(window.TajmiDesktop)wprev()}}catch(e){}}
 function push(){pushD();if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
@@ -640,6 +644,8 @@ const IC={
  edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>',
  img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
  chev:'<path d="M9 6l6 6-6 6"/>',
+ cam:'<path d="M3 8a2 2 0 0 1 2-2h2.500l1.500-2h6l1.500 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.500"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>',
  check:'<path d="M5 12.500l4.500 4.500L19 7"/>',
  doc:'<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>',
  brush:'<path d="M18 3l3 3-9 9-3-3zM9 12c-3 0-4 2-4 4 0 2-1 3-2 4 3 1 7 0 7-4 0-1 0-2-1-4"/>'
@@ -712,15 +718,15 @@ function stats(){
 }
 function insights(st){
  const out=[];
- if(!st.pr)out.push(['flag','حط سعر المنتج','من تبويب المنتج ← تعديل، وبتبلّش الحلقة والتوقّعات']);
- if(st.streak)out.push(['fire',`${st.streak} ${st.streak>2&&st.streak<11?'أيام':'يوم'} متتالية`,'كمّل كل يوم ولو بمبلغ صغير، السلسلة بتكبر']);
+ if(!st.pr)out.push(['flag','أدخل سعر المنتج','من تبويب المنتج ← تعديل، لتظهر الحلقة والتوقّعات']);
+ if(st.streak)out.push(['fire',`ادّخار ${dys(st.streak)} على التوالي`,'استمر يومياً ولو بمبلغ صغير لتكبر السلسلة']);
  if(st.pr&&st.rem>0){
-  if(st.rate>0){const n=Math.ceil(st.rem/st.rate);out.push(['clock',`بهالوتيرة بتخلص بعد ${n} ${n>10?'يوم':'أيام'}`,`حوالي ${dstr(new Date(Date.now()+n*864e5))} · معدلك ${fmt(st.rate)} ${S.cur} باليوم`])}
-  else out.push(['clock','سجّل أول مبلغ','وبنحسبلك الوقت المتبقي لحد ما تشتري'])}
+  if(st.rate>0){const n=Math.ceil(st.rem/st.rate);out.push(['clock',`بهذا المعدل تصل للهدف بعد ${dys(n)}`,`تقريباً ${dstr(new Date(Date.now()+n*864e5))} · معدلك ${fmt(st.rate)} ${S.cur} يومياً`])}
+  else out.push(['clock','سجّل أول مبلغ','وسنحسب لك الوقت المتبقي حتى الشراء'])}
  if(S.target&&st.pr&&st.rem>0){
   const dl=Math.ceil((new Date(S.target+'T23:59:59')-Date.now())/864e5);
-  if(dl>0){const need=st.rem/dl,ok=st.rate>=need&&st.rate>0;out.push(['flag',`لازم ${fmt(need)} ${S.cur} باليوم<span class="tag ${ok?'ok':'no'}">${ok?'ماشي تمام':'زيد شوي'}</span>`,`${dl} يوم للتاريخ ${dstr(new Date(S.target+'T12:00:00'))}`])}
-  else out.push(['flag','التاريخ اللي حطيته خلص','غيّره من تبويب السجل'])}
+  if(dl>0){const need=st.rem/dl,ok=st.rate>=need&&st.rate>0;out.push(['flag',`تحتاج ${fmt(need)} ${S.cur} يومياً<span class="tag ${ok?'ok':'no'}">${ok?'على المسار الصحيح':'زِد قليلاً'}</span>`,`متبقٍ ${dys(dl)} حتى ${dstr(new Date(S.target+'T12:00:00'))}`])}
+  else out.push(['flag','انتهى التاريخ الذي حددته','غيّره من تبويب السجل'])}
  return out;
 }
 
@@ -737,9 +743,9 @@ function home(){
  ${pbar()}<div class="card hero${done?' done':''}">
   <div class="ringw"><svg viewBox="0 0 244 244"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--acc-l)"/></linearGradient></defs>
    <circle class="rt" cx="122" cy="122" r="104"/><circle class="rg" id="rg" cx="122" cy="122" r="104" style="stroke-dasharray:${C};stroke-dashoffset:${off(prev.pc)}"/></svg>
-   <div class="ringc"><div class="lbl">${done?'وصلت للهدف 🎉':'المتبقي'}</div>
+   <div class="ringc"><div class="lbl">${done?'وصلت إلى الهدف':'المتبقي'}</div>
     <div class="big num"><span class="cnt" data-k="rem">${fmt(prev.rem)}</span><small>${esc(S.cur)}</small></div>
-    <div class="pct num"><span class="cnt" data-k="pc">${Math.round(prev.pc)}</span>% مخلّص</div></div></div>
+    <div class="pct num"><span class="cnt" data-k="pc">${Math.round(prev.pc)}</span>% مُنجز</div></div></div>
   <div class="pair"><div class="stat"><span>جمعت</span><b><span class="cnt" data-k="s">${fmt(prev.s)}</span> ${esc(S.cur)}</b></div>
    <div class="stat"><span>الهدف</span><b>${fmt(st.pr)} ${esc(S.cur)}</b></div></div>
   <div class="ms">${[25,50,75,100].map((m,k)=>`<span style="--k:${k}" class="${st.pc>=m?'on':''}">${m===100?'الهدف':m+'%'}</span>`).join('')}</div>
@@ -748,11 +754,11 @@ function home(){
    <button data-a="mode" data-v="1" class="${mode===1?'on':''}">+ إضافة</button><button data-a="mode" data-v="-1" class="${mode===-1?'on':''}">− سحب</button></div>
   <div class="amtbox"><span class="cu">${esc(S.cur)}</span><input id="amt" type="number" inputmode="decimal" placeholder="0" value="${esc(amt)}"></div>
   <input id="note" placeholder="ملاحظة (اختياري) مثلاً: مصروف اليوم" style="margin-top:8px" value="${esc(note)}" maxlength="60">
-  <label style="margin:10px 0 4px">تاريخ العملية (فاضي = هلأ)</label>
+  <label style="margin:10px 0 4px">تاريخ العملية (اتركه فارغاً للوقت الحالي)</label>
   <div class="row"><input id="adate" type="datetime-local" value="${esc(adate)}" style="flex:1;min-width:0"><label class="ib fpl" style="width:auto;padding:0 12px;gap:6px">${svg('img')}<span id="acnt">${aimgs.length||''}</span><input type="file" accept="image/*" data-pick="aimg"></label></div>
   <div class="thumbs2" id="athumbs">${athumbs()}</div>
   <button class="btn w" style="margin-top:10px" id="addb" data-a="addc">${svg('plus')}<span>تسجيل</span></button>
-  <div class="chips" id="chips">${S.quick.map(q=>`<button data-a="add" data-v="${q}">${mode===1?'+':'−'}${q}</button>`).join('')}</div></div>
+  <div class="chips" id="chips" style="--qc:${(n=>n<=4?n:n%3===0?3:n%4===0?4:3)(S.quick.length||1)}">${S.quick.map(q=>`<button data-a="add" data-v="${q}">${mode===1?'+':'−'}${q}</button>`).join('')}</div></div>
  ${ins.length?`<div class="card">${ins.map(r=>`<div class="ins"><div class="ic">${svg(r[0])}</div><div><b>${r[1]}</b><span class="mute">${r[2]}</span></div></div>`).join('')}</div>`:''}
  <div class="card"><button class="pm" data-a="tab" data-v="prod">${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:ph()}<div><b>${esc(P.name)}</b><div class="mute">${fmt(st.pr)} ${esc(S.cur)}${P.store?' · '+esc(P.store):''}</div></div>${svg('chev','chev')}</button></div>`;
 }
@@ -761,7 +767,7 @@ function prod(){
  const P=S.p,st=stats();
  return `<div class="top"><div class="logo">المنتج</div><div class="row"><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button><button class="btn s g" data-a="editp">${svg('edit')}تعديل</button></div></div>${pbar()}
  <div class="card">${P.imgs.length?`<div class="gal">${P.imgs.map(i=>`<img src="${esc(i)}" alt="" data-a="zoom">`).join('')}</div>${P.imgs.length>1?`<div class="dots" id="dots">${P.imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:'<div style="height:10px"></div>'}`
-  :`<div class="noimg">${svg('img')}<span class="mute">ما في صور · اضغط تعديل</span></div>`}
+  :`<div class="noimg">${svg('img')}<span class="mute">لا توجد صور · اضغط تعديل</span></div>`}
   ${P.store?`<h2 style="margin:0">${esc(P.store)}</h2>`:''}<div style="font-size:21px;font-weight:900;line-height:1.4">${esc(P.name)}</div>
   <div class="price num">${fmt(P.price)} ${esc(S.cur)}</div>
   ${P.url?`<div class="lk" style="margin-top:12px"><a class="btn" target="_blank" rel="noopener" href="${esc(url(P.url))}"><span>فتح صفحة المنتج<small>${esc(host(P.url))}</small></span>${svg('ext')}</a><button class="ib" data-a="copyu" aria-label="نسخ">${svg('copy')}</button></div>`:''}
@@ -781,7 +787,9 @@ function chart(st){
  return `<div class="card"><h2>تطور الادخار</h2><svg class="chart" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:0"/></linearGradient></defs>
   ${st.pr?`<line class="gl" x1="${pad}" x2="${W-pad}" y1="${Y(st.pr)}" y2="${Y(st.pr)}"/>`:''}
   <path class="ar" d="${d} L${X(last)} ${H-pad} L${X(0)} ${H-pad}Z"/><path class="ln" pathLength="1" d="${d}"/>
-  <circle class="pu" cx="${X(last)}" cy="${Y(pts[last])}" r="5"/><circle class="pt" cx="${X(last)}" cy="${Y(pts[last])}" r="5"/></svg></div>`;
+  <circle class="pu" cx="${X(last)}" cy="${Y(pts[last])}" r="5"/><circle class="pt" cx="${X(last)}" cy="${Y(pts[last])}" r="5"/></svg>
+  <div class="row sp mute chx" dir="ltr"><span>${dstr(new Date(tm(tx[0])))}</span><span>${dstr(new Date(tm(tx[tx.length-1])))}</span></div>
+  ${st.pr?`<div class="mute chx" style="text-align:start;margin-top:4px">الخط المنقّط = الهدف (<span class="num">${fmt(st.pr)} ${esc(S.cur)}</span>)</div>`:''}</div>`;
 }
 function dayLabel(ts){
  const d=new Date(ts),k=dkey(d);
@@ -793,7 +801,7 @@ function hist(){
  const st=stats();let add=0,sub=0;
  S.tx.forEach(t=>{if(t.a>0)add+=t.a;else sub-=t.a});
  let list='';
- if(!S.tx.length)list=`<div class="empty">${svg('hist')}<div>ما سجلت أي عملية لسا.<br>أول مبلغ بيبلش الرحلة.</div></div>`;
+ if(!S.tx.length)list=`<div class="empty">${svg('hist')}<div>لم تسجّل أي عملية بعد.<br>أول مبلغ هو بداية الرحلة.</div></div>`;
  else{let lastD='';S.tx.forEach(t=>{const dl=dayLabel(tm(t));if(dl!==lastD){list+=`<div class="day">${dl}</div>`;lastD=dl}
   list+=`<div class="tx${t.id===lastNew?' new':''}" data-id="${t.id}" data-a="etx" data-v="${t.id}"><div class="av ${t.a>0?'p':'m'}">${svg(t.a>0?'plus':'minus')}</div>
    <div class="gr"><b class="${t.a>0?'pos':'neg'}">${t.a>0?'+':'−'}${fmt(Math.abs(t.a))} ${esc(S.cur)}</b><span class="mute">${tstr(tm(t))}${t.n?' · '+esc(t.n):''}</span></div>
@@ -801,7 +809,7 @@ function hist(){
    <button class="ib s2" data-a="etx" data-v="${t.id}" aria-label="تعديل">${svg('edit')}</button><button class="ib d" data-a="del" data-v="${t.id}" aria-label="حذف">${svg('trash')}</button></div>`})}
  return `<div class="top"><div class="logo">السجل</div><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button></div>${pbar()}
  <div class="card"><div class="g3"><div class="stat"><span>إضافات</span><b class="pos">${fmt(add)}</b></div><div class="stat"><span>سحوبات</span><b class="neg">${fmt(sub)}</b></div><div class="stat"><span>عمليات</span><b>${S.tx.length}</b></div></div>
-  <label>تاريخ بدي أخلص فيه</label><input type="date" id="tgt" value="${esc(S.target)}" data-c="target"></div>
+  <label>التاريخ المستهدف للشراء</label><input type="date" id="tgt" value="${esc(S.target)}" data-c="target"></div>
  ${chart(st)}<div class="card">${list}</div>`;
 }
 
@@ -810,28 +818,28 @@ function custHtml(){
  return `<h2>تخصيص هذه الصفحة</h2><label style="margin-top:6px">الوضع</label>
  <div class="seg" id="tseg" style="--m:${m}"><i class="thumb" style="background:var(--acc)!important;box-shadow:0 6px 16px -6px var(--acc)!important"></i><button data-a="theme" data-v="light" class="${S.theme==='light'?'on':''}">فاتح</button><button data-a="theme" data-v="dark" class="${S.theme==='dark'?'on':''}">داكن</button></div>
  <label>لون الصفحة</label><div class="sw">${Object.keys(ACC).map(k=>`<button data-a="acc" data-v="${k}" class="${S.acc===k?'on':''}" style="background:${ACC[k][0]}" aria-label="${k}"></button>`).join('')}
- <button class="${S.acc==='custom'?'on':''}" style="background:conic-gradient(#f43f5e,#f5a300,#22c55e,#3b82f6,#8b5cf6,#f43f5e);position:relative;overflow:hidden" aria-label="لون حر"><input type="color" data-c="accc" value="${S.accHex||'#f5a300'}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer"></button></div>
+ <button class="${S.acc==='custom'?'on':''}" style="background:conic-gradient(#f43f5e,#f5a300,#22c55e,#3b82f6,#8b5cf6,#f43f5e);position:relative;overflow:hidden" aria-label="لون مخصص"><input type="color" data-c="accc" value="${S.accHex||'#f5a300'}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer"></button></div>
  <label>خلفية الصفحة</label><div class="sw"><button data-a="bgn" class="${b.t==='none'?'on':''}" style="background:var(--bg)" aria-label="بدون"></button>
  ${GR.map((g,i)=>`<button data-a="bgg" data-v="${i}" class="${b.t==='grad'&&b.v===g?'on':''}" style="background:${g}"></button>`).join('')}</div>
- <div class="row sp" style="margin-top:14px"><span class="mute">لون خلفية حر</span><input type="color" data-c="bgc" value="${b.t==='color'?b.v:'#222222'}"></div>
- <div class="row" style="margin-top:12px"><label class="btn g fpl" style="flex:1">${svg('img')}صورة من الجهاز<input type="file" accept="image/*" data-pick="bgf"></label><button class="btn g" style="flex:1" data-a="bgu">${svg('ext')}من رابط</button></div>
+ <div class="row sp" style="margin-top:14px"><span class="mute">لون خلفية مخصص</span><input type="color" data-c="bgc" value="${b.t==='color'?b.v:'#222222'}"></div>
+ <div class="pick2" style="margin-top:12px"><label class="btn g fpl">${svg('img')}من المعرض<input type="file" accept="image/*" data-pick="bgf"></label><button class="btn g" data-a="bgu">${svg('link')}من رابط</button></div>
  <label>شفافية الطبقة فوق الخلفية</label><input type="range" min="0" max="95" value="${Math.round(b.dim*100)}" data-c="dim">
  <button class="btn d w" style="margin-top:18px" data-a="delpage">${svg('trash')}حذف هذه الصفحة</button>`}
 function csheet(){cust=true;sheet(`<div class="row sp" style="margin-bottom:6px"><b style="font-size:19px;font-weight:900">${esc(S.p.name)}</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>${custHtml()}`)}
 const refresh=()=>{save();theme();if(cust)csheet();else render()};
 function bkInfo(){let t=0;try{t=+localStorage.getItem('tajmi3_bk')||0}catch(e){}
  const n=S.pages.reduce((a,g)=>a+g.tx.length,0);
- if(!t)return 'ما عملت نسخة احتياطية لسا. إذا انحذف التطبيق بتروح البيانات، فاحفظ نسخة بملف كل فترة.';
+ if(!t)return 'لم تحفظ نسخة احتياطية بعد. إذا حُذف التطبيق ستضيع البيانات، لذا احفظ نسخة في ملف من وقت لآخر.';
  const days=Math.floor((Date.now()-t)/864e5);
- return 'آخر نسخة: '+dstr(new Date(t))+(days>=14?' · صار لها '+days+' يوم، احفظ وحدة جديدة':'')+' · عندك '+S.pages.length+' صفحة و'+n+' عملية'}
+ return 'آخر نسخة: '+dstr(new Date(t))+(days>=14?' · مضى عليها '+days+' يوم، احفظ نسخة جديدة':'')+' · لديك '+S.pages.length+' صفحة و'+n+' عملية'}
 function sets(){
  const b=S.bg;
  const tg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${S[k]!==false?' on':''}" data-a="tog" data-v="${k}" aria-label="${t}"></button></div>`;
  return `<div class="top"><div class="logo">الإعدادات</div></div>${pbar()}
  <div class="card"><label style="margin-top:0">اسم التطبيق</label><input data-c="app" value="${esc(S.app)}"><label>رمز العملة</label><input data-c="cur" value="${esc(S.cur)}">
-  <label>المبالغ السريعة (افصل بفاصلة)</label><input data-c="quick" value="${S.quick.join(', ')}"></div>
+  <label>المبالغ السريعة (افصل بفاصلة)</label><input data-c="quick" dir="ltr" inputmode="numeric" style="text-align:right" value="${S.quick.join(', ')}"></div>
  <div class="card">${custHtml()}</div>
- <div class="card">${tg('anim','الحركات','أنيميشن وكونفيتي وانتقالات')}${tg('haptic','الاهتزاز','اهتزاز خفيف عند التسجيل')}</div>
+ <div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}${tg('haptic','الاهتزاز','اهتزاز خفيف عند التسجيل')}</div>
  <div class="card"><h2>نسخة احتياطية</h2><span class="mute" style="display:block;margin-bottom:12px;line-height:1.7">${bkInfo()}</span><div class="row"><button class="btn" style="flex:1" data-a="exp">${svg('doc')}حفظ بملف</button><button class="btn g" style="flex:1" data-a="imp">${svg('ext')}استرجاع</button></div><button class="btn g s w" style="margin-top:10px" data-a="expc">${svg('copy')}نسخ البيانات كنص</button></div>
  <button class="btn d w" data-a="reset">${svg('trash')}تصفير رصيد وسجل هذه الصفحة</button>`;
 }
@@ -853,44 +861,44 @@ function acct(){
   const login=AC.token&&u?`<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
    ${u.picture?`<img src="${esc(u.picture)}" referrerpolicy="no-referrer" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none">`:''}
    <div style="min-width:0"><b style="font-size:17px">${esc(u.name)}</b><span class="mute" dir="ltr" style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(u.email)}</span></div></div>
-   <span class="mute" style="display:block;margin-bottom:12px">${esc(syncMsg||'مسجّل دخول')}</span>
+   <span class="mute" style="display:block;margin-bottom:12px">${esc(syncMsg||'تم تسجيل الدخول')}</span>
    ${srvBanner()}
-   <div class="row"><button class="btn" style="flex:1" data-a="syncnow">زامن هلأ</button><button class="btn g" style="flex:1" data-a="signout">تسجيل الخروج</button></div>
+   <div class="row"><button class="btn" style="flex:1" data-a="syncnow">زامن الآن</button><button class="btn g" style="flex:1" data-a="signout">تسجيل الخروج</button></div>
 `
-  :`<span class="mute">سجّل دخول بحساب جوجل عشان بياناتك تنحفظ على السيرفر وتتزامن بين أجهزتك.</span>
-   ${gbtn(A||D||X)}${A||D||X?'':'<span class="mute" style="display:block;margin-top:8px;text-align:center">متوفر بتطبيق الأندرويد حالياً</span>'}`;
+  :`<span class="mute">سجّل الدخول بحساب جوجل لحفظ بياناتك على الخادم ومزامنتها بين أجهزتك.</span>
+   ${gbtn(A||D||X)}${A||D||X?'':'<span class="mute" style="display:block;margin-top:8px;text-align:center">متوفر حالياً في تطبيق أندرويد</span>'}`;
  return `<div class="top"><div class="logo">الحساب</div></div>${pbar()}
  <div class="card"><h2>${AC.token&&u?'حسابك':'تسجيل الدخول'}</h2>${login}</div>
  ${D?`<div class="card"><h2>ويدجتات سطح المكتب</h2>
-  <span class="mute" style="display:block;margin-bottom:10px">بتقعد على الخلفية تحت كل الشبابيك. اختار شكل كل وحدة وأي صفحة تعرض.</span>
+  <span class="mute" style="display:block;margin-bottom:10px">تظهر على خلفية سطح المكتب تحت جميع النوافذ. اختر شكل كل ويدجت والصفحة التي يعرضها.</span>
   ${(DO.widgets||[]).map((w,i)=>`<div class="wrow"><div class="wh"><b>ويدجت ${i+1}</b><button class="ib" data-a="wdel" data-v="${w.id}" aria-label="احذف الويدجت">${svg('trash')}</button></div>
    <iframe class="wpv" src="${window.TajmiDesktop&&TajmiDesktop.widgetUrl?TajmiDesktop.widgetUrl():'../widget.html'}?pv=1" data-cfg="${esc(JSON.stringify(w))}" title="شكل الويدجت" tabindex="-1"></iframe>
    <span class="wl">الشكل</span><div class="wopt wsty">${WST.map(([k,l])=>`<button class="${w.style===k?'on':''}" data-a="wsty" data-v="${w.id}:${k}"><svg viewBox="0 0 32 20">${WIC[k]}</svg>${l}</button>`).join('')}</div>
    <span class="wl">الحجم</span><div class="wopt">${WSZ.map(([k,l])=>`<button class="${(+w.size||1)===k?'on':''}" data-a="wsize" data-v="${w.id}:${k}">${l}</button>`).join('')}</div>
    <span class="wl">المظهر</span><div class="wopt">${WLK.map(([k,l])=>`<button class="${(w.look||'page')===k?'on':''}" data-a="wlook" data-v="${w.id}:${k}">${l}</button>`).join('')}</div>
-   <span class="wl">بيعرض</span><div class="wopt wpg"><button class="${w.page==='cur'?'on':''}" data-a="wpage" data-v="${w.id}:cur">الصفحة المفتوحة</button>${S.pages.map(g=>`<button class="${w.page===g.id?'on':''}" data-a="wpage" data-v="${w.id}:${g.id}">${esc(g.p.name)}</button>`).join('')}</div></div>`).join('')}
-  ${(DO.widgets||[]).length<8?`<button class="btn g w" style="margin:4px 0 8px" data-a="wadd">${svg('plus')}زيد ويدجت</button>`:''}
-  ${dtg('locked','تثبيت مكانهم','لما يكون مطفي بتقدر تسحب كل ويدجت لأي مكان')}
-  ${dtg('autostart','يشتغل مع تشغيل الكمبيوتر','بتطلع الويدجتات لحالها أول ما تفتح الجهاز')}
-  <div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" data-a="dcenter">رجّعهم للنص</button></div></div>`:''}
+   <span class="wl">يعرض</span><div class="wopt wpg"><button class="${w.page==='cur'?'on':''}" data-a="wpage" data-v="${w.id}:cur">الصفحة المفتوحة</button>${S.pages.map(g=>`<button class="${w.page===g.id?'on':''}" data-a="wpage" data-v="${w.id}:${g.id}">${esc(g.p.name)}</button>`).join('')}</div></div>`).join('')}
+  ${(DO.widgets||[]).length<8?`<button class="btn g w" style="margin:4px 0 8px" data-a="wadd">${svg('plus')}أضف ويدجت</button>`:''}
+  ${dtg('locked','تثبيت أماكنها','عند إيقافه يمكنك سحب كل ويدجت إلى أي مكان')}
+  ${dtg('autostart','التشغيل مع بدء الكمبيوتر','تظهر الويدجتات تلقائياً عند تشغيل الجهاز')}
+  <div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" data-a="dcenter">إعادتها إلى المنتصف</button></div></div>`:''}
  ${D||X?'':`<div class="card"><h2>الإشعارات</h2>
-  ${A?tg('notif','إشعار التقدّم','يعرض المتبقي والنسبة بشريط الإشعارات والـ Now Bar')
-     :'<span class="mute">إشعار التقدّم متوفر بتطبيق الأندرويد بس.</span>'}
-  ${A&&!nOk?`<div class="warn"><b>الإشعارات مسكّرة لتجميع</b><span class="mute">عشان يظهر التقدّم بشريط الإشعارات والـ Now Bar لازم تسمح فيها.</span><button class="btn w s" style="margin-top:10px" data-a="nask">اسمح بالإشعارات</button></div>`:''}
-  ${A?`<div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" data-a="nset">إعدادات الإشعارات</button><button class="btn g" style="flex:1" data-a="nlive">الإشعارات الحية</button></div>`:''}</div>`}
+  ${A?tg('notif','إشعار التقدّم','يعرض المبلغ المتبقي والنسبة في شريط الإشعارات و Now Bar')
+     :'<span class="mute">إشعار التقدّم متوفر في تطبيق أندرويد فقط.</span>'}
+  ${A&&!nOk?`<div class="warn"><b>الإشعارات مغلقة لتطبيق تجميع</b><span class="mute">ليظهر التقدّم في شريط الإشعارات و Now Bar يجب السماح بالإشعارات.</span><button class="btn w s" style="margin-top:10px" data-a="nask">اسمح بالإشعارات</button></div>`:''}
+  ${A?`<div class="pick2" style="margin-top:12px"><button class="btn g" data-a="nset">إعدادات الإشعارات</button><button class="btn g" data-a="nlive">الإشعارات الحية</button></div>`:''}</div>`}
  ${updCard()}
  <div class="mute" style="text-align:center;font-size:13px;margin:4px 0 10px">${esc(S.app)}${ver?' · نسخة '+esc(ver):''}${WEB_V?' · تحديث '+dstr(new Date(WEB_V*1000)):''}</div>`;
 }
 function welcome(){
  return `<div class="top"><div class="logo">${LOGO}${esc(S.app)}</div><button class="ib" data-a="tt" aria-label="الوضع">${svg(S.theme==='dark'?'sun':'moon')}</button></div>
  <div class="card hero wel"><div class="wring"><svg viewBox="0 0 140 140"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--acc-l)"/></linearGradient></defs><circle cx="70" cy="70" r="58" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="70" cy="70" r="58" fill="none" stroke="url(#wg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="190 400" style="filter:drop-shadow(0 0 8px var(--acc))"/></svg><div class="wc">${svg('prod')}</div></div>
-  <h1>أهلاً فيك بـ ${esc(S.app)} 👋</h1>
-  <p>سجّل كل مبلغ بتوفّره وشوف قديش ضلّ لحد ما تشتري اللي بدك ياه. كل منتج بصفحة لحالها، بلونها وخلفيتها وصورها.</p>
-  <button class="btn w" style="padding:15px;font-size:16px" data-a="addpage">${svg('plus')}سوّي أول صفحة</button></div>
- <div class="card"><div class="ins"><div class="ic">${svg('flag')}</div><div><b>تتبّع تقدّمك</b><span class="mute">حلقة بتتعبّى وتوقّع لتاريخ الوصول للهدف</span></div></div>
-  <div class="ins"><div class="ic">${svg('brush')}</div><div><b>صفحة لكل منتج</b><span class="mute">لون وخلفية وصورة بروفايل مستقلين لكل وحدة</span></div></div>
-  <div class="ins"><div class="ic">${svg('check')}</div><div><b>بياناتك عندك</b><span class="mute">بتنحفظ على جهازك، ومعك نسخة احتياطية</span></div></div></div>
- <button class="btn g w" data-a="imp">${svg('doc')}عندي نسخة احتياطية، استرجعها</button>`}
+  <h1>أهلاً بك في ${esc(S.app)}</h1>
+  <p>سجّل كل مبلغ تدّخره واعرف كم تبقّى لشراء ما تريد. لكل منتج صفحة خاصة بلونها وخلفيتها وصورها.</p>
+  <button class="btn w" style="padding:15px;font-size:16px" data-a="addpage">${svg('plus')}أنشئ أول صفحة</button></div>
+ <div class="card"><div class="ins"><div class="ic">${svg('flag')}</div><div><b>تتبّع تقدّمك</b><span class="mute">حلقة تمتلئ مع توقّع لتاريخ الوصول للهدف</span></div></div>
+  <div class="ins"><div class="ic">${svg('brush')}</div><div><b>صفحة لكل منتج</b><span class="mute">لون وخلفية وصورة مستقلة لكل منتج</span></div></div>
+  <div class="ins"><div class="ic">${svg('check')}</div><div><b>بياناتك في أمان</b><span class="mute">تُحفظ على جهازك، مع نسخة احتياطية</span></div></div></div>
+ <button class="btn g w" data-a="imp">${svg('doc')}لدي نسخة احتياطية، استرجاعها</button>`}
 const VIEWS={home,prod,hist,set:sets,acct};
 
 /* ---------- render pipeline ---------- */
@@ -983,9 +991,9 @@ function celebrate(f){
  if(rw&&fx()){const s=document.createElement('span');s.className='fl '+(f.a>0?'pos':'neg');s.textContent=(f.a>0?'+':'−')+fmt(Math.abs(f.a));rw.appendChild(s);setTimeout(()=>s.remove(),1600)}
  const pr=+S.p.price||0;if(!pr||f.a<=0)return;
  const b=f.before/pr*100,a=f.after/pr*100;
- if(a>=100&&b<100){confetti(220);hap([30,60,30,60,120]);setTimeout(()=>toast('وصلت للهدف! مبروك 🎉'),400);return}
+ if(a>=100&&b<100){confetti(220);hap([30,60,30,60,120]);setTimeout(()=>toast('وصلت إلى هدفك! مبروك'),400);return}
  const m=[75,50,25].find(x=>b<x&&a>=x);
- if(m){confetti(80);hap([20,40,20]);setTimeout(()=>toast('وصلت '+m+'% من الهدف 🔥'),400)}
+ if(m){confetti(80);hap([20,40,20]);setTimeout(()=>toast('وصلت '+m+'% من الهدف'),400)}
 }
 let cfRun=false;
 function confetti(n){
@@ -1039,31 +1047,31 @@ function sniff(f){return new Promise(res=>{try{const r=new FileReader();r.onload
 function rawAccept(f,cb,err){
  const code=err&&err.diag?' ['+err.diag+']':'';
  sniff(f).then(ok=>{
-  if(!ok||f.size<2000||f.size>14e6){toast('الصورة ما انفتحت، جرّب صورة ثانية أو لقطة شاشة لها'+code);return}
+  if(!ok||f.size<2000||f.size>14e6){toast('تعذّر فتح الصورة، جرّب صورة أخرى أو لقطة شاشة لها'+code);return}
   const r=new FileReader();
-  r.onload=()=>{const v=String(r.result||'');if(v.length>20)cb(v);else toast('الصورة ما انفتحت'+code)};
-  r.onerror=()=>toast('الجهاز ما سمح بقراءة الصورة. افتح التطبيق من Safari'+code);r.readAsDataURL(f)})}
-function procImg(f,max,q,cb){toast('عم تتجهز الصورة...');
+  r.onload=()=>{const v=String(r.result||'');if(v.length>20)cb(v);else toast('تعذّر فتح الصورة'+code)};
+  r.onerror=()=>toast('لم يسمح الجهاز بقراءة الصورة. افتح التطبيق من Safari'+code);r.readAsDataURL(f)})}
+function procImg(f,max,q,cb){toast('جارٍ تجهيز الصورة...');
  decode(f).then(o=>{let u;try{const k=Math.min(1,max/Math.max(o.w,o.h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(o.w*k));c.height=Math.max(1,Math.round(o.h*k));c.getContext('2d').drawImage(o.d,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q)}catch(e){u=null}
   if(o.d.close)try{o.d.close()}catch(e){}
   if(u)cb(u);else rawAccept(f,cb)},e=>rawAccept(f,cb,e))}
-function procSq(f,max,q,cb){toast('عم تتجهز الصورة...');
+function procSq(f,max,q,cb){toast('جارٍ تجهيز الصورة...');
  decode(f).then(o=>{let u;try{const k=Math.min(o.w,o.h),z=Math.min(max,k),c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(o.d,(o.w-k)/2,(o.h-k)/2,k,k,0,0,z,z);u=c.toDataURL('image/jpeg',q)}catch(e){u=null}
   if(o.d.close)try{o.d.close()}catch(e){}
   if(u)cb(u);else rawAccept(f,cb)},e=>rawAccept(f,cb,e))}
 function bkName(){const d=new Date();return 'tajmi3-backup-'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.json'}
 function bkDone(){try{localStorage.setItem('tajmi3_bk',String(Date.now()))}catch(e){}}
-window.onBackupSaved=ok=>{if(ok===true){bkDone();toast('انحفظت النسخة الاحتياطية بالملف');if(tab==='set'&&!cust&&!$('sheet').classList.contains('on'))render()}else toast(ok===false?'ما قدرت أحفظ الملف':'انلغى الحفظ')};
+window.onBackupSaved=ok=>{if(ok===true){bkDone();toast('تم حفظ النسخة الاحتياطية في ملف');if(tab==='set'&&!cust&&!$('sheet').classList.contains('on'))render()}else toast(ok===false?'تعذّر حفظ الملف':'تم إلغاء الحفظ')};
 function saveFile(){
  const d=dump();
  if(window.TajmiAndroid&&TajmiAndroid.saveBackup){try{TajmiAndroid.saveBackup(bkName(),d);return}catch(e){}}
- try{const b=new Blob([d],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=bkName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);bkDone();toast('انحفظ الملف بالتنزيلات')}catch(e){toast('ما قدرت أحفظ الملف')}}
+ try{const b=new Blob([d],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=bkName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);bkDone();toast('تم حفظ الملف في التنزيلات')}catch(e){toast('تعذّر حفظ الملف')}}
 function doImport(v){
- let n;try{const o=JSON.parse(v);if(!(o.pages||o.p))throw 0;n=norm(o);if(!n.pages.length)throw 0}catch(e){toast('البيانات مش صحيحة');return}
- if(S.pages.length&&!confirm('الاسترجاع رح يستبدل كل البيانات اللي على هالجهاز ('+S.pages.length+' صفحة). متأكد؟'))return;
- Object.assign(S,n);useP(n.pid);save();closeS();resetPrev();tab='home';navSet();render(true);toast('انسترجعت البيانات')}
+ let n;try{const o=JSON.parse(v);if(!(o.pages||o.p))throw 0;n=norm(o);if(!n.pages.length)throw 0}catch(e){toast('البيانات غير صحيحة');return}
+ if(S.pages.length&&!confirm('سيستبدل الاسترجاع كل البيانات الموجودة على هذا الجهاز ('+S.pages.length+' صفحة). هل أنت متأكد؟'))return;
+ Object.assign(S,n);useP(n.pid);save();closeS();resetPrev();tab='home';navSet();render(true);toast('تم استرجاع البيانات')}
 const PKH={
- bkf:f=>{if(f.size>60e6){toast('الملف كبير كتير');return}const r=new FileReader();r.onload=()=>doImport(String(r.result||''));r.onerror=()=>toast('ما قدرت أقرأ الملف');r.readAsText(f)},
+ bkf:f=>{if(f.size>60e6){toast('الملف كبير جداً');return}const r=new FileReader();r.onload=()=>doImport(String(r.result||''));r.onerror=()=>toast('تعذّرت قراءة الملف');r.readAsText(f)},
  aimgf:f=>{sync();procImg(f,900,.8,u=>{dr.imgs.push(u);psheet()})},
  avf:f=>{sync();procSq(f,400,.8,u=>{dr.avatar=u;psheet()})},
  timgf:f=>{syncT();procImg(f,800,.7,u=>{td.imgs.push(u);tsheet()})},
@@ -1074,11 +1082,11 @@ function pick(max,q,cb){pickFile(f=>procImg(f,max,q,cb))}
 function sync(){if(!dr)return;const g=i=>{const e=$(i);return e?e.value:''};dr.name=g('pn');dr.price=g('pp');dr.store=g('ps');dr.url=g('pu').trim();dr.notes=g('pt');dr.links.forEach((k,i)=>{k.l=g('ll'+i);k.u=g('lu'+i)})}
 function psheet(){
  sheet(`<div class="row sp" style="margin-bottom:4px"><b style="font-size:19px;font-weight:900">تعديل المنتج</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
- <label>صورة البروفايل</label><div class="avedit">${dr.avatar?`<img class="avbig" src="${esc(dr.avatar)}" alt="">`:`<div class="avbig">${svg('img')}</div>`}<div style="flex:1;display:grid;gap:8px"><div class="row"><label class="btn g s fpl" style="flex:1">من الجهاز<input type="file" accept="image/*" data-pick="avf"></label><label class="btn g s fpl" style="flex:1">${svg('img')}كاميرا<input type="file" accept="image/*" capture="user" data-pick="avf"></label><button class="btn g s" style="flex:1" data-a="avu">من رابط</button></div>${dr.avatar?`<button class="btn d s" data-a="avx">إزالة الصورة</button>`:''}</div></div>
+ <label>صورة البروفايل</label><div class="avedit">${dr.avatar?`<img class="avbig" src="${esc(dr.avatar)}" alt="">`:`<div class="avbig">${svg('img')}</div>`}<div style="flex:1;display:grid;gap:8px"><div class="pick3"><label class="btn g s fpl">${svg('img')}المعرض<input type="file" accept="image/*" data-pick="avf"></label><label class="btn g s fpl">${svg('cam')}كاميرا<input type="file" accept="image/*" capture="user" data-pick="avf"></label><button class="btn g s" data-a="avu">${svg('link')}رابط</button></div>${dr.avatar?`<button class="btn d s" data-a="avx">إزالة الصورة</button>`:''}</div></div>
  <label>اسم المنتج</label><input id="pn" value="${esc(dr.name)}"><label>السعر</label><input id="pp" type="number" inputmode="decimal" value="${esc(dr.price)}"><label>المتجر</label><input id="ps" value="${esc(dr.store)}"><label>رابط الصفحة</label><input id="pu" value="${esc(dr.url||'')}" placeholder="https://..." style="direction:ltr">
  <label>ملاحظات / مواصفات</label><textarea id="pt">${esc(dr.notes)}</textarea>
  <label>الصور</label><div class="thumbs" style="display:flex;gap:10px;flex-wrap:wrap">${dr.imgs.map((i,n)=>`<div style="position:relative;width:80px;height:80px"><img src="${esc(i)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px"><button data-a="dimg" data-v="${n}" style="position:absolute;top:-7px;inset-inline-start:-7px;width:26px;height:26px;border-radius:50%;border:0;background:var(--danger);color:#fff;font-weight:900">×</button></div>`).join('')}</div>
- <div class="row" style="margin-top:10px"><label class="btn g s fpl" style="flex:1">${svg('img')}من الجهاز<input type="file" accept="image/*" data-pick="aimgf"></label><label class="btn g s fpl" style="flex:1">${svg('img')}كاميرا<input type="file" accept="image/*" capture="environment" data-pick="aimgf"></label><button class="btn g s" style="flex:1" data-a="aimgu">${svg('ext')}من رابط</button></div>
+ <div class="pick3" style="margin-top:10px"><label class="btn g s fpl">${svg('img')}المعرض<input type="file" accept="image/*" data-pick="aimgf"></label><label class="btn g s fpl">${svg('cam')}كاميرا<input type="file" accept="image/*" capture="environment" data-pick="aimgf"></label><button class="btn g s" data-a="aimgu">${svg('link')}رابط</button></div>
  <label>الروابط</label>${dr.links.map((k,i)=>`<div class="card" style="padding:12px;margin-bottom:8px"><input id="ll${i}" placeholder="اسم الزر" value="${esc(k.l)}"><input id="lu${i}" placeholder="https://..." value="${esc(k.u)}" style="margin-top:8px;direction:ltr"><button class="btn s d" data-a="dlink" data-v="${i}" style="margin-top:8px">${svg('trash')}حذف الرابط</button></div>`).join('')}
  <button class="btn g s w" data-a="alink">${svg('plus')}رابط جديد</button><button class="btn w" style="margin-top:18px" data-a="savep">${svg('check')}حفظ</button><button class="btn d w" style="margin-top:10px" data-a="delpage">${svg('trash')}حذف هذه الصفحة</button>`);
 }
@@ -1086,7 +1094,7 @@ function psheet(){
 /* ---------- actions ---------- */
 function copyText(t,msg){
  const done=()=>toast(msg);
- const fb=()=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.appendChild(a);a.select();a.setSelectionRange(0,999999);try{document.execCommand('copy');done()}catch(e){toast('ما زبطت النسخ')}a.remove()};
+ const fb=()=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.appendChild(a);a.select();a.setSelectionRange(0,999999);try{document.execCommand('copy');done()}catch(e){toast('تعذّر النسخ')}a.remove()};
  try{navigator.clipboard?navigator.clipboard.writeText(t).then(done,fb):fb()}catch(e){fb()}
 }
 function setMode(m){
@@ -1110,7 +1118,7 @@ function tsheet(){
  <label>التاريخ والوقت</label><input id="td" type="datetime-local" value="${loc(td.d)}">
  <label>ملاحظة</label><input id="tn" value="${esc(td.n||'')}" maxlength="60" placeholder="اختياري">
  <label>الصور</label><div class="thumbs2">${td.imgs.map((i,n)=>`<div class="th2"><img src="${esc(i)}" alt=""><button data-a="dtimg" data-v="${n}">×</button></div>`).join('')}</div>
- <div class="row" style="margin-top:10px"><label class="btn g s fpl" style="flex:1">${svg('img')}من الجهاز<input type="file" accept="image/*" data-pick="timgf"></label><label class="btn g s fpl" style="flex:1">${svg('img')}كاميرا<input type="file" accept="image/*" capture="environment" data-pick="timgf"></label><button class="btn g s" style="flex:1" data-a="timgu">${svg('ext')}من رابط</button></div>
+ <div class="pick3" style="margin-top:10px"><label class="btn g s fpl">${svg('img')}المعرض<input type="file" accept="image/*" data-pick="timgf"></label><label class="btn g s fpl">${svg('cam')}كاميرا<input type="file" accept="image/*" capture="environment" data-pick="timgf"></label><button class="btn g s" data-a="timgu">${svg('link')}رابط</button></div>
  <button class="btn w" style="margin-top:18px" data-a="savet">${svg('check')}حفظ</button>
  <button class="btn d w" style="margin-top:10px" data-a="delt">${svg('trash')}حذف العملية</button>`);
 }
@@ -1119,11 +1127,11 @@ const A={
  cust:()=>csheet(),
  page:d=>{if(+d.v===S.pid)return;flush();useP(+d.v);save();resetPrev();hap(8);render(true)},
  addpage:()=>{flush();const g={id:Date.now(),p:NP(),tx:[],target:'',acc:S.acc,accHex:S.accHex,theme:S.theme,bg:NB()};S.pages.push(g);useP(g.id);save();tab='prod';navSet();resetPrev();render(true);dr=JSON.parse(JSON.stringify(S.p));psheet()},
- delpage:()=>{if(!confirm('تحذف صفحة «'+S.p.name+'» بكل سجلها؟ ما بتتراجع'))return;S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('انحذفت الصفحة')},
+ delpage:()=>{if(!confirm('هل تريد حذف صفحة «'+S.p.name+'» مع كامل سجلها؟ لا يمكن التراجع عن ذلك'))return;S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('تم حذف الصفحة')},
  avf:()=>{sync();pickSq(400,.8,u=>{dr.avatar=u;psheet()})},
  avu:()=>{const u=prompt('الصق رابط الصورة');if(u){sync();dr.avatar=url(u);psheet()}},
  avx:()=>{sync();dr.avatar='';psheet()},
- copyu:()=>copyText(url(S.p.url),'اننسخ الرابط'),
+ copyu:()=>copyText(url(S.p.url),'تم نسخ الرابط'),
  aimg:()=>pick(800,.7,u=>{aimgs.push(u);updAdd()}),
  daimg:d=>{aimgs.splice(+d.v,1);updAdd()},
  etx:d=>{const o=S.tx.find(t=>t.id==d.v);if(!o)return;td={id:o.id,s:o.a>=0?1:-1,amt:Math.abs(o.a),d:tm(o),n:o.n||'',imgs:(o.imgs||[]).slice()};tsheet()},
@@ -1131,39 +1139,39 @@ const A={
  timgf:()=>{syncT();pick(800,.7,u=>{td.imgs.push(u);tsheet()})},
  timgu:()=>{const u=prompt('الصق رابط الصورة');if(u){syncT();td.imgs.push(url(u));tsheet()}},
  dtimg:d=>{syncT();td.imgs.splice(+d.v,1);tsheet()},
- savet:()=>{syncT();if(!(td.amt>0)){hap(30);return toast('اكتب مبلغ صحيح')}
+ savet:()=>{syncT();if(!(td.amt>0)){hap(30);return toast('أدخل مبلغاً صحيحاً')}
   const o=S.tx.find(t=>t.id===td.id);if(!o){closeS();return}
   o.a=td.s*td.amt;o.d=td.d;if(td.n)o.n=td.n;else delete o.n;if(td.imgs.length)o.imgs=td.imgs;else delete o.imgs;
-  S.tx.sort((x,y)=>tm(y)-tm(x));save();closeS();render();hap(12);toast('انعدلت العملية')},
- delt:()=>{const arr=S.tx,i=arr.findIndex(t=>t.id===td.id);if(i<0)return;const o=arr[i];arr.splice(i,1);save();closeS();render();hap(15);toast('انحذفت العملية',()=>{arr.push(o);arr.sort((x,y)=>tm(y)-tm(x));save();render()})},
+  S.tx.sort((x,y)=>tm(y)-tm(x));save();closeS();render();hap(12);toast('تم تعديل العملية')},
+ delt:()=>{const arr=S.tx,i=arr.findIndex(t=>t.id===td.id);if(i<0)return;const o=arr[i];arr.splice(i,1);save();closeS();render();hap(15);toast('تم حذف العملية',()=>{arr.push(o);arr.sort((x,y)=>tm(y)-tm(x));save();render()})},
  mode:d=>setMode(+d.v),
  add:d=>tx(+d.v*mode,($('note').value||'').trim()),
- addc:()=>{const v=parseFloat($('amt').value);if(!(v>0)){hap(30);const b=$('amt').closest('.amtbox');b.animate([{transform:'translateX(0)'},{transform:'translateX(8px)'},{transform:'translateX(-8px)'},{transform:'translateX(0)'}],{duration:300});return toast('اكتب مبلغ صحيح')}
+ addc:()=>{const v=parseFloat($('amt').value);if(!(v>0)){hap(30);const b=$('amt').closest('.amtbox');b.animate([{transform:'translateX(0)'},{transform:'translateX(8px)'},{transform:'translateX(-8px)'},{transform:'translateX(0)'}],{duration:300});return toast('أدخل مبلغاً صحيحاً')}
   const n=($('note').value||'').trim();amt='';note='';tx(v*mode,n)},
  tt:()=>{S.theme=S.theme==='dark'?'light':'dark';save();theme();const b=document.querySelector('[data-a=tt]');if(b)b.innerHTML=svg(S.theme==='dark'?'sun':'moon')},
  del:(d,e)=>{
   const row=e.target.closest('.tx'),i=S.tx.findIndex(t=>t.id==d.v);if(i<0)return;
-  const arr=S.tx,o=arr[i],go=()=>{const j=arr.indexOf(o);if(j<0)return;arr.splice(j,1);save();render();hap(15);toast('انحذفت العملية',()=>{arr.push(o);arr.sort((x,y)=>tm(y)-tm(x));save();render()})};
+  const arr=S.tx,o=arr[i],go=()=>{const j=arr.indexOf(o);if(j<0)return;arr.splice(j,1);save();render();hap(15);toast('تم حذف العملية',()=>{arr.push(o);arr.sort((x,y)=>tm(y)-tm(x));save();render()})};
   if(row&&fx()){row.classList.add('out');setTimeout(go,300)}else go()},
  editp:()=>{dr=JSON.parse(JSON.stringify(S.p));psheet()},
  close:closeS,
- savep:()=>{sync();dr.price=parseFloat(dr.price)||0;dr.name=dr.name.trim()||'منتج';dr.links=dr.links.filter(k=>k.u.trim());S.p=dr;save();closeS();resetPrev();render();toast('انحفظ المنتج')},
+ savep:()=>{sync();dr.price=parseFloat(dr.price)||0;dr.name=dr.name.trim()||'منتج';dr.links=dr.links.filter(k=>k.u.trim());S.p=dr;save();closeS();resetPrev();render();toast('تم حفظ المنتج')},
  alink:()=>{sync();dr.links.push({l:'',u:''});psheet()},
  dlink:d=>{sync();dr.links.splice(+d.v,1);psheet()},
  dimg:d=>{sync();dr.imgs.splice(+d.v,1);psheet()},
  aimgf:()=>{sync();pick(900,.8,u=>{dr.imgs.push(u);psheet()})},
  aimgu:()=>{const u=prompt('الصق رابط الصورة');if(u){sync();dr.imgs.push(url(u));psheet()}},
- copy:d=>copyText(url(S.p.links[+d.v].u),'اننسخ الرابط'),
+ copy:d=>copyText(url(S.p.links[+d.v].u),'تم نسخ الرابط'),
  zoom:(d,e)=>{const l=$('lb');l.firstElementChild.src=e.target.src;l.classList.add('on')},
  theme:d=>{S.theme=d.v;save();theme();const g=$('tseg');if(g){g.style.setProperty('--m',d.v==='dark'?1:0);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',b.dataset.v===d.v))}},
  acc:d=>{S.acc=d.v;refresh()},
- signin:()=>{if(!srvUrl()){toast('اكتب عنوان السيرفر أول');return}if(window.TajmiExt){TajmiExt.signIn(WEB_CID);return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('كمّل تسجيل الدخول بالمتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر بالأندرويد بس')}},
- signout:()=>{if(!confirm('تسجّل خروج؟ البيانات بتضل على جهازك وعلى السيرفر.'))return;AC.token='';AC.user=null;AC.last=0;AC.peer='';AC.local=false;AC.idt='';needRelogin=false;saveAC();srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()},
+ signin:()=>{if(!srvUrl()){toast('أدخل عنوان الخادم أولاً');return}if(window.TajmiExt){TajmiExt.signIn(WEB_CID);return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('أكمل تسجيل الدخول في المتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر في أندرويد فقط')}},
+ signout:()=>{if(!confirm('هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.'))return;AC.token='';AC.user=null;AC.last=0;AC.peer='';AC.local=false;AC.idt='';needRelogin=false;saveAC();srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()},
  syncnow:()=>acSync(true),
  updchk:()=>updCheck(true),
  updgo:()=>updGo(),
  dtog:d=>{try{const o=JSON.parse(TajmiDesktop.getOpts());TajmiDesktop.setOpt(d.v,!o[d.v])}catch(e){}render();hap(10)},
- dcenter:()=>{try{TajmiDesktop.setOpt('center',true)}catch(e){}toast('رجعوا لنص الشاشة')},
+ dcenter:()=>{try{TajmiDesktop.setOpt('center',true)}catch(e){}toast('أُعيدت إلى منتصف الشاشة')},
  wadd:()=>{try{TajmiDesktop.addWidget('card')}catch(e){}hap(10)},
  wdel:d=>{wset(l=>l.filter(w=>w.id!==+d.v))},
  wsty:d=>{const [id,k]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{style:k}):w))},
@@ -1177,22 +1185,22 @@ const A={
  bgf:()=>pick(1200,.7,u=>{S.bg={t:'img',v:u,dim:S.bg.dim};refresh()}),
  bgu:()=>{const u=prompt('الصق رابط الصورة');if(u){S.bg={t:'img',v:url(u),dim:S.bg.dim};refresh()}},
  exp:()=>saveFile(),
- expc:()=>copyText(dump(),'اننسخت البيانات، الصقها بمكان آمن'),
- imp:()=>{ask('استرجاع نسخة احتياطية','اختار ملف النسخة (tajmi3-backup…json) أو الصق النص اللي نسخته قبل. البيانات الحالية رح تتبدّل.',[{h:`<label class="btn w fpl" style="margin-top:10px">${svg('doc')}اختيار ملف<input type="file" data-pick="bkf"></label>`},{t:'لصق نص منسوخ',v:'paste',c:'g'}]).then(c=>{if(c==='paste'){const v=prompt('الصق البيانات المنسوخة');if(v)doImport(v)}})},
+ expc:()=>copyText(dump(),'تم نسخ البيانات، الصقها في مكان آمن'),
+ imp:()=>{ask('استرجاع نسخة احتياطية','اختر ملف النسخة (tajmi3-backup…json) أو الصق النص الذي نسخته سابقاً. سيتم استبدال البيانات الحالية.',[{h:`<label class="btn w fpl" style="margin-top:10px">${svg('doc')}اختيار ملف<input type="file" data-pick="bkf"></label>`},{t:'لصق نص منسوخ',v:'paste',c:'g'}]).then(c=>{if(c==='paste'){const v=prompt('الصق البيانات المنسوخة');if(v)doImport(v)}})},
  askr:d=>{const c=askCb,v=askVals[+d.v];askCb=null;closeS();if(c)c(v)},
  nask:()=>{try{TajmiAndroid.askNotif()}catch(e){}},
- reset:()=>{if(confirm('تصفّر الرصيد والسجل؟ (المنتج والإعدادات بضلوا)')){S.tx=[];save();render();toast('تصفّر الرصيد')}}
+ reset:()=>{if(confirm('هل تريد تصفير الرصيد والسجل؟ (يبقى المنتج والإعدادات)')){S.tx=[];save();render();toast('تم تصفير الرصيد')}}
 };
 function tx(a,n){
  const before=saved();
- if(a<0&&-a>before){if(!before){hap(30);return toast('ما في رصيد للسحب')}a=-before}
+ if(a<0&&-a>before){if(!before){hap(30);return toast('لا يوجد رصيد للسحب')}a=-before}
  let d=adate?new Date(adate).getTime():Date.now();if(!(d>0))d=Date.now();
  const o={id:Date.now()*1000+Math.floor(Math.random()*1000),a,d};if(n)o.n=n;if(aimgs.length)o.imgs=aimgs.slice();
  S.tx.unshift(o);S.tx.sort((x,y)=>tm(y)-tm(x));lastNew=o.id;adate='';aimgs=[];note='';save();
  fxPending={a,before,after:saved()};hap(a>0?14:[10,30,10]);
  render();
  const arr=S.tx,rem=()=>{const i=arr.indexOf(o);if(i>=0)arr.splice(i,1);save();render()};
- toast((a>0?'انضاف ':'انسحب ')+fmt(Math.abs(a))+' '+S.cur,rem);
+ toast((a>0?'تمت إضافة ':'تم سحب ')+fmt(Math.abs(a))+' '+S.cur,rem);
 }
 
 /* amounts added from the watch arrive through the phone's queue */
@@ -1206,7 +1214,7 @@ window.pullWatch=()=>{
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset,e)});
 document.addEventListener('pointerdown',ripple);
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-srv')){AC.srv=t.value.trim();saveAC();toast('انحفظ العنوان')}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-srv')){AC.srv=t.value.trim();saveAC();toast('تم حفظ العنوان')}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){window.pullWatch();acSync(false)}});
 window.onAppResume=()=>{if(!ready)return;push();if(tab==='acct'&&!$('sheet').classList.contains('on'))render()};
 document.addEventListener('input',e=>{
@@ -1220,7 +1228,7 @@ document.addEventListener('change',e=>{
  const pk=e.target.dataset&&e.target.dataset.pick;
  if(pk){const f=e.target.files&&e.target.files[0];e.target.value='';if(f&&PKH[pk])PKH[pk](f);return}
  const c=e.target.dataset.c;if(!c||c==='dim')return;const v=e.target.value;
- if(c==='app')S.app=v.trim()||'tajmi3';else if(c==='cur')S.cur=v.trim()||'₪';else if(c==='target')S.target=v;
+ if(c==='app')S.app=v.trim()||'تجميع';else if(c==='cur')S.cur=v.trim()||'₪';else if(c==='target')S.target=v;
  else if(c==='quick'){const q=v.split(/[,،\s]+/).map(Number).filter(n=>n>0);if(q.length)S.quick=q.slice(0,9)}
  else if(c==='accc'){S.acc='custom';S.accHex=v}
  else if(c==='bgc')S.bg={t:'color',v,dim:S.bg.dim};
@@ -1235,7 +1243,7 @@ function health(){
  const file=location.protocol==='file:';
  if(!(bad||(isIOS&&file)))return;
  const d=document.createElement('div');d.className='ios-tip';
- d.innerHTML='<div style="flex:1"><b>'+(bad?'الحفظ مش شغّال':'مفتوح من ملف مباشرة')+'</b><p>'+(bad?'المتصفح مانع تخزين البيانات، فالصور والمبالغ ممكن تروح. افتحه من رابط (https) وثبّته على الشاشة الرئيسية.':'لما الملف ينفتح من واتساب أو تطبيق الملفات، الصور والحفظ ممكن ما يشتغلوا. ارفعه على رابط وافتحه بـ Safari.')+'</p></div><button aria-label="إغلاق">✕</button>';
+ d.innerHTML='<div style="flex:1"><b>'+(bad?'الحفظ لا يعمل':'مفتوح من ملف مباشرة')+'</b><p>'+(bad?'المتصفح يمنع تخزين البيانات، لذا قد تضيع الصور والمبالغ. افتحه من رابط (https) وثبّته على الشاشة الرئيسية.':'عند فتح الملف من واتساب أو تطبيق الملفات قد لا تعمل الصور والحفظ. ارفعه على رابط وافتحه في Safari.')+'</p></div><button aria-label="إغلاق">✕</button>';
  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
 function start(){buildNav();resetPrev();ready=true;render(true);push();try{health()}catch(e){}
  setTimeout(()=>window.pullWatch(),300);setTimeout(()=>acSync(false),1200);
@@ -1250,7 +1258,7 @@ try{
  const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
  if(ios&&/^https?:/.test(location.protocol)&&!standalone&&!localStorage.getItem('tajmi3_tip')){
   const d=document.createElement('div');d.className='ios-tip';
-  d.innerHTML='<div style="flex:1"><b>ثبّته على الآيفون</b><p>اضغط زر المشاركة <span style="font-weight:900">⎋</span> بالأسفل ثم «إضافة إلى الشاشة الرئيسية». هيك بيشتغل متل تطبيق وبتنحفظ بياناتك.</p></div><button aria-label="إغلاق">✕</button>';
+  d.innerHTML='<div style="flex:1"><b>ثبّته على الآيفون</b><p>اضغط زر المشاركة <span style="font-weight:900">⎋</span> بالأسفل ثم «إضافة إلى الشاشة الرئيسية». بهذا يعمل كتطبيق وتُحفظ بياناتك.</p></div><button aria-label="إغلاق">✕</button>';
   d.querySelector('button').onclick=()=>{d.remove();try{localStorage.setItem('tajmi3_tip','1')}catch(e){}};
   document.body.appendChild(d)}
 }catch(e){}

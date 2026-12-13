@@ -221,10 +221,10 @@ function refreshTray() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'افتح تجميع', click: openMain },
     { type: 'separator' },
-    { label: 'زيد ويدجت', click: () => addWidget('card') },
+    { label: 'أضف ويدجت', click: () => addWidget('card') },
     { label: 'تثبيت مكان الويدجتات', type: 'checkbox', checked: !!opts.locked, click: () => setOpt('locked', !opts.locked) },
-    { label: 'رجّع الويدجتات لنص الشاشة', click: () => setOpt('center', true) },
-    { label: 'يشتغل مع تشغيل الكمبيوتر', type: 'checkbox', checked: !!opts.autostart, click: () => setOpt('autostart', !opts.autostart) },
+    { label: 'إعادة الويدجتات إلى منتصف الشاشة', click: () => setOpt('center', true) },
+    { label: 'التشغيل مع بدء الكمبيوتر', type: 'checkbox', checked: !!opts.autostart, click: () => setOpt('autostart', !opts.autostart) },
     { type: 'separator' },
     { label: 'خروج', click: () => { quitting = true; app.quit(); } }
   ]));
@@ -281,9 +281,9 @@ function setWidgets(json) {
 /* ---------- Google sign-in (system browser + local loopback) ---------- */
 const CB_PAGE = `<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>تجميع</title>
 <body style="font-family:Segoe UI,Tahoma,sans-serif;background:#0f1115;color:#eee;display:grid;place-items:center;height:100vh;margin:0">
-<div id="m" style="font-size:20px">لحظة...</div><script>
+<div id="m" style="font-size:20px">يرجى الانتظار...</div><script>
 fetch('/tok',{method:'POST',body:location.hash.slice(1)||location.search.slice(1)}).then(r=>r.text()).then(t=>{document.getElementById('m').textContent=t;setTimeout(()=>window.close(),1500)})
-.catch(()=>{document.getElementById('m').textContent='صار خطأ، ارجع للتطبيق وجرّب كمان مرة'});
+.catch(()=>{document.getElementById('m').textContent='حدث خطأ، عُد إلى التطبيق وحاول مرة أخرى'});
 </script></body></html>`;
 function toRenderer(code) { if (win && !win.isDestroyed()) win.webContents.executeJavaScript(code).catch(() => {}); }
 function googleSignIn(clientId) {
@@ -301,14 +301,14 @@ function googleSignIn(clientId) {
       req.on('end', () => {
         const q = new URLSearchParams(body);
         res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-        if (done || q.get('state') !== st) { res.end('الرابط هاد قديم، ارجع للتطبيق وجرّب كمان مرة'); return; }
+        if (done || q.get('state') !== st) { res.end('انتهت صلاحية هذا الرابط، عُد إلى التطبيق وحاول مرة أخرى'); return; }
         const tok = q.get('id_token');
         if (tok) {
-          res.end('تم ✓ ارجع لتطبيق تجميع'); finish();
+          res.end('تم بنجاح ✓ عُد إلى تطبيق تجميع'); finish();
           toRenderer(`window.onGoogleToken&&window.onGoogleToken(${JSON.stringify(tok)})`);
           openMain();
         } else {
-          res.end('ما تم تسجيل الدخول'); finish();
+          res.end('لم يتم تسجيل الدخول'); finish();
           toRenderer(`window.onGoogleError&&window.onGoogleError(${JSON.stringify(q.get('error') === 'access_denied' ? 'cancel' : 'error')})`);
         }
       });

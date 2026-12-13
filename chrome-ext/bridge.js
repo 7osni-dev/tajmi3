@@ -65,11 +65,24 @@
   addEventListener('load', () => {
     if (POPUP) {
       const b = document.createElement('button');
-      b.id = 'extOpen'; b.title = 'افتح بصفحة كاملة'; b.setAttribute('aria-label', b.title);
+      b.id = 'extOpen'; b.title = 'افتح في صفحة كاملة'; b.setAttribute('aria-label', b.title);
       b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></svg>';
+      b.className = 'ib';
       b.onclick = () => window.TajmiExt.openTab();
-      document.body.appendChild(b);
-      addEventListener('scroll', () => document.documentElement.classList.toggle('ext-scrolled', scrollY > 8), { passive: true });
+      // sits in the page's top bar next to the other round buttons; the app redraws the bar, so put it back each time
+      const place = () => {
+        const top = document.querySelector('#app .top');
+        if (!top || top.contains(b)) return;
+        let row = top.querySelector(':scope > .row');
+        if (!row) {
+          row = document.createElement('div'); row.className = 'row';
+          [].slice.call(top.children, 1).forEach(n => row.appendChild(n));
+          top.appendChild(row);
+        }
+        row.appendChild(b);
+      };
+      place();
+      new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
     }
     if (Q.get('signin') === '1') {
       history.replaceState(null, '', 'app.html');
