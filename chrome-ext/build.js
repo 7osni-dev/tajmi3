@@ -19,7 +19,7 @@ html = html
   .replace(/<link rel="apple-touch-icon"[^>]*>\n?/, '')
   .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" type="image/png" href="icons/icon32.png">')
   .replace('</head>', '<link rel="stylesheet" href="ext.css">\n</head>')
-  .replace(/<title>[^<]*<\/title>/, '<title>تجميع</title>');
+  .replace(/<title>[^<]*<\/title>/, '<title>tajmi3</title>');
 if (/\son[a-z]+=["']/i.test(html.replace(/<svg[\s\S]*?<\/svg>/g, ''))) console.warn('warning: inline event handler found; Chrome will block it');
 fs.writeFileSync(path.join(out, 'app.html'), html);
 

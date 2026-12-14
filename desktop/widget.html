@@ -2,7 +2,7 @@
 <html dir="rtl" lang="ar">
 <head>
 <meta charset="utf-8">
-<title>ويدجت تجميع</title>
+<title>ويدجت tajmi3</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap">
 <style>
 :root{--acc:#f5a300;--bg:rgba(15,17,21,.8);--fg:#f3f4f6;--mute:rgba(243,244,246,.64);--line:rgba(255,255,255,.13)}
@@ -124,7 +124,7 @@ function draw(m){
   const empty=!g;
   const t=g?+g.target||0:0,v=g?Math.max(0,+g.saved||0):0;
   const pc=t>0?Math.min(100,Math.floor(v/t*100)):0,rem=Math.max(0,t-v),done=t>0&&rem<=0;
-  const name=empty?esc(s.app||'تجميع'):esc(g.name);
+  const name=empty?esc(s.app||'tajmi3'):esc(g.name);
   const sub=empty?'افتح التطبيق وأنشئ أول صفحة':(t>0?`ادّخرت ${fmt(v)} من ${fmt(t)} ${cur}`:`ادّخرت ${fmt(v)} ${cur}`);
   const remH=empty?'':(t>0?(rem>0?`المتبقي <b>${fmt(rem)} ${cur}</b>`:`<b>وصلت إلى الهدف</b>`):'');
   const img=g&&g.avatar?`<img src="${esc(g.avatar)}" alt="">`:'';

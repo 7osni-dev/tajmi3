@@ -1,4 +1,4 @@
-// تجميع: عامل الخلفية بكروم
+// tajmi3: عامل الخلفية بكروم
 // - النسبة على أيقونة الإضافة (badge)
 // - رفع التعديلات للسيرفر حتى لو انسكّرت النافذة الصغيرة بسرعة
 // - كل ربع ساعة يجيب آخر نسخة من السيرفر ليحدّث النسبة (لو زدت مبلغ من الموبايل)
@@ -8,14 +8,14 @@ function pct(saved, target) { return target > 0 ? Math.min(100, Math.floor(saved
 
 async function badge(st) {
   try {
-    if (!st || st.empty) { await chrome.action.setBadgeText({ text: '' }); await chrome.action.setTitle({ title: 'تجميع' }); return; }
+    if (!st || st.empty) { await chrome.action.setBadgeText({ text: '' }); await chrome.action.setTitle({ title: 'tajmi3' }); return; }
     const p = pct(+st.saved || 0, +st.target || 0);
     await chrome.action.setBadgeText({ text: st.target > 0 ? p + '%' : '' });
     await chrome.action.setBadgeBackgroundColor({ color: /^#[0-9a-f]{6}$/i.test(st.acc || '') ? st.acc : '#f5a300' });
     if (chrome.action.setBadgeTextColor) await chrome.action.setBadgeTextColor({ color: '#14161a' });
     const n = x => Number(x).toLocaleString('en-US', { maximumFractionDigits: 2 });
     const rem = Math.max(0, (+st.target || 0) - (+st.saved || 0));
-    await chrome.action.setTitle({ title: `تجميع · ${st.name || ''}\n${n(st.saved)} من ${n(st.target)} ${st.cur || ''} (${p}%)\nالمتبقي ${n(rem)} ${st.cur || ''}` });
+    await chrome.action.setTitle({ title: `tajmi3 · ${st.name || ''}\n${n(st.saved)} من ${n(st.target)} ${st.cur || ''} (${p}%)\nالمتبقي ${n(rem)} ${st.cur || ''}` });
   } catch (e) {}
 }
 
@@ -73,7 +73,7 @@ async function poll() {
 function setup() {
   chrome.alarms.create('poll', { periodInMinutes: 15, delayInMinutes: 1 });
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: 'open', title: 'افتح تجميع في صفحة كاملة', contexts: ['action'] });
+    chrome.contextMenus.create({ id: 'open', title: 'افتح tajmi3 في صفحة كاملة', contexts: ['action'] });
   });
 }
 chrome.runtime.onInstalled.addListener(setup);

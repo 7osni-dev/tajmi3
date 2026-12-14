@@ -70,7 +70,7 @@ class RingView(ctx: Context) : View(ctx) {
 
         val rows = ArrayList<Row>()
         if (d == null) {
-            rows += Row("افتح تطبيق تجميع", side * 0.08f, white, true)
+            rows += Row("افتح تطبيق tajmi3", side * 0.08f, white, true)
             rows += Row("على الجوال", side * 0.08f, white, true)
             rows += Row("ليظهر التقدّم", side * 0.06f, muted, false)
         } else {

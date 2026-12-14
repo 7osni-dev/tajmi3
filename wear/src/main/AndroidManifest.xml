@@ -5,7 +5,7 @@
 
     <application
         android:icon="@mipmap/ic_launcher"
-        android:label="تجميع"
+        android:label="tajmi3"
         android:theme="@android:style/Theme.DeviceDefault">
 
         <uses-library
