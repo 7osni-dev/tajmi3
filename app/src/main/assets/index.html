@@ -352,7 +352,8 @@ body.wide .ios-tip{bottom:24px}
 .dev-pc #app{padding-top:calc(16px + var(--tbh,0px))}
 /* ---------- cinematic motion (all of it is off with «الحركات» off or system reduce-motion) ---------- */
 /* opening titles */
-#intro{position:fixed;inset:0;z-index:90;background:radial-gradient(60% 45% at 50% 46%,#1a1d26 0%,#07080b 70%);display:grid;place-items:center;align-content:center;gap:14px;overflow:hidden;cursor:pointer;transition:opacity .7s var(--ease),transform .9s var(--ease),filter .7s}
+#intro{display:none}#intro.go{display:grid}
+#intro.go{position:fixed;inset:0;z-index:90;background:radial-gradient(60% 45% at 50% 46%,#1a1d26 0%,#07080b 70%);display:grid;place-items:center;align-content:center;gap:14px;overflow:hidden;cursor:pointer;transition:opacity .7s var(--ease),transform .9s var(--ease),filter .7s}
 #intro .lbx{position:absolute;inset-inline:0;height:13vh;background:#000;transition:transform .8s var(--ease)}
 #intro .lbx.t{top:0}#intro .lbx.b{bottom:0}
 #intro .halo{position:absolute;width:340px;height:340px;left:50%;top:46%;margin:-170px 0 0 -170px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--acc-r),.42),transparent);animation:ihalo 1.6s var(--ease) .15s both}
@@ -431,7 +432,6 @@ body.wide.sdeep #app{transform:scale(.97)}
 <div id="intro" aria-hidden="true"><i class="lbx t"></i><i class="lbx b"></i><i class="halo"></i>
 <svg viewBox="22 22 64 64" fill="none" stroke="var(--acc)" stroke-linecap="round" stroke-linejoin="round"><circle cx="54" cy="54" r="26" stroke-width="5" opacity=".28"/><path class="d" pathLength="1" d="M54 28A26 26 0 1 1 29.27 62.03" stroke-width="5"/><path class="d d2" pathLength="1" d="M44 44h20v12H44z" stroke-width="3"/><path class="d d3" pathLength="1" d="M40 60h28" stroke-width="3.5"/></svg>
 <b>tajmi3</b><small>خطوة بخطوة نحو هدفك</small></div>
-<script>try{var _r=JSON.parse(localStorage.getItem('tajmi3_v1')||'{}');if(_r.anim===false||matchMedia('(prefers-reduced-motion: reduce)').matches||/^chrome-extension:/.test(location.protocol)||sessionStorage.getItem('tajmi3_intro')){var _i=document.getElementById('intro');_i.parentNode.removeChild(_i)}else sessionStorage.setItem('tajmi3_intro','1')}catch(e){}</script>
 <div id="bg"></div><div id="ov"></div><div id="glow"></div>
 <div id="app"></div>
 <nav id="nav"></nav>
@@ -442,6 +442,10 @@ body.wide.sdeep #app{transform:scale(.97)}
 <script>
 (function(){
 'use strict';
+/* opening titles: once per app launch, not in the extension popup, never with animations off */
+try{const i=document.getElementById('intro'),r=JSON.parse(localStorage.getItem('tajmi3_v1')||'{}');
+ if(r.anim===false||matchMedia('(prefers-reduced-motion: reduce)').matches||/^chrome-extension:/.test(location.protocol)||sessionStorage.getItem('tajmi3_intro'))i.remove();
+ else{sessionStorage.setItem('tajmi3_intro','1');i.classList.add('go')}}catch(e){const i=document.getElementById('intro');if(i)i.remove()}
 const KEY='tajmi3_v1';
 /* WEB_V: when this page was built (the build stamps it). NEED_API: the native bridge version this page needs.
    Raise NEED_API (and NATIVE_API in MainActivity.kt + desktop/main.js) only when the page starts using a new
