@@ -2,7 +2,7 @@
 
 <div dir="rtl">
 
-## tajmi3 5.0
+## tajmi3 5.5
 
 اختر الملف المناسب لجهازك من الأسفل (قسم **Assets**):
 
@@ -13,7 +13,7 @@
 | الكمبيوتر (ويندوز) | [tajmi3-setup.exe](https://github.com/7osni-dev/tajmi3/releases/latest/download/tajmi3-setup.exe) |
 | إضافة كروم | [tajmi3-chrome.zip](https://github.com/7osni-dev/tajmi3/releases/latest/download/tajmi3-chrome.zip) |
 
-**الجديد في 5.0**
+**الجديد في 5.5**
 - حركات سينمائية: افتتاحية عند فتح التطبيق، وانتقال ناعم بين الصفحات، وضوء على حلقة التقدم، ولحظة احتفال عند الوصول إلى الهدف.
 - tajmi3 AI لمعرفة الأسعار، وصفحات السيارة والرحلة مع حاسبة القرض.
 - التحديثات السريعة تصل وتُطبَّق تلقائياً، ثم تظهر شاشة «ما الجديد».
