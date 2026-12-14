@@ -357,7 +357,7 @@ body.wide .ios-tip{bottom:24px}
 /* ---------- cinematic motion (all of it is off with «الحركات» off or system reduce-motion) ---------- */
 /* opening titles */
 #intro{display:none}#intro.go{display:grid}
-#intro.go{position:fixed;inset:0;z-index:90;background:radial-gradient(60% 45% at 50% 46%,#1a1d26 0%,#07080b 70%);display:grid;place-items:center;align-content:center;gap:14px;overflow:hidden;cursor:pointer;transition:opacity .7s var(--ease),transform .9s var(--ease),filter .7s}
+#intro.go{position:fixed;inset:0;z-index:90;background:radial-gradient(60% 45% at 50% 46%,#1a1d26 0%,#07080b 70%);display:grid;place-items:center;align-content:center;gap:14px;overflow:hidden;cursor:pointer;transition:opacity .6s var(--ease),transform .8s var(--ease);will-change:opacity,transform}
 #intro .lbx{position:absolute;inset-inline:0;height:13vh;background:#000;transition:transform .8s var(--ease)}
 #intro .lbx.t{top:0}#intro .lbx.b{bottom:0}
 #intro .halo{position:absolute;width:340px;height:340px;left:50%;top:46%;margin:-170px 0 0 -170px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--acc-r),.42),transparent);animation:ihalo 1.6s var(--ease) .15s both}
@@ -373,14 +373,15 @@ body.wide .ios-tip{bottom:24px}
 @keyframes isweep{to{transform:translateX(120%)}}
 #intro small{position:relative;color:rgba(255,255,255,.55);font-size:13px;font-weight:700;letter-spacing:.02em;animation:ititle2 .8s var(--ease) .9s both}
 @keyframes ititle2{from{opacity:0;transform:translateY(10px)}}
-#intro.out{opacity:0;transform:scale(1.18);filter:blur(6px);pointer-events:none}
+#intro.out{opacity:0;transform:scale(1.12);pointer-events:none}
 #intro.out .lbx.t{transform:translateY(-100%)}#intro.out .lbx.b{transform:translateY(100%)}
 
 /* tab changes: the old page steps back, the new one swings in from the side it lives on */
-#app.leave{animation:aleave .16s ease-in both;pointer-events:none}
-@keyframes aleave{to{opacity:0;transform:translate3d(calc(var(--dx,0)*-30px),0,0) scale(.965)}}
-#app[data-dx].enter>*,#app[data-dx].enter .col>*{animation-name:cine;animation-duration:.8s}
-@keyframes cine{from{opacity:0;transform:perspective(900px) translate3d(calc(var(--dx,0)*46px),18px,0) rotateY(calc(var(--dx,0)*-9deg)) scale(.95)}to{opacity:1;transform:none}}
+#app.leave{animation:aleave .11s ease-in both;pointer-events:none}
+@keyframes aleave{to{opacity:0;transform:translate3d(calc(var(--dx,0)*-24px),0,0) scale(.98)}}
+#app[data-dx].enter>*,#app[data-dx].enter .col>*{animation-name:cine;animation-duration:.7s}
+.enter>*,.enter .col>*,.rv{will-change:transform,opacity}
+@keyframes cine{from{opacity:0;transform:translate3d(calc(var(--dx,0)*40px),14px,0) scale(.97)}to{opacity:1;transform:translate3d(0,0,0)}}
 nav button.on svg{animation:navpop .55s var(--ease)}
 @keyframes navpop{0%{transform:scale(.7)}55%{transform:translateY(-3px) scale(1.25)}100%{transform:translateY(-1px) scale(1.12)}}
 
@@ -395,11 +396,10 @@ nav button.on svg{animation:navpop .55s var(--ease)}
 @keyframes gloss{0%{opacity:1;transform:translateX(110%)}100%{opacity:1;transform:translateX(-110%)}}
 .enter .ringc .big{animation:focus 1.1s var(--ease) .2s both}
 .enter .ringc .lbl,.enter .ringc .pct{animation:rise .8s var(--ease) .55s both}
-@keyframes focus{from{opacity:0;filter:blur(12px);transform:scale(1.4)}to{opacity:1;filter:none;transform:none}}
-.rs{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;opacity:.95;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px var(--acc));transition:stroke-dashoffset 1.4s var(--ease),opacity .4s;animation:rspulse 2.4s ease-in-out 1.6s infinite}
-@keyframes rspulse{50%{opacity:.6}}
+@keyframes focus{from{opacity:0;transform:scale(1.3)}to{opacity:1;transform:none}}
+.rs{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;opacity:.95;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px var(--acc));transition:stroke-dashoffset 1.4s var(--ease),opacity .4s}
 .dust{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
-.dust i{position:absolute;bottom:-8px;width:var(--s);height:var(--s);border-radius:50%;background:var(--acc-l);box-shadow:0 0 8px var(--acc);opacity:0;animation:dust var(--t) linear var(--d) infinite}
+.dust i{position:absolute;bottom:-8px;width:var(--s);height:var(--s);border-radius:50%;background:var(--acc-l);opacity:0;will-change:transform,opacity;animation:dust var(--t) linear var(--d) infinite}
 @keyframes dust{10%{opacity:.75}80%{opacity:.35}100%{opacity:0;transform:translate3d(var(--x),-300px,0)}}
 .shk{position:absolute;inset:0;border-radius:50%;border:3px solid var(--acc);pointer-events:none;animation:shk 1s var(--ease) forwards}
 .shk.neg{border-color:var(--danger)}.shk.w2{animation-delay:.16s;border-width:2px}
@@ -411,7 +411,7 @@ nav button.on svg{animation:navpop .55s var(--ease)}
 
 /* a sheet pushes the page back */
 #app{transition:transform .5s var(--ease),opacity .5s}
-body.sdeep #app{transform:scale(.93) translateY(10px);opacity:.75;border-radius:28px}
+body.sdeep #app{transform:scale(.94) translateY(8px);opacity:.8;will-change:transform,opacity}
 body.wide.sdeep #app{transform:scale(.97)}
 
 /* goal reached: the big moment */
@@ -693,11 +693,18 @@ window.onUpdateInfo=r=>{
  rAcct()};
 const rAcct=()=>{if(tab==='acct'&&!cust&&!$('sheet').classList.contains('on'))render()};
 window.onWebReady=v=>{updPct=-1;if(!(+v>0)){if(updManual)toast('تعذّر تنزيل التحديث، حاول بعد قليل');rAcct();return}
- webReady=+v;rAcct();webAsk()};
+ webReady=+v;rAcct();webAuto()};
+/* a downloaded quick update applies by itself: right away if the app was just opened (or you asked for it),
+   otherwise the moment the app goes to the background, so it never interrupts what you are doing */
+const busy=()=>$('sheet').classList.contains('on')||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
+function webAuto(){
+ if(document.hidden||((updManual||performance.now()<20000)&&!busy())){toast('جارٍ تطبيق التحديث…');webGo();return}
+ toast('تم تنزيل تحديث جديد، سيُطبَّق تلقائياً')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&webReady)webGo()});
 async function webAsk(){
  const ch=await ask('يوجد تحديث جديد جاهز','سيُغلق التطبيق ويُعاد فتحه بالنسخة الجديدة خلال ثانية. ستبقى بياناتك كما هي.',[{t:'أعد التشغيل الآن',v:'go'},{t:'لاحقاً (يُطبَّق تلقائياً عند فتح التطبيق في المرة القادمة)',v:'no',c:'g'}]);
  if(ch==='go')webGo()}
-function webGo(){try{flush();save()}catch(e){}setTimeout(()=>{try{UB().webApply()}catch(e){}},300)}
+function webGo(){try{flush();save();localStorage.setItem('tajmi3_upd_done','1')}catch(e){}setTimeout(()=>{try{UB().webApply()}catch(e){}},300)}
 async function updAsk(){
  const ch=await ask('تتوفر نسخة كاملة جديدة من tajmi3','يتضمن هذا التحديث تغييرات في أساس التطبيق، لذلك يجب تثبيته مرة واحدة. ستبقى بياناتك كما هي.',[{t:'حدّث الآن',v:'go'},{t:'لاحقاً',v:'no',c:'g'}]);
  if(ch==='go')updGo()}
@@ -1119,7 +1126,7 @@ function setTab(t){
  const el=$('app');
  if(!fx()||!d){render(true);return}
  clearTimeout(lvT);el.style.setProperty('--dx',d);el.classList.remove('enter');el.classList.add('leave');
- lvT=setTimeout(()=>{el.classList.remove('leave');nextDx=d;render(true)},150);
+ lvT=setTimeout(()=>{el.classList.remove('leave');nextDx=d;render(true)},100);
 }
 let lvT=0,nextDx=0;
 
@@ -1169,7 +1176,7 @@ function shock(rw,neg,big){
 function dust(){
  const h=document.querySelector('.hero');if(!h||h.querySelector('.dust'))return;
  const d=document.createElement('div');d.className='dust';let x='';
- for(let i=0;i<9;i++)x+=`<i style="left:${(5+Math.random()*90).toFixed(1)}%;--s:${(2+Math.random()*3).toFixed(1)}px;--t:${(6+Math.random()*6).toFixed(1)}s;--d:${(Math.random()*6).toFixed(1)}s;--x:${((Math.random()-.5)*60).toFixed(0)}px"></i>`;
+ for(let i=0;i<6;i++)x+=`<i style="left:${(5+Math.random()*90).toFixed(1)}%;--s:${(2+Math.random()*3).toFixed(1)}px;--t:${(6+Math.random()*6).toFixed(1)}s;--d:${(Math.random()*6).toFixed(1)}s;--x:${((Math.random()-.5)*60).toFixed(0)}px"></i>`;
  d.innerHTML=x;h.insertBefore(d,h.firstChild)}
 let rvIO=null;
 function reveal(el){
@@ -1192,8 +1199,7 @@ new MutationObserver(()=>{const on=$('sheet').classList.contains('on')&&fx();
  document.body.classList.toggle('sdeep',on)}).observe($('sheet'),{attributes:true,attributeFilter:['class']});
 /* slow parallax: the background glow and the ring drift as you scroll */
 let pxF=0;addEventListener('scroll',()=>{if(pxF||!fx())return;pxF=requestAnimationFrame(()=>{pxF=0;const y=Math.min(scrollY,600);
- $('glow').style.translate='0 '+(-y*.15).toFixed(1)+'px';
- const r=tab==='home'&&document.querySelector('.hero .ringw');if(r){r.style.translate='0 '+(y*.14).toFixed(1)+'px';r.style.opacity=String(Math.max(.35,1-y/700))}})},{passive:true});
+ $('glow').style.translate='0 '+(-y*.15).toFixed(1)+'px';})},{passive:true});
 /* opening titles: leave once the app is ready, then play the page entrance */
 function introOut(){
  const i=$('intro');if(!i||i.dataset.go)return;i.dataset.go=1;
@@ -1658,7 +1664,11 @@ function health(){
  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
 function start(){buildNav();resetPrev();ready=true;render(true);introOut();push();try{health()}catch(e){}
  setTimeout(()=>window.pullWatch(),300);setTimeout(()=>acSync(false),1200);
- setTimeout(()=>{let t=0;try{t=+localStorage.getItem('tajmi3_updchk')||0}catch(e){}if(Date.now()-t>6*3600e3)updCheck(false)},5000)}
+ setTimeout(()=>updSoon(60e3),2500);
+ try{if(localStorage.getItem('tajmi3_upd_done')){localStorage.removeItem('tajmi3_upd_done');setTimeout(()=>toast('تم تحديث التطبيق إلى أحدث نسخة'),1800)}}catch(e){}}
+/* look for an update on every launch and when coming back to the app (not more than every few minutes) */
+function updSoon(gap){let t=0;try{t=+localStorage.getItem('tajmi3_updchk')||0}catch(e){}if(Date.now()-t>gap&&updPct<0&&!webReady)updCheck(false)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready)updSoon(20*60e3)});
 let lsT=0;try{lsT=+localStorage.getItem(KEY+'_t')||0}catch(e){}
 Promise.race([idbGet(),new Promise(r=>setTimeout(()=>r(null),1500))]).then(rec=>{
  if(rec&&rec.d&&rec.ts>lsT){const n=norm(JSON.parse(rec.d));Object.assign(S,n);useP(n.pid)}
