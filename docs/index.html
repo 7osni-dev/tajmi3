@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google-site-verification" content="104gCoqRw_hc8SShAK1FmnYQn-kVZY5Se7oDvfD4Bto">
 <title>تجميع (tajmi3) - تطبيق تحويش وتوفير المصاري لحلمك | أندرويد، ساعة، ويندوز، كروم</title>
-<meta name="description" content="تجميع (tajmi3) تطبيق مجاني بيساعدك تحوّش لحلمك: حط هدفك، سجّل كل مبلغ، وشوف قديش ضلّك. على التلفون والساعة والتابلت والكمبيوتر وكروم، وبيشتغل بدون إنترنت.">
-<meta name="keywords" content="تجميع, تطبيق تجميع, تجميع جيت هاب, tajmi3, تحويش, توفير المال, ادخار, تطبيق ادخار, savings app, savings goal, android, wear os, windows">
+<meta name="description" content="تجميع (tajmi3) تطبيق مجاني بيساعدك تحوّش لحلمك: حط هدفك، سجّل كل مبلغ، وشوف قديش ضلّك. على التلفون والساعة والتابلت والكمبيوتر وكروم، وبيشتغل بدون إنترنت. ومعه tajmi3 AI بيلاقيلك السعر ووين تشتري، وحاسبة قرض للسيارة.">
+<meta name="keywords" content="تجميع, تطبيق تجميع, تجميع جيت هاب, tajmi3, تحويش, توفير المال, ادخار, تطبيق ادخار, savings app, savings goal, tajmi3 AI, loan calculator, android, wear os, windows">
 <link rel="canonical" href="https://7osni-dev.github.io/tajmi3/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="تجميع (tajmi3) - حوّش لحلمك خطوة بخطوة">
@@ -253,7 +253,42 @@ html[data-theme=light]{color-scheme:light;--bg:#fbfaf6;--card:#fff;--card2:#fffd
 [data-theme=light] .phone{box-shadow:0 40px 80px -34px rgba(40,30,10,.55),inset 0 0 0 1.5px rgba(255,255,255,.12)}
 [data-theme=light] .laptop .base{box-shadow:0 30px 60px -24px rgba(40,30,10,.5)}
 [data-theme=light] .watch .face,[data-theme=light] .ext{box-shadow:0 30px 60px -24px rgba(40,30,10,.5)}
-[data-theme=light] .ext{border-color:transparent}
+[data-theme=light] .ext{border-color:transparent}/* 5.0: tajmi3 AI panel */
+.panel.ai{background:radial-gradient(600px 420px at 100% 0%,rgba(110,140,255,.30),transparent 70%),radial-gradient(500px 360px at 0% 100%,rgba(245,163,0,.16),transparent 70%),linear-gradient(140deg,#141a2e,#10131d 60%,#0d0f15)}
+.aib{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:15px;padding:6px 14px;border-radius:30px;background:linear-gradient(120deg,#6e8cff,#b28cff 55%,#ffb15c);color:#0d0f15}
+.aib .i{width:16px;height:16px}
+.chat{display:grid;gap:12px;max-width:420px;justify-self:center;width:100%}
+.bub{justify-self:start;background:var(--acc);color:#1d1300;font-weight:800;border-radius:18px 18px 18px 6px;padding:10px 16px;font-size:15.5px}
+.ans{background:rgba(20,24,33,.92);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 30px 70px -30px #000}
+.ans .top{display:flex;align-items:center;gap:14px}
+.ans .pic{flex:none;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--ink)}
+.ans .pic .i{width:34px;height:34px}
+.ans .top b{display:block;font-size:17px}.ans .top big{font-size:26px;font-weight:900;color:var(--acc)}
+.ans .specs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.ans .specs span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--mute)}
+.ans .cols{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:12px}
+.ans .cols i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.2)}
+.ans .store{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px;font-size:14.5px}
+.ans .store div{flex:1}.ans .store small{display:block;color:var(--mute);font-size:12.5px}
+.ans .call{display:inline-flex;align-items:center;gap:6px;background:#2fbf71;color:#04140b;font-weight:800;border-radius:11px;padding:7px 12px;font-size:14px}
+.ans .call .i{width:15px;height:15px}
+.ans .newp{margin-top:14px;text-align:center;font-weight:800;font-size:14.5px;border-radius:12px;padding:9px;border:1px dashed rgba(245,163,0,.5);color:var(--acc2)}
+/* 5.0: car / trip cards */
+.duo .card.car{background:radial-gradient(400px 300px at 20% 50%,rgba(47,214,166,.16),transparent 70%),var(--card)}
+.calc{width:230px;border-radius:20px;background:#1b1f29;border:1px solid var(--line);box-shadow:0 30px 60px -20px #000;padding:16px;font-size:14px}
+.calc .r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#c9cfda}
+.calc .r b{color:#f4f5f7}
+.calc .tot{margin-top:12px;text-align:center;background:rgba(245,163,0,.14);border-radius:12px;padding:10px;color:#ffcf5a;font-weight:800}
+.calc .tot big{display:block;font-size:24px;font-weight:900;color:#f5a300}
+.calc h4{font-size:15px;margin-bottom:6px;color:#f4f5f7}
+@media(max-width:560px){.calc{width:100%;max-width:280px}}
+[data-theme=light] .panel.ai{background:radial-gradient(600px 420px at 100% 0%,rgba(110,140,255,.22),transparent 70%),radial-gradient(500px 360px at 0% 100%,rgba(245,163,0,.14),transparent 70%),linear-gradient(140deg,#eef1ff,#f4f2fb 60%,#fbf6ee)}
+[data-theme=light] .panel.ai .sub,[data-theme=light] .panel.ai ul.ck li{color:#4a4f63}
+[data-theme=light] .ans{background:#fff;box-shadow:0 30px 60px -30px rgba(40,40,80,.35)}
+[data-theme=light] .ans .pic,[data-theme=light] .ans .specs span{background:rgba(0,0,0,.05)}
+[data-theme=light] .ans .top big{color:#e08a00}[data-theme=light] .ans .newp{color:#9a5d00}
+[data-theme=light] .ans .cols i{border-color:rgba(0,0,0,.15)}
+[data-theme=light] .calc{box-shadow:0 30px 60px -24px rgba(40,30,10,.5);border-color:transparent}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.chip{animation:none}}
 </style>
 </head>
@@ -283,16 +318,18 @@ html[data-theme=light]{color-scheme:light;--bg:#fbfaf6;--card:#fff;--card2:#fffd
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 <symbol id="i-lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.5 2.8 3.8 6 3.8 9.5s-1.3 6.7-3.8 9.5c-2.5-2.8-3.8-6-3.8-9.5S9.5 5.3 12 2.5z"/></symbol>
 <symbol id="i-noads" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M5.3 5.3l13.4 13.4"/></symbol>
+<symbol id="i-phonecall" viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.5 4.5-2.2 1.5a11 11 0 0 0 6.7 6.7L16 14l4.5 1.5V19a1.5 1.5 0 0 1-1.6 1.5C10.5 20 4 13.5 3.5 5.1A1.5 1.5 0 0 1 5 3.5z"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V9H15"/></symbol>
 </defs></svg>
 <nav><div class="wrap">
  <a class="brand" href="#"><img src="logo.svg" alt="شعار تجميع" width="40" height="40">تجميع <small>tajmi3</small></a>
- <div class="nl"><a href="#how">كيف بيشتغل</a><a href="#features">المميزات</a><a href="#download">التحميل</a><a href="#faq">أسئلة</a></div>
+ <div class="nl"><a href="#how">كيف بيشتغل</a><a href="#features">المميزات</a><a href="#ai">tajmi3 AI</a><a href="#download">التحميل</a><a href="#faq">أسئلة</a></div>
  <div class="end"><a class="btn p s" href="#download"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg> حمّل مجانًا</a><button class="thm" type="button" aria-label="الوضع الفاتح" title="الوضع الفاتح" aria-pressed="false"><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg></button><button class="menu" aria-label="القائمة" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button></div>
-</div><div class="mnav"><a href="#how">كيف بيشتغل</a><a href="#features">المميزات</a><a href="#download">التحميل</a><a href="#faq">أسئلة</a></div></nav>
+</div><div class="mnav"><a href="#how">كيف بيشتغل</a><a href="#features">المميزات</a><a href="#ai">tajmi3 AI</a><a href="#download">التحميل</a><a href="#faq">أسئلة</a></div></nav>
 
 <header class="hero"><div class="glow"></div><div class="wrap">
  <div class="rv">
-  <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg> النسخة 3.0 نزلت · مجاني 100%</span>
+  <span class="pill"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg> النسخة 5.0 نزلت · مع tajmi3 AI</span>
   <h1>حوّش لحلمك<br><em>خطوة بخطوة</em></h1>
   <p class="lead">حط هدف للشي اللي نفسك فيه، سجّل كل مبلغ بتحطه على جنب، وشوف الدائرة تتعبى لحد ما توصل.</p>
   <div class="cta">
@@ -339,7 +376,33 @@ html[data-theme=light]{color-scheme:light;--bg:#fbfaf6;--card:#fff;--card2:#fffd
   <div class="b rv"><div class="ib"><svg class="i" aria-hidden="true"><use href="#i-offline"/></svg></div><h3>بدون إنترنت</h3><p>بياناتك على جهازك.</p></div>
   <div class="b w2 green rv"><div class="ib green"><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg></div><h3>شكلك إنت</h3><p>فاتح أو غامق، ألوان وخلفيات وصور لكل صفحة، والألوان بتضل واضحة دايمًا.</p></div>
   <div class="b w2 rv"><div class="ib"><svg class="i" aria-hidden="true"><use href="#i-archive"/></svg></div><h3>نسخة احتياطية</h3><p>حفظ واسترجاع بملف.</p></div>
+  <div class="b w2 blue rv"><div class="ib blue"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg></div><h3>حركات سينمائية</h3><p>افتتاحية لما تفتح التطبيق، انتقال ناعم بين الصفحات، ولحظة احتفال لما توصل لهدفك.</p></div>
+  <div class="b w2 green rv"><div class="ib green"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></div><h3>بيتحدّث لحاله</h3><p>التحديثات بتنزل وبتنطبق لحالها، وبعدها بيفرجيك «ما الجديد».</p></div>
  </div>
+</div></section>
+
+<section id="ai" style="padding-top:0"><div class="wrap">
+ <div class="panel ai">
+  <div class="rv"><span class="aib"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>tajmi3 AI</span><h2 style="margin-top:16px">مش عارف قديش سعره؟<br>اسأل tajmi3 AI</h2><p class="sub">اكتب اسم الشي اللي بدك إياه، وهو بيدوّر على السعر الحالي ووين بتلاقيه، وبيعملك منه هدف بكبسة.</p>
+   <ul class="ck"><li>السعر الحالي والمحلات اللي بتبيعه</li><li>المواصفات والألوان وصورة المنتج</li><li>أرقام تلفونات المحلات مع زر اتصال</li><li>تبويب خاص فيه، والمحادثات محفوظة بحسابك</li></ul></div>
+  <div class="chat rv">
+   <div class="bub">قديش سعر DJI Mini 5 Pro؟</div>
+   <div class="ans">
+    <div class="top"><span class="pic"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg></span><div><b>DJI Mini 5 Pro</b><big>≈ 3,000 ₪</big></div></div>
+    <div class="specs"><span>تصوير 4K</span><span>وزن خفيف</span><span>شاشة بالريموت</span></div>
+    <div class="cols">الألوان<i style="background:#2b2f36"></i><i style="background:#d9d9d9"></i></div>
+    <div class="store"><div>متجر إلكترونيات<small>تأكد من الرقم قبل ما تتصل</small></div><span class="call"><svg class="i" aria-hidden="true"><use href="#i-phonecall"/></svg>اتصل</span></div>
+    <div class="newp">+ صفحة جديدة بهاد</div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap duo">
+ <div class="card car rv"><div><div class="kick">هدف سيارة</div><h2 style="font-size:30px">حاسبة قرض للسيارة</h2><p class="sub">صفحة السيارة بتجي فيها التكاليف كلها: السعر، نقل الملكية، الترخيص والتأمين. وحاسبة القرض بتقلك قديش القسط الشهري.</p></div>
+  <div class="calc"><h4>حاسبة القرض</h4><div class="r">سعر السيارة<b>60,000 ₪</b></div><div class="r">دفعة أولى<b>20%</b></div><div class="r">المدة<b>48 شهر</b></div><div class="r">الفائدة السنوية<b>6%</b></div><div class="tot">القسط الشهري تقريبًا<big>1,127 ₪</big></div></div></div>
+ <div class="card w rv"><div><div class="kick">هدف رحلة</div><h2 style="font-size:30px">كل تكاليف الرحلة</h2><p class="sub">التذاكر، الفندق، الأكل والتنقل وتأمين السفر، وكلهم بينجمعوا لحالهم بهدف واحد.</p></div>
+  <div class="calc"><h4>رحلة لإسطنبول</h4><div class="r">تذاكر الطيران<b>1,600 ₪</b></div><div class="r">الفندق<b>1,400 ₪</b></div><div class="r">الأكل والتنقل<b>900 ₪</b></div><div class="r">تأمين سفر<b>100 ₪</b></div><div class="tot">المجموع<big>4,000 ₪</big></div></div></div>
 </div></section>
 
 <section style="padding-top:0"><div class="wrap">
@@ -375,13 +438,14 @@ html[data-theme=light]{color-scheme:light;--bg:#fbfaf6;--card:#fff;--card2:#fffd
 
 <section class="faqx" id="faq" style="padding-top:20px"><div class="wrap">
  <div class="head rv"><div class="kick">أسئلة</div><h2>بتسأل حالك…</h2><p class="sub">إذا في إشي مش واضح، الجواب غالبًا هون.</p>
-  <p class="en">Tajmi3 (تجميع) is a free Arabic savings-goal app: set a target, log every amount you put aside and watch the progress ring fill up. Android, Wear OS, Windows (with desktop widgets) and Chrome. Works offline, with optional Google sign-in sync.</p></div>
+  <p class="en">Tajmi3 (تجميع) is a free Arabic savings-goal app: set a target, log every amount you put aside and watch the progress ring fill up. Android, Wear OS, Windows (with desktop widgets) and Chrome. Works offline, with optional Google sign-in sync. Version 5.0 adds tajmi3 AI (price, specs and stores for any goal) and car and trip goals with a loan calculator.</p></div>
  <div class="qs">
   <details class="rv" open><summary>بكم التطبيق؟</summary><p>مجاني بالكامل، بدون إعلانات وبدون اشتراكات.</p></details>
   <details class="rv"><summary>وين بتنحفظ بياناتي؟</summary><p>على جهازك. وإذا سجلت دخول بحساب جوجل، بتتزامن بين أجهزتك.</p></details>
   <details class="rv"><summary>لازم يكون في إنترنت؟</summary><p>لا، بيشتغل أوفلاين بالكامل، والمزامنة بتصير لما يرجع النت.</p></details>
   <details class="rv"><summary>بيشتغل على آيفون؟</summary><p>هلأ النسخ الأساسية للأندرويد والساعة والويندوز وكروم.</p></details>
-  <details class="rv"><summary>كيف بحدّث لنسخة جديدة؟</summary><p>نزّل الملف من جديد وثبّته فوق القديم، وبياناتك بتضل زي ما هي.</p></details>
+  <details class="rv"><summary>كيف بحدّث لنسخة جديدة؟</summary><p>التطبيق بيدوّر على تحديثات لحاله وبيتحدّث، وبعدها بيفرجيك شو الجديد. وإذا بدك، فيك تنزّل الملف من جديد وتثبّته فوق القديم، وبياناتك بتضل زي ما هي.</p></details>
+  <details class="rv"><summary>شو هو tajmi3 AI؟</summary><p>مساعد جوا التطبيق بيدوّر لك على سعر الشي ووين بتشتريه، مع المواصفات والألوان وأرقام المحلات. بدّه إنترنت وتسجيل دخول بحساب جوجل، والأسعار تقريبية، فتأكد منها قبل ما تشتري.</p></details>
  </div>
 </div></section>
 
@@ -396,7 +460,7 @@ html[data-theme=light]{color-scheme:light;--bg:#fbfaf6;--card:#fff;--card2:#fffd
   <div><h4>التحميل</h4><a href="https://github.com/7osni-dev/tajmi3/releases/latest/download/tajmi3.apk"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>أندرويد</a><a href="https://github.com/7osni-dev/tajmi3/releases/latest/download/tajmi3-setup.exe"><svg class="i" aria-hidden="true"><use href="#i-laptop"/></svg>ويندوز</a><a href="https://github.com/7osni-dev/tajmi3/releases/latest/download/tajmi3-watch.apk"><svg class="i" aria-hidden="true"><use href="#i-watch"/></svg>الساعة</a><a href="https://github.com/7osni-dev/tajmi3/releases/latest/download/tajmi3-chrome.zip"><svg class="i" aria-hidden="true"><use href="#i-browser"/></svg>إضافة كروم</a></div>
   <div><h4>المشروع</h4><a href="https://github.com/7osni-dev/tajmi3"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>الكود على GitHub</a><a href="https://github.com/7osni-dev/tajmi3/releases"><svg class="i" aria-hidden="true"><use href="#i-archive"/></svg>كل الإصدارات</a><a href="#faq"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>أسئلة وخصوصية</a></div>
  </div>
- <div class="bot"><span>© 2026 تجميع · tajmi3</span><span>النسخة 3.0</span></div>
+ <div class="bot"><span>© 2026 تجميع · tajmi3</span><span>النسخة 5.0</span></div>
 </div></footer>
 <script>
 const mb=document.querySelector('.menu'),mn=document.querySelector('.mnav');
