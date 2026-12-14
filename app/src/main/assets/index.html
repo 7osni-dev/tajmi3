@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>tajmi3</title>
 <meta name="theme-color" content="#0f1115">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,15 +23,13 @@ html,body{margin:0;min-height:100%}
 body{font-family:Tajawal,system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 button{font-family:inherit}
 html{-webkit-text-size-adjust:100%}
+html{touch-action:manipulation}
 body{overscroll-behavior-y:none;-webkit-touch-callout:none}
 input,textarea{font-size:16px;-webkit-appearance:none;appearance:none}
 input[type=date],input[type=datetime-local]{min-height:48px;text-align:start;display:block}
 input[type=range]{-webkit-appearance:auto;appearance:auto}
 input[type=color]{-webkit-appearance:auto;appearance:auto}
 button{-webkit-appearance:none;appearance:none}
-.ios-tip{position:fixed;inset-inline:14px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:452px;margin:0 auto;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 18px 40px -14px #000a;display:flex;gap:12px;align-items:flex-start;animation:rise .6s var(--ease) both}
-.ios-tip b{display:block;font-weight:900;margin-bottom:3px}.ios-tip p{margin:0;font-size:13px;color:var(--mute);line-height:1.7}
-.ios-tip button{flex:none;border:0;background:var(--soft);color:var(--ink);width:30px;height:30px;border-radius:10px;font-size:15px}
 #bg,#ov,#glow{position:fixed;inset:0;pointer-events:none}
 #bg{z-index:-3;background-size:cover;background-position:center}
 #ov{z-index:-2;background:var(--bg)}
@@ -766,7 +764,7 @@ const fx=()=>S.anim!==false&&!RM;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
-const url=u=>{u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:(u?'https://'+u:'')};
+const url=u=>{u=String(u||'').replace(/[\u0000-\u0020]+/g,' ').trim();if(!u)return '';if(/^https?:\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u)&&!/^[^:\/]+:\d+(\/|$)/.test(u))return '';return 'https://'+u};
 const host=u=>{try{return new URL(url(u)).hostname.replace(/^www\./,'')}catch(e){return''}};
 const saved=()=>Math.max(0,S.tx.reduce((s,t)=>s+t.a,0));
 const p2=n=>('0'+n).slice(-2);
@@ -989,7 +987,7 @@ function hist(){
    <button class="ib s2" data-a="etx" data-v="${t.id}" aria-label="تعديل">${svg('edit')}</button><button class="ib d" data-a="del" data-v="${t.id}" aria-label="حذف">${svg('trash')}</button></div>`})}
  return `<div class="top"><div class="logo">السجل</div><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button></div>${pbar()}
  <div class="card"><div class="g3"><div class="stat"><span>إضافات</span><b class="pos">${fmt(add)}</b></div><div class="stat"><span>سحوبات</span><b class="neg">${fmt(sub)}</b></div><div class="stat"><span>عمليات</span><b>${S.tx.length}</b></div></div>
-  <label>التاريخ المستهدف للشراء</label><input type="date" id="tgt" value="${esc(S.target)}" data-c="target"></div>
+  <label>التاريخ المستهدف للشراء</label><div class="row" style="gap:8px"><input type="date" id="tgt" value="${esc(S.target)}" data-c="target" style="flex:1;min-width:0">${S.target?`<button class="ib" data-a="tgtx" aria-label="إزالة التاريخ">${svg('x')}</button>`:''}</div></div>
  ${chart(st)}<div class="card">${list}</div>`;
 }
 
@@ -1259,6 +1257,10 @@ function ask(title,msg,opts){
  return new Promise(res=>{
   sheet(`<div class="row sp" style="margin-bottom:6px"><b style="font-size:19px;font-weight:900">${esc(title)}</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div><p class="mute" style="line-height:1.8;margin:4px 0 8px">${esc(msg)}</p>`+opts.map((o,i)=>o.h?o.h:`<button class="btn ${o.c||''} w" style="margin-top:10px" data-a="askr" data-v="${i}">${o.t}</button>`).join(''));
   askVals=opts.map(o=>o.v);askCb=res})}
+/* keep the open sheet (page edit, record edit, customize) so a question on top of it returns to it */
+function keepS(){const o=$('sheet').classList.contains('on'),s={dr,td,cust};return ()=>{dr=s.dr;td=s.td;cust=s.cust;if(!o)return;if(s.dr)psheet();else if(s.td)tsheet();else if(s.cust)csheet()}}
+function okAsk(title,msg,yes,danger){const back=keepS();return ask(title,msg,[{t:yes,v:1,c:danger?'d':''},{t:'إلغاء',v:0,c:'g'}]).then(v=>{if(v===1)return true;back();return false})}
+function askText(title,msg,ph,ok,ltr){const back=keepS();return ask(title,msg,[{h:`<textarea id="askin" rows="${ltr?2:5}" placeholder="${esc(ph||'')}" style="width:100%;margin-top:6px${ltr?';direction:ltr':''}"></textarea>`},{t:ok||'تم',v:()=>{const e=$('askin');return e?e.value:''}},{t:'إلغاء',v:null,c:'g'}]).then(v=>{back();return String(v||'').trim()})}
 /* Android back button: close what is open first */
 window.onBack=()=>{
  if($('lb').classList.contains('on')){$('lb').classList.remove('on');return true}
@@ -1303,15 +1305,15 @@ function saveFile(){
  try{const b=new Blob([d],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=bkName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);bkDone();toast('تم حفظ الملف في التنزيلات')}catch(e){toast('تعذّر حفظ الملف')}}
 function doImport(v){
  let n;try{const o=JSON.parse(v);if(!(o.pages||o.p))throw 0;n=norm(o);if(!n.pages.length)throw 0}catch(e){toast('البيانات غير صحيحة');return}
- if(S.pages.length&&!confirm('سيستبدل الاسترجاع كل البيانات الموجودة على هذا الجهاز ('+S.pages.length+' صفحة). هل أنت متأكد؟'))return;
- Object.assign(S,n);useP(n.pid);save();closeS();resetPrev();tab='home';navSet();render(true);toast('تم استرجاع البيانات')}
+ (S.pages.length?okAsk('استرجاع البيانات','سيستبدل الاسترجاع كل البيانات الموجودة على هذا الجهاز ('+S.pages.length+' صفحة). هل أنت متأكد؟','نعم، استرجع',true):Promise.resolve(true)).then(y=>{if(!y)return;
+ Object.assign(S,n);useP(n.pid);save();closeS();resetPrev();tab='home';navSet();render(true);toast('تم استرجاع البيانات')})}
 const PKH={
  bkf:f=>{if(f.size>60e6){toast('الملف كبير جداً');return}const r=new FileReader();r.onload=()=>doImport(String(r.result||''));r.onerror=()=>toast('تعذّرت قراءة الملف');r.readAsText(f)},
- aimgf:f=>{sync();procImg(f,900,.8,u=>{dr.imgs.push(u);psheet()})},
+ aimgf:f=>{sync();procImg(f,800,.72,u=>{dr.imgs.push(u);psheet()})},
  avf:f=>{sync();procSq(f,400,.8,u=>{dr.avatar=u;psheet()})},
- timgf:f=>{syncT();procImg(f,800,.7,u=>{td.imgs.push(u);tsheet()})},
- bgf:f=>procImg(f,1200,.7,u=>{S.bg={t:'img',v:u,dim:S.bg.dim};refresh()}),
- aimg:f=>procImg(f,800,.7,u=>{aimgs.push(u);updAdd()})
+ timgf:f=>{syncT();procImg(f,700,.65,u=>{td.imgs.push(u);tsheet()})},
+ bgf:f=>procImg(f,1080,.65,u=>{S.bg={t:'img',v:u,dim:S.bg.dim};refresh()}),
+ aimg:f=>procImg(f,700,.65,u=>{aimgs.push(u);updAdd()})
 };
 function pick(max,q,cb){pickFile(f=>procImg(f,max,q,cb))}
 function sync(){if(!dr)return;const g=i=>{const e=$(i);return e?e.value:''};dr.name=g('pn');dr.price=g('pp');dr.store=g('ps');dr.url=g('pu').trim();dr.notes=g('pt');dr.links.forEach((k,i)=>{k.l=g('ll'+i);k.u=g('lu'+i)})
@@ -1448,7 +1450,7 @@ function aiFill(p,r){
  p.notes=[r.summary,...(r.specs||[]).map(k=>'• '+k.k+': '+k.v),...((r.colors||[]).length?['الألوان: '+r.colors.join('، ')]:[]),...r.details.map(x=>'• '+x),...(r.tips.length?['نصائح:',...r.tips.map(x=>'• '+x)]:[])].filter(Boolean).join('\n').slice(0,3000)}
 function aiUse(fresh,ref){const [cid,i]=String(ref||'').split(':'),c=aiC(+cid),x=c&&c.m[+i],r=x&&x.r;if(!r)return;
  if(fresh)newPage(p=>aiFill(p,r),false);
- else{if(!confirm('سيُستبدل اسم الصفحة وسعرها وروابطها وملاحظاتها، ويبقى سجل المبالغ كما هو. هل تريد المتابعة؟'))return;aiFill(S.p,r);save();resetPrev();tab='prod';navSet();render(true)}
+ else{okAsk('تحديث الصفحة الحالية','سيُستبدل اسم الصفحة وسعرها وروابطها وملاحظاتها، ويبقى سجل المبالغ كما هو. هل تريد المتابعة؟','نعم، تابع').then(y=>{if(!y)return;aiFill(S.p,r);save();resetPrev();tab='prod';navSet();render(true);toast('تم وضع التكلفة في الصفحة')});return}
  toast('تم وضع التكلفة في الصفحة')}
 function aiPrompt(where){
  return `You help a person save money for a purchase or a trip. They live in: ${where}. Their currency is ${S.cur==='₪'?'the Israeli new shekel (ILS, ₪)':S.cur}.
@@ -1594,7 +1596,7 @@ const A={
  ai:d=>{closeS();const pg=d&&d.v==='page'?S.pid:0;if(pg){aiPage=pg;const c=(S.ai||[]).filter(x=>x.pg===pg).sort((a,b)=>b.ts-a.ts)[0];aiConv=c?c.id:0;if(!c&&!/^(منتج جديد|سيارة|رحلة)$/.test(S.p.name))aiQ=S.p.name}else{aiPage=0;aiConv=0}aiErr='';setTab('ai');if(tab==='ai')render()},
  aiopen:d=>{const c=aiC(+d.v);if(!c)return;aiConv=c.id;aiPage=c.pg||0;aiErr='';render(true);hap(8)},
  aiback:()=>{aiConv=0;aiErr='';render(true)},
- aidel:d=>{const c=aiC(+d.v);if(!c||!confirm('هل تريد حذف هذه المحادثة؟'))return;S.ai=S.ai.filter(x=>x!==c);save();render();toast('تم حذف المحادثة')},
+ aidel:d=>{const c=aiC(+d.v);if(!c)return;okAsk('حذف المحادثة','هل تريد حذف هذه المحادثة؟','حذف',true).then(y=>{if(!y)return;S.ai=S.ai.filter(x=>x!==c);save();render();toast('تم حذف المحادثة')})},
  aigo:()=>aiRun(),
  aiex:d=>{aiQ=d.v;const e=$('aiq');if(e)e.value=d.v;aiRun()},
  ainew:()=>{aiConv=0;aiPage=0;aiErr='';aiQ='';render(true);setTimeout(()=>{const e=$('aiq');if(e)e.focus()},80)},
@@ -1602,9 +1604,9 @@ const A={
  aimk:d=>aiUse(true,d.v),
  aiap:d=>aiUse(false,d.v),
 
- delpage:()=>{if(!confirm('هل تريد حذف صفحة «'+S.p.name+'» مع كامل سجلها؟ لا يمكن التراجع عن ذلك'))return;S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('تم حذف الصفحة')},
+ delpage:()=>okAsk('حذف الصفحة','هل تريد حذف صفحة «'+S.p.name+'» مع كامل سجلها؟ لا يمكن التراجع عن ذلك.','حذف الصفحة',true).then(y=>{if(!y)return;S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('تم حذف الصفحة')}),
  avf:()=>{sync();pickSq(400,.8,u=>{dr.avatar=u;psheet()})},
- avu:()=>{const u=prompt('الصق رابط الصورة');if(u){sync();dr.avatar=url(u);psheet()}},
+ avu:()=>{sync();askText('صورة من رابط','الصق رابط الصورة ثم اضغط إضافة.','https://...','إضافة',true).then(u=>{if(u&&dr){dr.avatar=url(u);psheet()}})},
  avx:()=>{sync();dr.avatar='';psheet()},
  copyu:()=>copyText(url(S.p.url),'تم نسخ الرابط'),
  aimg:()=>pick(800,.7,u=>{aimgs.push(u);updAdd()}),
@@ -1612,7 +1614,7 @@ const A={
  etx:d=>{const o=S.tx.find(t=>t.id==d.v);if(!o)return;td={id:o.id,s:o.a>=0?1:-1,amt:Math.abs(o.a),d:tm(o),n:o.n||'',imgs:(o.imgs||[]).slice()};tsheet()},
  tsign:d=>{syncT();td.s=+d.v;const g=$('tsg');g.dataset.m=td.s===1?0:1;g.style.setProperty('--m',td.s===1?0:1);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',+b.dataset.v===td.s));hap(8)},
  timgf:()=>{syncT();pick(800,.7,u=>{td.imgs.push(u);tsheet()})},
- timgu:()=>{const u=prompt('الصق رابط الصورة');if(u){syncT();td.imgs.push(url(u));tsheet()}},
+ timgu:()=>{syncT();askText('صورة من رابط','الصق رابط الصورة ثم اضغط إضافة.','https://...','إضافة',true).then(u=>{if(u&&td){td.imgs.push(url(u));tsheet()}})},
  dtimg:d=>{syncT();td.imgs.splice(+d.v,1);tsheet()},
  savet:()=>{syncT();if(!(td.amt>0)){hap(30);return toast('أدخل مبلغاً صحيحاً')}
   const o=S.tx.find(t=>t.id===td.id);if(!o){closeS();return}
@@ -1626,7 +1628,7 @@ const A={
  tt:()=>{S.theme=S.theme==='dark'?'light':'dark';save();theme();const b=document.querySelector('[data-a=tt]');if(b)b.innerHTML=svg(S.theme==='dark'?'sun':'moon')},
  del:(d,e)=>{
   const row=e.target.closest('.tx'),i=S.tx.findIndex(t=>t.id==d.v);if(i<0)return;
-  const arr=S.tx,o=arr[i],go=()=>{const j=arr.indexOf(o);if(j<0)return;arr.splice(j,1);save();render();hap(15);toast('تم حذف العملية',()=>{arr.push(o);arr.sort((x,y)=>tm(y)-tm(x));save();render()})};
+  const arr=S.tx,o=arr[i],pid=S.pid,go=()=>{const j=arr.indexOf(o);if(j<0)return;arr.splice(j,1);save();render();hap(15);toast('تم حذف العملية',()=>{flush();const g=S.pages.find(x=>x.id===pid);if(!g||g.tx.some(t=>t.id===o.id))return;g.tx.push(o);g.tx.sort((x,y)=>tm(y)-tm(x));if(g.id===S.pid)S.tx=g.tx;save();render()})};
   if(row&&fx()){row.classList.add('out');setTimeout(go,300)}else go()},
  editp:()=>{dr=JSON.parse(JSON.stringify(S.p));psheet()},
  close:closeS,
@@ -1635,13 +1637,13 @@ const A={
  dlink:d=>{sync();dr.links.splice(+d.v,1);psheet()},
  dimg:d=>{sync();dr.imgs.splice(+d.v,1);psheet()},
  aimgf:()=>{sync();pick(900,.8,u=>{dr.imgs.push(u);psheet()})},
- aimgu:()=>{const u=prompt('الصق رابط الصورة');if(u){sync();dr.imgs.push(url(u));psheet()}},
+ aimgu:()=>{sync();askText('صورة من رابط','الصق رابط الصورة ثم اضغط إضافة.','https://...','إضافة',true).then(u=>{if(u&&dr){dr.imgs.push(url(u));psheet()}})},
  copy:d=>copyText(url(S.p.links[+d.v].u),'تم نسخ الرابط'),
  zoom:(d,e)=>{const l=$('lb');l.firstElementChild.src=e.target.src;l.classList.add('on')},
  theme:d=>{S.theme=d.v;save();theme();const g=$('tseg');if(g){g.style.setProperty('--m',d.v==='dark'?1:0);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',b.dataset.v===d.v))}},
  acc:d=>{S.acc=d.v;refresh()},
  signin:()=>{if(!srvUrl()){toast('أدخل عنوان الخادم أولاً');return}if(window.TajmiExt){TajmiExt.signIn(WEB_CID);return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('أكمل تسجيل الدخول في المتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر في أندرويد فقط')}},
- signout:()=>{if(!confirm('هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.'))return;AC.token='';AC.user=null;AC.last=0;AC.peer='';AC.local=false;AC.idt='';needRelogin=false;saveAC();srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()},
+ signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.peer='';AC.local=false;AC.idt='';needRelogin=false;saveAC();srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
  syncnow:()=>acSync(true),
  updchk:()=>updCheck(true),
  news:()=>newsSheet(NEWS.slice(0,3),false),
@@ -1659,13 +1661,14 @@ const A={
  bgn:()=>{S.bg={t:'none',v:'',dim:S.bg.dim};refresh()},
  bgg:d=>{S.bg={t:'grad',v:GR[+d.v],dim:S.bg.dim};refresh()},
  bgf:()=>pick(1200,.7,u=>{S.bg={t:'img',v:u,dim:S.bg.dim};refresh()}),
- bgu:()=>{const u=prompt('الصق رابط الصورة');if(u){S.bg={t:'img',v:url(u),dim:S.bg.dim};refresh()}},
+ bgu:()=>askText('صورة من رابط','الصق رابط الصورة ثم اضغط إضافة.','https://...','إضافة',true).then(u=>{if(u){S.bg={t:'img',v:url(u),dim:S.bg.dim};refresh()}}),
  exp:()=>saveFile(),
  expc:()=>copyText(dump(),'تم نسخ البيانات، الصقها في مكان آمن'),
- imp:()=>{ask('استرجاع نسخة احتياطية','اختر ملف النسخة (tajmi3-backup…json) أو الصق النص الذي نسخته سابقاً. سيتم استبدال البيانات الحالية.',[{h:`<label class="btn w fpl" style="margin-top:10px">${svg('doc')}اختيار ملف<input type="file" data-pick="bkf"></label>`},{t:'لصق نص منسوخ',v:'paste',c:'g'}]).then(c=>{if(c==='paste'){const v=prompt('الصق البيانات المنسوخة');if(v)doImport(v)}})},
- askr:d=>{const c=askCb,v=askVals[+d.v];askCb=null;closeS();if(c)c(v)},
+ imp:()=>{ask('استرجاع نسخة احتياطية','اختر ملف النسخة (tajmi3-backup…json) أو الصق النص الذي نسخته سابقاً. سيتم استبدال البيانات الحالية.',[{h:`<label class="btn w fpl" style="margin-top:10px">${svg('doc')}اختيار ملف<input type="file" data-pick="bkf"></label>`},{t:'لصق نص منسوخ',v:'paste',c:'g'}]).then(c=>{if(c==='paste')askText('لصق نسخة احتياطية','الصق النص الذي نسخته سابقاً ثم اضغط استرجاع.','','استرجاع',true).then(v=>{if(v)doImport(v)})})},
+ askr:d=>{const c=askCb;let v=askVals[+d.v];if(typeof v==='function')v=v();askCb=null;closeS();if(c)c(v)},
  nask:()=>{try{TajmiAndroid.askNotif()}catch(e){}},
- reset:()=>{if(confirm('هل تريد تصفير الرصيد والسجل؟ (يبقى المنتج والإعدادات)')){S.tx=[];save();render();toast('تم تصفير الرصيد')}}
+ tgtx:()=>{S.target='';save();render();toast('تمت إزالة التاريخ المستهدف')},
+ reset:()=>okAsk('تصفير الرصيد','هل تريد تصفير الرصيد والسجل؟ (يبقى المنتج والإعدادات)','تصفير',true).then(y=>{if(!y)return;S.tx=[];save();render();toast('تم تصفير الرصيد')})
 };
 function tx(a,n){
  const before=saved();
@@ -1690,8 +1693,6 @@ window.pullWatch=()=>{
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset,e)});
 document.addEventListener('pointerdown',ripple);
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-srv')){AC.srv=t.value.trim();saveAC();toast('تم حفظ العنوان')}
- else if(t&&t.id==='aik')aiSave(t.value,false);else if(t&&t.id==='aim'){AI.model=t.value.trim();aiStore()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){window.pullWatch();acSync(false)}});
 window.onAppResume=()=>{if(!ready)return;push();if(tab==='acct'&&!$('sheet').classList.contains('on'))render()};
 document.addEventListener('input',e=>{
@@ -1704,7 +1705,9 @@ document.addEventListener('input',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='amt'||e.target.id==='note')){e.preventDefault();A.addc()}
  else if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='aiq'){e.preventDefault();aiRun()}});
 document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')setTimeout(()=>{try{e.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},320)});
-document.addEventListener('change',e=>{
+document.addEventListener('change',e=>{const t=e.target;
+ if(t&&t.hasAttribute&&t.hasAttribute('data-srv')){AC.srv=t.value.trim();saveAC();toast('تم حفظ العنوان');return}
+ if(t&&t.id==='aik'){aiSave(t.value,false);return}if(t&&t.id==='aim'){AI.model=t.value.trim();aiStore();return}
  const pk=e.target.dataset&&e.target.dataset.pick;
  if(pk){const f=e.target.files&&e.target.files[0];e.target.value='';if(f&&PKH[pk])PKH[pk](f);return}
  const c=e.target.dataset.c;if(!c||c==='dim')return;const v=e.target.value;
