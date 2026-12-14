@@ -186,6 +186,14 @@ label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px;font-weig
 .sw button{width:100%;max-width:42px;aspect-ratio:1;height:auto;border-radius:50%;border:3px solid var(--card);outline:2px solid var(--line);transition:transform .25s var(--ease),outline-color .2s;cursor:pointer}
 .sw button:active{transform:scale(.88)}
 .sw button.on{outline:2.5px solid var(--ink);transform:scale(1.1)}
+.crow{display:grid;grid-template-columns:1fr 112px 40px;gap:8px;align-items:center;margin-top:8px}.crow input{margin:0;min-width:0}.crow .ib{width:40px;height:40px}
+.crw{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.crw:first-of-type{border-top:0}.crw b{white-space:nowrap}.crw.tot{font-weight:900;border-top:2px solid var(--line)}.crw.hl b{color:var(--acc-t)}
+.csum{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px;line-height:1.8}
+.l3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.l3 label{margin-top:8px}.l3 input{min-width:0}
+.tpl{display:grid;gap:10px}.tpl .btn{justify-content:flex-start;padding:15px 16px;font-size:16px;text-align:start}.tpl .btn small{display:block;font-weight:500;font-size:12.5px;opacity:.75;margin-top:2px}
+.air{margin-top:14px}.air h3{margin:16px 0 6px;font-size:15px;font-weight:900}.air ul{margin:4px 0;padding-inline-start:20px;line-height:1.8;color:var(--mute)}
+.aimoney{border-radius:14px;padding:12px 14px;margin-top:10px;line-height:1.8;background:rgba(var(--acc-r),0.12)}.aimoney b{color:var(--acc-t)}
+.spin{display:inline-block;width:18px;height:18px;border:2.5px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:spn .8s linear infinite;vertical-align:middle}@keyframes spn{to{transform:rotate(1turn)}}
 .tg{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
 .tg+.tg{border-top:1px solid var(--line)}
 .tg b{font-weight:800;font-size:14px;display:block}
@@ -347,7 +355,20 @@ const KEY='tajmi3_v1';
 const WEB_V=0;const NEED_API=1;
 const ACC={amber:['#f5a300','#1a1200'],green:['#22c55e','#04210f'],blue:['#3b82f6','#fff'],rose:['#f43f5e','#fff'],violet:['#8b5cf6','#fff']};
 const GR=['linear-gradient(160deg,#1b2a49,#0b1020)','linear-gradient(160deg,#3a1c71,#d76d77)','linear-gradient(160deg,#0f2027,#2c5364)','linear-gradient(160deg,#f5af19,#f12711)','linear-gradient(160deg,#a8edea,#fed6e3)','linear-gradient(160deg,#134e5e,#71b280)'];
-const NP=()=>({name:'منتج جديد',price:0,store:'',notes:'',url:'',avatar:'',links:[],imgs:[]});
+const NP=()=>({name:'منتج جديد',price:0,store:'',notes:'',url:'',avatar:'',links:[],imgs:[],kind:'item',costs:[],loan:null});
+/* page templates: a car or a trip starts with its usual cost lines, so the goal is the sum of them */
+const TPL={
+ item:{name:'منتج جديد',costs:[]},
+ car:{name:'سيارة',costs:['سعر السيارة','نقل الملكية والتسجيل','الترخيص السنوي','التأمين الإلزامي','التأمين الشامل','فحص عند الميكانيكي قبل الشراء','صيانة أولية وإطارات']},
+ trip:{name:'رحلة',costs:['تذاكر الطيران أو المواصلات','الفندق','الأكل والشرب','التنقل داخل البلد','نشاطات ودخول أماكن','تأشيرة وتأمين سفر','احتياط للطوارئ']}};
+const LOAN0=()=>({on:false,down:30,months:48,rate:6});
+/* cost lines -> what to save. With a loan, the loan covers the first line (the car price) minus the down payment */
+function costT(P){
+ const c=Array.isArray(P.costs)?P.costs:[];if(!c.some(k=>+k.v>0))return null;
+ const all=c.reduce((a,k)=>a+(+k.v||0),0),first=+c[0].v||0,L=P.loan;
+ if(L&&L.on&&first>0){const down=first*Math.min(100,Math.max(0,+L.down||0))/100,fin=first-down,n=Math.max(1,Math.round(+L.months||1)),r=Math.max(0,+L.rate||0)/1200,mo=r?fin*r/(1-Math.pow(1+r,-n)):fin/n;
+  return{all,need:down+all-first,down,fin,mo,n,int:Math.max(0,mo*n-fin)}}
+ return{all,need:all}}
 const NB=()=>({t:'none',v:'',dim:.6});
 let S={app:'tajmi3',theme:'dark',acc:'amber',accHex:'#f5a300',cur:'₪',quick:[200,100,50,10,5,1],anim:true,haptic:true,notif:true,pages:[],pid:0};
 function norm(r){
@@ -649,6 +670,9 @@ const IC={
  link:'<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>',
  check:'<path d="M5 12.500l4.500 4.500L19 7"/>',
  doc:'<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>',
+ car:'<path d="M5 17h14M3 17v-4l2-5a2 2 0 0 1 2-1.300h10a2 2 0 0 1 2 1.300l2 5v4h-2M3 13h18"/><circle cx="7.500" cy="17" r="1.800"/><circle cx="16.500" cy="17" r="1.800"/>',
+ plane:'<path d="M10.500 20l1.500-6-5 1-1.500 2H4l1-4-1-4h1.500L7 11l5 1-1.500-6H13l4 6h3a1.500 1.500 0 0 1 0 3h-3l-4 6z"/>',
+ spark:'<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 15l.800 2.200L22 18l-2.200.800L19 21l-.800-2.200L16 18l2.200-.800z"/>',
  brush:'<path d="M18 3l3 3-9 9-3-3zM9 12c-3 0-4 2-4 4 0 2-1 3-2 4 3 1 7 0 7-4 0-1 0-2-1-4"/>'
 };
 const svg=(n,c)=>`<svg class="i ${c||''}" viewBox="0 0 24 24">${IC[n]}</svg>`;
@@ -766,17 +790,24 @@ function home(){
 
 function prod(){
  const P=S.p,st=stats();
- return `<div class="top"><div class="logo">المنتج</div><div class="row"><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button><button class="btn s g" data-a="editp">${svg('edit')}تعديل</button></div></div>${pbar()}
+ return `<div class="top"><div class="logo">${P.kind==='car'?'السيارة':P.kind==='trip'?'الرحلة':'المنتج'}</div><div class="row"><button class="ib" data-a="ai" data-v="page" aria-label="اسأل الذكاء الاصطناعي">${svg('spark')}</button><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button><button class="btn s g" data-a="editp">${svg('edit')}تعديل</button></div></div>${pbar()}
  <div class="card">${P.imgs.length?`<div class="gal">${P.imgs.map(i=>`<img src="${esc(i)}" alt="" data-a="zoom">`).join('')}</div>${P.imgs.length>1?`<div class="dots" id="dots">${P.imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:'<div style="height:10px"></div>'}`
   :`<div class="noimg">${svg('img')}<span class="mute">لا توجد صور · اضغط تعديل</span></div>`}
   ${P.store?`<h2 style="margin:0">${esc(P.store)}</h2>`:''}<div style="font-size:21px;font-weight:900;line-height:1.4">${esc(P.name)}</div>
   <div class="price num">${fmt(P.price)} ${esc(S.cur)}</div>
-  ${P.url?`<div class="lk" style="margin-top:12px"><a class="btn" target="_blank" rel="noopener" href="${esc(url(P.url))}"><span>فتح صفحة المنتج<small>${esc(host(P.url))}</small></span>${svg('ext')}</a><button class="ib" data-a="copyu" aria-label="نسخ">${svg('copy')}</button></div>`:''}
+  ${P.url?`<div class="lk" style="margin-top:12px"><a class="btn" target="_blank" rel="noopener" href="${esc(url(P.url))}"><span>${P.kind==='trip'?'فتح رابط الحجز':'فتح صفحة المنتج'}<small>${esc(host(P.url))}</small></span>${svg('ext')}</a><button class="ib" data-a="copyu" aria-label="نسخ">${svg('copy')}</button></div>`:''}
   <div style="margin-top:14px"><div class="bar"><i style="--w:${st.pc}%"></i></div><div class="row sp mute" style="margin-top:7px"><span>جمعت ${Math.round(st.pc)}%</span><span class="num">${fmt(st.rem)} ${esc(S.cur)} متبقي</span></div></div>
   ${P.notes?`<p style="white-space:pre-wrap;color:var(--mute);line-height:1.8;margin:14px 0 0">${esc(P.notes)}</p>`:''}</div>
+ ${costCard(P)}
  ${P.links.length?`<div class="card"><h2>الروابط</h2>${P.links.map((k,i)=>`<div class="lk"><a class="btn" target="_blank" rel="noopener" href="${esc(url(k.u))}"><span>${esc(k.l||'فتح الرابط')}<small>${esc(host(k.u))}</small></span>${svg('ext')}</a><button class="ib" data-a="copy" data-v="${i}" aria-label="نسخ">${svg('copy')}</button></div>`).join('')}</div>`:''}`;
 }
 
+function costCard(P){const t=costT(P);if(!t)return '';const c=' '+esc(S.cur),r=n=>fmt(Math.round(n));
+ return `<div class="card"><h2>تفاصيل التكلفة</h2>${P.costs.filter(k=>+k.v>0).map(k=>`<div class="crw"><span>${esc(k.l||'بند')}</span><b class="num">${fmt(+k.v)}${c}</b></div>`).join('')}
+ <div class="crw tot"><span>المجموع</span><b class="num">${fmt(Math.round(t.all*100)/100)}${c}</b></div>
+ ${t.mo?`<h2 style="margin-top:16px">القرض</h2><div class="crw"><span>الدفعة الأولى (${fmt(+P.loan.down)}%)</span><b class="num">${r(t.down)}${c}</b></div><div class="crw"><span>مبلغ القرض</span><b class="num">${r(t.fin)}${c}</b></div>
+ <div class="crw"><span>القسط الشهري لمدة ${t.n} شهراً</span><b class="num">${r(t.mo)}${c}</b></div><div class="crw"><span>الفوائد تقريباً (${fmt(+P.loan.rate)}% سنوياً)</span><b class="num">${r(t.int)}${c}</b></div>
+ <div class="crw tot hl"><span>المطلوب جمعه قبل الشراء</span><b class="num">${r(t.need)}${c}</b></div><span class="mute" style="display:block;font-size:12.5px;margin-top:6px;line-height:1.7">الحساب تقريبي، وشروط البنك أو الوكالة هي المرجع.</span>`:''}</div>`}
 function chart(st){
  const tx=S.tx.slice().sort((a,b)=>tm(a)-tm(b));
  if(tx.length<2)return '';
@@ -840,6 +871,7 @@ function sets(){
  <div class="card"><label style="margin-top:0">اسم التطبيق</label><input data-c="app" value="${esc(S.app)}"><label>رمز العملة</label><input data-c="cur" value="${esc(S.cur)}">
   <label>المبالغ السريعة (افصل بفاصلة)</label><input data-c="quick" dir="ltr" inputmode="numeric" style="text-align:right" value="${S.quick.join(', ')}"></div>
  <div class="card">${custHtml()}</div>
+ ${aiCard()}
  <div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}${tg('haptic','الاهتزاز','اهتزاز خفيف عند التسجيل')}</div>
  <div class="card"><h2>نسخة احتياطية</h2><span class="mute" style="display:block;margin-bottom:12px;line-height:1.7">${bkInfo()}</span><div class="row"><button class="btn" style="flex:1" data-a="exp">${svg('doc')}حفظ بملف</button><button class="btn g" style="flex:1" data-a="imp">${svg('ext')}استرجاع</button></div><button class="btn g s w" style="margin-top:10px" data-a="expc">${svg('copy')}نسخ البيانات كنص</button></div>
  <button class="btn d w" data-a="reset">${svg('trash')}تصفير رصيد وسجل هذه الصفحة</button>`;
@@ -1082,17 +1114,171 @@ const PKH={
  aimg:f=>procImg(f,800,.7,u=>{aimgs.push(u);updAdd()})
 };
 function pick(max,q,cb){pickFile(f=>procImg(f,max,q,cb))}
-function sync(){if(!dr)return;const g=i=>{const e=$(i);return e?e.value:''};dr.name=g('pn');dr.price=g('pp');dr.store=g('ps');dr.url=g('pu').trim();dr.notes=g('pt');dr.links.forEach((k,i)=>{k.l=g('ll'+i);k.u=g('lu'+i)})}
+function sync(){if(!dr)return;const g=i=>{const e=$(i);return e?e.value:''};dr.name=g('pn');dr.price=g('pp');dr.store=g('ps');dr.url=g('pu').trim();dr.notes=g('pt');dr.links.forEach((k,i)=>{k.l=g('ll'+i);k.u=g('lu'+i)})
+ dr.costs.forEach((k,i)=>{if($('cl'+i)){k.l=g('cl'+i);k.v=g('cv'+i)}});if(dr.loan&&$('ld')){dr.loan.down=g('ld');dr.loan.months=g('lm');dr.loan.rate=g('lr')}}
+/* cost lines + loan inside the edit sheet */
+function costSum(P){const t=costT(P);if(!t)return '<span class="mute">اكتب مبالغ البنود ليُحسب المجموع.</span>';const c=' '+esc(S.cur);
+ return t.mo?`المجموع الكامل: <b class="num">${fmt(Math.round(t.all))}${c}</b><br>الدفعة الأولى: <b class="num">${fmt(Math.round(t.down))}${c}</b> · القرض: <b class="num">${fmt(Math.round(t.fin))}${c}</b><br>القسط الشهري تقريباً: <b class="num">${fmt(Math.round(t.mo))}${c}</b> لمدة ${t.n} شهراً (الفوائد نحو <span class="num">${fmt(Math.round(t.int))}${c}</span>)<br>المطلوب جمعه الآن: <b class="num">${fmt(Math.round(t.need))}${c}</b>`
+  :`المجموع، وهو هدف الادخار: <b class="num">${fmt(Math.round(t.all*100)/100)}${c}</b>`}
+function costEd(){
+ const L=dr.loan,car=dr.kind==='car';
+ return `<label>بنود التكلفة</label><span class="mute" style="display:block;font-size:12.5px;line-height:1.7">${dr.costs.length?'عند كتابة مبالغ البنود يصبح السعر مجموعها.':'قسّم الهدف إلى بنود، مثل السعر والتأمين والترخيص، ليُحسب المجموع تلقائياً.'}</span>
+ ${dr.costs.map((k,i)=>`<div class="crow"><input id="cl${i}" placeholder="اسم البند" value="${esc(k.l)}"><input id="cv${i}" type="number" inputmode="decimal" placeholder="0" value="${esc(k.v||'')}"><button class="ib d" data-a="dcost" data-v="${i}" aria-label="حذف البند">${svg('x')}</button></div>`).join('')}
+ <div class="pick2" style="margin-top:10px"><button class="btn g s" data-a="acost">${svg('plus')}بند جديد</button>${dr.costs.length?'':`<button class="btn g s" data-a="ctpl" data-v="car">${svg('car')}بنود سيارة</button>`}</div>
+ ${car||L?`<div class="tg" style="margin-top:12px"><div><b>شراء بالتقسيط (قرض)</b><span class="mute">القرض يغطي البند الأول${dr.costs[0]&&dr.costs[0].l?' («'+esc(dr.costs[0].l)+'»)':''} بعد الدفعة الأولى</span></div><button class="sw2${L&&L.on?' on':''}" data-a="loant" aria-label="شراء بالتقسيط"></button></div>
+ ${L&&L.on?`<div class="l3"><div><label>الدفعة الأولى %</label><input id="ld" type="number" inputmode="decimal" value="${esc(L.down)}"></div><div><label>عدد الأشهر</label><input id="lm" type="number" inputmode="numeric" value="${esc(L.months)}"></div><div><label>الفائدة السنوية %</label><input id="lr" type="number" inputmode="decimal" value="${esc(L.rate)}"></div></div>`:''}`:''}
+ ${dr.costs.length?`<div class="csum" id="csum">${costSum(dr)}</div>`:''}`}
+function costLive(){sync();const t=costT(dr),p=$('pp');if($('csum'))$('csum').innerHTML=costSum(dr);if(p&&t)p.value=Math.round(t.need*100)/100}
 function psheet(){
  sheet(`<div class="row sp" style="margin-bottom:4px"><b style="font-size:19px;font-weight:900">تعديل المنتج</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
  <label>صورة البروفايل</label><div class="avedit">${dr.avatar?`<img class="avbig" src="${esc(dr.avatar)}" alt="">`:`<div class="avbig">${svg('img')}</div>`}<div style="flex:1;display:grid;gap:8px"><div class="pick3"><label class="btn g s fpl">${svg('img')}المعرض<input type="file" accept="image/*" data-pick="avf"></label><label class="btn g s fpl">${svg('cam')}كاميرا<input type="file" accept="image/*" capture="user" data-pick="avf"></label><button class="btn g s" data-a="avu">${svg('link')}رابط</button></div>${dr.avatar?`<button class="btn d s" data-a="avx">إزالة الصورة</button>`:''}</div></div>
- <label>اسم المنتج</label><input id="pn" value="${esc(dr.name)}"><label>السعر</label><input id="pp" type="number" inputmode="decimal" value="${esc(dr.price)}"><label>المتجر</label><input id="ps" value="${esc(dr.store)}"><label>رابط الصفحة</label><input id="pu" value="${esc(dr.url||'')}" placeholder="https://..." style="direction:ltr">
+ <label>اسم المنتج</label><input id="pn" value="${esc(dr.name)}"><label>السعر</label><input id="pp" type="number" inputmode="decimal" value="${esc(costT(dr)?Math.round(costT(dr).need*100)/100:dr.price)}"${costT(dr)?' readonly':''}>${costT(dr)?'<span class="mute" style="display:block;margin-top:6px;font-size:12.5px">يُحسب تلقائياً من بنود التكلفة في الأسفل</span>':''}<label>المتجر</label><input id="ps" value="${esc(dr.store)}"><label>رابط الصفحة</label><input id="pu" value="${esc(dr.url||'')}" placeholder="https://..." style="direction:ltr">
  <label>ملاحظات / مواصفات</label><textarea id="pt">${esc(dr.notes)}</textarea>
+ ${costEd()}
  <label>الصور</label><div class="thumbs" style="display:flex;gap:10px;flex-wrap:wrap">${dr.imgs.map((i,n)=>`<div style="position:relative;width:80px;height:80px"><img src="${esc(i)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px"><button data-a="dimg" data-v="${n}" style="position:absolute;top:-7px;inset-inline-start:-7px;width:26px;height:26px;border-radius:50%;border:0;background:var(--danger);color:#fff;font-weight:900">×</button></div>`).join('')}</div>
  <div class="pick3" style="margin-top:10px"><label class="btn g s fpl">${svg('img')}المعرض<input type="file" accept="image/*" data-pick="aimgf"></label><label class="btn g s fpl">${svg('cam')}كاميرا<input type="file" accept="image/*" capture="environment" data-pick="aimgf"></label><button class="btn g s" data-a="aimgu">${svg('link')}رابط</button></div>
  <label>الروابط</label>${dr.links.map((k,i)=>`<div class="card" style="padding:12px;margin-bottom:8px"><input id="ll${i}" placeholder="اسم الزر" value="${esc(k.l)}"><input id="lu${i}" placeholder="https://..." value="${esc(k.u)}" style="margin-top:8px;direction:ltr"><button class="btn s d" data-a="dlink" data-v="${i}" style="margin-top:8px">${svg('trash')}حذف الرابط</button></div>`).join('')}
  <button class="btn g s w" data-a="alink">${svg('plus')}رابط جديد</button><button class="btn w" style="margin-top:18px" data-a="savep">${svg('check')}حفظ</button><button class="btn d w" style="margin-top:10px" data-a="delpage">${svg('trash')}حذف هذه الصفحة</button>`);
 }
+
+function newPage(fill,edit){flush();const g={id:Date.now(),p:NP(),tx:[],target:'',acc:S.acc,accHex:S.accHex,theme:S.theme,bg:NB()};fill(g.p);S.pages.push(g);useP(g.id);save();closeS();tab='prod';navSet();resetPrev();render(true);if(edit){dr=JSON.parse(JSON.stringify(S.p));psheet()}}
+
+/* ---------- AI price lookup ----------
+   The person pastes their own API key on the settings page. It stays in this device's storage only (tajmi3_ai):
+   it is not part of the synced data, the backup file or the repo. A Google Gemini key (free, from AI Studio)
+   or a Claude key (sk-ant-..., paid) both work; both search the web for current prices. */
+const AIK='tajmi3_ai';
+let AI={key:'',model:'',where:''};
+try{Object.assign(AI,JSON.parse(localStorage.getItem(AIK))||{})}catch(e){}
+const aiStore=()=>{try{localStorage.setItem(AIK,JSON.stringify(AI))}catch(e){}};
+const aiProv=()=>/^sk-ant-/.test(AI.key)?'claude':'gemini';
+const AI_DEF={gemini:'gemini-flash-latest',claude:'claude-opus-5-5'};
+let aiQ='',aiW='',aiR=null,aiErr='',aiBusy=false,aiPage=0;
+const aiP=()=>aiPage&&aiPage===S.pid&&S.pages.length?S.p:null;
+function aiSave(v,msg){AI.key=String(v||'').trim();aiStore();if(msg||AI.key)toast(AI.key?'تم حفظ المفتاح على هذا الجهاز':'تم حذف المفتاح')}
+function aiCard(){
+ return `<div class="card"><h2>${svg('spark')} البحث بالذكاء الاصطناعي</h2>
+ <span class="mute" style="display:block;line-height:1.8">اكتب اسم منتج أو سيارة أو رحلة، فيبحث لك في الإنترنت عن السعر وأين تشتري، ويقارن ذلك بما جمعته. يحتاج مفتاحاً خاصاً بك:</span>
+ <ol class="mute" style="line-height:1.9;padding-inline-start:20px;margin:8px 0">
+  <li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--acc-t)">aistudio.google.com/apikey</a> وسجّل الدخول بحساب جوجل.</li>
+  <li>اضغط Create API key وانسخ المفتاح (مجاني).</li>
+  <li>الصقه هنا.</li></ol>
+ <label>المفتاح</label><input id="aik" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="AIza… أو sk-ant-…" value="${esc(AI.key)}">
+ <span class="mute" style="display:block;font-size:12.5px;margin-top:6px;line-height:1.7">${AI.key?(aiProv()==='claude'?'مفتاح Claude (مدفوع حسب الاستخدام).':'مفتاح Google Gemini.')+' ':''}يُحفظ على هذا الجهاز فقط، ولا يُرفع مع المزامنة ولا مع النسخة الاحتياطية.</span>
+ <details style="margin-top:8px"><summary class="mute" style="cursor:pointer">متقدم</summary><label>النموذج (اتركه فارغاً للافتراضي)</label><input id="aim" dir="ltr" placeholder="${AI_DEF[aiProv()]}" value="${esc(AI.model)}"></details>
+ <button class="btn w" style="margin-top:12px" data-a="aitest">${svg('spark')}جرّب البحث</button></div>`}
+function aiSheet(){
+ const P=aiP();
+ if(!aiQ&&P&&!aiR&&P.name&&!/^(منتج جديد|سيارة|رحلة)$/.test(P.name))aiQ=P.name;
+ if(!aiW)aiW=AI.where||'فلسطين';
+ sheet(`<div class="row sp" style="margin-bottom:4px"><b style="font-size:19px;font-weight:900">${svg('spark')} اسأل الذكاء الاصطناعي</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
+ ${AI.key?`<label>ماذا تريد أن تشتري، أو إلى أين تريد أن تسافر؟</label><textarea id="aiq" rows="2" placeholder="مثلاً: آيفون 17 برو 256 جيجا، أو سيارة كيا بيكانتو 2022، أو رحلة إلى إسطنبول 5 أيام لشخصين">${esc(aiQ)}</textarea>
+ <label>أين تعيش؟ (لتقدير الأسعار والمتاجر القريبة)</label><input id="aiw" value="${esc(aiW)}">
+ <button class="btn w" style="margin-top:12px" data-a="aigo"${aiBusy?' disabled':''}>${aiBusy?'<span class="spin"></span> جارٍ البحث، قد يستغرق دقيقة…':svg('spark')+'ابحث'}</button>
+ ${aiErr?`<div class="warn" style="margin-top:12px"><b>تعذّر البحث</b><span class="mute">${esc(aiErr)}</span></div>`:''}
+ ${aiR?aiView(aiR):''}`
+ :`<span class="mute" style="display:block;line-height:1.8;margin:6px 0 12px">لتشغيل البحث ضع مفتاح الذكاء الاصطناعي الخاص بك مرة واحدة في صفحة الإعدادات. مفتاح Google Gemini مجاني.</span><button class="btn w" data-a="aiset">افتح الإعدادات</button>`}`)}
+function aiView(r){
+ const c=' '+esc(S.cur),R=n=>fmt(Math.round(n));
+ const all=S.pages.reduce((a,g)=>a+Math.max(0,g.tx.reduce((x,t)=>x+t.a,0)),0);
+ const P=aiP(),mine=P?saved():0,st=P?stats():null,tot=r.total;
+ let money='';
+ if(tot>0){
+  const lines=[];
+  if(P){const need=Math.max(0,tot-mine);lines.push(need?`في صفحة «${esc(P.name)}» جمعت <b class="num">${R(mine)}${c}</b>، وينقصك <b class="num">${R(need)}${c}</b>.`:`في صفحة «${esc(P.name)}» جمعت <b class="num">${R(mine)}${c}</b>، وهذا يكفي.`);
+   if(need&&st&&st.rate>0){const n=Math.ceil(need/st.rate);lines.push(`بمعدل ادخارك الحالي (<span class="num">${fmt(st.rate)}${c}</span> يومياً) تصل إليه بعد ${dys(n)} تقريباً.`)}}
+  if(S.pages.length&&!(P&&S.pages.length===1))lines.push(`كل ما جمعته في جميع الصفحات: <b class="num">${R(all)}${c}</b>${all>=tot?'، وهذا يغطي التكلفة.':'، وينقصك <b class="num">'+R(tot-all)+c+'</b>.'}`);
+  if(!S.pages.length)lines.push('أنشئ صفحة لهذا الهدف وابدأ بالادخار.');
+  money=`<div class="aimoney">${lines.join('<br>')}</div>`}
+ const li=a=>a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+ return `<div class="air card" style="margin-bottom:0"><div style="font-size:19px;font-weight:900;line-height:1.4">${esc(r.name)}</div>
+ ${r.summary?`<p class="mute" style="line-height:1.8;margin:6px 0 0">${esc(r.summary)}</p>`:''}
+ ${tot>0?`<div class="price num" style="margin-top:10px">${R(tot)}${c}</div>${r.low>0&&r.high>0&&r.high>r.low?`<div class="mute">بين <span class="num">${R(r.low)}</span> و<span class="num">${R(r.high)}</span>${c} حسب الخيار والمكان</div>`:''}`:''}
+ ${money}
+ ${r.costs.length?`<h3>تفاصيل التكلفة</h3>${r.costs.map(k=>`<div class="crw"><span>${esc(k.l)}</span><b class="num">${R(k.v)}${c}</b></div>`).join('')}`:''}
+ ${r.stores.length?`<h3>${r.kind==='trip'?'روابط للحجز':'أين تشتري'}</h3>${r.stores.map(k=>`<div class="lk">${k.url?`<a class="btn g" target="_blank" rel="noopener" href="${esc(url(k.url))}"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note||host(k.url))}</small></span>${svg('ext')}</a>`:`<div class="btn g" style="cursor:default"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note)}</small></span></div>`}</div>`).join('')}`:''}
+ ${r.details.length?`<h3>${r.kind==='trip'?'تفاصيل الرحلة':'معلومات مفيدة'}</h3>${li(r.details)}`:''}
+ ${r.tips.length?`<h3>نصائح للتوفير</h3>${li(r.tips)}`:''}
+ ${r.src.length?`<h3>المصادر</h3><div class="mute" style="font-size:12.5px;line-height:1.9">${r.src.slice(0,6).map(s=>`<a href="${esc(url(s.u))}" target="_blank" rel="noopener" style="color:inherit">${esc(s.t||host(s.u))}</a>`).join(' · ')}</div>`:''}
+ <span class="mute" style="display:block;font-size:12px;margin-top:10px;line-height:1.7">الأسعار تقديرية من الإنترنت وقد تتغيّر، فتأكّد منها قبل الشراء.</span>
+ <button class="btn w" style="margin-top:14px" data-a="aimk">${svg('plus')}أنشئ صفحة بهذه التكلفة</button>
+ ${P?`<button class="btn g w" style="margin-top:8px" data-a="aiap">ضعها في صفحة «${esc(P.name)}»</button>`:''}</div>`}
+/* put the result into a page: name, cost lines (so the goal is their sum), store links and notes */
+function aiFill(p,r){
+ p.name=r.name||p.name;p.kind=r.kind==='car'||r.kind==='trip'?r.kind:'item';
+ p.costs=r.costs.map(k=>({l:k.l,v:Math.round(k.v)}));if(p.kind==='car'&&!p.loan)p.loan=LOAN0();
+ const t=costT(p);p.price=t?Math.round(t.need):Math.round(r.total)||p.price;
+ const sh=r.stores.filter(k=>k.url);if(sh[0]){p.store=r.stores[0].name;p.url=sh[0].url}
+ p.links=sh.slice(0,6).map(k=>({l:k.name+(k.price>0?' · '+fmt(Math.round(k.price))+' '+S.cur:''),u:k.url}));
+ p.notes=[r.summary,...r.details.map(x=>'• '+x),...(r.tips.length?['نصائح:',...r.tips.map(x=>'• '+x)]:[])].filter(Boolean).join('\n').slice(0,3000)}
+function aiUse(fresh){const r=aiR;if(!r)return;
+ if(fresh)newPage(p=>aiFill(p,r),false);
+ else{if(!confirm('سيُستبدل اسم الصفحة وسعرها وروابطها وملاحظاتها، ويبقى سجل المبالغ كما هو. هل تريد المتابعة؟'))return;aiFill(S.p,r);save();closeS();resetPrev();render()}
+ aiR=null;aiQ='';toast('تم وضع التكلفة في الصفحة')}
+function aiPrompt(where){
+ return `You help a person save money for a purchase or a trip. They live in: ${where}. Their currency is ${S.cur==='₪'?'the Israeli new shekel (ILS, ₪)':S.cur}.
+Search the web for current prices before answering. Prefer stores, dealers and agencies that sell or ship to where they live, and real current listings.
+Write every text field in simple Modern Standard Arabic (فصحى). Give all money as plain numbers in their currency; convert other currencies and state the rate you used in "details".
+Reply with ONE JSON object only, no markdown and no text around it:
+{"kind":"product|car|trip|other","name":"short name","summary":"2-3 sentences","total":0,"low":0,"high":0,
+ "costs":[{"l":"cost line","v":0}],"stores":[{"name":"store or site","price":0,"url":"https://...","note":"short note"}],
+ "details":["..."],"tips":["..."]}
+- total = the best estimate of everything they must pay. low/high = a realistic range. The costs lines add up to total.
+- For a car: first cost line is the car price itself, then ownership transfer and registration, yearly licence, compulsory insurance, comprehensive insurance, a mechanic check, first maintenance and tyres. Put typical local loan terms (down payment %, months, yearly interest) in details.
+- For a trip: flights or transport, hotel, food, local transport, activities, visa and travel insurance, an emergency buffer. Use details for a short day-by-day plan, the best time to go and what to book first. stores = booking sites or airlines.
+- For a product: stores = where to buy it, with the price at each.
+- Use only URLs that appeared in your search results. Never invent a URL; leave "url" empty if you have none.
+- details at most 8 items, tips at most 5 items, stores at most 6 items.`}
+function aiParse(txt){
+ let s=String(txt||'').replace(/```(?:json)?/gi,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');
+ if(a<0||b<=a)throw new Error('لم يصل رد مفهوم من الذكاء الاصطناعي. جرّب مرة أخرى.');
+ const j=JSON.parse(s.slice(a,b+1)),n=v=>{v=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isFinite(v)&&v>0?v:0},str=(v,m)=>String(v==null?'':v).trim().slice(0,m||300),arr=v=>Array.isArray(v)?v:[];
+ const r={kind:str(j.kind,10),name:str(j.name,80)||aiQ.slice(0,80),summary:str(j.summary,600),total:n(j.total),low:n(j.low),high:n(j.high),
+  costs:arr(j.costs).map(k=>({l:str(k&&k.l,60),v:n(k&&k.v)})).filter(k=>k.l&&k.v).slice(0,12),
+  stores:arr(j.stores).map(k=>({name:str(k&&k.name,60),price:n(k&&k.price),url:/^https?:\/\//i.test(str(k&&k.url,600))?str(k.url,600):'',note:str(k&&k.note,120)})).filter(k=>k.name).slice(0,6),
+  details:arr(j.details).map(x=>str(x)).filter(Boolean).slice(0,8),tips:arr(j.tips).map(x=>str(x)).filter(Boolean).slice(0,5),src:[]};
+ if(!r.total&&r.costs.length)r.total=r.costs.reduce((a,k)=>a+k.v,0);
+ return r}
+async function aiFetch(u,o){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),120000);
+ try{const res=await fetch(u,Object.assign({signal:ac.signal},o));let j=null;try{j=await res.json()}catch(e){}return{res,j}}
+ catch(e){throw new Error(e&&e.name==='AbortError'?'استغرق البحث وقتاً طويلاً. جرّب مرة أخرى.':'لا يوجد اتصال بالإنترنت، أو أن الخدمة لا تستجيب.')}
+ finally{clearTimeout(tm)}}
+function aiHttpErr(res,j){const m=(j&&j.error&&(j.error.message||j.error.type))||'';
+ if(res.status===400&&/key/i.test(m)||res.status===401||res.status===403)return 'المفتاح غير صحيح أو لا يملك صلاحية. تأكّد منه في صفحة الإعدادات.';
+ if(res.status===404)return 'اسم النموذج غير موجود. امسح حقل النموذج في الإعدادات ليُستخدم الافتراضي.';
+ if(res.status===429)return 'وصلت إلى حد الاستخدام المسموح الآن. انتظر قليلاً ثم جرّب مرة أخرى.';
+ if(res.status>=500)return 'الخدمة مشغولة الآن. جرّب بعد قليل.';
+ return 'حدث خطأ ('+res.status+')'+(m?': '+m.slice(0,160):'')}
+async function aiGemini(sys,q){
+ const model=AI.model||AI_DEF.gemini;
+ const {res,j}=await aiFetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',
+  headers:{'content-type':'application/json','x-goog-api-key':AI.key},
+  body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:q}]}],tools:[{google_search:{}}]})});
+ if(!res.ok)throw new Error(aiHttpErr(res,j));
+ const cd=j&&j.candidates&&j.candidates[0];if(!cd||!cd.content)throw new Error('لم يُرجع الذكاء الاصطناعي نتيجة لهذا الطلب. جرّب صياغة أخرى.');
+ const r=aiParse((cd.content.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join(''));
+ r.src=((cd.groundingMetadata&&cd.groundingMetadata.groundingChunks)||[]).map(c=>c.web&&{u:c.web.uri,t:c.web.title}).filter(Boolean);
+ return r}
+async function aiClaude(sys,q){
+ const model=AI.model||AI_DEF.claude,msgs=[{role:'user',content:q}];
+ for(let i=0;i<4;i++){
+  const {res,j}=await aiFetch('https://api.anthropic.com/v1/messages',{method:'POST',
+   headers:{'content-type':'application/json','x-api-key':AI.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','anthropic-beta':'server-side-fallback-2026-07-01'},
+   body:JSON.stringify({model,max_tokens:16000,system:sys,messages:msgs,tools:[{type:'web_search_20260318',name:'web_search',max_uses:5}],fallbacks:'default'})});
+  if(!res.ok)throw new Error(aiHttpErr(res,j));
+  if(j.stop_reason==='pause_turn'){msgs.push({role:'assistant',content:j.content});continue}
+  if(j.stop_reason==='refusal')throw new Error('رفض الذكاء الاصطناعي هذا الطلب. جرّب صياغة أخرى.');
+  const r=aiParse((j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''));
+  (j.content||[]).forEach(b=>{if(b.type==='web_search_tool_result'&&Array.isArray(b.content))b.content.forEach(x=>{if(x.url)r.src.push({u:x.url,t:x.title})})});
+  return r}
+ throw new Error('استغرق البحث وقتاً طويلاً. جرّب مرة أخرى.')}
+async function aiRun(){
+ const qe=$('aiq'),we=$('aiw');if(qe)aiQ=qe.value;if(we)aiW=we.value;
+ aiQ=aiQ.trim();if(!aiQ){hap(30);return toast('اكتب ما تريد البحث عنه')}
+ if(aiBusy)return;AI.where=aiW.trim();aiStore();aiBusy=true;aiErr='';aiR=null;aiSheet();
+ try{const sys=aiPrompt(AI.where||'فلسطين');aiR=await(aiProv()==='claude'?aiClaude:aiGemini)(sys,aiQ);hap(12)}
+ catch(e){aiErr=(e&&e.message)||'حدث خطأ غير متوقع.'}
+ aiBusy=false;if($('sheet').classList.contains('on')&&$('aiq'))aiSheet()}
 
 /* ---------- actions ---------- */
 function copyText(t,msg){
@@ -1129,7 +1315,22 @@ const A={
  tab:d=>setTab(d.v),
  cust:()=>csheet(),
  page:d=>{if(+d.v===S.pid)return;flush();useP(+d.v);save();resetPrev();hap(8);render(true)},
- addpage:()=>{flush();const g={id:Date.now(),p:NP(),tx:[],target:'',acc:S.acc,accHex:S.accHex,theme:S.theme,bg:NB()};S.pages.push(g);useP(g.id);save();tab='prod';navSet();resetPrev();render(true);dr=JSON.parse(JSON.stringify(S.p));psheet()},
+ addpage:()=>sheet(`<div class="row sp" style="margin-bottom:10px"><b style="font-size:19px;font-weight:900">ماذا تريد أن تجمع له؟</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
+  <div class="tpl"><button class="btn g" data-a="newp" data-v="item">${svg('prod')}<span>منتج<small>جهاز أو غرض بسعر واحد</small></span></button>
+  <button class="btn g" data-a="newp" data-v="car">${svg('car')}<span>سيارة<small>السعر والتأمين والترخيص ونقل الملكية، مع حاسبة للقرض</small></span></button>
+  <button class="btn g" data-a="newp" data-v="trip">${svg('plane')}<span>رحلة<small>الطيران والفندق والأكل والتنقل</small></span></button>
+  <button class="btn" data-a="ai">${svg('spark')}<span>اسأل الذكاء الاصطناعي<small>اكتب اسم المنتج أو الرحلة ليبحث لك عن السعر وأين تشتري</small></span></button></div>`),
+ newp:d=>{const k=TPL[d.v]?d.v:'item';newPage(p=>{p.kind=k;p.name=TPL[k].name;p.costs=TPL[k].costs.map(l=>({l,v:''}));if(k==='car')p.loan=LOAN0()},true)},
+ acost:()=>{sync();dr.costs.push({l:'',v:''});psheet();setTimeout(()=>{const e=$('cl'+(dr.costs.length-1));if(e)e.focus()},50)},
+ dcost:d=>{sync();dr.costs.splice(+d.v,1);psheet()},
+ ctpl:d=>{sync();const k=TPL[d.v]?d.v:'car';dr.kind=k;dr.costs=TPL[k].costs.map(l=>({l,v:''}));if(k==='car'&&!dr.loan)dr.loan=LOAN0();psheet()},
+ loant:()=>{sync();if(!dr.loan)dr.loan=LOAN0();dr.loan.on=!dr.loan.on;psheet()},
+ ai:d=>{const pg=d&&d.v==='page'?S.pid:0;if(pg!==aiPage){aiR=null;aiErr='';aiQ=''}aiPage=pg;aiSheet()},
+ aigo:()=>aiRun(),
+ aiset:()=>{closeS();setTab('set');setTimeout(()=>{const e=$('aik');if(e){e.scrollIntoView({block:'center'});e.focus()}},350)},
+ aimk:()=>aiUse(true),
+ aiap:()=>aiUse(false),
+ aitest:()=>{const e=$('aik');if(e)aiSave(e.value,true);aiSheet()},
  delpage:()=>{if(!confirm('هل تريد حذف صفحة «'+S.p.name+'» مع كامل سجلها؟ لا يمكن التراجع عن ذلك'))return;S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('تم حذف الصفحة')},
  avf:()=>{sync();pickSq(400,.8,u=>{dr.avatar=u;psheet()})},
  avu:()=>{const u=prompt('الصق رابط الصورة');if(u){sync();dr.avatar=url(u);psheet()}},
@@ -1158,7 +1359,7 @@ const A={
   if(row&&fx()){row.classList.add('out');setTimeout(go,300)}else go()},
  editp:()=>{dr=JSON.parse(JSON.stringify(S.p));psheet()},
  close:closeS,
- savep:()=>{sync();dr.price=parseFloat(dr.price)||0;dr.name=dr.name.trim()||'منتج';dr.links=dr.links.filter(k=>k.u.trim());S.p=dr;save();closeS();resetPrev();render();toast('تم حفظ المنتج')},
+ savep:()=>{sync();dr.costs=dr.costs.map(k=>({l:String(k.l||'').trim(),v:parseFloat(k.v)||0})).filter(k=>k.l||k.v);if(dr.loan)['down','months','rate'].forEach(k=>dr.loan[k]=parseFloat(dr.loan[k])||0);{const t=costT(dr);if(t)dr.price=Math.round(t.need*100)/100}dr.price=parseFloat(dr.price)||0;dr.name=dr.name.trim()||'منتج';dr.links=dr.links.filter(k=>k.u.trim());S.p=dr;save();closeS();resetPrev();render();toast('تم حفظ المنتج')},
  alink:()=>{sync();dr.links.push({l:'',u:''});psheet()},
  dlink:d=>{sync();dr.links.splice(+d.v,1);psheet()},
  dimg:d=>{sync();dr.imgs.splice(+d.v,1);psheet()},
@@ -1217,14 +1418,17 @@ window.pullWatch=()=>{
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset,e)});
 document.addEventListener('pointerdown',ripple);
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-srv')){AC.srv=t.value.trim();saveAC();toast('تم حفظ العنوان')}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-srv')){AC.srv=t.value.trim();saveAC();toast('تم حفظ العنوان')}
+ else if(t&&t.id==='aik')aiSave(t.value,false);else if(t&&t.id==='aim'){AI.model=t.value.trim();aiStore()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){window.pullWatch();acSync(false)}});
 window.onAppResume=()=>{if(!ready)return;push();if(tab==='acct'&&!$('sheet').classList.contains('on'))render()};
 document.addEventListener('input',e=>{
  if(e.target.id==='amt')amt=e.target.value;
  else if(e.target.id==='note')note=e.target.value;
  else if(e.target.id==='adate')adate=e.target.value;
- else if(e.target.dataset.c==='dim'){S.bg.dim=e.target.value/100;theme();save()}});
+ else if(e.target.dataset.c==='dim'){S.bg.dim=e.target.value/100;theme();save()}
+ else if(/^(cv\d+|ld|lm|lr)$/.test(e.target.id)&&dr)costLive()
+ else if(e.target.id==='aiq')aiQ=e.target.value;else if(e.target.id==='aiw')aiW=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='amt'||e.target.id==='note')){e.preventDefault();A.addc()}});
 document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')setTimeout(()=>{try{e.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},320)});
 document.addEventListener('change',e=>{
