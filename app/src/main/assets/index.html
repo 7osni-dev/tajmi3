@@ -374,6 +374,7 @@ body.wide .ios-tip{bottom:24px}
 @keyframes ititle{from{opacity:0;letter-spacing:.7em;filter:blur(10px)}to{opacity:1}}
 #intro b::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.85) 50%,transparent 70%);transform:translateX(-120%);animation:isweep .9s ease-in-out 1.05s forwards;mix-blend-mode:overlay}
 @keyframes isweep{to{transform:translateX(120%)}}
+#intro.upd small{color:var(--acc-l);font-size:15px;font-weight:900}
 #intro small{position:relative;color:rgba(255,255,255,.55);font-size:13px;font-weight:700;letter-spacing:.02em;animation:ititle2 .8s var(--ease) .9s both}
 @keyframes ititle2{from{opacity:0;transform:translateY(10px)}}
 #intro.out{opacity:0;transform:scale(1.12);pointer-events:none}
@@ -433,6 +434,12 @@ body.wide.sdeep #app{transform:scale(.97)}
 #cine .cc b{display:block;font-size:96px;font-weight:900;line-height:1.1;direction:ltr;color:var(--acc-l);text-shadow:0 0 30px var(--acc),0 0 80px rgba(var(--acc-r),.6);animation:focus 1.2s var(--ease) .35s both}
 #cine .cc h3{margin:6px 0 4px;font-size:26px;font-weight:900;animation:rise .8s var(--ease) .95s both}
 #cine .cc p{margin:0;color:rgba(255,255,255,.7);font-size:15px;font-weight:700;animation:rise .8s var(--ease) 1.15s both}
+.nwh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 0 2px}.nwh b{font-size:16px;font-weight:900}
+.nwl{font-size:12px;font-weight:800;color:var(--mute);margin:12px 0 4px}
+.nw{display:flex;gap:10px;align-items:flex-start;padding:7px 0;line-height:1.7}
+.nwi{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:900;margin-top:1px}
+.nwi.n{background:rgba(var(--acc-r),.18);color:var(--acc-t)}.nwi.f{background:rgba(var(--ok-r),.16);color:var(--ok)}
+#sheet.on .nw{animation:rise .5s var(--ease) both}#sheet.on .nw:nth-of-type(2){animation-delay:.05s}#sheet.on .nw:nth-of-type(3){animation-delay:.1s}#sheet.on .nw:nth-of-type(4){animation-delay:.15s}#sheet.on .nw:nth-of-type(5){animation-delay:.2s}
 </style>
 </head>
 <body>
@@ -451,8 +458,8 @@ body.wide.sdeep #app{transform:scale(.97)}
 'use strict';
 /* opening titles: once per app launch, not in the extension popup, never with animations off */
 try{const i=document.getElementById('intro'),r=JSON.parse(localStorage.getItem('tajmi3_v1')||'{}');
- if(r.anim===false||matchMedia('(prefers-reduced-motion: reduce)').matches||/^chrome-extension:/.test(location.protocol)||sessionStorage.getItem('tajmi3_intro'))i.remove();
- else{sessionStorage.setItem('tajmi3_intro','1');i.classList.add('go')}}catch(e){const i=document.getElementById('intro');if(i)i.remove()}
+ if(r.anim===false||matchMedia('(prefers-reduced-motion: reduce)').matches||/^chrome-extension:/.test(location.protocol)||(sessionStorage.getItem('tajmi3_intro')&&!localStorage.getItem('tajmi3_upd_done')))i.remove();
+ else{sessionStorage.setItem('tajmi3_intro','1');i.classList.add('go');if(localStorage.getItem('tajmi3_upd_done')){i.classList.add('upd');i.querySelector('small').textContent='تم تحديث التطبيق ✓'}}}catch(e){const i=document.getElementById('intro');if(i)i.remove()}
 const KEY='tajmi3_v1';
 /* WEB_V: when this page was built (the build stamps it). NEED_API: the native bridge version this page needs.
    Raise NEED_API (and NATIVE_API in MainActivity.kt + desktop/main.js) only when the page starts using a new
@@ -719,12 +726,34 @@ window.onUpdateProgress=p=>{
  else if(p===-1){updPct=-1;toast('تعذّر تنزيل التحديث، حاول بعد قليل')}
  else{updPct=p;if(p>=100){updPct=-1;if(window.TajmiAndroid)toast('اكتمل التنزيل، اضغط «تثبيت» للمتابعة')}}
  const b=document.querySelector('.upb i'),l=document.querySelector('.ups');if(b&&updPct>=0){b.style.width=updPct+'%';if(l)l.textContent='جارٍ تنزيل التحديث… '+updPct+'%'}else rAcct()};
+
+/* ---------- what's new ----------
+   Add an entry at the TOP for every update people should hear about (n goes up by one).
+   After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
+const NEWS=[
+ {n:1,d:'14/12/2026',t:'tajmi3 بحلّة سينمائية',new:['افتتاحية عند فتح التطبيق: يُرسم الشعار ثم يظهر الاسم بلمعة ضوء','انتقال ناعم بين الصفحات من جهة الزر الذي تضغطه','ضوء يسير على رأس حلقة التقدم وغبار ذهبي في البطاقة','لحظة احتفال كاملة عند الوصول إلى الهدف','tajmi3 AI لمعرفة الأسعار، وصفحات السيارة والرحلة مع حاسبة القرض'],
+  fix:['التحديثات تصل الآن وتُطبَّق تلقائياً، وكانت تتأخر حتى 6 ساعات','حركات أخف وأنعم على الجوال']}
+];
+const newsTop=()=>NEWS.length?NEWS[0].n:0;
+function newsSheet(list,justUpd){
+ list=list&&list.length?list:NEWS.slice(0,1);
+ const li=(a,ic,c)=>(a||[]).map(x=>`<div class="nw"><span class="nwi ${c}">${ic}</span><span>${esc(x)}</span></div>`).join('');
+ sheet(`<div class="row sp" style="margin-bottom:4px"><b style="font-size:20px;font-weight:900">${justUpd?'تم تحديث التطبيق':'ما الجديد'}</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>`+
+  list.map(e=>`<div class="nwh"><b>${esc(e.t)}</b><span class="mute">${esc(e.d)}</span></div>${e.new&&e.new.length?'<div class="nwl">جديد</div>':''}${li(e.new,'✦','n')}${e.fix&&e.fix.length?'<div class="nwl">إصلاحات وتحسينات</div>':''}${li(e.fix,'✓','f')}`).join('')+
+  `<button class="btn w" style="margin-top:16px" data-a="close">رائع</button>`);
+ try{localStorage.setItem('tajmi3_news',String(newsTop()))}catch(e){}}
+function newsAfterUpdate(){
+ let seen=0,upd=false;try{seen=+localStorage.getItem('tajmi3_news')||0;upd=!!localStorage.getItem('tajmi3_upd_done');localStorage.removeItem('tajmi3_upd_done')}catch(e){}
+ const fresh=NEWS.filter(e=>e.n>seen);
+ if(!seen&&!upd){try{localStorage.setItem('tajmi3_news',String(newsTop()))}catch(e){}return}
+ if(!fresh.length){if(upd)setTimeout(()=>toast('تم تحديث التطبيق إلى أحدث نسخة'),1800);return}
+ setTimeout(()=>{if(!$('sheet').classList.contains('on'))newsSheet(fresh,upd)},$('intro')?3000:900)}
 function updCard(){
  if(!UB())return'';const k=updKind();
  const st=updPct>=0?'جارٍ تنزيل التحديث… '+(updPct||'')+(updPct?'%':''):k==='ready'?'التحديث جاهز، أعد تشغيل التطبيق فقط':k==='app'?'تتوفر نسخة كاملة جديدة':UPD&&UPD.ok?'لديك أحدث نسخة':'يبحث التطبيق عن التحديثات ويحدّث نفسه تلقائياً';
  const btn=k==='ready'?'<button class="btn" style="flex:1" data-a="updgo">أعد التشغيل الآن</button>':k?'<button class="btn" style="flex:1" data-a="updgo">حدّث الآن</button>':'<button class="btn g" style="flex:1" data-a="updchk">ابحث عن تحديث</button>';
  return `<div class="card"><h2>التحديثات</h2><span class="mute ups" style="display:block">${st}</span>
-  ${updPct>0?`<div class="upb"><i style="width:${updPct}%"></i></div>`:updPct===0?'':`<div class="row" style="margin-top:12px">${btn}</div>`}</div>`}
+  ${updPct>0?`<div class="upb"><i style="width:${updPct}%"></i></div>`:updPct===0?'':`<div class="row" style="margin-top:12px">${btn}<button class="btn g" style="flex:1" data-a="news">ما الجديد</button></div>`}</div>`}
 
 let tab='home',cust=false,mode=1,amt='',note='',adate='',aimgs=[],dr=null,td=null,tT,lastNew=null,fxPending=null,bgKey='';
 let prev={pc:0,rem:0,s:0},cur={pc:0,rem:0,s:0};
@@ -1208,7 +1237,7 @@ let pxF=0;addEventListener('scroll',()=>{if(pxF||!fx())return;pxF=requestAnimati
 /* opening titles: leave once the app is ready, then play the page entrance */
 function introOut(){
  const i=$('intro');if(!i||i.dataset.go)return;i.dataset.go=1;
- const t0=window._introT||0,wait=Math.max(0,1500-(performance.now()-t0));
+ const t0=window._introT||0,wait=Math.max(0,(i.classList.contains('upd')?2400:1500)-(performance.now()-t0));
  setTimeout(()=>{i.classList.add('out');resetPrev();render(true);setTimeout(()=>i.remove(),900)},wait)}
 (function(){const i=$('intro');if(!i)return;window._introT=performance.now();
  i.addEventListener('click',()=>{window._introT=-1e9;if(ready)introOut()});
@@ -1605,6 +1634,7 @@ const A={
  signout:()=>{if(!confirm('هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.'))return;AC.token='';AC.user=null;AC.last=0;AC.peer='';AC.local=false;AC.idt='';needRelogin=false;saveAC();srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()},
  syncnow:()=>acSync(true),
  updchk:()=>updCheck(true),
+ news:()=>newsSheet(NEWS.slice(0,3),false),
  updgo:()=>updGo(),
  dtog:d=>{try{const o=JSON.parse(TajmiDesktop.getOpts());TajmiDesktop.setOpt(d.v,!o[d.v])}catch(e){}render();hap(10)},
  dcenter:()=>{try{TajmiDesktop.setOpt('center',true)}catch(e){}toast('أُعيدت إلى منتصف الشاشة')},
@@ -1688,7 +1718,7 @@ function health(){
 function start(){buildNav();resetPrev();ready=true;render(true);introOut();push();try{health()}catch(e){}
  setTimeout(()=>window.pullWatch(),300);setTimeout(()=>acSync(false),1200);
  setTimeout(()=>updSoon(60e3),2500);
- try{if(localStorage.getItem('tajmi3_upd_done')){localStorage.removeItem('tajmi3_upd_done');setTimeout(()=>toast('تم تحديث التطبيق إلى أحدث نسخة'),1800)}}catch(e){}}
+ if(S.pages.length)newsAfterUpdate();}
 /* look for an update on every launch and when coming back to the app (not more than every few minutes) */
 function updSoon(gap){let t=0;try{t=+localStorage.getItem('tajmi3_updchk')||0}catch(e){}if(Date.now()-t>gap&&updPct<0&&!webReady)updCheck(false)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready)updSoon(20*60e3)});
