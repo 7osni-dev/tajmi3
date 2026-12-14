@@ -51,6 +51,12 @@ jobs:
           sed -i "s/const WEB_V=0;/const WEB_V=$V;/" app/src/main/assets/index.html
           grep -q "const WEB_V=$V;" app/src/main/assets/index.html
 
+      # tajmi3 AI: the key comes from the repo secret, never from the code
+      - name: Add the AI key
+        env:
+          TAJMI3_AI_KEY: ${{ secrets.TAJMI3_AI_KEY }}
+        run: python3 .github/ai-key.py app/src/main/assets/index.html
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
 

@@ -22,6 +22,11 @@ jobs:
         with:
           node-version: 22
 
+      - name: Add the AI key
+        env:
+          TAJMI3_AI_KEY: ${{ secrets.TAJMI3_AI_KEY }}
+        run: python3 .github/ai-key.py app/src/main/assets/index.html
+
       - name: Build
         run: node chrome-ext/build.js build/tajmi3-chrome 4.0.${{ github.run_number }}
 
