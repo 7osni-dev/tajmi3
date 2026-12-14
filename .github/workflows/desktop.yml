@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir -p desktop/app
           cp app/src/main/assets/index.html desktop/app/index.html
-          V=$(git log -1 --format=%ct)
+          V=$(date +%s)  # build time, so a rebuild (e.g. after a new secret) is offered as an update too
           sed -i "s/const WEB_V=0;/const WEB_V=$V;/" desktop/app/index.html
           grep -q "const WEB_V=$V;" desktop/app/index.html
 
