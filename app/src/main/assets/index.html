@@ -606,6 +606,7 @@ const url=u=>{u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:(u?'https:
 const host=u=>{try{return new URL(url(u)).hostname.replace(/^www\./,'')}catch(e){return''}};
 const saved=()=>Math.max(0,S.tx.reduce((s,t)=>s+t.a,0));
 const p2=n=>('0'+n).slice(-2);
+const APP_REL='4.0';
 const dys=n=>n===1?'يوم واحد':n===2?'يومين':n+' '+(n<=10?'أيام':'يوماً');
 const dstr=d=>d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
 const tstr=ts=>{const d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())};
@@ -856,6 +857,8 @@ function acct(){
  let nOk=true,ver='',DO={};try{if(A&&TajmiAndroid.notifAllowed)nOk=!!TajmiAndroid.notifAllowed();if(A&&TajmiAndroid.version)ver=TajmiAndroid.version();if(D){ver=TajmiDesktop.version();DO=JSON.parse(TajmiDesktop.getOpts())}if(X)ver=TajmiExt.version()}catch(e){}
  // show only the release number (4.0); the build number stays inside so updates still install over old ones
  ver=String(ver||'').split('.').slice(0,2).join('.');
+ // the in-app quick update brings new screens without a reinstall, so show this release even on an older installed build
+ if(ver&&parseFloat(ver)<parseFloat(APP_REL))ver=APP_REL;
  const dtg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${DO[k]?' on':''}" data-a="dtog" data-v="${k}" aria-label="${t}"></button></div>`;
  const tg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${S[k]!==false?' on':''}" data-a="tog" data-v="${k}" aria-label="${t}"></button></div>`;
   const login=AC.token&&u?`<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
