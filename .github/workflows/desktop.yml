@@ -31,6 +31,12 @@ jobs:
           sed -i "s/const WEB_V=0;/const WEB_V=$V;/" desktop/app/index.html
           grep -q "const WEB_V=$V;" desktop/app/index.html
 
+      - name: Add the AI key
+        shell: bash
+        env:
+          TAJMI3_AI_KEY: ${{ secrets.TAJMI3_AI_KEY }}
+        run: python .github/ai-key.py desktop/app/index.html
+
       - name: Install
         working-directory: desktop
         run: |

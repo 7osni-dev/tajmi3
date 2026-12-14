@@ -193,6 +193,21 @@ label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px;font-weig
 .tpl{display:grid;gap:10px}.tpl .btn{justify-content:flex-start;padding:15px 16px;font-size:16px;text-align:start}.tpl .btn small{display:block;font-weight:500;font-size:12.5px;opacity:.75;margin-top:2px}
 .air{margin-top:14px}.air h3{margin:16px 0 6px;font-size:15px;font-weight:900}.air ul{margin:4px 0;padding-inline-start:20px;line-height:1.8;color:var(--mute)}
 .aimoney{border-radius:14px;padding:12px 14px;margin-top:10px;line-height:1.8;background:rgba(var(--acc-r),0.12)}.aimoney b{color:var(--acc-t)}
+.aib{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:15px;padding:7px 13px 7px 14px;border-radius:99px;color:#fff;background:linear-gradient(120deg,#7c3aed,#db2777 55%,#f59e0b);box-shadow:0 6px 18px -8px #db2777}.aib .i{width:17px;height:17px}
+.aicard{overflow:hidden}.aicard::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b)}
+.aihi{margin:14px 2px 12px}.aihi b{display:block;font-size:20px;font-weight:900;line-height:1.4}.aihi .mute{display:block;line-height:1.8;margin-top:4px}
+.aibox{position:relative;border-radius:18px;padding:2px;background:linear-gradient(120deg,#7c3aed,#db2777,#f59e0b)}.aibox textarea{margin:0;border:0;border-radius:16px;min-height:64px;padding-inline-end:62px;resize:none;background:var(--card);font-size:16px}
+.aigo{position:absolute;inset-inline-end:10px;bottom:10px;width:44px;height:44px;border-radius:14px;border:0;display:grid;place-items:center;color:#fff;background:linear-gradient(120deg,#7c3aed,#db2777);cursor:pointer}.aigo:disabled{opacity:.7}.aigo .i{width:22px;height:22px}
+.aiex{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.aiex button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:99px;padding:8px 13px;font:inherit;font-size:13px;cursor:pointer}
+.aiwh{display:flex;align-items:center;gap:8px;margin-top:12px}.aiwh .i{width:18px;height:18px;opacity:.6}.aiwh input{flex:1;margin:0;padding:8px 12px;min-width:0}
+.aiload{margin-top:14px;text-align:center;display:grid;justify-items:center;gap:6px;padding:24px 18px}.aiload b{font-size:16px}
+.aiorb{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(120deg,#7c3aed,#db2777,#f59e0b);animation:orb 1.6s ease-in-out infinite;margin-bottom:6px}.aiorb .i{width:30px;height:30px}
+@keyframes orb{50%{transform:scale(1.08);box-shadow:0 0 0 12px rgba(219,39,119,.12)}}
+.sk{width:100%;display:grid;gap:8px;margin-top:12px}.sk i{display:block;height:12px;border-radius:8px;background:linear-gradient(90deg,var(--soft),var(--line),var(--soft));background-size:200% 100%;animation:shim 1.3s linear infinite}@keyframes shim{to{background-position:-200% 0}}
+.air{margin-top:14px}.air .card{margin-bottom:10px}.aitop{border-color:rgba(219,39,119,.35)}
+.aiic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(120deg,#7c3aed,#db2777)}.aiic .i{width:22px;height:22px}
+.aiex button:active,.aiho:active{transform:scale(.97)}
+.aihome{display:flex;align-items:center;gap:12px;width:100%;text-align:start;font:inherit;color:var(--ink);cursor:pointer}.aihome>span:nth-child(2){flex:1;min-width:0}.aihome b{display:block;font-size:15px;font-weight:900}.aihome .mute{display:block;font-size:13px;margin-top:2px}
 .spin{display:inline-block;width:18px;height:18px;border:2.5px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:spn .8s linear infinite;vertical-align:middle}@keyframes spn{to{transform:rotate(1turn)}}
 .tg{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
 .tg+.tg{border-top:1px solid var(--line)}
@@ -784,13 +799,14 @@ function home(){
   <div class="thumbs2" id="athumbs">${athumbs()}</div>
   <button class="btn w" style="margin-top:10px" id="addb" data-a="addc">${svg('plus')}<span>تسجيل</span></button>
   <div class="chips" id="chips" style="--qc:${(n=>n<=4?n:n%3===0?3:n%4===0?4:3)(S.quick.length||1)}">${S.quick.map(q=>`<button data-a="add" data-v="${q}">${mode===1?'+':'−'}${q}</button>`).join('')}</div></div>
+ <button class="card aihome" data-a="ai" data-v="page"><span class="aiic">${svg('spark')}</span><span><b>اسأل tajmi3 AI</b><span class="mute">اعرف السعر وأين تشتري وكم ينقصك</span></span>${svg('chev','chev')}</button>
  ${ins.length?`<div class="card">${ins.map(r=>`<div class="ins"><div class="ic">${svg(r[0])}</div><div><b>${r[1]}</b><span class="mute">${r[2]}</span></div></div>`).join('')}</div>`:''}
  <div class="card"><button class="pm" data-a="tab" data-v="prod">${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:ph()}<div><b>${esc(P.name)}</b><div class="mute">${fmt(st.pr)} ${esc(S.cur)}${P.store?' · '+esc(P.store):''}</div></div>${svg('chev','chev')}</button></div>`;
 }
 
 function prod(){
  const P=S.p,st=stats();
- return `<div class="top"><div class="logo">${P.kind==='car'?'السيارة':P.kind==='trip'?'الرحلة':'المنتج'}</div><div class="row"><button class="ib" data-a="ai" data-v="page" aria-label="اسأل الذكاء الاصطناعي">${svg('spark')}</button><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button><button class="btn s g" data-a="editp">${svg('edit')}تعديل</button></div></div>${pbar()}
+ return `<div class="top"><div class="logo">${P.kind==='car'?'السيارة':P.kind==='trip'?'الرحلة':'المنتج'}</div><div class="row"><button class="ib" data-a="ai" data-v="page" aria-label="اسأل tajmi3 AI">${svg('spark')}</button><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button><button class="btn s g" data-a="editp">${svg('edit')}تعديل</button></div></div>${pbar()}
  <div class="card">${P.imgs.length?`<div class="gal">${P.imgs.map(i=>`<img src="${esc(i)}" alt="" data-a="zoom">`).join('')}</div>${P.imgs.length>1?`<div class="dots" id="dots">${P.imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:'<div style="height:10px"></div>'}`
   :`<div class="noimg">${svg('img')}<span class="mute">لا توجد صور · اضغط تعديل</span></div>`}
   ${P.store?`<h2 style="margin:0">${esc(P.store)}</h2>`:''}<div style="font-size:21px;font-weight:900;line-height:1.4">${esc(P.name)}</div>
@@ -1143,66 +1159,82 @@ function psheet(){
 
 function newPage(fill,edit){flush();const g={id:Date.now(),p:NP(),tx:[],target:'',acc:S.acc,accHex:S.accHex,theme:S.theme,bg:NB()};fill(g.p);S.pages.push(g);useP(g.id);save();closeS();tab='prod';navSet();resetPrev();render(true);if(edit){dr=JSON.parse(JSON.stringify(S.p));psheet()}}
 
-/* ---------- AI price lookup ----------
-   The person pastes their own API key on the settings page. It stays in this device's storage only (tajmi3_ai):
-   it is not part of the synced data, the backup file or the repo. A Google Gemini key (free, from AI Studio)
-   or a Claude key (sk-ant-..., paid) both work; both search the web for current prices. */
+/* ---------- tajmi3 AI (price lookup) ----------
+   The app's own key (AI_K) is added at build time from the repo secret TAJMI3_AI_KEY by .github/ai-key.py;
+   it is never in the code. Someone can still paste a personal key under "متقدم" in settings; that one stays in
+   this device's storage only (tajmi3_ai): not in the synced data, the backup file or the repo.
+   The page never names the provider: the person only sees "tajmi3 AI". */
+const AI_K='';
+const AI_BUILTIN=(()=>{try{return AI_K?atob(AI_K).split('').reverse().join(''):''}catch(e){return ''}})();
 const AIK='tajmi3_ai';
 let AI={key:'',model:'',where:''};
 try{Object.assign(AI,JSON.parse(localStorage.getItem(AIK))||{})}catch(e){}
 const aiStore=()=>{try{localStorage.setItem(AIK,JSON.stringify(AI))}catch(e){}};
-const aiProv=()=>/^sk-ant-/.test(AI.key)?'claude':'gemini';
+const aiKey=()=>AI.key||AI_BUILTIN;
+const aiProv=()=>/^sk-ant-/.test(aiKey())?'claude':'gemini';
 const AI_DEF={gemini:'gemini-flash-latest',claude:'claude-opus-5-5'};
-let aiQ='',aiW='',aiR=null,aiErr='',aiBusy=false,aiPage=0;
+const AI_EX=['آيفون 17 برو 256 جيجا','سيارة كيا بيكانتو 2022','رحلة إلى إسطنبول 5 أيام لشخصين','بلايستيشن 5','لابتوب للدراسة بأقل من 3000 ₪','رحلة عمرة لشخص واحد'];
+const AI_STEPS=['أبحث عن أحدث الأسعار…','أقارن بين المتاجر…','أحسب التكلفة كاملة…','أقارنها بما جمعته…'];
+let aiQ='',aiW='',aiR=null,aiErr='',aiBusy=false,aiPage=0,aiStepT=0;
 const aiP=()=>aiPage&&aiPage===S.pid&&S.pages.length?S.p:null;
+const AI_BADGE=`<span class="aib">${'<svg class="i" viewBox="0 0 24 24">'+IC.spark+'</svg>'}tajmi3 AI</span>`;
 function aiSave(v,msg){AI.key=String(v||'').trim();aiStore();if(msg||AI.key)toast(AI.key?'تم حفظ المفتاح على هذا الجهاز':'تم حذف المفتاح')}
 function aiCard(){
- return `<div class="card"><h2>${svg('spark')} البحث بالذكاء الاصطناعي</h2>
- <span class="mute" style="display:block;line-height:1.8">اكتب اسم منتج أو سيارة أو رحلة، فيبحث لك في الإنترنت عن السعر وأين تشتري، ويقارن ذلك بما جمعته. يحتاج مفتاحاً خاصاً بك:</span>
- <ol class="mute" style="line-height:1.9;padding-inline-start:20px;margin:8px 0">
-  <li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--acc-t)">aistudio.google.com/apikey</a> وسجّل الدخول بحساب جوجل.</li>
-  <li>اضغط Create API key وانسخ المفتاح (مجاني).</li>
-  <li>الصقه هنا.</li></ol>
- <label>المفتاح</label><input id="aik" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="AIza… أو sk-ant-…" value="${esc(AI.key)}">
- <span class="mute" style="display:block;font-size:12.5px;margin-top:6px;line-height:1.7">${AI.key?(aiProv()==='claude'?'مفتاح Claude (مدفوع حسب الاستخدام).':'مفتاح Google Gemini.')+' ':''}يُحفظ على هذا الجهاز فقط، ولا يُرفع مع المزامنة ولا مع النسخة الاحتياطية.</span>
- <details style="margin-top:8px"><summary class="mute" style="cursor:pointer">متقدم</summary><label>النموذج (اتركه فارغاً للافتراضي)</label><input id="aim" dir="ltr" placeholder="${AI_DEF[aiProv()]}" value="${esc(AI.model)}"></details>
- <button class="btn w" style="margin-top:12px" data-a="aitest">${svg('spark')}جرّب البحث</button></div>`}
+ return `<div class="card aicard"><div class="aihd">${AI_BADGE}</div>
+ <b style="display:block;font-size:17px;margin-top:10px">مساعدك لمعرفة التكلفة</b>
+ <span class="mute" style="display:block;line-height:1.8;margin-top:4px">اكتب اسم منتج أو سيارة أو رحلة، فيبحث لك عن السعر الحالي وأين تشتري، ويقارن ذلك بما جمعته.</span>
+ ${aiKey()?'':'<div class="warn" style="margin-top:12px"><b>tajmi3 AI غير مفعّل في هذه النسخة</b><span class="mute">حدّث التطبيق، أو ضع مفتاحاً خاصاً بك من «متقدم».</span></div>'}
+ <button class="btn w" style="margin-top:14px" data-a="ai">${svg('spark')}افتح tajmi3 AI</button>
+ <details style="margin-top:12px"><summary class="mute" style="cursor:pointer">متقدم</summary>
+  <span class="mute" style="display:block;line-height:1.8;margin-top:8px">${AI_BUILTIN?'يعمل tajmi3 AI دون أي إعداد. إذا أردت استخدام مفتاحك الخاص بدلاً منه فضعه هنا.':'ضع مفتاحك الخاص لتشغيل tajmi3 AI. يمكنك إنشاء مفتاح مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--acc-t)">هذه الصفحة</a>.'}</span>
+  <label>مفتاح خاص (اختياري)</label><input id="aik" type="password" dir="ltr" autocomplete="off" spellcheck="false" value="${esc(AI.key)}">
+  <span class="mute" style="display:block;font-size:12.5px;margin-top:6px;line-height:1.7">يُحفظ على هذا الجهاز فقط، ولا يُرفع مع المزامنة ولا مع النسخة الاحتياطية.</span>
+  <label>النموذج (اتركه فارغاً للافتراضي)</label><input id="aim" dir="ltr" value="${esc(AI.model)}"></details></div>`}
+function aiLoading(){return `<div class="card aiload"><div class="aiorb">${svg('spark')}</div><b id="aistep">${AI_STEPS[0]}</b><span class="mute">قد يستغرق ذلك حتى دقيقة.</span>
+ <div class="sk"><i></i><i style="width:70%"></i><i style="width:85%"></i></div></div>`}
 function aiSheet(){
  const P=aiP();
  if(!aiQ&&P&&!aiR&&P.name&&!/^(منتج جديد|سيارة|رحلة)$/.test(P.name))aiQ=P.name;
  if(!aiW)aiW=AI.where||'فلسطين';
- sheet(`<div class="row sp" style="margin-bottom:4px"><b style="font-size:19px;font-weight:900">${svg('spark')} اسأل الذكاء الاصطناعي</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
- ${AI.key?`<label>ماذا تريد أن تشتري، أو إلى أين تريد أن تسافر؟</label><textarea id="aiq" rows="2" placeholder="مثلاً: آيفون 17 برو 256 جيجا، أو سيارة كيا بيكانتو 2022، أو رحلة إلى إسطنبول 5 أيام لشخصين">${esc(aiQ)}</textarea>
- <label>أين تعيش؟ (لتقدير الأسعار والمتاجر القريبة)</label><input id="aiw" value="${esc(aiW)}">
- <button class="btn w" style="margin-top:12px" data-a="aigo"${aiBusy?' disabled':''}>${aiBusy?'<span class="spin"></span> جارٍ البحث، قد يستغرق دقيقة…':svg('spark')+'ابحث'}</button>
+ const on=!!aiKey();
+ sheet(`<div class="row sp" style="margin-bottom:2px">${AI_BADGE}<button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
+ ${on?`${aiR||aiBusy?'':`<div class="aihi"><b>ماذا تريد أن تجمع له؟</b><span class="mute">أخبرني باسم المنتج أو السيارة أو الرحلة، وسأبحث لك عن التكلفة وأين تشتري، ثم أحسب كم ينقصك.</span></div>`}
+ <div class="aibox"><textarea id="aiq" rows="2" placeholder="اكتب هنا…">${esc(aiQ)}</textarea>
+  <button class="aigo" data-a="aigo"${aiBusy?' disabled':''} aria-label="ابحث">${aiBusy?'<span class="spin"></span>':svg('spark')}</button></div>
+ ${aiR||aiBusy?'':`<div class="aiex">${AI_EX.map(x=>`<button data-a="aiex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
+ <div class="aiwh">${svg('flag')}<span class="mute">مكانك:</span><input id="aiw" value="${esc(aiW)}" aria-label="مكانك"></div>
+ ${aiBusy?aiLoading():''}
  ${aiErr?`<div class="warn" style="margin-top:12px"><b>تعذّر البحث</b><span class="mute">${esc(aiErr)}</span></div>`:''}
  ${aiR?aiView(aiR):''}`
- :`<span class="mute" style="display:block;line-height:1.8;margin:6px 0 12px">لتشغيل البحث ضع مفتاح الذكاء الاصطناعي الخاص بك مرة واحدة في صفحة الإعدادات. مفتاح Google Gemini مجاني.</span><button class="btn w" data-a="aiset">افتح الإعدادات</button>`}`)}
+ :`<div class="aihi"><b>tajmi3 AI غير مفعّل في هذه النسخة</b><span class="mute">حدّث التطبيق من صفحة الحساب، أو ضع مفتاحاً خاصاً بك في الإعدادات ← tajmi3 AI ← متقدم.</span></div><button class="btn w" data-a="aiset">افتح الإعدادات</button>`}`)}
 function aiView(r){
  const c=' '+esc(S.cur),R=n=>fmt(Math.round(n));
  const all=S.pages.reduce((a,g)=>a+Math.max(0,g.tx.reduce((x,t)=>x+t.a,0)),0);
  const P=aiP(),mine=P?saved():0,st=P?stats():null,tot=r.total;
  let money='';
  if(tot>0){
-  const lines=[];
-  if(P){const need=Math.max(0,tot-mine);lines.push(need?`في صفحة «${esc(P.name)}» جمعت <b class="num">${R(mine)}${c}</b>، وينقصك <b class="num">${R(need)}${c}</b>.`:`في صفحة «${esc(P.name)}» جمعت <b class="num">${R(mine)}${c}</b>، وهذا يكفي.`);
-   if(need&&st&&st.rate>0){const n=Math.ceil(need/st.rate);lines.push(`بمعدل ادخارك الحالي (<span class="num">${fmt(st.rate)}${c}</span> يومياً) تصل إليه بعد ${dys(n)} تقريباً.`)}}
-  if(S.pages.length&&!(P&&S.pages.length===1))lines.push(`كل ما جمعته في جميع الصفحات: <b class="num">${R(all)}${c}</b>${all>=tot?'، وهذا يغطي التكلفة.':'، وينقصك <b class="num">'+R(tot-all)+c+'</b>.'}`);
+  const have=P?mine:all,pc=Math.min(100,have/tot*100),need=Math.max(0,tot-have),lines=[];
+  if(P&&need&&st&&st.rate>0){const n=Math.ceil(need/st.rate);lines.push(`بمعدل ادخارك الحالي (<span class="num">${fmt(st.rate)}${c}</span> يومياً) تصل إليه بعد ${dys(n)} تقريباً.`)}
+  if(P&&S.pages.length>1)lines.push(`كل ما جمعته في جميع الصفحات: <span class="num">${R(all)}${c}</span>.`);
   if(!S.pages.length)lines.push('أنشئ صفحة لهذا الهدف وابدأ بالادخار.');
-  money=`<div class="aimoney">${lines.join('<br>')}</div>`}
+  money=`<div class="aimoney"><div class="row sp"><span>${P?'جمعت في «'+esc(P.name)+'»':'جمعت حتى الآن'}</span><b class="num">${R(have)}${c}</b></div>
+   <div class="bar" style="margin:10px 0 8px"><i style="--w:${pc}%"></i></div>
+   <div class="row sp"><span>${need?'ينقصك':'هذا يكفي'}</span><b class="num">${need?R(need)+c:'✓'}</b></div>${lines.length?`<span class="mute" style="display:block;margin-top:8px;font-size:13px;line-height:1.7">${lines.join('<br>')}</span>`:''}</div>`}
  const li=a=>a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
- return `<div class="air card" style="margin-bottom:0"><div style="font-size:19px;font-weight:900;line-height:1.4">${esc(r.name)}</div>
- ${r.summary?`<p class="mute" style="line-height:1.8;margin:6px 0 0">${esc(r.summary)}</p>`:''}
- ${tot>0?`<div class="price num" style="margin-top:10px">${R(tot)}${c}</div>${r.low>0&&r.high>0&&r.high>r.low?`<div class="mute">بين <span class="num">${R(r.low)}</span> و<span class="num">${R(r.high)}</span>${c} حسب الخيار والمكان</div>`:''}`:''}
- ${money}
- ${r.costs.length?`<h3>تفاصيل التكلفة</h3>${r.costs.map(k=>`<div class="crw"><span>${esc(k.l)}</span><b class="num">${R(k.v)}${c}</b></div>`).join('')}`:''}
- ${r.stores.length?`<h3>${r.kind==='trip'?'روابط للحجز':'أين تشتري'}</h3>${r.stores.map(k=>`<div class="lk">${k.url?`<a class="btn g" target="_blank" rel="noopener" href="${esc(url(k.url))}"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note||host(k.url))}</small></span>${svg('ext')}</a>`:`<div class="btn g" style="cursor:default"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note)}</small></span></div>`}</div>`).join('')}`:''}
- ${r.details.length?`<h3>${r.kind==='trip'?'تفاصيل الرحلة':'معلومات مفيدة'}</h3>${li(r.details)}`:''}
- ${r.tips.length?`<h3>نصائح للتوفير</h3>${li(r.tips)}`:''}
- ${r.src.length?`<h3>المصادر</h3><div class="mute" style="font-size:12.5px;line-height:1.9">${r.src.slice(0,6).map(s=>`<a href="${esc(url(s.u))}" target="_blank" rel="noopener" style="color:inherit">${esc(s.t||host(s.u))}</a>`).join(' · ')}</div>`:''}
- <span class="mute" style="display:block;font-size:12px;margin-top:10px;line-height:1.7">الأسعار تقديرية من الإنترنت وقد تتغيّر، فتأكّد منها قبل الشراء.</span>
- <button class="btn w" style="margin-top:14px" data-a="aimk">${svg('plus')}أنشئ صفحة بهذه التكلفة</button>
- ${P?`<button class="btn g w" style="margin-top:8px" data-a="aiap">ضعها في صفحة «${esc(P.name)}»</button>`:''}</div>`}
+ const kicon=r.kind==='car'?'car':r.kind==='trip'?'plane':'prod';
+ return `<div class="air"><div class="card aitop"><div class="row" style="gap:10px;align-items:flex-start"><div class="aiic">${svg(kicon)}</div><div style="min-width:0"><div style="font-size:18px;font-weight:900;line-height:1.4">${esc(r.name)}</div>
+ ${r.summary?`<p class="mute" style="line-height:1.8;margin:4px 0 0">${esc(r.summary)}</p>`:''}</div></div>
+ ${tot>0?`<span class="mute" style="display:block;margin-top:14px">التكلفة التقديرية</span><div class="price num">${R(tot)}${c}</div>${r.low>0&&r.high>0&&r.high>r.low?`<div class="mute" style="font-size:13px">بين <span class="num">${R(r.low)}</span> و<span class="num">${R(r.high)}</span>${c} حسب الخيار والمكان</div>`:''}`:''}
+ ${money}</div>
+ ${r.costs.length?`<div class="card"><h2>تفاصيل التكلفة</h2>${r.costs.map(k=>`<div class="crw"><span>${esc(k.l)}</span><b class="num">${R(k.v)}${c}</b></div>`).join('')}</div>`:''}
+ ${r.stores.length?`<div class="card"><h2>${r.kind==='trip'?'روابط للحجز':'أين تشتري'}</h2>${r.stores.map(k=>`<div class="lk">${k.url?`<a class="btn g" target="_blank" rel="noopener" href="${esc(url(k.url))}"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note||host(k.url))}</small></span>${svg('ext')}</a>`:`<div class="btn g" style="cursor:default"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note)}</small></span></div>`}</div>`).join('')}</div>`:''}
+ ${r.details.length?`<div class="card"><h2>${r.kind==='trip'?'تفاصيل الرحلة':'معلومات مفيدة'}</h2>${li(r.details)}</div>`:''}
+ ${r.tips.length?`<div class="card"><h2>نصائح للتوفير</h2>${li(r.tips)}</div>`:''}
+ ${r.src.length?`<div class="mute" style="font-size:12.5px;line-height:1.9;margin:0 4px 8px">المصادر: ${r.src.slice(0,6).map(s=>`<a href="${esc(url(s.u))}" target="_blank" rel="noopener" style="color:inherit">${esc(s.t||host(s.u))}</a>`).join(' · ')}</div>`:''}
+ <span class="mute" style="display:block;font-size:12px;margin:0 4px 12px;line-height:1.7">الأسعار تقديرية من الإنترنت وقد تتغيّر، فتأكّد منها قبل الشراء.</span>
+ <button class="btn w" data-a="aimk">${svg('plus')}أنشئ صفحة بهذه التكلفة</button>
+ ${P?`<button class="btn g w" style="margin-top:8px" data-a="aiap">ضعها في صفحة «${esc(P.name)}»</button>`:''}
+ <button class="btn g w" style="margin-top:8px" data-a="ainew">بحث جديد</button></div>`}
 /* put the result into a page: name, cost lines (so the goal is their sum), store links and notes */
 function aiFill(p,r){
  p.name=r.name||p.name;p.kind=r.kind==='car'||r.kind==='trip'?r.kind:'item';
@@ -1252,7 +1284,7 @@ function aiHttpErr(res,j){const m=(j&&j.error&&(j.error.message||j.error.type))|
 async function aiGemini(sys,q){
  const model=AI.model||AI_DEF.gemini;
  const {res,j}=await aiFetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',
-  headers:{'content-type':'application/json','x-goog-api-key':AI.key},
+  headers:{'content-type':'application/json','x-goog-api-key':aiKey()},
   body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:q}]}],tools:[{google_search:{}}]})});
  if(!res.ok)throw new Error(aiHttpErr(res,j));
  const cd=j&&j.candidates&&j.candidates[0];if(!cd||!cd.content)throw new Error('لم يُرجع الذكاء الاصطناعي نتيجة لهذا الطلب. جرّب صياغة أخرى.');
@@ -1263,7 +1295,7 @@ async function aiClaude(sys,q){
  const model=AI.model||AI_DEF.claude,msgs=[{role:'user',content:q}];
  for(let i=0;i<4;i++){
   const {res,j}=await aiFetch('https://api.anthropic.com/v1/messages',{method:'POST',
-   headers:{'content-type':'application/json','x-api-key':AI.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','anthropic-beta':'server-side-fallback-2026-07-01'},
+   headers:{'content-type':'application/json','x-api-key':aiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','anthropic-beta':'server-side-fallback-2026-07-01'},
    body:JSON.stringify({model,max_tokens:16000,system:sys,messages:msgs,tools:[{type:'web_search_20260318',name:'web_search',max_uses:5}],fallbacks:'default'})});
   if(!res.ok)throw new Error(aiHttpErr(res,j));
   if(j.stop_reason==='pause_turn'){msgs.push({role:'assistant',content:j.content});continue}
@@ -1276,9 +1308,10 @@ async function aiRun(){
  const qe=$('aiq'),we=$('aiw');if(qe)aiQ=qe.value;if(we)aiW=we.value;
  aiQ=aiQ.trim();if(!aiQ){hap(30);return toast('اكتب ما تريد البحث عنه')}
  if(aiBusy)return;AI.where=aiW.trim();aiStore();aiBusy=true;aiErr='';aiR=null;aiSheet();
+ let k=0;clearInterval(aiStepT);aiStepT=setInterval(()=>{const e=$('aistep');if(!e)return;k=Math.min(k+1,AI_STEPS.length-1);e.textContent=AI_STEPS[k]},6000);
  try{const sys=aiPrompt(AI.where||'فلسطين');aiR=await(aiProv()==='claude'?aiClaude:aiGemini)(sys,aiQ);hap(12)}
  catch(e){aiErr=(e&&e.message)||'حدث خطأ غير متوقع.'}
- aiBusy=false;if($('sheet').classList.contains('on')&&$('aiq'))aiSheet()}
+ clearInterval(aiStepT);aiBusy=false;if($('sheet').classList.contains('on')&&$('aiq')){aiSheet();try{$('sc').scrollTop=0}catch(e){}}}
 
 /* ---------- actions ---------- */
 function copyText(t,msg){
@@ -1319,7 +1352,7 @@ const A={
   <div class="tpl"><button class="btn g" data-a="newp" data-v="item">${svg('prod')}<span>منتج<small>جهاز أو غرض بسعر واحد</small></span></button>
   <button class="btn g" data-a="newp" data-v="car">${svg('car')}<span>سيارة<small>السعر والتأمين والترخيص ونقل الملكية، مع حاسبة للقرض</small></span></button>
   <button class="btn g" data-a="newp" data-v="trip">${svg('plane')}<span>رحلة<small>الطيران والفندق والأكل والتنقل</small></span></button>
-  <button class="btn" data-a="ai">${svg('spark')}<span>اسأل الذكاء الاصطناعي<small>اكتب اسم المنتج أو الرحلة ليبحث لك عن السعر وأين تشتري</small></span></button></div>`),
+  <button class="btn" data-a="ai">${svg('spark')}<span>اسأل tajmi3 AI<small>اكتب اسم المنتج أو الرحلة ليبحث لك عن السعر وأين تشتري</small></span></button></div>`),
  newp:d=>{const k=TPL[d.v]?d.v:'item';newPage(p=>{p.kind=k;p.name=TPL[k].name;p.costs=TPL[k].costs.map(l=>({l,v:''}));if(k==='car')p.loan=LOAN0()},true)},
  acost:()=>{sync();dr.costs.push({l:'',v:''});psheet();setTimeout(()=>{const e=$('cl'+(dr.costs.length-1));if(e)e.focus()},50)},
  dcost:d=>{sync();dr.costs.splice(+d.v,1);psheet()},
@@ -1327,10 +1360,12 @@ const A={
  loant:()=>{sync();if(!dr.loan)dr.loan=LOAN0();dr.loan.on=!dr.loan.on;psheet()},
  ai:d=>{const pg=d&&d.v==='page'?S.pid:0;if(pg!==aiPage){aiR=null;aiErr='';aiQ=''}aiPage=pg;aiSheet()},
  aigo:()=>aiRun(),
- aiset:()=>{closeS();setTab('set');setTimeout(()=>{const e=$('aik');if(e){e.scrollIntoView({block:'center'});e.focus()}},350)},
+ aiex:d=>{aiQ=d.v;const e=$('aiq');if(e)e.value=d.v;aiRun()},
+ ainew:()=>{aiR=null;aiErr='';aiQ='';aiSheet();setTimeout(()=>{const e=$('aiq');if(e)e.focus()},60)},
+ aiset:()=>{closeS();setTab('set');setTimeout(()=>{const e=$('aik');if(e){const d=e.closest('details');if(d)d.open=true;e.scrollIntoView({block:'center'});e.focus()}},350)},
  aimk:()=>aiUse(true),
  aiap:()=>aiUse(false),
- aitest:()=>{const e=$('aik');if(e)aiSave(e.value,true);aiSheet()},
+
  delpage:()=>{if(!confirm('هل تريد حذف صفحة «'+S.p.name+'» مع كامل سجلها؟ لا يمكن التراجع عن ذلك'))return;S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('تم حذف الصفحة')},
  avf:()=>{sync();pickSq(400,.8,u=>{dr.avatar=u;psheet()})},
  avu:()=>{const u=prompt('الصق رابط الصورة');if(u){sync();dr.avatar=url(u);psheet()}},
@@ -1429,7 +1464,8 @@ document.addEventListener('input',e=>{
  else if(e.target.dataset.c==='dim'){S.bg.dim=e.target.value/100;theme();save()}
  else if(/^(cv\d+|ld|lm|lr)$/.test(e.target.id)&&dr)costLive()
  else if(e.target.id==='aiq')aiQ=e.target.value;else if(e.target.id==='aiw')aiW=e.target.value});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='amt'||e.target.id==='note')){e.preventDefault();A.addc()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='amt'||e.target.id==='note')){e.preventDefault();A.addc()}
+ else if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='aiq'){e.preventDefault();aiRun()}});
 document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')setTimeout(()=>{try{e.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},320)});
 document.addEventListener('change',e=>{
  const pk=e.target.dataset&&e.target.dataset.pick;
