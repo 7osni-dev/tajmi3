@@ -1225,7 +1225,7 @@ function aiView(r){
  return `<div class="air"><div class="card aitop"><div class="row" style="gap:10px;align-items:flex-start"><div class="aiic">${svg(kicon)}</div><div style="min-width:0"><div style="font-size:18px;font-weight:900;line-height:1.4">${esc(r.name)}</div>
  ${r.summary?`<p class="mute" style="line-height:1.8;margin:4px 0 0">${esc(r.summary)}</p>`:''}</div></div>
  ${tot>0?`<span class="mute" style="display:block;margin-top:14px">التكلفة التقديرية</span><div class="price num">${R(tot)}${c}</div>${r.low>0&&r.high>0&&r.high>r.low?`<div class="mute" style="font-size:13px">بين <span class="num">${R(r.low)}</span> و<span class="num">${R(r.high)}</span>${c} حسب الخيار والمكان</div>`:''}`:''}
- ${money}</div>
+ ${money}${r.live===false?'<span class="mute" style="display:block;font-size:12.5px;margin-top:10px;line-height:1.7">لم يتمكّن tajmi3 AI من البحث المباشر في الإنترنت الآن، فهذه أسعار تقريبية. جرّب مرة أخرى لاحقاً للحصول على أسعار محدّثة.</span>':''}</div>
  ${r.costs.length?`<div class="card"><h2>تفاصيل التكلفة</h2>${r.costs.map(k=>`<div class="crw"><span>${esc(k.l)}</span><b class="num">${R(k.v)}${c}</b></div>`).join('')}</div>`:''}
  ${r.stores.length?`<div class="card"><h2>${r.kind==='trip'?'روابط للحجز':'أين تشتري'}</h2>${r.stores.map(k=>`<div class="lk">${k.url?`<a class="btn g" target="_blank" rel="noopener" href="${esc(url(k.url))}"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note||host(k.url))}</small></span>${svg('ext')}</a>`:`<div class="btn g" style="cursor:default"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note)}</small></span></div>`}</div>`).join('')}</div>`:''}
  ${r.details.length?`<div class="card"><h2>${r.kind==='trip'?'تفاصيل الرحلة':'معلومات مفيدة'}</h2>${li(r.details)}</div>`:''}
@@ -1281,16 +1281,22 @@ function aiHttpErr(res,j){const m=(j&&j.error&&(j.error.message||j.error.type))|
  if(res.status===429)return 'وصلت إلى حد الاستخدام المسموح الآن. انتظر قليلاً ثم جرّب مرة أخرى.';
  if(res.status>=500)return 'الخدمة مشغولة الآن. جرّب بعد قليل.';
  return 'حدث خطأ ('+res.status+')'+(m?': '+m.slice(0,160):'')}
+/* Google may refuse web search on a free key (429) or retire a model (404): try other models, then answer without live search */
+const AI_NOSEARCH=`
+You cannot search the web for this answer. Use your own knowledge of typical recent prices, say in "summary" that the prices are approximate, and for "url" give only the main homepage of well-known stores or leave it empty.`;
 async function aiGemini(sys,q){
- const model=AI.model||AI_DEF.gemini;
- const {res,j}=await aiFetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',
-  headers:{'content-type':'application/json','x-goog-api-key':aiKey()},
-  body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:q}]}],tools:[{google_search:{}}]})});
- if(!res.ok)throw new Error(aiHttpErr(res,j));
- const cd=j&&j.candidates&&j.candidates[0];if(!cd||!cd.content)throw new Error('لم يُرجع الذكاء الاصطناعي نتيجة لهذا الطلب. جرّب صياغة أخرى.');
- const r=aiParse((cd.content.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join(''));
- r.src=((cd.groundingMetadata&&cd.groundingMetadata.groundingChunks)||[]).map(c=>c.web&&{u:c.web.uri,t:c.web.title}).filter(Boolean);
- return r}
+ const models=[...new Set([AI.model||AI_DEF.gemini,'gemini-3.6-flash','gemini-3.5-flash-lite'])];let last=null;
+ for(const live of [true,false])for(const model of models){
+  const body={systemInstruction:{parts:[{text:sys+(live?'':AI_NOSEARCH)}]},contents:[{role:'user',parts:[{text:q}]}]};
+  if(live)body.tools=[{google_search:{}}];
+  const {res,j}=await aiFetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',
+   headers:{'content-type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify(body)});
+  if(!res.ok){last={res,j};const m=(j&&j.error&&j.error.message)||'';if(res.status===429||res.status===404||res.status>=500||(res.status===400&&!/key/i.test(m)))continue;throw new Error(aiHttpErr(res,j))}
+  const cd=j&&j.candidates&&j.candidates[0];if(!cd||!cd.content){last=null;continue}
+  const r=aiParse((cd.content.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join(''));
+  r.live=live;r.src=((cd.groundingMetadata&&cd.groundingMetadata.groundingChunks)||[]).map(c=>c.web&&{u:c.web.uri,t:c.web.title}).filter(Boolean);
+  return r}
+ throw new Error(last?aiHttpErr(last.res,last.j):'لم يُرجع الذكاء الاصطناعي نتيجة لهذا الطلب. جرّب صياغة أخرى.')}
 async function aiClaude(sys,q){
  const model=AI.model||AI_DEF.claude,msgs=[{role:'user',content:q}];
  for(let i=0;i<4;i++){
