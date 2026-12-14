@@ -20,9 +20,20 @@
 :root[data-t=dark]{--ok-r:74,222,128;--card-r:23,26,33;--ink-r:242,243,245;--bg:#0f1115;--card:#171a21;--ink:#f2f3f5;--mute:#8b93a1;--line:#262a33;--ok:#4ade80;--sh:0 1px 0 #ffffff0d inset,0 16px 36px -16px #000c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
-body{font-family:Tajawal,system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{font-family:TajawalL,Tajawal,system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 button{font-family:inherit}
 html{-webkit-text-size-adjust:100%}
+/* Tajawal ships inside the app (fonts/), so it shows offline too; Google Fonts stays as a fallback */
+@font-face{font-family:TajawalL;font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/tajawal-400-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:TajawalL;font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/tajawal-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:TajawalL;font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/tajawal-500-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:TajawalL;font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/tajawal-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:TajawalL;font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/tajawal-700-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:TajawalL;font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/tajawal-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:TajawalL;font-style:normal;font-weight:800;font-display:swap;src:url(/assets/fonts/tajawal-800-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:TajawalL;font-style:normal;font-weight:800;font-display:swap;src:url(/assets/fonts/tajawal-800-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:TajawalL;font-style:normal;font-weight:900;font-display:swap;src:url(/assets/fonts/tajawal-900-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:TajawalL;font-style:normal;font-weight:900;font-display:swap;src:url(/assets/fonts/tajawal-900-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 html{touch-action:manipulation}
 body{overscroll-behavior-y:none;-webkit-touch-callout:none}
 input,textarea{font-size:16px;-webkit-appearance:none;appearance:none}
@@ -385,6 +396,7 @@ body.wide .ios-tip{bottom:24px}
 .enter>*,.enter .col>*,.rv{will-change:transform,opacity}
 @keyframes cine{from{opacity:0;transform:translate3d(calc(var(--dx,0)*40px),14px,0) scale(.97)}to{opacity:1;transform:translate3d(0,0,0)}}
 nav button.on svg{animation:navpop .55s var(--ease)}
+@media (pointer:coarse){body.typing nav{transform:translateY(150%);opacity:0;pointer-events:none;transition:transform .25s,opacity .2s}}
 @keyframes navpop{0%{transform:scale(.7)}55%{transform:translateY(-3px) scale(1.25)}100%{transform:translateY(-1px) scale(1.12)}}
 
 /* cards further down reveal as they scroll into view */
@@ -481,17 +493,34 @@ function costT(P){
  return{all,need:all}}
 const NB=()=>({t:'none',v:'',dim:.6});
 let S={app:'tajmi3',theme:'dark',acc:'amber',accHex:'#f5a300',cur:'₪',quick:[200,100,50,10,5,1],anim:true,haptic:true,notif:true,pages:[],pid:0,ai:[]};
+/* deleted records/pages are remembered (id -> time) so a sync can merge two devices without bringing them back */
+function goneClean(g){const o={},now=Date.now();if(g&&typeof g==='object')Object.keys(g).map(k=>[k,+g[k]||0]).filter(x=>x[1]>now-1296e7).sort((a,b)=>b[1]-a[1]).slice(0,3000).forEach(x=>{o[x[0]]=x[1]});return o}
+const gone=k=>{(S.gone||(S.gone={}))[k]=Date.now()};
+/* nw = the newer copy, od = the older one. The newer copy wins for names, prices and settings; records (tx) and
+   pages that exist only in the older copy are added, unless they were deleted on the other side. */
+function mergeSt(nw,od){
+ const G=Object.assign({},od.gone||{});Object.keys(nw.gone||{}).forEach(k=>{G[k]=Math.max(G[k]||0,nw.gone[k])});
+ const dead=(k,t)=>(G[k]||0)>((t&&t.r)||0);
+ let ch=false;const op=new Map((od.pages||[]).map(g=>[g.id,g])),pages=[];
+ (nw.pages||[]).forEach(g=>{if(dead('p'+g.id,g)){ch=true;return}
+  const tx=g.tx.filter(t=>{if(dead(t.id,t)){ch=true;return false}return true}),o=op.get(g.id);
+  if(o){const have=new Set(tx.map(t=>t.id));o.tx.forEach(t=>{if(!have.has(t.id)&&!dead(t.id,t)){tx.push(t);ch=true}})}
+  tx.sort((x,y)=>tm(y)-tm(x));pages.push(Object.assign({},g,{tx}))});
+ (od.pages||[]).forEach(g=>{if(!pages.some(x=>x.id===g.id)&&!dead('p'+g.id,g)){pages.push(Object.assign({},g,{tx:g.tx.filter(t=>!dead(t.id,t))}));ch=true}});
+ const st=Object.assign({},nw,{pages,gone:goneClean(G)});if(!pages.some(x=>x.id===st.pid))st.pid=pages[0]?pages[0].id:0;
+ return{st,ch}}
 function norm(r){
  const o={};['app','theme','cur','quick','anim','haptic','notif'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});if(/^(تجميع|pay ?cash)$/i.test(String(o.app||'').trim()))o.app='tajmi3';
  let pages=Array.isArray(r.pages)?r.pages:[];
  if(!pages.length&&(r.p||r.tx))pages=[{id:1,p:r.p,tx:r.tx,target:r.target,acc:r.acc,bg:r.bg}];
- o.pages=pages.map((g,i)=>({id:+g.id||Date.now()+i,p:Object.assign(NP(),g.p||{}),tx:Array.isArray(g.tx)?g.tx:[],target:g.target||'',acc:g.acc||'amber',accHex:g.accHex||'#f5a300',theme:g.theme||r.theme||'dark',bg:Object.assign(NB(),g.bg||{})}));
+ o.pages=pages.map((g,i)=>({id:+g.id||Date.now()+i,p:Object.assign(NP(),g.p||{}),tx:Array.isArray(g.tx)?g.tx:[],target:g.target||'',acc:g.acc||'amber',accHex:g.accHex||'#f5a300',theme:g.theme||r.theme||'dark',bg:Object.assign(NB(),g.bg||{}),r:+g.r||0}));
  o.ai=Array.isArray(r.ai)?r.ai.filter(c=>c&&Array.isArray(c.m)).slice(-50):[];
+ o.gone=goneClean(r.gone);
  o.pid=+r.pid||0;return o}
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)Object.assign(S,norm(r))}catch(e){}
 function useP(id){const g=S.pages.find(x=>x.id===id)||S.pages[0];if(!g){S.pid=0;S.p=NP();S.tx=[];S.target='';S.bg=NB();return}S.pid=g.id;S.p=g.p;S.tx=g.tx;S.target=g.target;S.acc=g.acc;S.accHex=g.accHex;S.theme=g.theme;S.bg=g.bg}
 function flush(){const g=S.pages.find(x=>x.id===S.pid);if(g){g.p=S.p;g.tx=S.tx;g.target=S.target;g.acc=S.acc;g.accHex=S.accHex;g.theme=S.theme;g.bg=S.bg}}
-const dump=()=>{flush();return JSON.stringify({app:S.app,theme:S.theme,cur:S.cur,quick:S.quick,anim:S.anim,haptic:S.haptic,notif:S.notif,pages:S.pages,pid:S.pid,ai:S.ai||[]})};
+const dump=()=>{flush();return JSON.stringify({app:S.app,theme:S.theme,cur:S.cur,quick:S.quick,anim:S.anim,haptic:S.haptic,notif:S.notif,pages:S.pages,pid:S.pid,ai:S.ai||[],gone:S.gone||{}})};
 useP(S.pid);
 
 /* ---------- account + sync ---------- */
@@ -514,8 +543,12 @@ async function api(path,opt){
   return{ok:r.ok,status:r.status,j};
  }finally{clearTimeout(to)}
 }
-function applyRemote(data,ts){
- const r=JSON.parse(data);Object.assign(S,norm(r));useP(S.pid);
+function applyRemote(data,ts,exact){
+ const r=norm(JSON.parse(data));
+ if(!exact&&S.pages.length){flush();const m=mergeSt(r,{pages:S.pages,gone:S.gone});
+  // this device had records the other copy lacks: keep both, save as a new copy and send it on
+  if(m.ch){Object.assign(S,m.st);useP(S.pid);save();resetPrev();theme();render();return}}
+ Object.assign(S,r);useP(S.pid);
  try{localStorage.setItem(KEY,data);localStorage.setItem(KEY+'_t',String(ts))}catch(e){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_t')}catch(x){}}
  try{localStorage.setItem(KEY+'_m',String(ts))}catch(e){}
  idbPut({ts,d:data}).catch(()=>{});
@@ -547,12 +580,14 @@ async function acSync(manual){
    if(!manual&&syncSkip){syncMsg='المزامنة بانتظار اختيارك، اضغط «زامن الآن»';return}
    const ch=await ask('توجد بيانات في مكانين','توجد نسخة من بياناتك على الخادم، وبيانات أخرى على هذا الجهاز. أيّهما تريد الاحتفاظ بها؟ سيتم حذف الأخرى.',[{t:'استخدم نسخة الخادم',v:'srv'},{t:'ارفع بيانات هذا الجهاز',v:'loc',c:'g'}]);
    if(!ch){syncSkip=true;syncMsg='المزامنة بانتظار اختيارك، اضغط «زامن الآن»';return}
-   if(ch==='srv')applyRemote(sv,st);
+   if(ch==='srv')applyRemote(sv,st,true);
    else{const p=await api('/sync',{method:'PUT',body:JSON.stringify({data:dump(),ts:Date.now()})});if(p.ok){try{localStorage.setItem(KEY+'_m',String(p.j.ts))}catch(e){}}}
   }else if(sv&&st>lt){applyRemote(sv,st);if(manual)toast('تم تحديث البيانات من الخادم')}
   else if(has&&(!sv||lt>st)){
-   const p=await api('/sync',{method:'PUT',body:JSON.stringify({data:dump(),ts:lt||Date.now()})});
-   if(p.status===409&&p.j.ts>lt){const g2=await api('/sync');if(g2.ok&&g2.j.data)applyRemote(g2.j.data,g2.j.ts)}
+   let lt2=lt;
+   if(sv){try{flush();const m=mergeSt({pages:S.pages,gone:S.gone,pid:S.pid},norm(JSON.parse(sv)));if(m.ch){S.pages=m.st.pages;S.gone=m.st.gone;S.pid=m.st.pid;useP(S.pid);save();render();lt2=localTs()}}catch(e){}}
+   const p=await api('/sync',{method:'PUT',body:JSON.stringify({data:dump(),ts:lt2||Date.now()})});
+   if(p.status===409&&p.j.ts>lt2){const g2=await api('/sync');if(g2.ok&&g2.j.data)applyRemote(g2.j.data,g2.j.ts)}
    else if(!p.ok){syncMsg='فشل رفع البيانات';return}
   }
   AC.last=Date.now();saveAC();srvMark(true);
@@ -766,7 +801,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const url=u=>{u=String(u||'').replace(/[\u0000-\u0020]+/g,' ').trim();if(!u)return '';if(/^https?:\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u)&&!/^[^:\/]+:\d+(\/|$)/.test(u))return '';return 'https://'+u};
 const host=u=>{try{return new URL(url(u)).hostname.replace(/^www\./,'')}catch(e){return''}};
-const saved=()=>Math.max(0,S.tx.reduce((s,t)=>s+t.a,0));
+const r2=n=>Math.round((+n||0)*100)/100;
+const saved=()=>Math.max(0,r2(S.tx.reduce((s,t)=>s+t.a,0)));
 const p2=n=>('0'+n).slice(-2);
 const APP_REL='5.5';
 const dys=n=>n===1?'يوم واحد':n===2?'يومين':n+' '+(n<=10?'أيام':'يوماً');
@@ -977,7 +1013,7 @@ function dayLabel(ts){
 }
 function hist(){
  const st=stats();let add=0,sub=0;
- S.tx.forEach(t=>{if(t.a>0)add+=t.a;else sub-=t.a});
+ S.tx.forEach(t=>{if(t.a>0)add+=t.a;else sub-=t.a});add=r2(add);sub=r2(sub);
  let list='';
  if(!S.tx.length)list=`<div class="empty">${svg('hist')}<div>لم تسجّل أي عملية بعد.<br>أول مبلغ هو بداية الرحلة.</div></div>`;
  else{let lastD='';S.tx.forEach(t=>{const dl=dayLabel(tm(t));if(dl!==lastD){list+=`<div class="day">${dl}</div>`;lastD=dl}
@@ -1306,14 +1342,16 @@ function saveFile(){
 function doImport(v){
  let n;try{const o=JSON.parse(v);if(!(o.pages||o.p))throw 0;n=norm(o);if(!n.pages.length)throw 0}catch(e){toast('البيانات غير صحيحة');return}
  (S.pages.length?okAsk('استرجاع البيانات','سيستبدل الاسترجاع كل البيانات الموجودة على هذا الجهاز ('+S.pages.length+' صفحة). هل أنت متأكد؟','نعم، استرجع',true):Promise.resolve(true)).then(y=>{if(!y)return;
+ flush();const keepP=new Set(n.pages.map(g=>g.id)),keepT=new Set();n.pages.forEach(g=>g.tx.forEach(t=>keepT.add(t.id)));S.pages.forEach(g=>{if(!keepP.has(g.id))gone('p'+g.id);g.tx.forEach(t=>{if(!keepT.has(t.id))gone(t.id)})});const G=Object.assign({},n.gone,S.gone),now=Date.now();n.pages.forEach(g=>{if(G['p'+g.id]){g.r=now;delete G['p'+g.id]}g.tx.forEach(t=>{if(G[t.id]){t.r=now;delete G[t.id]}})});n.gone=G;
  Object.assign(S,n);useP(n.pid);save();closeS();resetPrev();tab='home';navSet();render(true);toast('تم استرجاع البيانات')})}
+const MAXP=5,MAXT=3,full=(a,m)=>{if(a&&a.length>=m){toast('الحد الأقصى '+m+' صور، احذف صورة لإضافة أخرى');return true}return false};
 const PKH={
  bkf:f=>{if(f.size>60e6){toast('الملف كبير جداً');return}const r=new FileReader();r.onload=()=>doImport(String(r.result||''));r.onerror=()=>toast('تعذّرت قراءة الملف');r.readAsText(f)},
- aimgf:f=>{sync();procImg(f,800,.72,u=>{dr.imgs.push(u);psheet()})},
+ aimgf:f=>{sync();if(full(dr.imgs,MAXP))return;procImg(f,800,.72,u=>{dr.imgs.push(u);psheet()})},
  avf:f=>{sync();procSq(f,400,.8,u=>{dr.avatar=u;psheet()})},
- timgf:f=>{syncT();procImg(f,700,.65,u=>{td.imgs.push(u);tsheet()})},
+ timgf:f=>{syncT();if(full(td.imgs,MAXT))return;procImg(f,700,.65,u=>{td.imgs.push(u);tsheet()})},
  bgf:f=>procImg(f,1080,.65,u=>{S.bg={t:'img',v:u,dim:S.bg.dim};refresh()}),
- aimg:f=>procImg(f,700,.65,u=>{aimgs.push(u);updAdd()})
+ aimg:f=>{if(full(aimgs,MAXT))return;procImg(f,700,.65,u=>{aimgs.push(u);updAdd()})}
 };
 function pick(max,q,cb){pickFile(f=>procImg(f,max,q,cb))}
 function sync(){if(!dr)return;const g=i=>{const e=$(i);return e?e.value:''};dr.name=g('pn');dr.price=g('pp');dr.store=g('ps');dr.url=g('pu').trim();dr.notes=g('pt');dr.links.forEach((k,i)=>{k.l=g('ll'+i);k.u=g('lu'+i)})
@@ -1406,7 +1444,7 @@ function aiTab(){
   :'<span class="mute">لا توجد محادثات بعد. اكتب أول سؤال في الأعلى.</span>'}</div>`}
 function aiView(r,cid,i){
  const c=' '+esc(S.cur),R=n=>fmt(Math.round(n));
- const all=S.pages.reduce((a,g)=>a+Math.max(0,g.tx.reduce((x,t)=>x+t.a,0)),0);
+ const all=r2(S.pages.reduce((a,g)=>a+Math.max(0,g.tx.reduce((x,t)=>x+t.a,0)),0));
  const P=aiP(),mine=P?saved():0,st=P?stats():null,tot=r.total,ref=cid+':'+i;
  let money='';
  if(tot>0){
@@ -1604,7 +1642,7 @@ const A={
  aimk:d=>aiUse(true,d.v),
  aiap:d=>aiUse(false,d.v),
 
- delpage:()=>okAsk('حذف الصفحة','هل تريد حذف صفحة «'+S.p.name+'» مع كامل سجلها؟ لا يمكن التراجع عن ذلك.','حذف الصفحة',true).then(y=>{if(!y)return;S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('تم حذف الصفحة')}),
+ delpage:()=>okAsk('حذف الصفحة','هل تريد حذف صفحة «'+S.p.name+'» مع كامل سجلها؟ لا يمكن التراجع عن ذلك.','حذف الصفحة',true).then(y=>{if(!y)return;gone('p'+S.pid);S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('تم حذف الصفحة')}),
  avf:()=>{sync();pickSq(400,.8,u=>{dr.avatar=u;psheet()})},
  avu:()=>{sync();askText('صورة من رابط','الصق رابط الصورة ثم اضغط إضافة.','https://...','إضافة',true).then(u=>{if(u&&dr){dr.avatar=url(u);psheet()}})},
  avx:()=>{sync();dr.avatar='';psheet()},
@@ -1614,13 +1652,13 @@ const A={
  etx:d=>{const o=S.tx.find(t=>t.id==d.v);if(!o)return;td={id:o.id,s:o.a>=0?1:-1,amt:Math.abs(o.a),d:tm(o),n:o.n||'',imgs:(o.imgs||[]).slice()};tsheet()},
  tsign:d=>{syncT();td.s=+d.v;const g=$('tsg');g.dataset.m=td.s===1?0:1;g.style.setProperty('--m',td.s===1?0:1);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',+b.dataset.v===td.s));hap(8)},
  timgf:()=>{syncT();pick(800,.7,u=>{td.imgs.push(u);tsheet()})},
- timgu:()=>{syncT();askText('صورة من رابط','الصق رابط الصورة ثم اضغط إضافة.','https://...','إضافة',true).then(u=>{if(u&&td){td.imgs.push(url(u));tsheet()}})},
+ timgu:()=>{syncT();if(full(td.imgs,MAXT))return;askText('صورة من رابط','الصق رابط الصورة ثم اضغط إضافة.','https://...','إضافة',true).then(u=>{if(u&&td){td.imgs.push(url(u));tsheet()}})},
  dtimg:d=>{syncT();td.imgs.splice(+d.v,1);tsheet()},
  savet:()=>{syncT();if(!(td.amt>0)){hap(30);return toast('أدخل مبلغاً صحيحاً')}
   const o=S.tx.find(t=>t.id===td.id);if(!o){closeS();return}
   o.a=td.s*td.amt;o.d=td.d;if(td.n)o.n=td.n;else delete o.n;if(td.imgs.length)o.imgs=td.imgs;else delete o.imgs;
   S.tx.sort((x,y)=>tm(y)-tm(x));save();closeS();render();hap(12);toast('تم تعديل العملية')},
- delt:()=>{const arr=S.tx,i=arr.findIndex(t=>t.id===td.id);if(i<0)return;const o=arr[i];arr.splice(i,1);save();closeS();render();hap(15);toast('تم حذف العملية',()=>{arr.push(o);arr.sort((x,y)=>tm(y)-tm(x));save();render()})},
+ delt:()=>{const arr=S.tx,i=arr.findIndex(t=>t.id===td.id);if(i<0)return;const o=arr[i];arr.splice(i,1);gone(o.id);save();closeS();render();hap(15);toast('تم حذف العملية',()=>{o.r=Date.now();if(S.gone)delete S.gone[o.id];arr.push(o);arr.sort((x,y)=>tm(y)-tm(x));save();render()})},
  mode:d=>setMode(+d.v),
  add:d=>tx(+d.v*mode,($('note').value||'').trim()),
  addc:()=>{const v=parseFloat($('amt').value);if(!(v>0)){hap(30);const b=$('amt').closest('.amtbox');b.animate([{transform:'translateX(0)'},{transform:'translateX(8px)'},{transform:'translateX(-8px)'},{transform:'translateX(0)'}],{duration:300});return toast('أدخل مبلغاً صحيحاً')}
@@ -1628,7 +1666,7 @@ const A={
  tt:()=>{S.theme=S.theme==='dark'?'light':'dark';save();theme();const b=document.querySelector('[data-a=tt]');if(b)b.innerHTML=svg(S.theme==='dark'?'sun':'moon')},
  del:(d,e)=>{
   const row=e.target.closest('.tx'),i=S.tx.findIndex(t=>t.id==d.v);if(i<0)return;
-  const arr=S.tx,o=arr[i],pid=S.pid,go=()=>{const j=arr.indexOf(o);if(j<0)return;arr.splice(j,1);save();render();hap(15);toast('تم حذف العملية',()=>{flush();const g=S.pages.find(x=>x.id===pid);if(!g||g.tx.some(t=>t.id===o.id))return;g.tx.push(o);g.tx.sort((x,y)=>tm(y)-tm(x));if(g.id===S.pid)S.tx=g.tx;save();render()})};
+  const arr=S.tx,o=arr[i],pid=S.pid,go=()=>{const j=arr.indexOf(o);if(j<0)return;arr.splice(j,1);gone(o.id);save();render();hap(15);toast('تم حذف العملية',()=>{flush();const g=S.pages.find(x=>x.id===pid);if(!g||g.tx.some(t=>t.id===o.id))return;o.r=Date.now();if(S.gone)delete S.gone[o.id];g.tx.push(o);g.tx.sort((x,y)=>tm(y)-tm(x));if(g.id===S.pid)S.tx=g.tx;save();render()})};
   if(row&&fx()){row.classList.add('out');setTimeout(go,300)}else go()},
  editp:()=>{dr=JSON.parse(JSON.stringify(S.p));psheet()},
  close:closeS,
@@ -1637,7 +1675,7 @@ const A={
  dlink:d=>{sync();dr.links.splice(+d.v,1);psheet()},
  dimg:d=>{sync();dr.imgs.splice(+d.v,1);psheet()},
  aimgf:()=>{sync();pick(900,.8,u=>{dr.imgs.push(u);psheet()})},
- aimgu:()=>{sync();askText('صورة من رابط','الصق رابط الصورة ثم اضغط إضافة.','https://...','إضافة',true).then(u=>{if(u&&dr){dr.imgs.push(url(u));psheet()}})},
+ aimgu:()=>{sync();if(full(dr.imgs,MAXP))return;askText('صورة من رابط','الصق رابط الصورة ثم اضغط إضافة.','https://...','إضافة',true).then(u=>{if(u&&dr){dr.imgs.push(url(u));psheet()}})},
  copy:d=>copyText(url(S.p.links[+d.v].u),'تم نسخ الرابط'),
  zoom:(d,e)=>{const l=$('lb');l.firstElementChild.src=e.target.src;l.classList.add('on')},
  theme:d=>{S.theme=d.v;save();theme();const g=$('tseg');if(g){g.style.setProperty('--m',d.v==='dark'?1:0);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',b.dataset.v===d.v))}},
@@ -1668,17 +1706,17 @@ const A={
  askr:d=>{const c=askCb;let v=askVals[+d.v];if(typeof v==='function')v=v();askCb=null;closeS();if(c)c(v)},
  nask:()=>{try{TajmiAndroid.askNotif()}catch(e){}},
  tgtx:()=>{S.target='';save();render();toast('تمت إزالة التاريخ المستهدف')},
- reset:()=>okAsk('تصفير الرصيد','هل تريد تصفير الرصيد والسجل؟ (يبقى المنتج والإعدادات)','تصفير',true).then(y=>{if(!y)return;S.tx=[];save();render();toast('تم تصفير الرصيد')})
+ reset:()=>okAsk('تصفير الرصيد','هل تريد تصفير الرصيد والسجل؟ (يبقى المنتج والإعدادات)','تصفير',true).then(y=>{if(!y)return;S.tx.forEach(t=>gone(t.id));S.tx=[];save();render();toast('تم تصفير الرصيد')})
 };
 function tx(a,n){
  const before=saved();
  if(a<0&&-a>before){if(!before){hap(30);return toast('لا يوجد رصيد للسحب')}a=-before}
  let d=adate?new Date(adate).getTime():Date.now();if(!(d>0))d=Date.now();
- const o={id:Date.now()*1000+Math.floor(Math.random()*1000),a,d};if(n)o.n=n;if(aimgs.length)o.imgs=aimgs.slice();
+ a=r2(a);const o={id:Date.now()*1000+Math.floor(Math.random()*1000),a,d};if(n)o.n=n;if(aimgs.length)o.imgs=aimgs.slice();
  S.tx.unshift(o);S.tx.sort((x,y)=>tm(y)-tm(x));lastNew=o.id;adate='';aimgs=[];note='';save();
  fxPending={a,before,after:saved()};hap(a>0?14:[10,30,10]);
  render();
- const arr=S.tx,rem=()=>{const i=arr.indexOf(o);if(i>=0)arr.splice(i,1);save();render()};
+ const arr=S.tx,rem=()=>{const i=arr.indexOf(o);if(i>=0)arr.splice(i,1);gone(o.id);save();render()};
  toast((a>0?'تمت إضافة ':'تم سحب ')+fmt(Math.abs(a))+' '+S.cur,rem);
 }
 
@@ -1704,7 +1742,9 @@ document.addEventListener('input',e=>{
  else if(e.target.id==='aiq')aiQ=e.target.value;else if(e.target.id==='aiw')aiW=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='amt'||e.target.id==='note')){e.preventDefault();A.addc()}
  else if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='aiq'){e.preventDefault();aiRun()}});
-document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')setTimeout(()=>{try{e.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},320)});
+const typeT=t=>/INPUT|TEXTAREA/.test(t.tagName)&&!/^(range|checkbox|radio|color|file|button|submit|date|datetime-local)$/.test(t.type);
+document.addEventListener('focusout',e=>{setTimeout(()=>{const a=document.activeElement;document.body.classList.toggle('typing',!!a&&typeT(a))},60)});
+document.addEventListener('focusin',e=>{document.body.classList.toggle('typing',typeT(e.target));if(/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')setTimeout(()=>{try{e.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},320)});
 document.addEventListener('change',e=>{const t=e.target;
  if(t&&t.hasAttribute&&t.hasAttribute('data-srv')){AC.srv=t.value.trim();saveAC();toast('تم حفظ العنوان');return}
  if(t&&t.id==='aik'){aiSave(t.value,false);return}if(t&&t.id==='aim'){AI.model=t.value.trim();aiStore();return}
