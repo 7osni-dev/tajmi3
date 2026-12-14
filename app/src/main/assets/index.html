@@ -731,6 +731,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:2,d:'14/12/2026',t:'tajmi3 AI يعمل من جديد',new:[],fix:['tajmi3 AI كان يتوقف أو ينتظر طويلاً ثم يفشل، وأصبح يجيب خلال ثوانٍ']},
  {n:1,d:'14/12/2026',t:'tajmi3 5.0 بحلّة سينمائية',new:['افتتاحية عند فتح التطبيق: يُرسم الشعار ثم يظهر الاسم بلمعة ضوء','انتقال ناعم بين الصفحات من جهة الزر الذي تضغطه','ضوء يسير على رأس حلقة التقدم وغبار ذهبي في البطاقة','لحظة احتفال كاملة عند الوصول إلى الهدف','tajmi3 AI لمعرفة الأسعار، وصفحات السيارة والرحلة مع حاسبة القرض'],
   fix:['التحديثات تصل الآن وتُطبَّق تلقائياً، وكانت تتأخر حتى 6 ساعات','حركات أخف وأنعم على الجوال']}
 ];
@@ -1480,9 +1481,9 @@ function aiParse(txt){
   details:arr(j.details).map(x=>str(x)).filter(Boolean).slice(0,8),tips:arr(j.tips).map(x=>str(x)).filter(Boolean).slice(0,5),src:[]};
  if(!r.total&&r.costs.length)r.total=r.costs.reduce((a,k)=>a+k.v,0);
  return r}
-async function aiFetch(u,o){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),120000);
+async function aiFetch(u,o,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||120000);
  try{const res=await fetch(u,Object.assign({signal:ac.signal},o));let j=null;try{j=await res.json()}catch(e){}return{res,j}}
- catch(e){throw new Error(e&&e.name==='AbortError'?'استغرق البحث وقتاً طويلاً. جرّب مرة أخرى.':'لا يوجد اتصال بالإنترنت، أو أن الخدمة لا تستجيب.')}
+ catch(e){const er=new Error(e&&e.name==='AbortError'?'استغرق البحث وقتاً طويلاً. جرّب مرة أخرى.':'لا يوجد اتصال بالإنترنت، أو أن الخدمة لا تستجيب.');er.slow=!!(e&&e.name==='AbortError');throw er}
  finally{clearTimeout(tm)}}
 function aiHttpErr(res,j){const m=(j&&j.error&&(j.error.message||j.error.type))||'';
  if(res.status===400&&/key/i.test(m)||res.status===401||res.status===403)return 'المفتاح غير صحيح أو لا يملك صلاحية. تأكّد منه في صفحة الإعدادات.';
@@ -1493,18 +1494,27 @@ function aiHttpErr(res,j){const m=(j&&j.error&&(j.error.message||j.error.type))|
 /* Google may refuse web search on a free key (429) or retire a model (404): try other models, then answer without live search */
 const AI_NOSEARCH=`
 You cannot search the web for this answer. Use your own knowledge of typical recent prices, say in "summary" that the prices are approximate, and for "url" give only the main homepage of well-known stores or leave it empty. Leave "image" and every "phone" empty unless you are sure.`;
+/* A free key gets 429 for web search, and the big models are often busy (503) or hang. So: remember a search refusal for 12 hours,
+   give each model a short time, and fall back to the light models, which answer in about a second. */
+const AI_NS='tajmi3_ai_ns',AI_LITE=['gemini-flash-lite-latest','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
+const aiNoSearch=()=>{try{return Date.now()-(+localStorage.getItem(AI_NS)||0)<432e5}catch(e){return false}};
 async function aiGemini(sys,turns){
- const models=[...new Set([AI.model||AI_DEF.gemini,'gemini-3.6-flash','gemini-3.5-flash-lite'])];let last=null;
- for(const live of [true,false])for(const model of models){
+ const main=AI.model||AI_DEF.gemini,models=[...new Set(AI.model?[main,...AI_LITE]:[...AI_LITE,main,'gemini-3.6-flash'])];let last=null,slow=null;
+ for(const live of aiNoSearch()?[false]:[true,false])for(const model of (live?[main,'gemini-3.6-flash']:models)){
   const body={systemInstruction:{parts:[{text:sys+(live?'':AI_NOSEARCH)}]},contents:turns.map(t=>({role:t.ai?'model':'user',parts:[{text:t.text}]}))};
   if(live)body.tools=[{google_search:{}}];
-  const {res,j}=await aiFetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',
-   headers:{'content-type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify(body)});
-  if(!res.ok){last={res,j};const m=(j&&j.error&&j.error.message)||'';if(res.status===429||res.status===404||res.status>=500||(res.status===400&&!/key/i.test(m)))continue;throw new Error(aiHttpErr(res,j))}
+  let res,j;
+  try{({res,j}=await aiFetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',
+   headers:{'content-type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify(body)},live?45000:30000))}
+  catch(e){if(e.slow){slow=e;continue}throw e}
+  if(!res.ok){last={res,j};const m=(j&&j.error&&j.error.message)||'';
+   if(live&&res.status===429){try{localStorage.setItem(AI_NS,Date.now())}catch(e){}break}
+   if(res.status===429||res.status===404||res.status>=500||(res.status===400&&!/key/i.test(m)))continue;throw new Error(aiHttpErr(res,j))}
   const cd=j&&j.candidates&&j.candidates[0];if(!cd||!cd.content){last=null;continue}
   const r=aiParse((cd.content.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join(''));
   r.live=live;r.src=((cd.groundingMetadata&&cd.groundingMetadata.groundingChunks)||[]).map(c=>c.web&&{u:c.web.uri,t:c.web.title}).filter(Boolean);
   return r}
+ if(slow&&!last)throw slow;
  throw new Error(last?aiHttpErr(last.res,last.j):'لم يُرجع الذكاء الاصطناعي نتيجة لهذا الطلب. جرّب صياغة أخرى.')}
 async function aiClaude(sys,turns){
  const model=AI.model||AI_DEF.claude,msgs=turns.map(t=>({role:t.ai?'assistant':'user',content:t.text}));
