@@ -208,6 +208,10 @@ label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px;font-weig
 .aiic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(120deg,#7c3aed,#db2777)}.aiic .i{width:22px;height:22px}
 .aiex button:active,.aiho:active{transform:scale(.97)}
 .aihome{display:flex;align-items:center;gap:12px;width:100%;text-align:start;font:inherit;color:var(--ink);cursor:pointer}.aihome>span:nth-child(2){flex:1;min-width:0}.aihome b{display:block;font-size:15px;font-weight:900}.aihome .mute{display:block;font-size:13px;margin-top:2px}
+.aichat .air{margin-top:10px}.aiu{display:flex;flex-direction:column;align-items:flex-start;margin:14px 0 4px;scroll-margin-top:70px}.aiu span{max-width:86%;padding:11px 15px;border-radius:18px 18px 18px 6px;background:linear-gradient(120deg,#7c3aed,#db2777);color:#fff;font-weight:700;line-height:1.7;white-space:pre-wrap}.aiu small{margin:4px 6px 0;font-size:11.5px}
+.aili{display:flex;gap:8px;align-items:center;padding:8px 0}.aili+.aili{border-top:1px solid var(--line)}.aio{flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:start;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;padding:0}.aio>span:last-child{min-width:0}.aio b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aio .mute{display:block;font-size:12.5px;margin-top:2px}
+.aigate{text-align:center;display:grid;justify-items:center;gap:10px;padding:28px 20px}.aigate b{font-size:19px;font-weight:900}.aigate .mute{line-height:1.8}.aigate .gbtn{margin-top:6px}
+.i.flip,svg.flip{transform:scaleX(-1)}
 .spin{display:inline-block;width:18px;height:18px;border:2.5px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:spn .8s linear infinite;vertical-align:middle}@keyframes spn{to{transform:rotate(1turn)}}
 .tg{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
 .tg+.tg{border-top:1px solid var(--line)}
@@ -258,8 +262,8 @@ body.wide #app>.pbar.stuck{border-radius:0 0 22px 22px;margin-inline:-14px;paddi
 .ios-tip b{display:block;font-weight:900;margin-bottom:3px}.ios-tip p{margin:0;font-size:13px;color:var(--mute);line-height:1.7}
 .ios-tip button{flex:none;border:0;background:var(--soft);color:var(--ink);width:30px;height:30px;border-radius:10px;font-size:15px}
 /* ---------- nav ---------- */
-nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));inset-inline:0;max-width:456px;margin:0 auto;width:calc(100% - 28px);display:grid;grid-template-columns:repeat(5,1fr);background:rgba(var(--card-r),0.86);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);border-radius:24px;padding:6px;z-index:10;box-shadow:0 18px 40px -14px #000a}
-nav .ind{position:absolute;top:6px;bottom:6px;right:6px;width:calc((100% - 12px)/5);border-radius:18px;background:var(--acc);transform:translateX(calc(var(--n,0)*-100%));transition:transform .5s var(--ease);box-shadow:0 8px 18px -8px var(--acc)}
+nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));inset-inline:0;max-width:456px;margin:0 auto;width:calc(100% - 28px);display:grid;grid-template-columns:repeat(6,1fr);background:rgba(var(--card-r),0.86);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);border-radius:24px;padding:6px;z-index:10;box-shadow:0 18px 40px -14px #000a}
+nav .ind{position:absolute;top:6px;bottom:6px;right:6px;width:calc((100% - 12px)/6);border-radius:18px;background:var(--acc);transform:translateX(calc(var(--n,0)*-100%));transition:transform .5s var(--ease);box-shadow:0 8px 18px -8px var(--acc)}
 nav button{position:relative;z-index:1;border:0;background:none;color:var(--mute);font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;border-radius:18px;transition:color .3s}
 nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s var(--ease)}
 nav button.on{color:var(--ai)}
@@ -468,17 +472,18 @@ function costT(P){
   return{all,need:down+all-first,down,fin,mo,n,int:Math.max(0,mo*n-fin)}}
  return{all,need:all}}
 const NB=()=>({t:'none',v:'',dim:.6});
-let S={app:'tajmi3',theme:'dark',acc:'amber',accHex:'#f5a300',cur:'₪',quick:[200,100,50,10,5,1],anim:true,haptic:true,notif:true,pages:[],pid:0};
+let S={app:'tajmi3',theme:'dark',acc:'amber',accHex:'#f5a300',cur:'₪',quick:[200,100,50,10,5,1],anim:true,haptic:true,notif:true,pages:[],pid:0,ai:[]};
 function norm(r){
  const o={};['app','theme','cur','quick','anim','haptic','notif'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});if(/^(تجميع|pay ?cash)$/i.test(String(o.app||'').trim()))o.app='tajmi3';
  let pages=Array.isArray(r.pages)?r.pages:[];
  if(!pages.length&&(r.p||r.tx))pages=[{id:1,p:r.p,tx:r.tx,target:r.target,acc:r.acc,bg:r.bg}];
  o.pages=pages.map((g,i)=>({id:+g.id||Date.now()+i,p:Object.assign(NP(),g.p||{}),tx:Array.isArray(g.tx)?g.tx:[],target:g.target||'',acc:g.acc||'amber',accHex:g.accHex||'#f5a300',theme:g.theme||r.theme||'dark',bg:Object.assign(NB(),g.bg||{})}));
+ o.ai=Array.isArray(r.ai)?r.ai.filter(c=>c&&Array.isArray(c.m)).slice(-50):[];
  o.pid=+r.pid||0;return o}
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)Object.assign(S,norm(r))}catch(e){}
 function useP(id){const g=S.pages.find(x=>x.id===id)||S.pages[0];if(!g){S.pid=0;S.p=NP();S.tx=[];S.target='';S.bg=NB();return}S.pid=g.id;S.p=g.p;S.tx=g.tx;S.target=g.target;S.acc=g.acc;S.accHex=g.accHex;S.theme=g.theme;S.bg=g.bg}
 function flush(){const g=S.pages.find(x=>x.id===S.pid);if(g){g.p=S.p;g.tx=S.tx;g.target=S.target;g.acc=S.acc;g.accHex=S.accHex;g.theme=S.theme;g.bg=S.bg}}
-const dump=()=>{flush();return JSON.stringify({app:S.app,theme:S.theme,cur:S.cur,quick:S.quick,anim:S.anim,haptic:S.haptic,notif:S.notif,pages:S.pages,pid:S.pid})};
+const dump=()=>{flush();return JSON.stringify({app:S.app,theme:S.theme,cur:S.cur,quick:S.quick,anim:S.anim,haptic:S.haptic,notif:S.notif,pages:S.pages,pid:S.pid,ai:S.ai||[]})};
 useP(S.pid);
 
 /* ---------- account + sync ---------- */
@@ -713,8 +718,8 @@ function updCard(){
 
 let tab='home',cust=false,mode=1,amt='',note='',adate='',aimgs=[],dr=null,td=null,tT,lastNew=null,fxPending=null,bgKey='';
 let prev={pc:0,rem:0,s:0},cur={pc:0,rem:0,s:0};
-const TABS=['home','prod','hist','set','acct'];
-const TL={home:'الرئيسية',prod:'المنتج',hist:'السجل',set:'الإعدادات',acct:'الحساب'};
+const TABS=['home','prod','ai','hist','set','acct'];
+const TL={home:'الرئيسية',prod:'المنتج',ai:'AI',hist:'السجل',set:'الإعدادات',acct:'الحساب'};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fx=()=>S.anim!==false&&!RM;
 
@@ -745,6 +750,7 @@ function push(){pushD();if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAnd
 
 /* ---------- icons ---------- */
 const IC={
+ ai:'<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 15l.800 2.200L22 18l-2.200.800L19 21l-.800-2.200L16 18l2.200-.800z"/>',
  home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  prod:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>',
  hist:'<path d="M4 3v18l2-1 2 1 2-1 2 1 2-1 2 1 2-1V3zM9 8h6M9 12h6"/>',
@@ -1035,7 +1041,7 @@ function welcome(){
   <div class="ins"><div class="ic">${svg('brush')}</div><div><b>صفحة لكل منتج</b><span class="mute">لون وخلفية وصورة مستقلة لكل منتج</span></div></div>
   <div class="ins"><div class="ic">${svg('check')}</div><div><b>بياناتك في أمان</b><span class="mute">تُحفظ على جهازك، مع نسخة احتياطية</span></div></div></div>
  <button class="btn g w" data-a="imp">${svg('doc')}لدي نسخة احتياطية، استرجاعها</button>`}
-const VIEWS={home,prod,hist,set:sets,acct};
+const VIEWS={home,prod,ai:aiTab,hist,set:sets,acct};
 
 /* ---------- render pipeline ---------- */
 
@@ -1065,7 +1071,7 @@ function masonry(){
 function render(enter){
  theme();
  const el=$('app');
- el.innerHTML=S.pages.length?VIEWS[tab]():welcome();
+ el.innerHTML=S.pages.length||tab==='ai'?VIEWS[tab]():welcome();
  $('nav').style.display=S.pages.length?'':'none';
  [].forEach.call(el.children,(c,i)=>c.style.setProperty('--i',i));
  masonry();
@@ -1312,15 +1318,17 @@ const aiProv=()=>/^sk-ant-/.test(aiKey())?'claude':'gemini';
 const AI_DEF={gemini:'gemini-flash-latest',claude:'claude-opus-5-5'};
 const AI_EX=['آيفون 17 برو 256 جيجا','سيارة كيا بيكانتو 2022','رحلة إلى إسطنبول 5 أيام لشخصين','بلايستيشن 5','لابتوب للدراسة بأقل من 3000 ₪','رحلة عمرة لشخص واحد'];
 const AI_STEPS=['أبحث عن أحدث الأسعار…','أقارن بين المتاجر…','أحسب التكلفة كاملة…','أقارنها بما جمعته…'];
-let aiQ='',aiW='',aiR=null,aiErr='',aiBusy=false,aiPage=0,aiStepT=0;
+let aiQ='',aiW='',aiErr='',aiBusy=false,aiPage=0,aiStepT=0,aiConv=0;
 const aiP=()=>aiPage&&aiPage===S.pid&&S.pages.length?S.p:null;
+/* chats are part of the saved data (S.ai), so they sync with the signed-in account like the pages do */
+const aiAuthed=()=>!!(AC.token&&AC.user);
+const aiC=id=>(S.ai||[]).find(c=>c.id===id);
 const AI_BADGE=`<span class="aib">${'<svg class="i" viewBox="0 0 24 24">'+IC.spark+'</svg>'}tajmi3 AI</span>`;
 function aiSave(v,msg){AI.key=String(v||'').trim();aiStore();if(msg||AI.key)toast(AI.key?'تم حفظ المفتاح على هذا الجهاز':'تم حذف المفتاح')}
 function aiCard(){
  return `<div class="card aicard"><div class="aihd">${AI_BADGE}</div>
  <b style="display:block;font-size:17px;margin-top:10px">مساعدك لمعرفة التكلفة</b>
- <span class="mute" style="display:block;line-height:1.8;margin-top:4px">اكتب اسم منتج أو سيارة أو رحلة، فيبحث لك عن السعر الحالي وأين تشتري، ويقارن ذلك بما جمعته.</span>
- ${aiKey()?'':'<div class="warn" style="margin-top:12px"><b>tajmi3 AI غير مفعّل في هذه النسخة</b><span class="mute">حدّث التطبيق، أو ضع مفتاحاً خاصاً بك من «متقدم».</span></div>'}
+ <span class="mute" style="display:block;line-height:1.8;margin-top:4px">اكتب اسم منتج أو سيارة أو رحلة، فيبحث لك عن السعر الحالي وأين تشتري، ويقارن ذلك بما جمعته. تُحفظ محادثاتك في حسابك.</span>
  <button class="btn w" style="margin-top:14px" data-a="ai">${svg('spark')}افتح tajmi3 AI</button>
  <details style="margin-top:12px"><summary class="mute" style="cursor:pointer">متقدم</summary>
   <span class="mute" style="display:block;line-height:1.8;margin-top:8px">${AI_BUILTIN?'يعمل tajmi3 AI دون أي إعداد. إذا أردت استخدام مفتاحك الخاص بدلاً منه فضعه هنا.':'ضع مفتاحك الخاص لتشغيل tajmi3 AI. يمكنك إنشاء مفتاح مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--acc-t)">هذه الصفحة</a>.'}</span>
@@ -1329,31 +1337,39 @@ function aiCard(){
   <label>النموذج (اتركه فارغاً للافتراضي)</label><input id="aim" dir="ltr" value="${esc(AI.model)}"></details></div>`}
 function aiLoading(){return `<div class="card aiload"><div class="aiorb">${svg('spark')}</div><b id="aistep">${AI_STEPS[0]}</b><span class="mute">قد يستغرق ذلك حتى دقيقة.</span>
  <div class="sk"><i></i><i style="width:70%"></i><i style="width:85%"></i></div></div>`}
-function aiSheet(){
- const P=aiP();
- if(!aiQ&&P&&!aiR&&P.name&&!/^(منتج جديد|سيارة|رحلة)$/.test(P.name))aiQ=P.name;
+function aiBox(ph){return `<div class="aibox"><textarea id="aiq" rows="2" placeholder="${ph}">${esc(aiQ)}</textarea>
+  <button class="aigo" data-a="aigo"${aiBusy?' disabled':''} aria-label="أرسل">${aiBusy?'<span class="spin"></span>':svg('spark')}</button></div>`}
+/* the tajmi3 AI tab: sign-in gate, then either the list of past chats or one open chat */
+function aiTab(){
  if(!aiW)aiW=AI.where||'فلسطين';
- const on=!!aiKey();
- sheet(`<div class="row sp" style="margin-bottom:2px">${AI_BADGE}<button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
- ${on?`${aiR||aiBusy?'':`<div class="aihi"><b>ماذا تريد أن تجمع له؟</b><span class="mute">أخبرني باسم المنتج أو السيارة أو الرحلة، وسأبحث لك عن التكلفة وأين تشتري، ثم أحسب كم ينقصك.</span></div>`}
- <div class="aibox"><textarea id="aiq" rows="2" placeholder="اكتب هنا…">${esc(aiQ)}</textarea>
-  <button class="aigo" data-a="aigo"${aiBusy?' disabled':''} aria-label="ابحث">${aiBusy?'<span class="spin"></span>':svg('spark')}</button></div>
- ${aiR||aiBusy?'':`<div class="aiex">${AI_EX.map(x=>`<button data-a="aiex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
- <div class="aiwh">${svg('flag')}<span class="mute">مكانك:</span><input id="aiw" value="${esc(aiW)}" aria-label="مكانك"></div>
- ${aiBusy?aiLoading():''}
- ${aiErr?`<div class="warn" style="margin-top:12px"><b>تعذّر البحث</b><span class="mute">${esc(aiErr)}</span></div>`:''}
- ${aiR?aiView(aiR):''}`
- :`<div class="aihi"><b>tajmi3 AI غير مفعّل في هذه النسخة</b><span class="mute">حدّث التطبيق من صفحة الحساب، أو ضع مفتاحاً خاصاً بك في الإعدادات ← tajmi3 AI ← متقدم.</span></div><button class="btn w" data-a="aiset">افتح الإعدادات</button>`}`)}
-function aiView(r){
+ const c=aiC(aiConv);if(!c)aiConv=0;
+ const top=`<div class="top"><div class="logo">${AI_BADGE}</div><div class="row">${c?`<button class="btn s g" data-a="aiback">${svg('chev')}المحادثات</button>`:''}${aiAuthed()&&aiKey()?`<button class="ib" data-a="ainew" aria-label="محادثة جديدة">${svg('plus')}</button>`:''}${S.pages.length?'':`<button class="ib" data-a="tab" data-v="home" aria-label="رجوع">${svg('x')}</button>`}</div></div>`;
+ if(!aiAuthed()){const A=!!window.TajmiAndroid,D=!!window.TajmiDesktop,X=!!window.TajmiExt;
+  return top+`<div class="card aicard aigate"><div class="aiorb">${svg('acct')}</div><b>سجّل الدخول لاستخدام tajmi3 AI</b>
+  <span class="mute">تُحفظ محادثاتك في حسابك، فتجدها على هاتفك وحاسوبك ولا تضيع.</span>${gbtn(A||D||X)}${A||D||X?'':'<span class="mute" style="font-size:12.5px">تسجيل الدخول متوفر في تطبيق أندرويد والحاسوب.</span>'}</div>`}
+ if(!aiKey())return top+`<div class="card"><div class="aihi" style="margin-top:0"><b>tajmi3 AI غير مفعّل في هذه النسخة</b><span class="mute">حدّث التطبيق من صفحة الحساب، أو ضع مفتاحاً خاصاً بك في الإعدادات ← tajmi3 AI ← متقدم.</span></div><button class="btn w" data-a="aiset">افتح الإعدادات</button></div>`;
+ const wh=`<div class="aiwh">${svg('flag')}<span class="mute">مكانك:</span><input id="aiw" value="${esc(aiW)}" aria-label="مكانك"></div>`;
+ const err=aiErr?`<div class="warn" style="margin-top:12px"><b>تعذّر البحث</b><span class="mute">${esc(aiErr)}</span></div>`:'';
+ if(c){
+  return top+`<div class="aichat">${c.m.map((x,i)=>x.q?`<div class="aiu"><span>${esc(x.q)}</span><small class="mute">${tstr(x.ts)}</small></div>`:x.r?aiView(x.r,c.id,i):'').join('')}
+  ${aiBusy?aiLoading():''}${err}
+  <div class="card" style="margin-top:12px">${aiBox('اسأل سؤالاً آخر عن هذا، مثلاً: هل يوجد أرخص منه؟')}${wh}</div></div>`}
+ const L=(S.ai||[]).slice().sort((a,b)=>b.ts-a.ts);
+ return top+`<div class="card aicard"><div class="aihi" style="margin-top:4px"><b>ماذا تريد أن تجمع له؟</b><span class="mute">أخبرني باسم المنتج أو السيارة أو الرحلة، وسأبحث لك عن التكلفة وأين تشتري، ثم أحسب كم ينقصك.</span></div>
+ ${aiBox('اكتب هنا…')}${aiBusy?'':`<div class="aiex">${AI_EX.map(x=>`<button data-a="aiex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}${wh}</div>
+ ${aiBusy?aiLoading():''}${err}
+ <div class="card"><h2>محادثاتك السابقة</h2>${L.length?L.map(c=>{const r=(c.m.slice().reverse().find(x=>x.r)||{}).r;
+  return `<div class="aili"><button class="aio" data-a="aiopen" data-v="${c.id}"><span class="aiic">${svg(r&&r.kind==='car'?'car':r&&r.kind==='trip'?'plane':'spark')}</span><span><b>${esc(c.t)}</b><span class="mute">${dayLabel(c.ts)}${r&&r.total?' · <span class="num">'+fmt(Math.round(r.total))+' '+esc(S.cur)+'</span>':''}${c.m.length>2?' · '+Math.ceil(c.m.length/2)+' أسئلة':''}</span></span></button><button class="ib d" data-a="aidel" data-v="${c.id}" aria-label="حذف المحادثة">${svg('trash')}</button></div>`}).join('')
+  :'<span class="mute">لا توجد محادثات بعد. اكتب أول سؤال في الأعلى.</span>'}</div>`}
+function aiView(r,cid,i){
  const c=' '+esc(S.cur),R=n=>fmt(Math.round(n));
  const all=S.pages.reduce((a,g)=>a+Math.max(0,g.tx.reduce((x,t)=>x+t.a,0)),0);
- const P=aiP(),mine=P?saved():0,st=P?stats():null,tot=r.total;
+ const P=aiP(),mine=P?saved():0,st=P?stats():null,tot=r.total,ref=cid+':'+i;
  let money='';
  if(tot>0){
   const have=P?mine:all,pc=Math.min(100,have/tot*100),need=Math.max(0,tot-have),lines=[];
   if(P&&need&&st&&st.rate>0){const n=Math.ceil(need/st.rate);lines.push(`بمعدل ادخارك الحالي (<span class="num">${fmt(st.rate)}${c}</span> يومياً) تصل إليه بعد ${dys(n)} تقريباً.`)}
   if(P&&S.pages.length>1)lines.push(`كل ما جمعته في جميع الصفحات: <span class="num">${R(all)}${c}</span>.`);
-  if(!S.pages.length)lines.push('أنشئ صفحة لهذا الهدف وابدأ بالادخار.');
   money=`<div class="aimoney"><div class="row sp"><span>${P?'جمعت في «'+esc(P.name)+'»':'جمعت حتى الآن'}</span><b class="num">${R(have)}${c}</b></div>
    <div class="bar" style="margin:10px 0 8px"><i style="--w:${pc}%"></i></div>
    <div class="row sp"><span>${need?'ينقصك':'هذا يكفي'}</span><b class="num">${need?R(need)+c:'✓'}</b></div>${lines.length?`<span class="mute" style="display:block;margin-top:8px;font-size:13px;line-height:1.7">${lines.join('<br>')}</span>`:''}</div>`}
@@ -1367,11 +1383,9 @@ function aiView(r){
  ${r.stores.length?`<div class="card"><h2>${r.kind==='trip'?'روابط للحجز':'أين تشتري'}</h2>${r.stores.map(k=>`<div class="lk">${k.url?`<a class="btn g" target="_blank" rel="noopener" href="${esc(url(k.url))}"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note||host(k.url))}</small></span>${svg('ext')}</a>`:`<div class="btn g" style="cursor:default"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note)}</small></span></div>`}</div>`).join('')}</div>`:''}
  ${r.details.length?`<div class="card"><h2>${r.kind==='trip'?'تفاصيل الرحلة':'معلومات مفيدة'}</h2>${li(r.details)}</div>`:''}
  ${r.tips.length?`<div class="card"><h2>نصائح للتوفير</h2>${li(r.tips)}</div>`:''}
- ${r.src.length?`<div class="mute" style="font-size:12.5px;line-height:1.9;margin:0 4px 8px">المصادر: ${r.src.slice(0,6).map(s=>`<a href="${esc(url(s.u))}" target="_blank" rel="noopener" style="color:inherit">${esc(s.t||host(s.u))}</a>`).join(' · ')}</div>`:''}
- <span class="mute" style="display:block;font-size:12px;margin:0 4px 12px;line-height:1.7">الأسعار تقديرية من الإنترنت وقد تتغيّر، فتأكّد منها قبل الشراء.</span>
- <button class="btn w" data-a="aimk">${svg('plus')}أنشئ صفحة بهذه التكلفة</button>
- ${P?`<button class="btn g w" style="margin-top:8px" data-a="aiap">ضعها في صفحة «${esc(P.name)}»</button>`:''}
- <button class="btn g w" style="margin-top:8px" data-a="ainew">بحث جديد</button></div>`}
+ ${r.src&&r.src.length?`<div class="mute" style="font-size:12.5px;line-height:1.9;margin:0 4px 8px">المصادر: ${r.src.slice(0,6).map(s=>`<a href="${esc(url(s.u))}" target="_blank" rel="noopener" style="color:inherit">${esc(s.t||host(s.u))}</a>`).join(' · ')}</div>`:''}
+ <span class="mute" style="display:block;font-size:12px;margin:0 4px 10px;line-height:1.7">الأسعار تقديرية من الإنترنت وقد تتغيّر، فتأكّد منها قبل الشراء.</span>
+ <div class="pick2"><button class="btn s" data-a="aimk" data-v="${ref}">${svg('plus')}صفحة جديدة بهذا</button>${P?`<button class="btn g s" data-a="aiap" data-v="${ref}">ضعها في «${esc(P.name)}»</button>`:''}</div></div>`}
 /* put the result into a page: name, cost lines (so the goal is their sum), store links and notes */
 function aiFill(p,r){
  p.name=r.name||p.name;p.kind=r.kind==='car'||r.kind==='trip'?r.kind:'item';
@@ -1380,10 +1394,10 @@ function aiFill(p,r){
  const sh=r.stores.filter(k=>k.url);if(sh[0]){p.store=r.stores[0].name;p.url=sh[0].url}
  p.links=sh.slice(0,6).map(k=>({l:k.name+(k.price>0?' · '+fmt(Math.round(k.price))+' '+S.cur:''),u:k.url}));
  p.notes=[r.summary,...r.details.map(x=>'• '+x),...(r.tips.length?['نصائح:',...r.tips.map(x=>'• '+x)]:[])].filter(Boolean).join('\n').slice(0,3000)}
-function aiUse(fresh){const r=aiR;if(!r)return;
+function aiUse(fresh,ref){const [cid,i]=String(ref||'').split(':'),c=aiC(+cid),x=c&&c.m[+i],r=x&&x.r;if(!r)return;
  if(fresh)newPage(p=>aiFill(p,r),false);
- else{if(!confirm('سيُستبدل اسم الصفحة وسعرها وروابطها وملاحظاتها، ويبقى سجل المبالغ كما هو. هل تريد المتابعة؟'))return;aiFill(S.p,r);save();closeS();resetPrev();render()}
- aiR=null;aiQ='';toast('تم وضع التكلفة في الصفحة')}
+ else{if(!confirm('سيُستبدل اسم الصفحة وسعرها وروابطها وملاحظاتها، ويبقى سجل المبالغ كما هو. هل تريد المتابعة؟'))return;aiFill(S.p,r);save();resetPrev();tab='prod';navSet();render(true)}
+ toast('تم وضع التكلفة في الصفحة')}
 function aiPrompt(where){
  return `You help a person save money for a purchase or a trip. They live in: ${where}. Their currency is ${S.cur==='₪'?'the Israeli new shekel (ILS, ₪)':S.cur}.
 Search the web for current prices before answering. Prefer stores, dealers and agencies that sell or ship to where they live, and real current listings.
@@ -1421,10 +1435,10 @@ function aiHttpErr(res,j){const m=(j&&j.error&&(j.error.message||j.error.type))|
 /* Google may refuse web search on a free key (429) or retire a model (404): try other models, then answer without live search */
 const AI_NOSEARCH=`
 You cannot search the web for this answer. Use your own knowledge of typical recent prices, say in "summary" that the prices are approximate, and for "url" give only the main homepage of well-known stores or leave it empty.`;
-async function aiGemini(sys,q){
+async function aiGemini(sys,turns){
  const models=[...new Set([AI.model||AI_DEF.gemini,'gemini-3.6-flash','gemini-3.5-flash-lite'])];let last=null;
  for(const live of [true,false])for(const model of models){
-  const body={systemInstruction:{parts:[{text:sys+(live?'':AI_NOSEARCH)}]},contents:[{role:'user',parts:[{text:q}]}]};
+  const body={systemInstruction:{parts:[{text:sys+(live?'':AI_NOSEARCH)}]},contents:turns.map(t=>({role:t.ai?'model':'user',parts:[{text:t.text}]}))};
   if(live)body.tools=[{google_search:{}}];
   const {res,j}=await aiFetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',
    headers:{'content-type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify(body)});
@@ -1434,8 +1448,8 @@ async function aiGemini(sys,q){
   r.live=live;r.src=((cd.groundingMetadata&&cd.groundingMetadata.groundingChunks)||[]).map(c=>c.web&&{u:c.web.uri,t:c.web.title}).filter(Boolean);
   return r}
  throw new Error(last?aiHttpErr(last.res,last.j):'لم يُرجع الذكاء الاصطناعي نتيجة لهذا الطلب. جرّب صياغة أخرى.')}
-async function aiClaude(sys,q){
- const model=AI.model||AI_DEF.claude,msgs=[{role:'user',content:q}];
+async function aiClaude(sys,turns){
+ const model=AI.model||AI_DEF.claude,msgs=turns.map(t=>({role:t.ai?'assistant':'user',content:t.text}));
  for(let i=0;i<4;i++){
   const {res,j}=await aiFetch('https://api.anthropic.com/v1/messages',{method:'POST',
    headers:{'content-type':'application/json','x-api-key':aiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','anthropic-beta':'server-side-fallback-2026-07-01'},
@@ -1447,14 +1461,22 @@ async function aiClaude(sys,q){
   (j.content||[]).forEach(b=>{if(b.type==='web_search_tool_result'&&Array.isArray(b.content))b.content.forEach(x=>{if(x.url)r.src.push({u:x.url,t:x.title})})});
   return r}
  throw new Error('استغرق البحث وقتاً طويلاً. جرّب مرة أخرى.')}
+const aiTurn=r=>JSON.stringify({kind:r.kind,name:r.name,summary:r.summary,total:r.total,low:r.low,high:r.high,costs:r.costs,stores:r.stores,details:r.details,tips:r.tips});
 async function aiRun(){
  const qe=$('aiq'),we=$('aiw');if(qe)aiQ=qe.value;if(we)aiW=we.value;
- aiQ=aiQ.trim();if(!aiQ){hap(30);return toast('اكتب ما تريد البحث عنه')}
- if(aiBusy)return;AI.where=aiW.trim();aiStore();aiBusy=true;aiErr='';aiR=null;aiSheet();
+ const q=aiQ.trim();if(!q){hap(30);return toast('اكتب ما تريد البحث عنه')}
+ if(aiBusy||!aiAuthed())return;AI.where=aiW.trim();aiStore();
+ let c=aiC(aiConv);
+ if(!c){c={id:Date.now(),t:q.slice(0,60),ts:Date.now(),pg:aiPage||0,m:[]};if(!S.ai)S.ai=[];S.ai.push(c);if(S.ai.length>50)S.ai.splice(0,S.ai.length-50);aiConv=c.id}
+ c.m.push({q,ts:Date.now()});c.ts=Date.now();aiQ='';aiBusy=true;aiErr='';save();if(tab==='ai')render();aiBottom();
  let k=0;clearInterval(aiStepT);aiStepT=setInterval(()=>{const e=$('aistep');if(!e)return;k=Math.min(k+1,AI_STEPS.length-1);e.textContent=AI_STEPS[k]},6000);
- try{const sys=aiPrompt(AI.where||'فلسطين');aiR=await(aiProv()==='claude'?aiClaude:aiGemini)(sys,aiQ);hap(12)}
+ const turns=[];c.m.forEach(x=>{if(x.q)turns.push({text:x.q});else if(x.r)turns.push({ai:1,text:aiTurn(x.r)})});
+ // a failed question stays out of the next request, so user turns never follow each other
+ for(let i=turns.length-2;i>=0;i--)if(!turns[i].ai&&!(turns[i+1]&&turns[i+1].ai))turns.splice(i,1);
+ try{const r=await(aiProv()==='claude'?aiClaude:aiGemini)(aiPrompt(AI.where||'فلسطين'),turns);c.m.push({r,ts:Date.now()});c.ts=Date.now();if(c.m.filter(x=>x.r).length===1&&r.name)c.t=r.name.slice(0,60);hap(12)}
  catch(e){aiErr=(e&&e.message)||'حدث خطأ غير متوقع.'}
- clearInterval(aiStepT);aiBusy=false;if($('sheet').classList.contains('on')&&$('aiq')){aiSheet();try{$('sc').scrollTop=0}catch(e){}}}
+ clearInterval(aiStepT);aiBusy=false;save();if(tab==='ai'&&!$('sheet').classList.contains('on')){render();aiBottom()}}
+function aiBottom(){setTimeout(()=>{const l=document.querySelectorAll('.aiu');const e=l[l.length-1];if(e&&aiConv)e.scrollIntoView({block:'start',behavior:fx()?'smooth':'auto'})},60)}
 
 /* ---------- actions ---------- */
 function copyText(t,msg){
@@ -1501,13 +1523,16 @@ const A={
  dcost:d=>{sync();dr.costs.splice(+d.v,1);psheet()},
  ctpl:d=>{sync();const k=TPL[d.v]?d.v:'car';dr.kind=k;dr.costs=TPL[k].costs.map(l=>({l,v:''}));if(k==='car'&&!dr.loan)dr.loan=LOAN0();psheet()},
  loant:()=>{sync();if(!dr.loan)dr.loan=LOAN0();dr.loan.on=!dr.loan.on;psheet()},
- ai:d=>{const pg=d&&d.v==='page'?S.pid:0;if(pg!==aiPage){aiR=null;aiErr='';aiQ=''}aiPage=pg;aiSheet()},
+ ai:d=>{closeS();const pg=d&&d.v==='page'?S.pid:0;if(pg){aiPage=pg;const c=(S.ai||[]).filter(x=>x.pg===pg).sort((a,b)=>b.ts-a.ts)[0];aiConv=c?c.id:0;if(!c&&!/^(منتج جديد|سيارة|رحلة)$/.test(S.p.name))aiQ=S.p.name}else{aiPage=0;aiConv=0}aiErr='';setTab('ai');if(tab==='ai')render()},
+ aiopen:d=>{const c=aiC(+d.v);if(!c)return;aiConv=c.id;aiPage=c.pg||0;aiErr='';render(true);hap(8)},
+ aiback:()=>{aiConv=0;aiErr='';render(true)},
+ aidel:d=>{const c=aiC(+d.v);if(!c||!confirm('هل تريد حذف هذه المحادثة؟'))return;S.ai=S.ai.filter(x=>x!==c);save();render();toast('تم حذف المحادثة')},
  aigo:()=>aiRun(),
  aiex:d=>{aiQ=d.v;const e=$('aiq');if(e)e.value=d.v;aiRun()},
- ainew:()=>{aiR=null;aiErr='';aiQ='';aiSheet();setTimeout(()=>{const e=$('aiq');if(e)e.focus()},60)},
+ ainew:()=>{aiConv=0;aiPage=0;aiErr='';aiQ='';render(true);setTimeout(()=>{const e=$('aiq');if(e)e.focus()},80)},
  aiset:()=>{closeS();setTab('set');setTimeout(()=>{const e=$('aik');if(e){const d=e.closest('details');if(d)d.open=true;e.scrollIntoView({block:'center'});e.focus()}},350)},
- aimk:()=>aiUse(true),
- aiap:()=>aiUse(false),
+ aimk:d=>aiUse(true,d.v),
+ aiap:d=>aiUse(false,d.v),
 
  delpage:()=>{if(!confirm('هل تريد حذف صفحة «'+S.p.name+'» مع كامل سجلها؟ لا يمكن التراجع عن ذلك'))return;S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('تم حذف الصفحة')},
  avf:()=>{sync();pickSq(400,.8,u=>{dr.avatar=u;psheet()})},
