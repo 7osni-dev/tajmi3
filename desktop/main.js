@@ -1,4 +1,4 @@
-// تجميع لويندوز: نفس واجهة تطبيق الأندرويد (app/index.html) + ويدجت على سطح المكتب
+// tajmi3 لويندوز: نفس واجهة تطبيق الأندرويد (app/index.html) + ويدجت على سطح المكتب
 const { app, BrowserWindow, ipcMain, Tray, Menu, shell, screen, dialog, nativeTheme } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -43,7 +43,7 @@ function loadOpts(saved) {
 function createMain(show) {
   win = new BrowserWindow({
     width: 1220, height: 820, minWidth: 380, minHeight: 600, show: false, center: true,
-    title: 'تجميع', icon: path.join(__dirname, 'assets/icon.png'), autoHideMenuBar: true,
+    title: 'tajmi3', icon: path.join(__dirname, 'assets/icon.png'), autoHideMenuBar: true,
     backgroundColor: '#0f1115',
     // the app draws its whole title bar, window buttons included, so it follows the page colours.
     // frame:false, not titleBarStyle:'hidden': on Windows 'hidden' still paints its own dark button box
@@ -184,7 +184,7 @@ function createWidget(cfg, k) {
   const bw = new BrowserWindow({
     width: s.w, height: s.h, x: cfg.x, y: cfg.y, frame: false, transparent: !glass, resizable: false,
     maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, hasShadow: glass,
-    show: false, title: 'ويدجت تجميع', backgroundColor: '#00000000',
+    show: false, title: 'ويدجت tajmi3', backgroundColor: '#00000000',
     ...(glass ? { backgroundMaterial: 'acrylic', roundedCorners: true } : {}),
     webPreferences: { preload: path.join(__dirname, 'widget-preload.js'), spellcheck: false, backgroundThrottling: false, zoomFactor: scaleOf(cfg) }
   });
@@ -219,7 +219,7 @@ function applyWidgets() {
 function refreshTray() {
   if (!tray) return;
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'افتح تجميع', click: openMain },
+    { label: 'افتح tajmi3', click: openMain },
     { type: 'separator' },
     { label: 'أضف ويدجت', click: () => addWidget('card') },
     { label: 'تثبيت مكان الويدجتات', type: 'checkbox', checked: !!opts.locked, click: () => setOpt('locked', !opts.locked) },
@@ -279,7 +279,7 @@ function setWidgets(json) {
 }
 
 /* ---------- Google sign-in (system browser + local loopback) ---------- */
-const CB_PAGE = `<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>تجميع</title>
+const CB_PAGE = `<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>tajmi3</title>
 <body style="font-family:Segoe UI,Tahoma,sans-serif;background:#0f1115;color:#eee;display:grid;place-items:center;height:100vh;margin:0">
 <div id="m" style="font-size:20px">يرجى الانتظار...</div><script>
 fetch('/tok',{method:'POST',body:location.hash.slice(1)||location.search.slice(1)}).then(r=>r.text()).then(t=>{document.getElementById('m').textContent=t;setTimeout(()=>window.close(),1500)})
@@ -304,7 +304,7 @@ function googleSignIn(clientId) {
         if (done || q.get('state') !== st) { res.end('انتهت صلاحية هذا الرابط، عُد إلى التطبيق وحاول مرة أخرى'); return; }
         const tok = q.get('id_token');
         if (tok) {
-          res.end('تم بنجاح ✓ عُد إلى تطبيق تجميع'); finish();
+          res.end('تم بنجاح ✓ عُد إلى تطبيق tajmi3'); finish();
           toRenderer(`window.onGoogleToken&&window.onGoogleToken(${JSON.stringify(tok)})`);
           openMain();
         } else {
@@ -340,7 +340,7 @@ function writeWidgetFile() {
   wfT = setTimeout(() => {
     try {
       const s = state || {};
-      const slim = { app: s.app || 'تجميع', cur: s.cur || '₪', pid: s.pid, updated: Date.now(),
+      const slim = { app: s.app || 'tajmi3', cur: s.cur || '₪', pid: s.pid, updated: Date.now(),
         pages: (s.pages || []).map(p => ({ id: p.id, name: p.name, saved: p.saved, target: p.target, acc: p.acc, dark: p.dark })) };
       const dir = path.join(os.homedir(), '.tajmi3');
       fs.mkdirSync(dir, { recursive: true });
@@ -392,7 +392,7 @@ ipcMain.on('widget-add', (e, style) => addWidget(String(style)));
 // window.confirm / window.prompt with Arabic buttons (Electron has no window.prompt)
 ipcMain.on('confirm', (e, msg) => {
   const parent = BrowserWindow.fromWebContents(e.sender);
-  const r = dialog.showMessageBoxSync(parent, { type: 'question', buttons: ['موافق', 'إلغاء'], defaultId: 0, cancelId: 1, title: 'تجميع', message: String(msg || '') });
+  const r = dialog.showMessageBoxSync(parent, { type: 'question', buttons: ['موافق', 'إلغاء'], defaultId: 0, cancelId: 1, title: 'tajmi3', message: String(msg || '') });
   e.returnValue = r === 0;
 });
 let dlgN = 0;
@@ -401,7 +401,7 @@ ipcMain.on('prompt', (e, msg, def) => {
   const id = ++dlgN; let answered = false;
   const d = new BrowserWindow({
     parent, modal: true, width: 420, height: 230, resizable: false, minimizable: false, maximizable: false,
-    title: 'تجميع', autoHideMenuBar: true, show: false, backgroundColor: '#16181d',
+    title: 'tajmi3', autoHideMenuBar: true, show: false, backgroundColor: '#16181d',
     webPreferences: { preload: path.join(__dirname, 'widget-preload.js') }
   });
   d.setMenu(null);
@@ -424,7 +424,7 @@ async function smoke() {
     await wait(2500);
     log('desktop bridge: ' + await win.webContents.executeJavaScript('typeof window.TajmiDesktop'));
     // sample data like a real user: two pages
-    await win.webContents.executeJavaScript(`localStorage.setItem('tajmi3_v1',JSON.stringify({app:'تجميع',theme:'dark',cur:'₪',quick:[200,100,50,10],pages:[{id:1,p:{name:'DJI Mini 5 Pro',price:3000,store:'',notes:'',url:'',avatar:'',links:[],imgs:[]},tx:[{id:1,a:1350,d:Date.now()}],target:'',acc:'amber',accHex:'#f5a300',theme:'dark',bg:{t:'none',v:'',dim:.5}},{id:2,p:{name:'آيباد',price:2500,store:'',notes:'',url:'',avatar:'',links:[],imgs:[]},tx:[{id:2,a:2000,d:Date.now()}],target:'',acc:'blue',accHex:'#3b82f6',theme:'dark',bg:{t:'none',v:'',dim:.5}}],pid:1}));localStorage.setItem('tajmi3_v1_t',String(Date.now()));1`);
+    await win.webContents.executeJavaScript(`localStorage.setItem('tajmi3_v1',JSON.stringify({app:'tajmi3',theme:'dark',cur:'₪',quick:[200,100,50,10],pages:[{id:1,p:{name:'DJI Mini 5 Pro',price:3000,store:'',notes:'',url:'',avatar:'',links:[],imgs:[]},tx:[{id:1,a:1350,d:Date.now()}],target:'',acc:'amber',accHex:'#f5a300',theme:'dark',bg:{t:'none',v:'',dim:.5}},{id:2,p:{name:'آيباد',price:2500,store:'',notes:'',url:'',avatar:'',links:[],imgs:[]},tx:[{id:2,a:2000,d:Date.now()}],target:'',acc:'blue',accHex:'#3b82f6',theme:'dark',bg:{t:'none',v:'',dim:.5}}],pid:1}));localStorage.setItem('tajmi3_v1_t',String(Date.now()));1`);
     win.webContents.reload();
     await new Promise(r => win.webContents.once('did-finish-load', r));
     await wait(3000);
@@ -491,7 +491,7 @@ if (!SMOKE && !app.requestSingleInstanceLock()) {
     if (SMOKE) { applyWidgets(); smoke(); return; }
     if (!saved.opts) applyAutostart();           // first run: start with Windows by default
     tray = new Tray(path.join(__dirname, 'assets/tray.png'));
-    tray.setToolTip('تجميع');
+    tray.setToolTip('tajmi3');
     tray.on('click', openMain);
     refreshTray();
     createMain(!HIDDEN);                           // hidden at login: still loads so it can sync

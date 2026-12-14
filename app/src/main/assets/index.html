@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>تجميع</title>
+<title>tajmi3</title>
 <meta name="theme-color" content="#0f1115">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="تجميع">
+<meta name="apple-mobile-web-app-title" content="tajmi3">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -349,9 +349,9 @@ const ACC={amber:['#f5a300','#1a1200'],green:['#22c55e','#04210f'],blue:['#3b82f
 const GR=['linear-gradient(160deg,#1b2a49,#0b1020)','linear-gradient(160deg,#3a1c71,#d76d77)','linear-gradient(160deg,#0f2027,#2c5364)','linear-gradient(160deg,#f5af19,#f12711)','linear-gradient(160deg,#a8edea,#fed6e3)','linear-gradient(160deg,#134e5e,#71b280)'];
 const NP=()=>({name:'منتج جديد',price:0,store:'',notes:'',url:'',avatar:'',links:[],imgs:[]});
 const NB=()=>({t:'none',v:'',dim:.6});
-let S={app:'تجميع',theme:'dark',acc:'amber',accHex:'#f5a300',cur:'₪',quick:[200,100,50,10,5,1],anim:true,haptic:true,notif:true,pages:[],pid:0};
+let S={app:'tajmi3',theme:'dark',acc:'amber',accHex:'#f5a300',cur:'₪',quick:[200,100,50,10,5,1],anim:true,haptic:true,notif:true,pages:[],pid:0};
 function norm(r){
- const o={};['app','theme','cur','quick','anim','haptic','notif'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});if(/^(tajmi3|pay ?cash)$/i.test(String(o.app||'').trim()))o.app='تجميع';
+ const o={};['app','theme','cur','quick','anim','haptic','notif'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});if(/^(تجميع|pay ?cash)$/i.test(String(o.app||'').trim()))o.app='tajmi3';
  let pages=Array.isArray(r.pages)?r.pages:[];
  if(!pages.length&&(r.p||r.tx))pages=[{id:1,p:r.p,tx:r.tx,target:r.target,acc:r.acc,bg:r.bg}];
  o.pages=pages.map((g,i)=>({id:+g.id||Date.now()+i,p:Object.assign(NP(),g.p||{}),tx:Array.isArray(g.tx)?g.tx:[],target:g.target||'',acc:g.acc||'amber',accHex:g.accHex||'#f5a300',theme:g.theme||r.theme||'dark',bg:Object.assign(NB(),g.bg||{})}));
@@ -575,13 +575,13 @@ async function webAsk(){
  if(ch==='go')webGo()}
 function webGo(){try{flush();save()}catch(e){}setTimeout(()=>{try{UB().webApply()}catch(e){}},300)}
 async function updAsk(){
- const ch=await ask('تتوفر نسخة كاملة جديدة من تجميع','يتضمن هذا التحديث تغييرات في أساس التطبيق، لذلك يجب تثبيته مرة واحدة. ستبقى بياناتك كما هي.',[{t:'حدّث الآن',v:'go'},{t:'لاحقاً',v:'no',c:'g'}]);
+ const ch=await ask('تتوفر نسخة كاملة جديدة من tajmi3','يتضمن هذا التحديث تغييرات في أساس التطبيق، لذلك يجب تثبيته مرة واحدة. ستبقى بياناتك كما هي.',[{t:'حدّث الآن',v:'go'},{t:'لاحقاً',v:'no',c:'g'}]);
  if(ch==='go')updGo()}
 function updGo(){const B=UB();if(!B)return;if(webReady)return webGo();if(updKind()==='web'){updPct=0;try{B.webDownload()}catch(e){updPct=-1}rAcct();return}
  updPct=0;toast(window.TajmiDesktop?'جارٍ تنزيل التحديث… سيُغلق البرنامج ويُعاد فتحه تلقائياً':'جارٍ تنزيل التحديث…');try{B.updateInstall()}catch(e){updPct=-1}rAcct()}
 window.onUpdateProgress=p=>{
  p=+p;
- if(p===-2){updPct=-1;toast('اسمح لتطبيق تجميع بتثبيت التحديثات من الشاشة التي فُتحت، ثم عُد واضغط «حدّث الآن»')}
+ if(p===-2){updPct=-1;toast('اسمح لتطبيق tajmi3 بتثبيت التحديثات من الشاشة التي فُتحت، ثم عُد واضغط «حدّث الآن»')}
  else if(p===-1){updPct=-1;toast('تعذّر تنزيل التحديث، حاول بعد قليل')}
  else{updPct=p;if(p>=100){updPct=-1;if(window.TajmiAndroid)toast('اكتمل التنزيل، اضغط «تثبيت» للمتابعة')}}
  const b=document.querySelector('.upb i'),l=document.querySelector('.ups');if(b&&updPct>=0){b.style.width=updPct+'%';if(l)l.textContent='جارٍ تنزيل التحديث… '+updPct+'%'}else rAcct()};
@@ -887,7 +887,7 @@ function acct(){
  ${D||X?'':`<div class="card"><h2>الإشعارات</h2>
   ${A?tg('notif','إشعار التقدّم','يعرض المبلغ المتبقي والنسبة في شريط الإشعارات و Now Bar')
      :'<span class="mute">إشعار التقدّم متوفر في تطبيق أندرويد فقط.</span>'}
-  ${A&&!nOk?`<div class="warn"><b>الإشعارات مغلقة لتطبيق تجميع</b><span class="mute">ليظهر التقدّم في شريط الإشعارات و Now Bar يجب السماح بالإشعارات.</span><button class="btn w s" style="margin-top:10px" data-a="nask">اسمح بالإشعارات</button></div>`:''}
+  ${A&&!nOk?`<div class="warn"><b>الإشعارات مغلقة لتطبيق tajmi3</b><span class="mute">ليظهر التقدّم في شريط الإشعارات و Now Bar يجب السماح بالإشعارات.</span><button class="btn w s" style="margin-top:10px" data-a="nask">اسمح بالإشعارات</button></div>`:''}
   ${A?`<div class="pick2" style="margin-top:12px"><button class="btn g" data-a="nset">إعدادات الإشعارات</button><button class="btn g" data-a="nlive">الإشعارات الحية</button></div>`:''}</div>`}
  ${updCard()}
  <div class="mute" style="text-align:center;font-size:13px;margin:4px 0 10px">${esc(S.app)}${ver?' · نسخة '+esc(ver):''}${WEB_V?' · تحديث '+dstr(new Date(WEB_V*1000)):''}</div>`;
@@ -1231,7 +1231,7 @@ document.addEventListener('change',e=>{
  const pk=e.target.dataset&&e.target.dataset.pick;
  if(pk){const f=e.target.files&&e.target.files[0];e.target.value='';if(f&&PKH[pk])PKH[pk](f);return}
  const c=e.target.dataset.c;if(!c||c==='dim')return;const v=e.target.value;
- if(c==='app')S.app=v.trim()||'تجميع';else if(c==='cur')S.cur=v.trim()||'₪';else if(c==='target')S.target=v;
+ if(c==='app')S.app=v.trim()||'tajmi3';else if(c==='cur')S.cur=v.trim()||'₪';else if(c==='target')S.target=v;
  else if(c==='quick'){const q=v.split(/[,،\s]+/).map(Number).filter(n=>n>0);if(q.length)S.quick=q.slice(0,9)}
  else if(c==='accc'){S.acc='custom';S.accHex=v}
  else if(c==='bgc')S.bg={t:'color',v,dim:S.bg.dim};
