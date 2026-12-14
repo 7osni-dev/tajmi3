@@ -731,7 +731,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
- {n:1,d:'14/12/2026',t:'tajmi3 بحلّة سينمائية',new:['افتتاحية عند فتح التطبيق: يُرسم الشعار ثم يظهر الاسم بلمعة ضوء','انتقال ناعم بين الصفحات من جهة الزر الذي تضغطه','ضوء يسير على رأس حلقة التقدم وغبار ذهبي في البطاقة','لحظة احتفال كاملة عند الوصول إلى الهدف','tajmi3 AI لمعرفة الأسعار، وصفحات السيارة والرحلة مع حاسبة القرض'],
+ {n:1,d:'14/12/2026',t:'tajmi3 5.0 بحلّة سينمائية',new:['افتتاحية عند فتح التطبيق: يُرسم الشعار ثم يظهر الاسم بلمعة ضوء','انتقال ناعم بين الصفحات من جهة الزر الذي تضغطه','ضوء يسير على رأس حلقة التقدم وغبار ذهبي في البطاقة','لحظة احتفال كاملة عند الوصول إلى الهدف','tajmi3 AI لمعرفة الأسعار، وصفحات السيارة والرحلة مع حاسبة القرض'],
   fix:['التحديثات تصل الآن وتُطبَّق تلقائياً، وكانت تتأخر حتى 6 ساعات','حركات أخف وأنعم على الجوال']}
 ];
 const newsTop=()=>NEWS.length?NEWS[0].n:0;
@@ -769,7 +769,7 @@ const url=u=>{u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:(u?'https:
 const host=u=>{try{return new URL(url(u)).hostname.replace(/^www\./,'')}catch(e){return''}};
 const saved=()=>Math.max(0,S.tx.reduce((s,t)=>s+t.a,0));
 const p2=n=>('0'+n).slice(-2);
-const APP_REL='4.0';
+const APP_REL='5.0';
 const dys=n=>n===1?'يوم واحد':n===2?'يومين':n+' '+(n<=10?'أيام':'يوماً');
 const dstr=d=>d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
 const tstr=ts=>{const d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())};
