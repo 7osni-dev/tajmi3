@@ -44,10 +44,10 @@ jobs:
             echo "No signing secrets, using default debug key"
           fi
 
-      # stamp the page with this build's time: the app compares it to offer quick in-app updates
+      # stamp the page with when it was built: the app compares it to offer quick in-app updates
       - name: Stamp page version
         run: |
-          V=$(git log -1 --format=%ct)
+          V=$(date +%s)  # build time, so a rebuild (e.g. after a new secret) is offered as an update too
           sed -i "s/const WEB_V=0;/const WEB_V=$V;/" app/src/main/assets/index.html
           grep -q "const WEB_V=$V;" app/src/main/assets/index.html
 
