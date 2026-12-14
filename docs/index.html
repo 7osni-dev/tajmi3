@@ -32,7 +32,9 @@
 <style>
 :root{--acc:#f5a300;--acc2:#ffcf5a;--bg:#0b0d12;--card:#141821;--card2:#1a1f2b;--ink:#f4f5f7;--mute:#a3aab7;--line:rgba(255,255,255,.08);--trk:rgba(255,255,255,.08)}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:hidden}
+@supports(overflow:clip){html,body{overflow-x:clip}}
+.wrap>*,.dr>div,.dlist>*{min-width:0}.dr p{overflow-wrap:anywhere}
 body{background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;line-height:1.7;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
@@ -257,22 +259,6 @@ html[data-theme=light]{color-scheme:light;--bg:#fbfaf6;--card:#fff;--card2:#fffd
 .panel.ai{background:radial-gradient(600px 420px at 100% 0%,rgba(110,140,255,.30),transparent 70%),radial-gradient(500px 360px at 0% 100%,rgba(245,163,0,.16),transparent 70%),linear-gradient(140deg,#141a2e,#10131d 60%,#0d0f15)}
 .aib{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:15px;padding:6px 14px;border-radius:30px;background:linear-gradient(120deg,#6e8cff,#b28cff 55%,#ffb15c);color:#0d0f15}
 .aib .i{width:16px;height:16px}
-.chat{display:grid;gap:12px;max-width:420px;justify-self:center;width:100%}
-.bub{justify-self:start;background:var(--acc);color:#1d1300;font-weight:800;border-radius:18px 18px 18px 6px;padding:10px 16px;font-size:15.5px}
-.ans{background:rgba(20,24,33,.92);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 30px 70px -30px #000}
-.ans .top{display:flex;align-items:center;gap:14px}
-.ans .pic{flex:none;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--ink)}
-.ans .pic .i{width:34px;height:34px}
-.ans .top b{display:block;font-size:17px}.ans .top big{font-size:26px;font-weight:900;color:var(--acc)}
-.ans .specs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
-.ans .specs span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--mute)}
-.ans .cols{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:12px}
-.ans .cols i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.2)}
-.ans .store{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px;font-size:14.5px}
-.ans .store div{flex:1}.ans .store small{display:block;color:var(--mute);font-size:12.5px}
-.ans .call{display:inline-flex;align-items:center;gap:6px;background:#2fbf71;color:#04140b;font-weight:800;border-radius:11px;padding:7px 12px;font-size:14px}
-.ans .call .i{width:15px;height:15px}
-.ans .newp{margin-top:14px;text-align:center;font-weight:800;font-size:14.5px;border-radius:12px;padding:9px;border:1px dashed rgba(245,163,0,.5);color:var(--acc2)}
 /* 5.0: car / trip cards */
 .duo .card.car{background:radial-gradient(400px 300px at 20% 50%,rgba(47,214,166,.16),transparent 70%),var(--card)}
 .calc{width:230px;border-radius:20px;background:#1b1f29;border:1px solid var(--line);box-shadow:0 30px 60px -20px #000;padding:16px;font-size:14px}
@@ -284,11 +270,7 @@ html[data-theme=light]{color-scheme:light;--bg:#fbfaf6;--card:#fff;--card2:#fffd
 @media(max-width:560px){.calc{width:100%;max-width:280px}}
 [data-theme=light] .panel.ai{background:radial-gradient(600px 420px at 100% 0%,rgba(110,140,255,.22),transparent 70%),radial-gradient(500px 360px at 0% 100%,rgba(245,163,0,.14),transparent 70%),linear-gradient(140deg,#eef1ff,#f4f2fb 60%,#fbf6ee)}
 [data-theme=light] .panel.ai .sub,[data-theme=light] .panel.ai ul.ck li{color:#4a4f63}
-[data-theme=light] .ans{background:#fff;box-shadow:0 30px 60px -30px rgba(40,40,80,.35)}
-[data-theme=light] .ans .pic,[data-theme=light] .ans .specs span{background:rgba(0,0,0,.05)}
-[data-theme=light] .ans .top big{color:#e08a00}[data-theme=light] .ans .newp{color:#9a5d00}
-[data-theme=light] .ans .cols i{border-color:rgba(0,0,0,.15)}
-[data-theme=light] .calc{box-shadow:0 30px 60px -24px rgba(40,30,10,.5);border-color:transparent}
+[data-theme=light] [data-theme=light] [data-theme=light] [data-theme=light] [data-theme=light] .calc{box-shadow:0 30px 60px -24px rgba(40,30,10,.5);border-color:transparent}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.chip{animation:none}}
 </style>
 </head>
@@ -342,7 +324,7 @@ html[data-theme=light]{color-scheme:light;--bg:#fbfaf6;--card:#fff;--card2:#fffd
  <div class="hstage rv">
   <div class="phone back"><img src="img/ph-hist.jpg" alt="سجل العمليات في تجميع"></div>
   <div class="phone"><img src="img/ph-home.jpg" alt="الصفحة الرئيسية في تجميع"></div>
-  <div class="chip c1"><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg></span><b>45%</b><div>DJI Mini 5 Pro<small>ضلّك 1,650 ₪</small></div></div>
+  <div class="chip c1"><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg></span><b>52%</b><div>DJI Mini 5 Pro<small>ضلّك 1,450 ₪</small></div></div>
   <div class="chip c2"><span class="ci"><svg class="i" aria-hidden="true"><use href="#i-watch"/></svg></span><div>+200 من الساعة<small>قبل دقيقة</small></div></div>
   <div class="chip c3"><span class="ci ok"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg></span><div>وصلت للهدف!<small>آيباد · 2,500 ₪</small></div></div>
  </div>
@@ -385,16 +367,7 @@ html[data-theme=light]{color-scheme:light;--bg:#fbfaf6;--card:#fff;--card2:#fffd
  <div class="panel ai">
   <div class="rv"><span class="aib"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>tajmi3 AI</span><h2 style="margin-top:16px">مش عارف قديش سعره؟<br>اسأل tajmi3 AI</h2><p class="sub">اكتب اسم الشي اللي بدك إياه، وهو بيدوّر على السعر الحالي ووين بتلاقيه، وبيعملك منه هدف بكبسة.</p>
    <ul class="ck"><li>السعر الحالي والمحلات اللي بتبيعه</li><li>المواصفات والألوان وصورة المنتج</li><li>أرقام تلفونات المحلات مع زر اتصال</li><li>تبويب خاص فيه، والمحادثات محفوظة بحسابك</li></ul></div>
-  <div class="chat rv">
-   <div class="bub">قديش سعر DJI Mini 5 Pro؟</div>
-   <div class="ans">
-    <div class="top"><span class="pic"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg></span><div><b>DJI Mini 5 Pro</b><big>≈ 3,000 ₪</big></div></div>
-    <div class="specs"><span>تصوير 4K</span><span>وزن خفيف</span><span>شاشة بالريموت</span></div>
-    <div class="cols">الألوان<i style="background:#2b2f36"></i><i style="background:#d9d9d9"></i></div>
-    <div class="store"><div>متجر إلكترونيات<small>تأكد من الرقم قبل ما تتصل</small></div><span class="call"><svg class="i" aria-hidden="true"><use href="#i-phonecall"/></svg>اتصل</span></div>
-    <div class="newp">+ صفحة جديدة بهاد</div>
-   </div>
-  </div>
+  <div class="rv" style="display:grid;place-items:center"><div class="phone"><img src="img/ph-ai.jpg" alt="tajmi3 AI: سعر DJI Mini 5 Pro ووين تشتريها" loading="lazy" width="560" height="1212"></div></div>
  </div>
 </div></section>
 
@@ -409,7 +382,7 @@ html[data-theme=light]{color-scheme:light;--bg:#fbfaf6;--card:#fff;--card2:#fffd
  <div class="panel amber">
   <div class="rv"><div class="kick">على التلفون</div><h2>حلمك بجيبتك</h2><p class="sub">افتح التطبيق، اكبس +50، وخلص. كل عملية محفوظة بالسجل مع تاريخها.</p>
    <ul class="ck"><li>توقّع متى رح توصل حسب معدّلك</li><li>رسم بياني لتطور التحويش</li><li>صور المنتج وروابط المحلات بنفس المكان</li></ul></div>
-  <div class="fan rv"><div class="phone"><img src="img/ph-light.jpg" alt="تجميع بالوضع الفاتح" loading="lazy"></div><div class="phone"><img src="img/ph-home.jpg" alt="تجميع على التلفون" loading="lazy"></div><div class="phone"><img src="img/ph-prod.jpg" alt="صفحة المنتج في تجميع" loading="lazy"></div></div>
+  <div class="fan rv"><div class="phone"><img src="img/ph-ai-list.jpg" alt="تبويب tajmi3 AI" loading="lazy"></div><div class="phone"><img src="img/ph-home.jpg" alt="تجميع على التلفون" loading="lazy"></div><div class="phone"><img src="img/ph-car.jpg" alt="صفحة سيارة مع حاسبة القرض" loading="lazy"></div></div>
  </div>
 </div></section>
 
