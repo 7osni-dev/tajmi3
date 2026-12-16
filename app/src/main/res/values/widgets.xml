@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_card">بطاقة التقدّم</string>
+    <string name="w_card_d">اسم الصفحة والمبلغ المتبقي مع حلقة النسبة</string>
+    <string name="w_ring">دائرة التقدّم</string>
+    <string name="w_ring_d">حلقة كبيرة بالنسبة واسم الصفحة</string>
+    <string name="w_mini">صغير</string>
+    <string name="w_mini_d">النسبة والمتبقي في مساحة صغيرة</string>
+    <string name="w_bar">شريط التقدّم</string>
+    <string name="w_bar_d">شريط عريض بالنسبة والمبالغ</string>
+</resources>

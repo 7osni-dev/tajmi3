@@ -67,5 +67,64 @@
                     android:scheme="wear" />
             </intent-filter>
         </service>
+
+        <!-- Home Screen widgets (TajWidgets.kt): four styles, like the Windows widgets -->
+        <activity
+            android:name=".WidgetSetup"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".CardWidget"
+            android:label="@string/w_card"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_card" />
+        </receiver>
+
+        <receiver
+            android:name=".RingWidget"
+            android:label="@string/w_ring"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_ring" />
+        </receiver>
+
+        <receiver
+            android:name=".MiniWidget"
+            android:label="@string/w_mini"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_mini" />
+        </receiver>
+
+        <receiver
+            android:name=".BarWidget"
+            android:label="@string/w_bar"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_bar" />
+        </receiver>
     </application>
 </manifest>

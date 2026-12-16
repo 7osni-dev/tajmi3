@@ -31,6 +31,7 @@ class WearAddService : WearableListenerService() {
             for (a in amounts) {
                 LiveNotifier.addLocal(applicationContext, a)
                 WatchSync.addLocal(applicationContext, a)
+                TajWidgets.addLocal(applicationContext, a)
             }
         }
     }

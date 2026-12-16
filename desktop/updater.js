@@ -41,7 +41,7 @@ async function check(cur) {
 }
 
 // Quick update: only the app page (index.html) is replaced, kept in <userData>/web. No installer.
-const NATIVE_API = 1;   // raise together with NEED_API in index.html when the page needs new desktop functions
+const NATIVE_API = 2;   // raise together with NEED_API in index.html when the page needs new desktop functions
 async function webDownload(dir) {
   try {
     const info = JSON.parse(await text(BASE + 'tajmi3-web.json', 10000));

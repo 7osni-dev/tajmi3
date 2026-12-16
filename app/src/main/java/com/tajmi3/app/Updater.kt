@@ -164,7 +164,7 @@ class Updater(private val act: Activity, private val js: (String) -> Unit) {
 
     companion object {
         /** Version of the native bridge (TajmiAndroid functions). Raise it together with NEED_API in index.html. */
-        const val NATIVE_API = 1
+        const val NATIVE_API = 2
         private const val BASE = "https://github.com/7osni-dev/tajmi3/releases/latest/download/"
         const val INFO_URL = BASE + "tajmi3-android.json"
         const val APK_URL = BASE + "tajmi3.apk"

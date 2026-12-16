@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="100dp"
+    android:minResizeHeight="100dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_img"
+    android:previewImage="@drawable/wprev_ring"
+    android:description="@string/w_ring_d"
+    android:configure="com.tajmi3.app.WidgetSetup"
+    android:widgetFeatures="reconfigurable"
+    android:widgetCategory="home_screen" />

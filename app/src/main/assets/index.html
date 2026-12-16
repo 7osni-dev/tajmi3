@@ -477,7 +477,7 @@ const KEY='tajmi3_v1';
 /* WEB_V: when this page was built (the build stamps it). NEED_API: the native bridge version this page needs.
    Raise NEED_API (and NATIVE_API in MainActivity.kt + desktop/main.js) only when the page starts using a new
    native function: then devices with an older app get a full app update instead of the quick in-app one. */
-const WEB_V=0;const NEED_API=1;
+const WEB_V=0;const NEED_API=2;
 const ACC={amber:['#f5a300','#1a1200'],green:['#22c55e','#04210f'],blue:['#3b82f6','#fff'],rose:['#f43f5e','#fff'],violet:['#8b5cf6','#fff']};
 const GR=['linear-gradient(160deg,#1b2a49,#0b1020)','linear-gradient(160deg,#3a1c71,#d76d77)','linear-gradient(160deg,#0f2027,#2c5364)','linear-gradient(160deg,#f5af19,#f12711)','linear-gradient(160deg,#a8edea,#fed6e3)','linear-gradient(160deg,#134e5e,#71b280)'];
 const NP=()=>({name:'منتج جديد',price:0,store:'',notes:'',url:'',avatar:'',links:[],imgs:[],kind:'item',costs:[],loan:null});
@@ -767,6 +767,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:5,d:'16/12/2026',t:'tajmi3 6.0: ويدجتات جديدة',new:['ويدجتات للشاشة الرئيسية في أندرويد بأربعة أشكال: بطاقة ودائرة وصغير وشريط','اختر لكل ويدجت الصفحة التي يعرضها ومظهره (تلقائي، غامق، فاتح، شفاف)','تصميم جديد لويدجتات ويندوز: توهّج بلون الصفحة، وحلقة متدرجة، وشارة للمبلغ المتبقي'],fix:[]},
  {n:4,d:'14/12/2026',t:'تنقّل أنعم',new:[],fix:['لا يظهر وميض عند التنقل السريع بين الصفحات','الشريط السفلي لم يعد يسقط إلى أسفل الشاشة عند التنقل','الصفحة لم تعد تنزاح أو تهتز للجانب','لا يُحدَّد النص باللون الأزرق عند الضغط المطوّل']},
  {n:3,d:'14/12/2026',t:'مزامنة أذكى وتحسينات',new:['زر لمسح التاريخ المستهدف','يمكنك تكبير الشاشة بإصبعين','الخط يظهر كما هو حتى بدون إنترنت'],fix:['إذا سجّلت مبالغ على جهازين في الوقت نفسه تُجمع كلها ولا يضيع أي منها','الحلقة تصل إلى 100% بدقة مع المبالغ ذات الكسور','الشريط السفلي يختفي أثناء الكتابة كي لا يغطي الحقول','رسائل التأكيد تظهر بتصميم التطبيق بدل نوافذ المتصفح','«تراجع» بعد الحذف يعيد العملية إلى صفحتها الصحيحة','الصور أخف، وحدّها 5 صور للصفحة و3 للعملية']},
  {n:2,d:'14/12/2026',t:'tajmi3 AI يعمل من جديد',new:[],fix:['tajmi3 AI كان يتوقف أو ينتظر طويلاً ثم يفشل، وأصبح يجيب خلال ثوانٍ']},
@@ -809,7 +810,7 @@ const host=u=>{try{return new URL(url(u)).hostname.replace(/^www\./,'')}catch(e)
 const r2=n=>Math.round((+n||0)*100)/100;
 const saved=()=>Math.max(0,r2(S.tx.reduce((s,t)=>s+t.a,0)));
 const p2=n=>('0'+n).slice(-2);
-const APP_REL='5.5';
+const APP_REL='6.0';
 const dys=n=>n===1?'يوم واحد':n===2?'يومين':n+' '+(n<=10?'أيام':'يوماً');
 const dstr=d=>d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
 const tstr=ts=>{const d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())};
@@ -825,7 +826,8 @@ function save(){const d=dump(),ts=Date.now();let ok=false;
  idbPut({ts,d}).catch(()=>{if(!ok)toast('تعذّر الحفظ، المساحة ممتلئة')});push();schedSync();peerPub()}
 function dState(){const n=S.pages.length;const accNow=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||S.accHex||'#f5a300',av=a=>{a=String(a||'');return a.length<400000?a:''};return n?{name:String(S.p.name||''),avatar:av(S.p.avatar),saved:saved(),target:+S.p.price||0,cur:String(S.cur),acc:accNow,dark:S.theme==='dark',app:String(S.app||''),pid:S.pid,pages:S.pages.map(g=>({id:g.id,name:String(g.p.name||''),avatar:av(g.p.avatar),saved:Math.max(0,g.tx.reduce((a,t)=>a+t.a,0)),target:+g.p.price||0,acc:g.id===S.pid?accNow:(g.acc==='custom'?g.accHex:(ACC[g.acc]||ACC.amber)[0])||'#f5a300',dark:(g.theme||S.theme)==='dark'}))}:{empty:true,app:String(S.app||''),dark:S.theme==='dark',pages:[]}}
 function pushD(){try{const B=window.TajmiDesktop||window.TajmiExt;if(B){flush();B.update(JSON.stringify(dState()));if(window.TajmiDesktop)wprev()}}catch(e){}}
-function push(){pushD();if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
+function pushW(){try{if(window.TajmiAndroid&&TajmiAndroid.widgetState)TajmiAndroid.widgetState(JSON.stringify(dState()))}catch(e){}}
+function push(){pushD();pushW();if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
 
 /* ---------- icons ---------- */
 const IC={
@@ -1068,6 +1070,12 @@ const gbtn=on=>`<button class="gbtn"${on?' data-a="signin"':' disabled'} aria-la
 function wset(fn){try{const l=fn(JSON.parse(TajmiDesktop.getOpts()).widgets||[]);TajmiDesktop.widgets(JSON.stringify(l))}catch(e){}hap(10)}
 const WST=[['card','بطاقة'],['ring','دائرة'],['mini','صغير'],['bar','شريط']];
 const WIC={card:'<rect x="1" y="3" width="30" height="16" rx="4"/><circle cx="24" cy="11" r="4.5"/><path d="M5 9h10M5 13h7"/>',ring:'<circle cx="16" cy="10" r="8.5"/><path d="M16 1.5a8.5 8.5 0 0 1 8.2 6.3"/>',mini:'<rect x="1" y="5" width="30" height="12" rx="6"/><circle cx="25" cy="11" r="3.5"/><path d="M5 11h12"/>',bar:'<rect x="1" y="4" width="30" height="14" rx="4"/><path d="M5 13h16"/><path d="M5 9h8"/>'};
+// Android Home Screen widgets (TajWidgets.kt): same four styles as on Windows; page and look are chosen on the phone
+function awCard(){let n=0;try{n=+TajmiAndroid.widgetCount()||0}catch(e){}
+ return `<div class="card"><h2>ويدجتات الشاشة الرئيسية</h2>
+  <span class="mute" style="display:block;margin-bottom:10px;line-height:1.7">اعرض تقدّم صفحاتك على الشاشة الرئيسية. اختر الشكل، ثم الصفحة والمظهر. لتغييرهما لاحقاً اضغط مطوّلاً على الويدجت ثم اختر «الإعدادات».</span>
+  <div class="wopt wsty">${WST.map(([k,l])=>`<button data-a="apin" data-v="${k}"><svg viewBox="0 0 32 20">${WIC[k]}</svg>${l}</button>`).join('')}</div>
+  ${n?`<span class="mute" style="display:block;margin-top:10px">على شاشتك الآن: ${n===1?'ويدجت واحد':n===2?'ويدجتان':n+' ويدجتات'}</span>`:''}</div>`}
 function wprev(){document.querySelectorAll('iframe.wpv').forEach(f=>{const send=()=>{try{f.contentWindow.postMessage({s:dState(),cfg:JSON.parse(f.dataset.cfg),locked:true},'*')}catch(e){}};f.onload=send;send()})}
 const WSZ=[[.75,'أصغر'],[.9,'صغير'],[1,'عادي'],[1.25,'كبير'],[1.5,'أكبر']];
 const WLK=[['page','تلقائي'],['glass','زجاجي'],['dark','غامق'],['light','فاتح'],['clear','شفاف']];
@@ -1108,6 +1116,7 @@ function acct(){
      :'<span class="mute">إشعار التقدّم متوفر في تطبيق أندرويد فقط.</span>'}
   ${A&&!nOk?`<div class="warn"><b>الإشعارات مغلقة لتطبيق tajmi3</b><span class="mute">ليظهر التقدّم في شريط الإشعارات و Now Bar يجب السماح بالإشعارات.</span><button class="btn w s" style="margin-top:10px" data-a="nask">اسمح بالإشعارات</button></div>`:''}
   ${A?`<div class="pick2" style="margin-top:12px"><button class="btn g" data-a="nset">إعدادات الإشعارات</button><button class="btn g" data-a="nlive">الإشعارات الحية</button></div>`:''}</div>`}
+ ${A&&window.TajmiAndroid.pinWidget?awCard():''}
  ${updCard()}
  <div class="mute" style="text-align:center;font-size:13px;margin:4px 0 10px">${esc(S.app)}${ver?' · نسخة '+esc(ver):''}${WEB_V?' · تحديث '+dstr(new Date(WEB_V*1000)):''}</div>`;
 }
@@ -1695,6 +1704,8 @@ const A={
  updgo:()=>updGo(),
  dtog:d=>{try{const o=JSON.parse(TajmiDesktop.getOpts());TajmiDesktop.setOpt(d.v,!o[d.v])}catch(e){}render();hap(10)},
  dcenter:()=>{try{TajmiDesktop.setOpt('center',true)}catch(e){}toast('أُعيدت إلى منتصف الشاشة')},
+ apin:d=>{let ok=false;try{ok=!!TajmiAndroid.pinWidget(d.v)}catch(e){}hap(10);
+  if(!ok)toast('اضغط مطوّلاً على مكان فارغ في الشاشة الرئيسية، ثم اختر «الأدوات» وابحث عن tajmi3')},
  wadd:()=>{try{TajmiDesktop.addWidget('card')}catch(e){}hap(10)},
  wdel:d=>{wset(l=>l.filter(w=>w.id!==+d.v))},
  wsty:d=>{const [id,k]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{style:k}):w))},
