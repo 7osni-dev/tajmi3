@@ -5,88 +5,94 @@
 <title>ويدجت tajmi3</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap">
 <style>
-:root{--acc:#f5a300;--bg:rgba(15,17,21,.8);--fg:#f3f4f6;--mute:rgba(243,244,246,.64);--line:rgba(255,255,255,.13)}
-body.light{--bg:rgba(250,250,252,.86);--fg:#15171c;--mute:rgba(21,23,28,.6);--line:rgba(0,0,0,.1)}
+:root{--acc:#f5a300;--acc2:#ffd36b;--bg:#121419;--bg2:#1a1d24;--fg:#f4f5f7;--mute:rgba(244,245,247,.6);--line:rgba(255,255,255,.08);--chipt:var(--accl);--glow:.24}
+body.light{--bg:#ffffff;--bg2:#f4f5f8;--fg:#14161b;--mute:rgba(20,22,27,.58);--line:rgba(0,0,0,.07);--chipt:var(--accd);--glow:.20}
 /* looks the user picks per widget */
-body.look-dark{--bg:rgba(12,13,17,.94);--fg:#f3f4f6;--mute:rgba(243,244,246,.64);--line:rgba(255,255,255,.12)}
-body.look-light{--bg:rgba(255,255,255,.95);--fg:#15171c;--mute:rgba(21,23,28,.6);--line:rgba(0,0,0,.1)}
-body.look-glass{--bg:rgba(255,255,255,.10);--fg:#fff;--mute:rgba(255,255,255,.78);--line:rgba(255,255,255,.22)}
-body.look-glass .panel,body.look-glass .disc,body.look-glass .st-ring .name{box-shadow:inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(2px)}
-body.look-glass .w{text-shadow:0 1px 6px rgba(0,0,0,.35)}
-body.look-glass.light{--bg:rgba(255,255,255,.35);--fg:#111;--mute:rgba(0,0,0,.62);--line:rgba(255,255,255,.5)}
-body.look-glass.light .w{text-shadow:none}
+body.look-dark{--bg:#0d0f13;--bg2:#15181e;--fg:#f4f5f7;--mute:rgba(244,245,247,.6);--line:rgba(255,255,255,.08);--chipt:var(--accl);--glow:.24}
+body.look-light{--bg:#ffffff;--bg2:#f3f4f7;--fg:#14161b;--mute:rgba(20,22,27,.58);--line:rgba(0,0,0,.07);--chipt:var(--accd);--glow:.18}
+body.look-glass{--bg:rgba(22,24,30,.42);--bg2:rgba(22,24,30,.30);--fg:#fff;--mute:rgba(255,255,255,.76);--line:rgba(255,255,255,.16);--chipt:var(--accl);--glow:.24}
+body.look-glass .panel{box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+body.look-glass.light{--bg:rgba(255,255,255,.55);--bg2:rgba(255,255,255,.4);--fg:#111;--mute:rgba(0,0,0,.62);--line:rgba(255,255,255,.6);--chipt:var(--accd)}
 body.acrylic{padding:0}
-body.acrylic .panel{border-radius:0;border:0;background:rgba(255,255,255,.04)}
-body.acrylic .st-ring .disc,body.acrylic .st-ring .name{background:rgba(255,255,255,.06)}
-body.look-clear{--bg:transparent;--fg:#fff;--mute:rgba(255,255,255,.85);--line:rgba(255,255,255,.28)}
-body.look-clear .panel,body.look-clear .disc,body.look-clear .st-ring .name{background:none;border-color:transparent}
-body.look-clear .w{text-shadow:0 1px 3px rgba(0,0,0,.8),0 0 14px rgba(0,0,0,.45)}
+body.acrylic .panel{border-radius:0;border:0;background:radial-gradient(130% 120% at 0% 0%,rgb(from var(--acc) r g b/.22),transparent 60%)}
+body.look-clear{--bg:transparent;--bg2:transparent;--fg:#fff;--mute:rgba(255,255,255,.88);--line:rgba(255,255,255,.26);--chipt:#fff;--glow:0}
+body.look-clear .panel{background:none!important;border-color:transparent}
+body.look-clear .w{text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 14px rgba(0,0,0,.4)}
 body.look-clear .ring svg{filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+body.look-clear .chip{background:rgba(0,0,0,.28)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none;-webkit-user-select:none}
 body{font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;color:var(--fg);padding:6px}
-.w{height:100%;cursor:pointer;position:relative}
+.w{height:100%;cursor:pointer;position:relative;overflow:hidden}
 body.move .w{-webkit-app-region:drag;cursor:move}
 body.move .panel{outline:1.5px dashed var(--acc);outline-offset:-1.5px}
-.panel{background:var(--bg);border:1px solid var(--line)}
+/* one surface for every style: soft colour glow from the page's colour in the far corner */
+.panel{border-radius:26px;border:1px solid var(--line);
+ background:radial-gradient(120% 130% at 0% 0%,rgb(from var(--acc) r g b/var(--glow)),transparent 58%),linear-gradient(160deg,var(--bg2),var(--bg))}
 .ring{position:relative;flex:none}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
-.ring .pc{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;letter-spacing:-.5px;text-align:center;line-height:1.1}
-.ring .pc small{font-size:.58em;margin-inline-start:1px}
-.ring img{position:absolute;border-radius:50%;object-fit:cover;opacity:.22}
-.name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sub{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rem{font-weight:700;white-space:nowrap}
-.rem b{color:var(--acc)}
-.done .rem b{color:#3ecf8e}
-.bar{border-radius:9px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:9px}
-.hint{display:none;font-size:11px;color:var(--acc)}
+.ring svg{width:100%;height:100%;display:block;overflow:visible}
+.ring .pc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1}
+.pc b{font-weight:800;letter-spacing:-.02em;direction:ltr}
+.pc b small{font-size:.5em;font-weight:700;margin-inline-start:1px;opacity:.75}
+.ring img{position:absolute;border-radius:50%;object-fit:cover}
+.brand{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.04em}
+.brand i{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.sub{color:var(--mute);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub span{direction:ltr;unicode-bidi:isolate}
+.chip{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;white-space:nowrap;font-weight:700;border-radius:99px;
+ background:rgb(from var(--acc) r g b/.16);color:var(--chipt)}
+.chip b{font-weight:800}
+.done .chip{background:rgba(52,199,123,.16);color:#34c77b}
+.bar{border-radius:99px;background:rgb(from var(--acc) r g b/.18);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(270deg,var(--acc),var(--acc2))}
+.done .bar i{background:#34c77b}
+.hint{display:none;font-size:11px;color:var(--acc);position:absolute;bottom:6px;inset-inline:0;text-align:center}
 body.move .hint{display:block}
+.av{flex:none;border-radius:50%;object-fit:cover;border:1.5px solid rgb(from var(--acc) r g b/.6)}
 
 /* preview inside the app's account page: a little desktop with the widget on it */
 body.pv{padding:0;display:grid;place-items:center;background:
  radial-gradient(circle at 18% 28%,#ff8a5c 0,transparent 38%),radial-gradient(circle at 82% 72%,#5b7cff 0,transparent 42%),
  radial-gradient(circle at 60% 15%,#2fd6a6 0,transparent 30%),linear-gradient(135deg,#1d2b3a,#3b2442)}
 body.pv #root{box-sizing:border-box;padding:6px;flex:none}
-body.pv.look-glass #root{padding:0;background:rgba(32,32,40,.38);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12)}
-body.pv.look-glass .panel{border-radius:0;border:0;background:rgba(255,255,255,.04);box-shadow:none}
-body.pv.look-glass .st-ring .disc,body.pv.look-glass .st-ring .name{background:rgba(255,255,255,.06)}
+body.pv.look-glass #root{padding:0;-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 
-/* card: ring + name + amounts */
-.st-card{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:22px}
-.st-card .ring{width:108px;height:108px}.st-card .pc{font-size:25px}
-.st-card .ring img{inset:17px;width:74px;height:74px}
-.st-card .txt{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
-.st-card .name{font-size:18px}.st-card .sub{font-size:14px}.st-card .rem{font-size:15px}
-.st-card .bar{height:6px;margin-top:4px}
+/* card: text on the right, ring on the left */
+.st-card{display:flex;align-items:center;gap:16px;padding:16px 20px 16px 16px}
+.st-card .txt{min-width:0;flex:1;display:flex;flex-direction:column;height:100%;padding:2px 0}
+.st-card .name{font-size:20px;margin-top:8px}
+.st-card .sub{font-size:13px;margin-top:3px}
+.st-card .chip{font-size:13px;padding:6px 11px;margin-top:auto}
+.st-card .ring{width:122px;height:122px}
+.st-card .pc b{font-size:30px}
+.st-card .pc span{font-size:11px;color:var(--mute);font-weight:700;margin-top:4px}
 
-/* ring: one big circle */
-.st-ring{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0}
-.st-ring .disc{width:194px;height:194px;border-radius:50%;padding:10px;background:var(--bg);border:1px solid var(--line)}
-body.move .st-ring{outline:0}body.move .st-ring .disc{outline:1.5px dashed var(--acc)}
-.st-ring .ring{width:100%;height:100%}
-.st-ring .pc{font-size:38px;align-content:center;gap:2px}
-.st-ring .pc .rem{font-size:13px;letter-spacing:0;font-weight:700;color:var(--mute)}
-.st-ring .pc .rem b{color:var(--acc)}
-.st-ring .ring img{inset:22px;width:130px;height:130px}
-.st-ring .name{font-size:14px;max-width:200px;padding:3px 12px;border-radius:20px;background:var(--bg);border:1px solid var(--line)}
+/* ring: one big ring, name under it */
+.st-ring{display:flex;flex-direction:column;align-items:center;padding:16px 14px 14px}
+.st-ring .ring{width:142px;height:142px}
+.st-ring .pc b{font-size:38px}
+.st-ring .pc span{font-size:11.5px;color:var(--mute);font-weight:700;margin-top:5px;direction:rtl}
+.st-ring .name{font-size:15.5px;max-width:100%;margin-top:auto}
+.st-ring .chip{font-size:12px;padding:4px 10px;align-self:center;margin-top:5px}
+.st-ring .ring img{inset:24px;width:94px;height:94px;opacity:.16}
 
 /* mini: small pill */
-.st-mini{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;padding-inline-start:8px;border-radius:40px}
-.st-mini .ring{width:54px;height:54px}.st-mini .pc{font-size:15px}
-.st-mini .ring img{display:none}
-.st-mini .txt{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
-.st-mini .name{font-size:15px}.st-mini .rem{font-size:13px;font-weight:700}
+.st-mini{display:flex;align-items:center;gap:11px;padding:8px 18px 8px 9px;border-radius:40px}
+.st-mini .ring{width:50px;height:50px}.st-mini .pc b{font-size:14px}
+.st-mini .txt{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.st-mini .name{font-size:15px}.st-mini .rem{font-size:12.5px;font-weight:700;color:var(--chipt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-mini.done .rem{color:#34c77b}
 
 /* bar: wide strip */
-.st-bar{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px 20px;border-radius:22px}
-.st-bar .row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.st-bar{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px 22px}
+.st-bar .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.st-bar .lead{display:flex;align-items:center;gap:10px;min-width:0}
 .st-bar .name{font-size:18px;min-width:0}
-.st-bar .big{font-size:30px;font-weight:800;color:var(--acc);letter-spacing:-.5px;line-height:1}
-.st-bar .big small{font-size:.55em}
-.st-bar .bar{height:12px}
-.st-bar .sub{font-size:13px}.st-bar .rem{font-size:13.5px}
+.st-bar .big{font-size:28px;line-height:1}.st-bar .big b{color:var(--fg)}
+.st-bar .bar{height:10px}
+.st-bar .sub{font-size:12.5px}.st-bar .rem{font-size:12.5px;font-weight:700;color:var(--chipt);white-space:nowrap}
+.st-bar.done .rem{color:#34c77b}
 </style>
 </head>
 <body>
@@ -95,15 +101,22 @@ body.move .st-ring{outline:0}body.move .st-ring .disc{outline:1.5px dashed var(-
 const $=i=>document.getElementById(i);
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ID=new URLSearchParams(location.search).get('id')||'1';
-const PV=new URLSearchParams(location.search).get('pv')==='1';
+const Q=new URLSearchParams(location.search),ID=Q.get('id')||'1',PV=Q.get('pv')==='1';
 const SZ={card:[352,168],ring:[216,236],mini:[250,78],bar:[440,112]};
 if(PV){document.body.classList.add('pv');window.TW={onState:cb=>addEventListener('message',e=>{if(e.data&&e.data.cfg)cb(e.data)}),ready(){},open(){},done(){}}}
 let locked=true,last=null;
 document.addEventListener('click',()=>{if(locked&&!PV)TW.open()});
 addEventListener('resize',()=>{if(PV&&last)draw(last)});
-const C=2*Math.PI*50;
-const ringSvg=(pc,w)=>`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="${w}"/><circle cx="60" cy="60" r="50" fill="none" stroke="var(--acc)" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C*pc/100).toFixed(1)} 400"/></svg>`;
+// the page colour mixed toward white (k>0) or black (k<0): lighter end of the gradient, readable text on dark/light
+function mix(hex,k){const m=/^#?([0-9a-f]{6})$/i.exec(String(hex).trim());if(!m)return hex;const n=parseInt(m[1],16),t=k>0?255:0,a=Math.abs(k);
+ return '#'+[n>>16,n>>8&255,n&255].map(c=>Math.round(c+(t-c)*a).toString(16).padStart(2,'0')).join('')}
+// ring: tinted track, gradient arc from the top, a bright dot at its head
+const R=50,C=2*Math.PI*R;
+function ringSvg(pc,w){const a=pc/100*2*Math.PI-Math.PI/2,hx=60+R*Math.cos(a),hy=60+R*Math.sin(a),uid='g'+Math.random().toString(36).slice(2,7);
+ return `<svg viewBox="0 0 120 120"><defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--acc2)"/><stop offset="1" stop-color="var(--acc)"/></linearGradient></defs>
+ <circle cx="60" cy="60" r="${R}" fill="none" stroke="rgb(from var(--acc) r g b/.18)" stroke-width="${w}"/>
+ ${pc>0?`<circle cx="60" cy="60" r="${R}" fill="none" stroke="url(#${uid})" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C*pc/100).toFixed(1)} 400" transform="rotate(-90 60 60)"/>`:''}
+ ${pc>0&&pc<100?`<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${(w*.28).toFixed(1)}" fill="#fff" opacity=".9"/>`:''}</svg>`}
 function pick(s,cfg){
   const pages=s.pages||[];
   let g=cfg&&cfg.page!=='cur'?pages.find(p=>p.id===cfg.page):null;
@@ -117,23 +130,25 @@ function draw(m){
   const g=pick(s,cfg),cur=esc(s.cur||'₪');
   const look=cfg.look||'page';
   ['page','glass','dark','light','clear'].forEach(k=>document.body.classList.toggle('look-'+k,look===k));
-  document.body.classList.toggle('acrylic',look==='glass'&&new URLSearchParams(location.search).get('glass')==='1');
-  // light text colours only when the widget follows the page and the page is light
+  document.body.classList.toggle('acrylic',look==='glass'&&Q.get('glass')==='1');
   document.body.classList.toggle('light',(look==='page'||look==='glass')&&(g?g.dark:s.dark)===false);
-  document.documentElement.style.setProperty('--acc',(g&&g.acc)||s.acc||'#f5a300');
+  const acc=(g&&g.acc)||s.acc||'#f5a300',ds=document.documentElement.style;
+  ds.setProperty('--acc',acc);ds.setProperty('--acc2',mix(acc,.45));ds.setProperty('--accl',mix(acc,.35));ds.setProperty('--accd',mix(acc,-.35));
   const empty=!g;
   const t=g?+g.target||0:0,v=g?Math.max(0,+g.saved||0):0;
   const pc=t>0?Math.min(100,Math.floor(v/t*100)):0,rem=Math.max(0,t-v),done=t>0&&rem<=0;
   const name=empty?esc(s.app||'tajmi3'):esc(g.name);
-  const sub=empty?'افتح التطبيق وأنشئ أول صفحة':(t>0?`ادّخرت ${fmt(v)} من ${fmt(t)} ${cur}`:`ادّخرت ${fmt(v)} ${cur}`);
-  const remH=empty?'':(t>0?(rem>0?`المتبقي <b>${fmt(rem)} ${cur}</b>`:`<b>وصلت إلى الهدف</b>`):'');
-  const img=g&&g.avatar?`<img src="${esc(g.avatar)}" alt="">`:'';
-  const pcH=`${pc}<small>%</small>`;
+  const sub=empty?'افتح التطبيق وأنشئ أول صفحة':(t>0?`ادّخرت <span>${fmt(v)}</span> من <span>${fmt(t)} ${cur}</span>`:`ادّخرت <span>${fmt(v)} ${cur}</span>`);
+  const remT=empty?'':(t>0?(rem>0?`المتبقي <b>${fmt(rem)} ${cur}</b>`:'وصلت إلى الهدف ✓'):'');
+  const chip=remT?`<div class="chip">${remT}</div>`:'';
+  const av=g&&g.avatar?esc(g.avatar):'';
+  const pcH=`<b>${pc}<small>%</small></b>`,D=done?' done':'',hint='<div class="hint">اسحبني إلى أي مكان، ثم ثبّتني من التطبيق</div>';
+  const brand=`<div class="brand"><i></i>${esc(s.app||'tajmi3')}</div>`;
   let h='';
-  if(st==='ring')h=`<div class="w st-ring${done?' done':''}"><div class="disc"><div class="ring">${img}${ringSvg(pc,10)}<div class="pc"><div><span>${pcH}</span><div class="rem">${remH||esc(sub)}</div></div></div></div></div><div class="name">${name}</div></div>`;
-  else if(st==='mini')h=`<div class="w panel st-mini${done?' done':''}"><div class="ring">${ringSvg(pc,13)}<div class="pc"><span>${pcH}</span></div></div><div class="txt"><div class="name">${name}</div><div class="rem">${remH||esc(sub)}</div><div class="hint">اسحبني</div></div></div>`;
-  else if(st==='bar')h=`<div class="w panel st-bar${done?' done':''}"><div class="row"><div class="name">${name}</div><div class="big">${pcH}</div></div><div class="bar"><i style="width:${pc}%"></i></div><div class="row"><div class="sub">${esc(sub)}</div><div class="rem">${remH}</div></div><div class="hint">اسحبني إلى أي مكان، ثم ثبّتني من التطبيق</div></div>`;
-  else h=`<div class="w panel st-card${done?' done':''}"><div class="ring">${img}${ringSvg(pc,11)}<div class="pc"><span>${pcH}</span></div></div><div class="txt"><div class="name">${name}</div><div class="sub">${esc(sub)}</div><div class="rem">${remH}</div><div class="bar"><i style="width:${pc}%"></i></div><div class="hint">اسحبني إلى أي مكان، ثم ثبّتني من التطبيق</div></div></div>`;
+  if(st==='ring')h=`<div class="w panel st-ring${D}"><div class="ring">${av?`<img src="${av}" alt="">`:''}${ringSvg(pc,11)}<div class="pc">${pcH}<span>${t>0?`من ${fmt(t)} ${cur}`:''}</span></div></div><div class="name">${name}</div>${chip}${hint}</div>`;
+  else if(st==='mini')h=`<div class="w panel st-mini${D}"><div class="ring">${ringSvg(pc,13)}<div class="pc">${pcH}</div></div><div class="txt"><div class="name">${name}</div><div class="rem">${remT||sub}</div></div></div>`;
+  else if(st==='bar')h=`<div class="w panel st-bar${D}"><div class="row"><div class="lead">${av?`<img class="av" src="${av}" alt="" width="30" height="30">`:''}<div class="name">${name}</div></div><div class="big pc">${pcH}</div></div><div class="bar"><i style="width:${pc}%"></i></div><div class="row"><div class="sub">${sub}</div><div class="rem">${remT}</div></div>${hint}</div>`;
+  else h=`<div class="w panel st-card${D}"><div class="txt">${brand}<div class="name">${name}</div><div class="sub">${sub}</div>${chip}</div><div class="ring">${av?`<img src="${av}" alt="" style="inset:26px;width:70px;height:70px;opacity:.16">`:''}${ringSvg(pc,10)}<div class="pc">${pcH}${done?'':'<span>تم ادّخاره</span>'}</div></div>${hint}</div>`;
   $('root').innerHTML=h;
   if(PV){// same proportions as on the desktop, scaled so the biggest choice still fits
     const [W,H]=SZ[st]||SZ.card,k=+cfg.size||1,f=Math.min(1,(innerWidth-24)/660,(innerHeight-16)/354);

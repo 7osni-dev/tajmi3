@@ -328,6 +328,17 @@ class MainActivity : Activity() {
             WatchSync.send(applicationContext, saved, target, cur, name, quick)
         }
 
+        /** Everything the Home Screen widgets show (dState() in index.html). */
+        @JavascriptInterface
+        fun widgetState(json: String) = TajWidgets.saveState(applicationContext, json)
+
+        /** Asks the launcher to add a widget of this style to the Home Screen. */
+        @JavascriptInterface
+        fun pinWidget(style: String): Boolean = TajWidgets.pin(this@MainActivity, style)
+
+        @JavascriptInterface
+        fun widgetCount(): Int = TajWidgets.count(applicationContext)
+
         @JavascriptInterface
         fun pending(): String = PendingAdds.take(applicationContext)
 
