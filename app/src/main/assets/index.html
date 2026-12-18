@@ -204,6 +204,9 @@ label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px;font-weig
 .l3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.l3 label{margin-top:8px}.l3 input{min-width:0}
 .tpl{display:grid;gap:10px}.tpl .btn{justify-content:flex-start;padding:15px 16px;font-size:16px;text-align:start}.tpl .btn small{display:block;font-weight:500;font-size:12.5px;opacity:.75;margin-top:2px}
 .air{margin-top:14px}.air h3{margin:16px 0 6px;font-size:15px;font-weight:900}.air ul{margin:4px 0;padding-inline-start:20px;line-height:1.8;color:var(--mute)}
+.pwhit{border-radius:14px;padding:12px 14px;margin-top:10px;line-height:1.8;background:rgba(var(--ok-r),.13);border:1px solid rgba(var(--ok-r),.35)}.pwhit b{color:rgb(var(--ok-r))}
+.pwnx{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);line-height:1.7}.pwnx:first-of-type{border-top:0}.pwnx .i{width:18px;height:18px;flex:none;margin-top:4px;color:var(--acc-t)}.pwnx small{display:block;color:var(--mute);font-size:12.5px}
+.pwban{display:flex;gap:12px;align-items:center}.pwban .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(var(--ok-r),.16);color:rgb(var(--ok-r))}.pwban .ic .i{width:22px;height:22px}.pwban>div{flex:1;min-width:0;line-height:1.7}
 .aimoney{border-radius:14px;padding:12px 14px;margin-top:10px;line-height:1.8;background:rgba(var(--acc-r),0.12)}.aimoney b{color:var(--acc-t)}
 .aib{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:15px;padding:7px 13px 7px 14px;border-radius:99px;color:#fff;background:linear-gradient(120deg,#7c3aed,#db2777 55%,#f59e0b);box-shadow:0 6px 18px -8px #db2777}.aib .i{width:17px;height:17px}
 .aicard{overflow:hidden}.aicard::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b)}
@@ -767,6 +770,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:6,d:'18/12/2026',t:'tajmi3 AI يراقب الأسعار',new:['tajmi3 AI يراقب سعر المنتج مرتين في اليوم تقريباً، وينبّهك إذا ظهر خصم','اسأل tajmi3 AI: «هل يوجد عرض قريب؟» فيخبرك بالعروض القادمة والسعر المتوقع وتاريخها','المنتج الذي تضيفه من tajmi3 AI تبدأ مراقبة سعره تلقائياً، ويمكنك تشغيلها أو إيقافها من صفحة المنتج'],fix:[]},
  {n:5,d:'16/12/2026',t:'tajmi3 6.0: ويدجتات جديدة',new:['ويدجتات للشاشة الرئيسية في أندرويد بأربعة أشكال: بطاقة ودائرة وصغير وشريط','اختر لكل ويدجت الصفحة التي يعرضها ومظهره (تلقائي، غامق، فاتح، شفاف)','تصميم جديد لويدجتات ويندوز: توهّج بلون الصفحة، وحلقة متدرجة، وشارة للمبلغ المتبقي'],fix:[]},
  {n:4,d:'14/12/2026',t:'تنقّل أنعم',new:[],fix:['لا يظهر وميض عند التنقل السريع بين الصفحات','الشريط السفلي لم يعد يسقط إلى أسفل الشاشة عند التنقل','الصفحة لم تعد تنزاح أو تهتز للجانب','لا يُحدَّد النص باللون الأزرق عند الضغط المطوّل']},
  {n:3,d:'14/12/2026',t:'مزامنة أذكى وتحسينات',new:['زر لمسح التاريخ المستهدف','يمكنك تكبير الشاشة بإصبعين','الخط يظهر كما هو حتى بدون إنترنت'],fix:['إذا سجّلت مبالغ على جهازين في الوقت نفسه تُجمع كلها ولا يضيع أي منها','الحلقة تصل إلى 100% بدقة مع المبالغ ذات الكسور','الشريط السفلي يختفي أثناء الكتابة كي لا يغطي الحقول','رسائل التأكيد تظهر بتصميم التطبيق بدل نوافذ المتصفح','«تراجع» بعد الحذف يعيد العملية إلى صفحتها الصحيحة','الصور أخف، وحدّها 5 صور للصفحة و3 للعملية']},
@@ -953,7 +957,7 @@ function home(){
  const P=S.p,done=st.pr&&st.rem===0;
  const ins=insights(st);
  return `<div class="top"><div class="logo">${S.p.avatar?`<img class="av0" src="${esc(S.p.avatar)}" alt="">`:LOGO}${esc(S.app)}</div><div class="row"><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button><button class="ib" data-a="tt" aria-label="الوضع">${svg(S.theme==='dark'?'sun':'moon')}</button></div></div>
- ${pbar()}<div class="card hero${done?' done':''}">
+ ${pbar()}${pwBanner()}<div class="card hero${done?' done':''}">
   <div class="ringw"><svg viewBox="0 0 244 244"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--acc-l)"/></linearGradient></defs>
    <circle class="rt" cx="122" cy="122" r="104"/><circle class="rg" id="rg" cx="122" cy="122" r="104" style="stroke-dasharray:${C};stroke-dashoffset:${off(prev.pc)}"/>${fx()?`<circle class="rs" id="rs" cx="122" cy="122" r="104" style="${rsSt(prev.pc)}"/>`:''}</svg>
    <div class="ringc"><div class="lbl">${done?'وصلت إلى الهدف':'المتبقي'}</div>
@@ -988,6 +992,7 @@ function prod(){
   <div style="margin-top:14px"><div class="bar"><i style="--w:${st.pc}%"></i></div><div class="row sp mute" style="margin-top:7px"><span>جمعت ${Math.round(st.pc)}%</span><span class="num">${fmt(st.rem)} ${esc(S.cur)} متبقي</span></div></div>
   ${P.notes?`<p style="white-space:pre-wrap;color:var(--mute);line-height:1.8;margin:14px 0 0">${esc(P.notes)}</p>`:''}</div>
  ${costCard(P)}
+ ${pwCard(P)}
  ${P.links.length?`<div class="card"><h2>الروابط</h2>${P.links.map((k,i)=>`<div class="lk"><a class="btn" target="_blank" rel="noopener" href="${esc(url(k.u))}"><span>${esc(k.l||'فتح الرابط')}<small>${esc(host(k.u))}</small></span>${svg('ext')}</a><button class="ib" data-a="copy" data-v="${i}" aria-label="نسخ">${svg('copy')}</button></div>`).join('')}</div>`:''}`;
 }
 
@@ -1413,7 +1418,7 @@ const aiStore=()=>{try{localStorage.setItem(AIK,JSON.stringify(AI))}catch(e){}};
 const aiKey=()=>AI.key||AI_BUILTIN;
 const aiProv=()=>/^sk-ant-/.test(aiKey())?'claude':'gemini';
 const AI_DEF={gemini:'gemini-flash-latest',claude:'claude-opus-5-5'};
-const AI_EX=['آيفون 17 برو 256 جيجا','سيارة كيا بيكانتو 2022','رحلة إلى إسطنبول 5 أيام لشخصين','بلايستيشن 5','لابتوب للدراسة بأقل من 3000 ₪','رحلة عمرة لشخص واحد'];
+const AI_EX=['هل يوجد عرض قريب على بلايستيشن 5؟ كم سيصبح سعره ومتى؟','آيفون 17 برو 256 جيجا','سيارة كيا بيكانتو 2022','رحلة إلى إسطنبول 5 أيام لشخصين','بلايستيشن 5','لابتوب للدراسة بأقل من 3000 ₪','رحلة عمرة لشخص واحد'];
 const AI_STEPS=['أبحث عن أحدث الأسعار…','أقارن بين المتاجر…','أحسب التكلفة كاملة…','أقارنها بما جمعته…'];
 let aiQ='',aiW='',aiErr='',aiBusy=false,aiPage=0,aiStepT=0,aiConv=0;
 const aiP=()=>aiPage&&aiPage===S.pid&&S.pages.length?S.p:null;
@@ -1477,13 +1482,15 @@ function aiView(r,cid,i){
  ${tot>0?`<span class="mute" style="display:block;margin-top:14px">التكلفة التقديرية</span><div class="price num">${R(tot)}${c}</div>${r.low>0&&r.high>0&&r.high>r.low?`<div class="mute" style="font-size:13px">بين <span class="num">${R(r.low)}</span> و<span class="num">${R(r.high)}</span>${c} حسب الخيار والمكان</div>`:''}`:''}
  ${money}${r.live===false?'<span class="mute" style="display:block;font-size:12.5px;margin-top:10px;line-height:1.7">لم يتمكّن tajmi3 AI من البحث المباشر في الإنترنت الآن، فهذه أسعار تقريبية. جرّب مرة أخرى لاحقاً للحصول على أسعار محدّثة.</span>':''}</div>
  ${(r.specs||[]).length||(r.colors||[]).length?`<div class="card"><h2>المواصفات</h2>${(r.specs||[]).map(k=>`<div class="crw"><span>${esc(k.k)}</span><b>${esc(k.v)}</b></div>`).join('')}${(r.colors||[]).length?`<span class="mute" style="display:block;margin-top:10px">الألوان</span><div class="aiex" style="margin-top:6px">${r.colors.map(x=>`<span class="aicol">${esc(x)}</span>`).join('')}</div>`:''}</div>`:''}
+ ${r.deal||(r.offers||[]).length||r.advice?`<div class="card"><h2>العروض والخصومات</h2>${aiOffHtml(r.deal,r.offers,r.advice,c)}<span class="mute" style="display:block;font-size:12px;margin-top:10px;line-height:1.7">مواعيد العروض وأسعارها المتوقعة تقديرية، وقد لا يتحقق بعضها.</span></div>`:''}
  ${r.costs.length?`<div class="card"><h2>تفاصيل التكلفة</h2>${r.costs.map(k=>`<div class="crw"><span>${esc(k.l)}</span><b class="num">${R(k.v)}${c}</b></div>`).join('')}</div>`:''}
  ${r.stores.length?`<div class="card"><h2>${r.kind==='trip'?'روابط للحجز':'أين تشتري'}</h2>${r.stores.map(k=>`<div class="lk">${k.url?`<a class="btn g" target="_blank" rel="noopener" href="${esc(url(k.url))}"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note||host(k.url))}</small></span>${svg('ext')}</a>`:`<div class="btn g" style="cursor:default"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note)}</small></span></div>`}${k.phone?`<a class="ib aitel" href="tel:${esc(k.phone.replace(/[\s\-]/g,''))}" aria-label="اتصل بـ ${esc(k.name)}">${svg('phone')}</a>`:''}</div>${k.phone?`<div class="mute aiphn">${svg('phone')}<span dir="ltr">${esc(k.phone)}</span> · تأكّد من الرقم قبل الاتصال</div>`:''}`).join('')}</div>`:''}
  ${r.details.length?`<div class="card"><h2>${r.kind==='trip'?'تفاصيل الرحلة':'معلومات مفيدة'}</h2>${li(r.details)}</div>`:''}
  ${r.tips.length?`<div class="card"><h2>نصائح للتوفير</h2>${li(r.tips)}</div>`:''}
  ${r.src&&r.src.length?`<div class="mute" style="font-size:12.5px;line-height:1.9;margin:0 4px 8px">المصادر: ${r.src.slice(0,6).map(s=>`<a href="${esc(url(s.u))}" target="_blank" rel="noopener" style="color:inherit">${esc(s.t||host(s.u))}</a>`).join(' · ')}</div>`:''}
  <span class="mute" style="display:block;font-size:12px;margin:0 4px 10px;line-height:1.7">الأسعار تقديرية من الإنترنت وقد تتغيّر، فتأكّد منها قبل الشراء.</span>
- <div class="pick2"><button class="btn s" data-a="aimk" data-v="${ref}">${svg('plus')}صفحة جديدة بهذا</button>${P?`<button class="btn g s" data-a="aiap" data-v="${ref}">ضعها في «${esc(P.name)}»</button>`:''}</div></div>`}
+ <div class="pick2"><button class="btn s" data-a="aimk" data-v="${ref}">${svg('plus')}صفحة جديدة بهذا</button>${P?`<button class="btn g s" data-a="aiap" data-v="${ref}">ضعها في «${esc(P.name)}»</button>`:''}</div>
+ ${P&&P.kind==='item'&&!(P.pw&&P.pw.on)?`<button class="btn g s w" style="margin-top:8px" data-a="pwon">${svg('fire')}راقب سعر «${esc(P.name)}» ونبّهني بالخصومات</button>`:''}</div>`}
 /* put the result into a page: name, cost lines (so the goal is their sum), store links and notes */
 /* product photo: the link from the AI if it loads, else the Wikipedia picture for that product */
 const aiWk={};
@@ -1501,13 +1508,19 @@ function aiFill(p,r){
  const sh=r.stores.filter(k=>k.url);if(sh[0]){p.store=r.stores[0].name;p.url=sh[0].url}
  p.links=sh.slice(0,6).map(k=>({l:k.name+(k.price>0?' · '+fmt(Math.round(k.price))+' '+S.cur:''),u:k.url}));
  if(r.image&&!p.imgs.length)p.imgs=[r.image];
+ if(p.kind==='item'){const lo=r.stores.map(k=>k.price).filter(v=>v>0).sort((a,b)=>a-b)[0];p.pw={on:1,base:Math.round(lo||r.total||p.price||0),at:Date.now(),r:{now:Math.round(lo||r.total||0),was:r.deal?r.deal.was:0,store:r.deal?r.deal.store:(r.stores.find(k=>k.price===lo)||{}).name||'',url:'',until:r.deal?r.deal.until:'',next:r.offers||[],note:r.advice||'',live:r.live!==false,ts:Date.now()}}}
  p.notes=[r.summary,...(r.specs||[]).map(k=>'• '+k.k+': '+k.v),...((r.colors||[]).length?['الألوان: '+r.colors.join('، ')]:[]),...r.details.map(x=>'• '+x),...(r.tips.length?['نصائح:',...r.tips.map(x=>'• '+x)]:[])].filter(Boolean).join('\n').slice(0,3000)}
 function aiUse(fresh,ref){const [cid,i]=String(ref||'').split(':'),c=aiC(+cid),x=c&&c.m[+i],r=x&&x.r;if(!r)return;
  if(fresh)newPage(p=>aiFill(p,r),false);
  else{okAsk('تحديث الصفحة الحالية','سيُستبدل اسم الصفحة وسعرها وروابطها وملاحظاتها، ويبقى سجل المبالغ كما هو. هل تريد المتابعة؟','نعم، تابع').then(y=>{if(!y)return;aiFill(S.p,r);save();resetPrev();tab='prod';navSet();render(true);toast('تم وضع التكلفة في الصفحة')});return}
  toast('تم وضع التكلفة في الصفحة')}
+const aiToday=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const AI_OFFERS=`- deal = a discount that is running NOW on this exact item (now = sale price, was = the normal price, until = last day of the sale as YYYY-MM-DD if known). Only fill it from a real listing in your search results; otherwise leave the numbers 0.
+- offers = upcoming sales or events in the next 6 months when this item is likely to be cheaper: first sales already announced, then the usual yearly ones (Black Friday, end-of-year sales, Ramadan and Eid offers, Amazon Prime Day, back to school, a new model coming out). date = the expected start date (YYYY-MM-DD, after today), price = the price you expect then in their currency, note = say whether it is announced or expected from past years, and how sure you are. At most 4, soonest first. Never invent an announced sale; an expected one must say it is an estimate.
+- advice = one sentence: buy now or wait, and why.
+- When the person asks about discounts, offers, sales or when to buy, always fill offers and advice.`;
 function aiPrompt(where){
- return `You help a person save money for a purchase or a trip. They live in: ${where}. Their currency is ${S.cur==='₪'?'the Israeli new shekel (ILS, ₪)':S.cur}.
+ return `You help a person save money for a purchase or a trip. They live in: ${where}. Today is ${aiToday()}. Their currency is ${S.cur==='₪'?'the Israeli new shekel (ILS, ₪)':S.cur}.
 Search the web for current prices before answering. Prefer stores, dealers and agencies that sell or ship to where they live, and real current listings.
 Write every text field in simple Modern Standard Arabic (فصحى). Give all money as plain numbers in their currency; convert other currencies and state the rate you used in "details".
 Reply with ONE JSON object only, no markdown and no text around it:
@@ -1515,7 +1528,8 @@ Reply with ONE JSON object only, no markdown and no text around it:
  "image":"https://... direct link to a photo of the product (.jpg/.png/.webp)","wiki":"English Wikipedia article title for this product or its family",
  "specs":[{"k":"spec name","v":"value"}],"colors":["..."],
  "costs":[{"l":"cost line","v":0}],"stores":[{"name":"store, dealer or site","price":0,"url":"https://...","phone":"+972...","note":"short note"}],
- "details":["..."],"tips":["..."]}
+ "details":["..."],"tips":["..."],
+ "deal":{"now":0,"was":0,"store":"","until":""},"offers":[{"event":"sale name in Arabic","date":"YYYY-MM-DD","price":0,"note":"short note"}],"advice":""}
 - total = the best estimate of everything they must pay. low/high = a realistic range. The costs lines add up to total.
 - For a car: first cost line is the car price itself, then ownership transfer and registration, yearly licence, compulsory insurance, comprehensive insurance, a mechanic check, first maintenance and tyres. Put typical local loan terms (down payment %, months, yearly interest) in details.
 - For a trip: flights or transport, hotel, food, local transport, activities, visa and travel insurance, an emergency buffer. Use details for a short day-by-day plan, the best time to go and what to book first. stores = booking sites or airlines.
@@ -1524,7 +1538,8 @@ Reply with ONE JSON object only, no markdown and no text around it:
 - image = a direct photo link that appeared in your search results (maker or store site). wiki = the English Wikipedia title, e.g. "iPhone 17 Pro" or "DJI Mini 4 Pro"; leave empty if none.
 - phone = the store's or official dealer's customer phone number in the user's country, only as written on its website or in your search results (e.g. a chain's call centre). Never guess a number; leave it empty if not found.
 - Use only URLs that appeared in your search results. Never invent a URL; leave "url" empty if you have none.
-- details at most 8 items, tips at most 5 items, stores at most 6 items.`}
+- details at most 8 items, tips at most 5 items, stores at most 6 items.
+${AI_OFFERS}`}
 function aiParse(txt){
  let s=String(txt||'').replace(/```(?:json)?/gi,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');
  if(a<0||b<=a)throw new Error('لم يصل رد مفهوم من الذكاء الاصطناعي. جرّب مرة أخرى.');
@@ -1534,9 +1549,22 @@ function aiParse(txt){
   stores:arr(j.stores).map(k=>({name:str(k&&k.name,60),price:n(k&&k.price),url:/^https?:\/\//i.test(str(k&&k.url,600))?str(k.url,600):'',note:str(k&&k.note,120),phone:str(k&&k.phone,24).replace(/[^\d+*\-\s]/g,'').trim()})).filter(k=>k.name).slice(0,6),
   image:/^https:\/\//i.test(str(j.image,600))?str(j.image,600):'',wiki:str(j.wiki,80),
   specs:arr(j.specs).map(k=>({k:str(k&&k.k,40),v:str(k&&k.v,80)})).filter(k=>k.k&&k.v).slice(0,10),colors:arr(j.colors).map(x=>str(x,30)).filter(Boolean).slice(0,8),
-  details:arr(j.details).map(x=>str(x)).filter(Boolean).slice(0,8),tips:arr(j.tips).map(x=>str(x)).filter(Boolean).slice(0,5),src:[]};
+  details:arr(j.details).map(x=>str(x)).filter(Boolean).slice(0,8),tips:arr(j.tips).map(x=>str(x)).filter(Boolean).slice(0,5),src:[],
+  deal:aiDealP(j.deal),offers:aiOffP(j.offers),advice:str(j.advice,300)};
  if(!r.total&&r.costs.length)r.total=r.costs.reduce((a,k)=>a+k.v,0);
  return r}
+/* deal = a sale running now, offers = sales that are coming, as the AI expects them */
+const aiN=v=>{v=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isFinite(v)&&v>0?v:0};
+const aiDay=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(v||''));return m?m[0]:''};
+function aiDealP(d){d=d||{};const r={now:aiN(d.now),was:aiN(d.was),store:String(d.store||'').trim().slice(0,60),until:aiDay(d.until)};return r.now&&r.was>r.now?r:null}
+function aiOffP(a){const t=aiToday();return (Array.isArray(a)?a:[]).map(o=>({e:String(o&&(o.event||o.e)||'').trim().slice(0,60),d:aiDay(o&&(o.date||o.d)),p:aiN(o&&(o.price||o.p)),n:String(o&&(o.note||o.n)||'').trim().slice(0,160)})).filter(o=>o.e&&(!o.d||o.d>=t)).sort((a,b)=>(a.d||'9')<(b.d||'9')?-1:1).slice(0,4)}
+/* 2027-03-01 -> «1/3/2027 · بعد 73 يوماً» */
+function aiDate(d){if(!d)return 'الموعد غير معروف';const [y,m,dd]=d.split('-').map(Number),t=new Date(y,m-1,dd),n=Math.round((t-new Date(new Date().toDateString()))/864e5);
+ return dd+'/'+m+'/'+y+(n===0?' · اليوم':n===1?' · غداً':n>1?' · بعد '+dys(n):'')}
+function aiOffHtml(deal,offers,advice,c){const R=n=>fmt(Math.round(n));
+ return `${deal?`<div class="pwhit"><b>${svg('fire')} يوجد خصم الآن</b><br><span class="num">${R(deal.now)}${c}</span> بدل <s class="num">${R(deal.was)}${c}</s> (−${Math.round((1-deal.now/deal.was)*100)}%)${deal.store?' في '+esc(deal.store):''}${deal.until?'<br><span class="mute">حتى '+aiDate(deal.until)+'</span>':''}</div>`:''}
+ ${offers&&offers.length?offers.map(o=>`<div class="pwnx">${svg('clock')}<div><b>${esc(o.e)}</b>${o.p>0?' · نحو <span class="num">'+R(o.p)+c+'</span>':''}<small>${aiDate(o.d)}${o.n?' · '+esc(o.n):''}</small></div></div>`).join(''):''}
+ ${advice?`<p style="margin:10px 0 0;line-height:1.8"><b>نصيحتي:</b> ${esc(advice)}</p>`:''}`}
 async function aiFetch(u,o,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||120000);
  try{const res=await fetch(u,Object.assign({signal:ac.signal},o));let j=null;try{j=await res.json()}catch(e){}return{res,j}}
  catch(e){const er=new Error(e&&e.name==='AbortError'?'استغرق البحث وقتاً طويلاً. جرّب مرة أخرى.':'لا يوجد اتصال بالإنترنت، أو أن الخدمة لا تستجيب.');er.slow=!!(e&&e.name==='AbortError');throw er}
@@ -1554,9 +1582,11 @@ You cannot search the web for this answer. Use your own knowledge of typical rec
    give each model a short time, and fall back to the light models, which answer in about a second. */
 const AI_NS='tajmi3_ai_ns',AI_LITE=['gemini-flash-lite-latest','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
 const aiNoSearch=()=>{try{return Date.now()-(+localStorage.getItem(AI_NS)||0)<432e5}catch(e){return false}};
-async function aiGemini(sys,turns){
+async function aiGemini(sys,turns,o){o=o||{};const parse=o.parse||aiParse;
  const main=AI.model||AI_DEF.gemini,models=[...new Set(AI.model?[main,...AI_LITE]:[...AI_LITE,main,'gemini-3.6-flash'])];let last=null,slow=null;
- for(const live of aiNoSearch()?[false]:[true,false])for(const model of (live?[main,'gemini-3.6-flash']:models)){
+ const modes=o.live?(aiNoSearch()?[]:[true]):aiNoSearch()?[false]:[true,false];
+ if(!modes.length){const e=new Error('البحث المباشر في الإنترنت غير متاح الآن، فلم يُفحص السعر. سيحاول tajmi3 AI لاحقاً.');e.ns=true;throw e}
+ for(const live of modes)for(const model of (live?[main,'gemini-3.6-flash']:models)){
   const body={systemInstruction:{parts:[{text:sys+(live?'':AI_NOSEARCH)}]},contents:turns.map(t=>({role:t.ai?'model':'user',parts:[{text:t.text}]}))};
   if(live)body.tools=[{google_search:{}}];
   let res,j;
@@ -1567,12 +1597,13 @@ async function aiGemini(sys,turns){
    if(live&&res.status===429){try{localStorage.setItem(AI_NS,Date.now())}catch(e){}break}
    if(res.status===429||res.status===404||res.status>=500||(res.status===400&&!/key/i.test(m)))continue;throw new Error(aiHttpErr(res,j))}
   const cd=j&&j.candidates&&j.candidates[0];if(!cd||!cd.content){last=null;continue}
-  const r=aiParse((cd.content.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join(''));
+  const r=parse((cd.content.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join(''));
   r.live=live;r.src=((cd.groundingMetadata&&cd.groundingMetadata.groundingChunks)||[]).map(c=>c.web&&{u:c.web.uri,t:c.web.title}).filter(Boolean);
   return r}
  if(slow&&!last)throw slow;
+ if(o.live&&last&&last.res.status===429){const e=new Error('البحث المباشر في الإنترنت غير متاح الآن، فلم يُفحص السعر. سيحاول tajmi3 AI لاحقاً.');e.ns=true;throw e}
  throw new Error(last?aiHttpErr(last.res,last.j):'لم يُرجع الذكاء الاصطناعي نتيجة لهذا الطلب. جرّب صياغة أخرى.')}
-async function aiClaude(sys,turns){
+async function aiClaude(sys,turns,o){const parse=(o&&o.parse)||aiParse;
  const model=AI.model||AI_DEF.claude,msgs=turns.map(t=>({role:t.ai?'assistant':'user',content:t.text}));
  for(let i=0;i<4;i++){
   const {res,j}=await aiFetch('https://api.anthropic.com/v1/messages',{method:'POST',
@@ -1581,11 +1612,11 @@ async function aiClaude(sys,turns){
   if(!res.ok)throw new Error(aiHttpErr(res,j));
   if(j.stop_reason==='pause_turn'){msgs.push({role:'assistant',content:j.content});continue}
   if(j.stop_reason==='refusal')throw new Error('رفض الذكاء الاصطناعي هذا الطلب. جرّب صياغة أخرى.');
-  const r=aiParse((j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''));
-  (j.content||[]).forEach(b=>{if(b.type==='web_search_tool_result'&&Array.isArray(b.content))b.content.forEach(x=>{if(x.url)r.src.push({u:x.url,t:x.title})})});
+  const r=parse((j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''));
+  r.live=true;if(!r.src)r.src=[];(j.content||[]).forEach(b=>{if(b.type==='web_search_tool_result'&&Array.isArray(b.content))b.content.forEach(x=>{if(x.url)r.src.push({u:x.url,t:x.title})})});
   return r}
  throw new Error('استغرق البحث وقتاً طويلاً. جرّب مرة أخرى.')}
-const aiTurn=r=>JSON.stringify({kind:r.kind,name:r.name,specs:r.specs,colors:r.colors,summary:r.summary,total:r.total,low:r.low,high:r.high,costs:r.costs,stores:r.stores,details:r.details,tips:r.tips});
+const aiTurn=r=>JSON.stringify({kind:r.kind,name:r.name,specs:r.specs,colors:r.colors,summary:r.summary,total:r.total,low:r.low,high:r.high,costs:r.costs,stores:r.stores,details:r.details,tips:r.tips,deal:r.deal||null,offers:r.offers||[],advice:r.advice||''});
 async function aiRun(){
  const qe=$('aiq'),we=$('aiw');if(qe)aiQ=qe.value;if(we)aiW=we.value;
  const q=aiQ.trim();if(!q){hap(30);return toast('اكتب ما تريد البحث عنه')}
@@ -1600,6 +1631,60 @@ async function aiRun(){
  try{const r=await(aiProv()==='claude'?aiClaude:aiGemini)(aiPrompt(AI.where||'فلسطين'),turns);c.m.push({r,ts:Date.now()});c.ts=Date.now();if(c.m.filter(x=>x.r).length===1&&r.name)c.t=r.name.slice(0,60);hap(12)}
  catch(e){aiErr=(e&&e.message)||'حدث خطأ غير متوقع.'}
  clearInterval(aiStepT);aiBusy=false;save();if(tab==='ai'&&!$('sheet').classList.contains('on')){render();aiBottom()}}
+/* ---------- price watch: tajmi3 AI checks a product's price about twice a day and tells the person about a discount ----------
+   p.pw = {on, base (price to compare with), at (last check), r (last result), nt (price we already told about), seen (banner closed)}.
+   It lives inside the page, so it syncs with the account. Checks need live web search: without it nothing is checked, so no guessed prices. */
+const PW_GAP=12*36e5;let pwBusy=0;
+function pwPrompt(p){const w=p.pw||{};
+ return `You check the current price of one product for a person who is saving money to buy it. They live in: ${AI.where||'فلسطين'}. Today is ${aiToday()}.
+Their currency is ${S.cur==='₪'?'the Israeli new shekel (ILS, ₪)':S.cur}. Convert other currencies.
+Product: ${p.name}${p.store?'. Saved store: '+p.store:''}${p.url?'. Saved link: '+p.url:''}${w.base?'. Price when they started watching: '+w.base:''}.
+Search the web now for the lowest current price at stores that sell or ship to where they live, and for any sale on it.
+Reply with ONE JSON object only, no markdown:
+{"now":0,"was":0,"store":"","url":"https://...","until":"YYYY-MM-DD","offers":[{"event":"","date":"YYYY-MM-DD","price":0,"note":""}],"advice":""}
+- now = the lowest real price you found today. was = its normal price if it is on sale now, else 0. store and url = where (url only from your search results). until = when the sale ends, if known.
+${AI_OFFERS}
+- Write the text fields in simple Modern Standard Arabic.`}
+function pwParse(txt){let s=String(txt||'').replace(/```(?:json)?/gi,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');
+ if(a<0||b<=a)throw new Error('لم يصل رد مفهوم من الذكاء الاصطناعي.');const j=JSON.parse(s.slice(a,b+1));
+ const u=String(j.url||'');return{now:aiN(j.now),was:aiN(j.was),store:String(j.store||'').trim().slice(0,60),url:/^https?:\/\//i.test(u)?u.slice(0,600):'',until:aiDay(j.until),next:aiOffP(j.offers),note:String(j.advice||'').trim().slice(0,300),src:[]}}
+/* a deal = the price fell at least 3% under the watched price, or the store shows a sale */
+function pwDeal(p){const w=p.pw,r=w&&w.on&&w.r;if(!r||!r.now||r.live===false)return null;
+ const was=r.was>r.now*1.02?r.was:w.base>r.now*1.03?w.base:0;return was?{now:r.now,was,pc:Math.round((1-r.now/was)*100),store:r.store,url:r.url,until:r.until}:null}
+const pwPages=()=>S.pages.filter(g=>g.p.kind==='item'&&g.p.pw&&g.p.pw.on);
+function pwNotify(g,d){const t='خصم على «'+g.p.name+'»',b='السعر الآن '+fmt(Math.round(d.now))+' '+S.cur+' بدل '+fmt(Math.round(d.was))+' (−'+d.pc+'%)'+(d.store?' في '+d.store:'');
+ try{if(window.Notification&&Notification.permission==='granted'){const n=new Notification(t,{body:b,tag:'tajmi3-pw-'+g.id,dir:'rtl',lang:'ar'});
+  n.onclick=()=>{try{window.focus();if(window.TajmiDesktop)TajmiDesktop.win('show')}catch(e){}pwOpen(g.id)};return}}catch(e){}
+ if(!document.hidden){hap(20);toast(t+': '+fmt(Math.round(d.now))+' '+S.cur)}}
+function pwAskPerm(){try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
+async function pwCheck(g,manual){const p=g.p,w=p.pw;if(!w||pwBusy)return;
+ if(!aiAuthed()||!aiKey()){if(manual)toast('سجّل الدخول لاستخدام tajmi3 AI');return}
+ pwBusy=g.id;if(manual&&ready)render();
+ try{const r=await(aiProv()==='claude'?aiClaude:aiGemini)(pwPrompt(p),[{text:'Check the price of "'+p.name+'" now.'}],{parse:pwParse,live:true});
+  r.ts=Date.now();r.live=true;w.r=r;w.at=Date.now();delete w.err;if(!w.base&&r.now)w.base=Math.round(r.now);
+  const d=pwDeal(p);if(d&&w.nt!==d.now){w.nt=d.now;w.seen=0;pwNotify(g,d)}else if(manual)toast(d?'ما زال الخصم متاحاً':'لا يوجد خصم الآن على هذا المنتج')}
+ catch(e){w.at=Date.now()-PW_GAP+(e&&e.ns?3:2)*36e5;w.err=(e&&e.message)||'تعذّر الفحص';if(manual)toast(w.err)}
+ pwBusy=0;save();
+ const a=document.activeElement;if(ready&&(tab==='home'||tab==='prod')&&!$('sheet').classList.contains('on')&&!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))render()}
+/* one page per run, oldest check first; also while the Windows app sits in the tray */
+function pwTick(){if(!ready||pwBusy||aiBusy||!aiAuthed()||!aiKey())return;if(document.hidden&&!window.TajmiDesktop)return;
+ const g=pwPages().filter(g=>Date.now()-(g.p.pw.at||0)>PW_GAP).sort((a,b)=>(a.p.pw.at||0)-(b.p.pw.at||0))[0];if(g)pwCheck(g,false)}
+setInterval(pwTick,10*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(pwTick,8000)});
+function pwOpen(id){closeS();if(id!==S.pid){flush();useP(id);resetPrev()}tab='prod';navSet();render(true)}
+/* home: a card for every product with a new discount */
+function pwBanner(){return pwPages().map(g=>{const d=pwDeal(g.p);if(!d||g.p.pw.seen===d.now)return '';
+ return `<div class="card pwban"><span class="ic">${svg('fire')}</span><div><b>خصم على «${esc(g.p.name)}»</b><span class="mute" style="display:block"><span class="num">${fmt(Math.round(d.now))} ${esc(S.cur)}</span> بدل <s class="num">${fmt(Math.round(d.was))}</s> (−${d.pc}%)${d.store?' · '+esc(d.store):''}</span></div>
+  <button class="btn s" data-a="pwgo" data-v="${g.id}">افتح</button><button class="ib" data-a="pwx" data-v="${g.id}" aria-label="إخفاء">${svg('x')}</button></div>`}).join('')}
+/* product page: the switch, the last result and the coming offers */
+function pwCard(P){if(P.kind!=='item')return '';const w=P.pw||{},on=!!w.on,r=w.r,c=' '+esc(S.cur),d=on?pwDeal(P):null,busy=pwBusy&&pwBusy===S.pid;
+ return `<div class="card aicard"><div class="tg" style="margin:0"><div><b>${svg('spark')} مراقبة السعر</b><span class="mute">يفحص tajmi3 AI سعر هذا المنتج مرتين في اليوم تقريباً، وينبّهك إذا ظهر خصم.</span></div><button class="sw2${on?' on':''}" data-a="${on?'pwoff':'pwon'}" aria-label="مراقبة السعر"></button></div>
+ ${on&&!aiAuthed()?'<span class="mute" style="display:block;margin-top:10px">سجّل الدخول من صفحة الحساب ليعمل الفحص.</span>':''}
+ ${on&&r?`${d?aiOffHtml({now:d.now,was:d.was,store:d.store,until:d.until},null,'',c):r.now?`<div class="crw" style="margin-top:10px"><span>أقل سعر الآن${r.store?' ('+esc(r.store)+')':''}</span><b class="num">${fmt(Math.round(r.now))}${c}</b></div>`:''}
+  ${d&&r.url?`<div class="lk" style="margin-top:8px"><a class="btn g" target="_blank" rel="noopener" href="${esc(url(r.url))}"><span>افتح العرض<small>${esc(host(r.url))}</small></span>${svg('ext')}</a></div>`:''}
+  ${(r.next||[]).length||r.note?`<h2 style="margin-top:14px">العروض القادمة المتوقعة</h2>${aiOffHtml(null,r.next,r.note,c)}`:''}
+  <span class="mute" style="display:block;font-size:12.5px;margin-top:8px">آخر فحص: ${dayLabel(r.ts||w.at)} ${tstr(r.ts||w.at)}${w.base?' · السعر المرجعي <span class="num">'+fmt(w.base)+'</span>'+c:''}</span>`:''}
+ ${on&&w.err?`<span class="mute" style="display:block;font-size:12.5px;margin-top:8px">${esc(w.err)}</span>`:''}
+ ${on?`<div class="pick2" style="margin-top:12px"><button class="btn s g" data-a="pwnow"${busy?' disabled':''}>${busy?'<span class="spin"></span>جارٍ الفحص…':svg('spark')+'افحص الآن'}</button><button class="btn s g" data-a="pwask">${svg('clock')}متى ينزل سعره؟</button></div>`:''}</div>`}
 function aiBottom(){setTimeout(()=>{const l=document.querySelectorAll('.aiu');const e=l[l.length-1];if(e&&aiConv)e.scrollIntoView({block:'start',behavior:fx()?'smooth':'auto'})},60)}
 
 /* ---------- actions ---------- */
@@ -1656,6 +1741,12 @@ const A={
  ainew:()=>{aiConv=0;aiPage=0;aiErr='';aiQ='';render(true);setTimeout(()=>{const e=$('aiq');if(e)e.focus()},80)},
  aiset:()=>{closeS();setTab('set');setTimeout(()=>{const e=$('aik');if(e){const d=e.closest('details');if(d)d.open=true;e.scrollIntoView({block:'center'});e.focus()}},350)},
  aimk:d=>aiUse(true,d.v),
+ pwon:()=>{if(!aiAuthed()){toast('سجّل الدخول لاستخدام tajmi3 AI');return}const w=S.p.pw||{};S.p.pw=Object.assign(w,{on:1,base:w.base||Math.round(+S.p.price||0)});pwAskPerm();save();toast('سيراقب tajmi3 AI سعر «'+S.p.name+'»');const g=S.pages.find(x=>x.id===S.pid);render();if(g&&!(w.r&&Date.now()-(w.at||0)<PW_GAP))pwCheck(g,true)},
+ pwoff:()=>{if(S.p.pw)S.p.pw.on=0;save();render();toast('أُوقفت مراقبة السعر')},
+ pwnow:()=>{const g=S.pages.find(x=>x.id===S.pid);if(g&&S.p.pw)pwCheck(g,true)},
+ pwask:()=>{A.ai({v:'page'});aiConv=0;aiQ='هل توجد عروض أو خصومات قريبة على «'+S.p.name+'»؟ كم سيصبح سعره، وفي أي تاريخ؟';render();setTimeout(()=>aiRun(),50)},
+ pwgo:d=>pwOpen(+d.v),
+ pwx:d=>{const g=S.pages.find(x=>x.id===+d.v),dl=g&&pwDeal(g.p);if(dl){g.p.pw.seen=dl.now;save();render()}},
  aiap:d=>aiUse(false,d.v),
 
  delpage:()=>okAsk('حذف الصفحة','هل تريد حذف صفحة «'+S.p.name+'» مع كامل سجلها؟ لا يمكن التراجع عن ذلك.','حذف الصفحة',true).then(y=>{if(!y)return;gone('p'+S.pid);S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('تم حذف الصفحة')}),
@@ -1788,7 +1879,7 @@ function health(){
  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
 function start(){buildNav();resetPrev();ready=true;render(true);introOut();push();try{health()}catch(e){}
  setTimeout(()=>window.pullWatch(),300);setTimeout(()=>acSync(false),1200);
- setTimeout(()=>updSoon(60e3),2500);
+ setTimeout(()=>updSoon(60e3),2500);setTimeout(pwTick,20000);
  if(S.pages.length)newsAfterUpdate();}
 /* look for an update on every launch and when coming back to the app (not more than every few minutes) */
 function updSoon(gap){let t=0;try{t=+localStorage.getItem('tajmi3_updchk')||0}catch(e){}if(Date.now()-t>gap&&updPct<0&&!webReady)updCheck(false)}

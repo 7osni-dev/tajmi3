@@ -27,6 +27,7 @@
     "identity",
     "storage",
     "alarms",
+    "notifications",
     "contextMenus"
   ],
   "host_permissions": [

@@ -383,6 +383,7 @@ ipcMain.on('win', (e, a) => {
   if (a === 'min') w.minimize();
   else if (a === 'max') w.isMaximized() ? w.unmaximize() : w.maximize();
   else if (a === 'close') w.close();
+  else if (a === 'show') { w.show(); w.focus(); }   // a price alert was clicked
 });
 ipcMain.on('signin', (e, cid) => googleSignIn(String(cid)));
 ipcMain.on('widget-open', () => openMain());
@@ -486,6 +487,7 @@ if (!SMOKE && !app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', (e, argv) => { if (!argv.includes('--hidden')) openMain(); });
   app.whenReady().then(() => {
+    app.setAppUserModelId('com.tajmi3.desktop');   // so Windows shows the app's notifications (price alerts)
     const saved = readJSON('desktop.json', {});
     loadOpts(saved.opts); state = saved.state || null;
     if (SMOKE) { applyWidgets(); smoke(); return; }
