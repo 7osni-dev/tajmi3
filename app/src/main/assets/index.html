@@ -390,17 +390,17 @@ body.flex.fh .fxi{display:flex;flex-direction:column;min-width:0;gap:4px}
 body.flex.fh .fseam{display:block;grid-row:3;align-self:center;justify-self:center;width:min(60%,520px);height:3px;border-radius:9px;background:linear-gradient(90deg,transparent,var(--acc),transparent);box-shadow:0 0 18px 2px rgba(var(--acc-r),.5);animation:seam 3.2s ease-in-out infinite}
 @keyframes seam{50%{opacity:.35;width:min(40%,360px)}}
 /* bottom half = the keypad */
-body.flex.fh .fadd{grid-row:4;margin:0;min-height:0;overflow:hidden;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"s c" "a c" "b c";gap:10px 16px;border-radius:28px;
+body.flex.fh .fadd{grid-row:4;align-self:center;max-height:100%;margin:0;min-height:0;overflow:hidden;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto auto auto;align-content:center;grid-template-areas:"s c" "a c" "b c";gap:10px 16px;border-radius:28px;
  background:linear-gradient(180deg,rgba(var(--ink-r),.06),transparent 40%),var(--card);box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 -18px 40px -30px rgba(var(--acc-r),.5),var(--sh)}
 body.flex.fh .fadd>#note,body.flex.fh .fadd>label,body.flex.fh .fadd>.row,body.flex.fh .fadd>.thumbs2{display:none}
 body.flex.fh .fadd>.seg{grid-area:s;margin:0}
 body.flex.fh .fadd>.amtbox{grid-area:a;background:#07080b;border-color:rgba(var(--acc-r),.28);box-shadow:0 2px 12px #0008 inset;padding:2px 16px}
 body.flex.fh .fadd>.amtbox input{color:var(--acc);font-size:30px;font-weight:900;text-shadow:0 0 14px rgba(var(--acc-r),.6);letter-spacing:1px}
 body.flex.fh .fadd>.amtbox .cu{color:rgba(var(--acc-r),.7)}
-body.flex.fh .fadd>#addb{grid-area:b;margin:0!important;align-self:stretch;min-height:52px;border-radius:22px;font-size:19px;background:radial-gradient(120% 140% at 50% 0%,var(--acc-l),var(--acc) 60%);box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 0 4px rgba(var(--acc-r),.18),0 14px 34px -10px var(--acc);transition:transform .08s,box-shadow .08s}
+body.flex.fh .fadd>#addb{grid-area:b;margin:0!important;align-self:start;min-height:52px;border-radius:20px;font-size:17px;background:radial-gradient(120% 140% at 50% 0%,var(--acc-l),var(--acc) 60%);box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 0 4px rgba(var(--acc-r),.18),0 14px 34px -10px var(--acc);transition:transform .08s,box-shadow .08s}
 body.flex.fh .fadd>#addb:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.35),0 0 0 4px rgba(var(--acc-r),.25),0 6px 18px -8px var(--acc)}
-body.flex.fh .fadd>.chips{grid-area:c;margin:0;grid-auto-rows:1fr;min-height:0;gap:10px;padding-bottom:6px}
-body.flex.fh .fadd>.chips button{padding:0;font-size:clamp(18px,2.7vw,26px);border:0;border-radius:18px;background:linear-gradient(180deg,rgba(var(--ink-r),.11),rgba(var(--ink-r),.04));box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 6px 0 rgba(0,0,0,.32),0 10px 18px -10px #000;transition:transform .08s,box-shadow .08s,background .2s}
+body.flex.fh .fadd>.chips{grid-area:c;margin:0;grid-auto-rows:minmax(0,58px);align-content:center;min-height:0;gap:10px;padding-bottom:6px}
+body.flex.fh .fadd>.chips button{padding:0;font-size:19px;border:0;border-radius:18px;background:linear-gradient(180deg,rgba(var(--ink-r),.11),rgba(var(--ink-r),.04));box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 6px 0 rgba(0,0,0,.32),0 10px 18px -10px #000;transition:transform .08s,box-shadow .08s,background .2s}
 body.flex.fh .fadd>.chips button:active{transform:translateY(5px);background:rgba(var(--acc-r),.22);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 1px 0 rgba(0,0,0,.32),0 0 22px -4px var(--acc)}
 .fly{position:fixed;z-index:60;pointer-events:none;font-weight:900;font-size:32px;direction:ltr;color:var(--acc);text-shadow:0 0 18px rgba(var(--acc-r),.85);will-change:transform,opacity}
 .chips.fopt button{font-size:15px;direction:rtl;padding:12px 0}
