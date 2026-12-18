@@ -352,6 +352,59 @@ body.wide #sheet{align-items:center}
 body.wide #sc{max-width:580px;border-radius:28px;max-height:86vh;max-height:86dvh;padding:14px 24px 24px;transform:translateY(30px) scale(.96);opacity:0;transition:transform .45s var(--ease),opacity .3s}
 body.wide #sheet.on #sc{transform:none;opacity:1}
 body.wide .ios-tip{bottom:24px}
+/* stand mode: a foldable half-open on a table like a small laptop. The top half shows the goal, the bottom half is the keypad.
+   --fT/--fG/--fB = heights of the top half, the hinge and the bottom half (set by flexApply) */
+body.flex nav{max-width:640px}
+.fxi,.fseam{display:none}
+body.flex.fh{overflow:hidden}
+body.flex.fh #app{max-width:980px;height:100vh;height:100dvh;overflow:hidden;padding:0 18px calc(86px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) var(--fG) calc(var(--fB) - 86px - env(safe-area-inset-bottom));--rs:clamp(140px,calc(var(--fT) - 96px),250px)}
+body.flex.fh #app>:not(.pbar):not(.hero):not(.fadd):not(.fseam){display:none}
+body.flex.fh #app>.pbar{grid-row:1;position:static;margin:0;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px}
+/* top half = the screen of the console */
+body.flex.fh .hero{grid-row:2;margin:0 0 6px;padding:14px 30px;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:0 34px;text-align:start;border-radius:28px;
+ background:radial-gradient(120% 140% at 85% 50%,rgba(var(--acc-r),.16),transparent 55%),repeating-linear-gradient(0deg,rgba(var(--ink-r),.035) 0 1px,transparent 1px 26px),repeating-linear-gradient(90deg,rgba(var(--ink-r),.035) 0 1px,transparent 1px 26px),var(--card);
+ box-shadow:0 0 0 1px rgba(var(--acc-r),.18) inset,0 30px 60px -30px rgba(var(--acc-r),.45),var(--sh)}
+body.flex.fh .hero::before{inset:auto -10% -60% 40%;height:120%}
+body.flex.fh .hero>.pair,body.flex.fh .hero>.ms{display:none}
+body.flex.fh .ringw{width:var(--rs);height:var(--rs);margin:0;filter:drop-shadow(0 0 22px rgba(var(--acc-r),.35))}
+body.flex.fh .ringc .lbl,body.flex.fh .ringc .big{display:none}
+body.flex.fh .ringc .pct{background:none;padding:0;margin:0;color:var(--ink);font-size:clamp(34px,calc(var(--rs) * .24),60px);font-weight:900;line-height:1;letter-spacing:-1px}
+body.flex.fh .ringc .pct::after{content:"مُنجز";display:block;font-size:13px;letter-spacing:0;color:var(--acc-t);margin-top:6px;text-align:center}
+body.flex.fh .ringc .pct{font-size:0}body.flex.fh .ringc .pct .cnt{font-size:clamp(34px,calc(var(--rs) * .24),60px)}body.flex.fh .ringc .pct .cnt::after{content:"%";font-size:.5em;margin-inline-start:2px;color:var(--mute)}
+body.flex.fh .fxi{display:flex;flex-direction:column;min-width:0;gap:4px}
+.fxn{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--mute);letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxn::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:livedot 2s ease-in-out infinite}
+@keyframes livedot{50%{opacity:.35}}
+.fxl{font-size:14px;font-weight:800;color:var(--mute);margin-top:6px}
+.fxb{direction:ltr;text-align:right;font-weight:900;line-height:1;font-size:clamp(40px,calc(var(--fT) * .2),78px);letter-spacing:-2px;background:linear-gradient(180deg,var(--ink) 30%,rgba(var(--ink-r),.55));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.fxb small{font-size:.38em;letter-spacing:0;margin-inline-start:6px;-webkit-text-fill-color:var(--acc-t)}
+.led{display:grid;grid-template-columns:repeat(24,1fr);gap:4px;margin:12px 0 10px;direction:rtl}
+.led i{height:14px;border-radius:4px;background:rgba(var(--ink-r),.08)}
+.led i.on{background:linear-gradient(180deg,var(--acc-l),var(--acc));box-shadow:0 0 10px rgba(var(--acc-r),.55);animation:ledon .35s calc(var(--k) * 28ms) both}
+.led i.tip{animation:ledon .35s calc(var(--k) * 28ms) both,ledtip 1.4s calc(var(--k) * 28ms + .4s) ease-in-out infinite}
+@keyframes ledon{from{background:rgba(var(--ink-r),.08);box-shadow:none;transform:scaleY(.6)}}
+@keyframes ledtip{50%{opacity:.4}}
+.fxs{display:flex;gap:22px;font-size:13px;font-weight:700;color:var(--mute)}
+.fxs b{display:block;color:var(--ink);font-size:20px;font-weight:900;margin-top:2px}
+/* the hinge: light leaking from the screen down to the keys */
+body.flex.fh .fseam{display:block;grid-row:3;align-self:center;justify-self:center;width:min(60%,520px);height:3px;border-radius:9px;background:linear-gradient(90deg,transparent,var(--acc),transparent);box-shadow:0 0 18px 2px rgba(var(--acc-r),.5);animation:seam 3.2s ease-in-out infinite}
+@keyframes seam{50%{opacity:.35;width:min(40%,360px)}}
+/* bottom half = the keypad */
+body.flex.fh .fadd{grid-row:4;align-self:center;max-height:100%;margin:0;min-height:0;overflow:hidden;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto auto auto;align-content:center;grid-template-areas:"s c" "a c" "b c";gap:10px 16px;border-radius:28px;
+ background:linear-gradient(180deg,rgba(var(--ink-r),.06),transparent 40%),var(--card);box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 -18px 40px -30px rgba(var(--acc-r),.5),var(--sh)}
+body.flex.fh .fadd>#note,body.flex.fh .fadd>label,body.flex.fh .fadd>.row,body.flex.fh .fadd>.thumbs2{display:none}
+body.flex.fh .fadd>.seg{grid-area:s;margin:0}
+body.flex.fh .fadd>.amtbox{grid-area:a;background:#07080b;border-color:rgba(var(--acc-r),.28);box-shadow:0 2px 12px #0008 inset;padding:2px 16px}
+body.flex.fh .fadd>.amtbox input{color:var(--acc);font-size:30px;font-weight:900;text-shadow:0 0 14px rgba(var(--acc-r),.6);letter-spacing:1px}
+body.flex.fh .fadd>.amtbox .cu{color:rgba(var(--acc-r),.7)}
+body.flex.fh .fadd>#addb{grid-area:b;margin:0!important;align-self:start;min-height:52px;border-radius:20px;font-size:17px;background:radial-gradient(120% 140% at 50% 0%,var(--acc-l),var(--acc) 60%);box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 0 4px rgba(var(--acc-r),.18),0 14px 34px -10px var(--acc);transition:transform .08s,box-shadow .08s}
+body.flex.fh .fadd>#addb:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.35),0 0 0 4px rgba(var(--acc-r),.25),0 6px 18px -8px var(--acc)}
+body.flex.fh .fadd>.chips{grid-area:c;margin:0;grid-auto-rows:minmax(0,58px);align-content:center;min-height:0;gap:10px;padding-bottom:6px}
+body.flex.fh .fadd>.chips button{padding:0;font-size:19px;border:0;border-radius:18px;background:linear-gradient(180deg,rgba(var(--ink-r),.11),rgba(var(--ink-r),.04));box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 6px 0 rgba(0,0,0,.32),0 10px 18px -10px #000;transition:transform .08s,box-shadow .08s,background .2s}
+body.flex.fh .fadd>.chips button:active{transform:translateY(5px);background:rgba(var(--acc-r),.22);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 1px 0 rgba(0,0,0,.32),0 0 22px -4px var(--acc)}
+.fly{position:fixed;z-index:60;pointer-events:none;font-weight:900;font-size:32px;direction:ltr;color:var(--acc);text-shadow:0 0 18px rgba(var(--acc-r),.85);will-change:transform,opacity}
+.chips.fopt button{font-size:15px;direction:rtl;padding:12px 0}
+.chips.fopt button.on{background:var(--acc);color:var(--ai);border-color:transparent}
 @media (hover:hover) and (pointer:fine){
  .btn:hover,.ib:hover,.pchip:hover,.chips button:hover{filter:brightness(1.1)}
  nav button:not(.on):hover{color:var(--ink)}
@@ -767,6 +820,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:7,d:'18/12/2026',t:'وضع الوقوف للأجهزة القابلة للطي',new:['اطوِ الجهاز نصف طيّة وضعه على الطاولة: النصف العلوي يعرض هدفك والنصف السفلي أزرار التسجيل','يمكنك تشغيله أو إيقافه من الإعدادات ← وضع الوقوف'],fix:[]},
  {n:5,d:'16/12/2026',t:'tajmi3 6.0: ويدجتات جديدة',new:['ويدجتات للشاشة الرئيسية في أندرويد بأربعة أشكال: بطاقة ودائرة وصغير وشريط','اختر لكل ويدجت الصفحة التي يعرضها ومظهره (تلقائي، غامق، فاتح، شفاف)','تصميم جديد لويدجتات ويندوز: توهّج بلون الصفحة، وحلقة متدرجة، وشارة للمبلغ المتبقي'],fix:[]},
  {n:4,d:'14/12/2026',t:'تنقّل أنعم',new:[],fix:['لا يظهر وميض عند التنقل السريع بين الصفحات','الشريط السفلي لم يعد يسقط إلى أسفل الشاشة عند التنقل','الصفحة لم تعد تنزاح أو تهتز للجانب','لا يُحدَّد النص باللون الأزرق عند الضغط المطوّل']},
  {n:3,d:'14/12/2026',t:'مزامنة أذكى وتحسينات',new:['زر لمسح التاريخ المستهدف','يمكنك تكبير الشاشة بإصبعين','الخط يظهر كما هو حتى بدون إنترنت'],fix:['إذا سجّلت مبالغ على جهازين في الوقت نفسه تُجمع كلها ولا يضيع أي منها','الحلقة تصل إلى 100% بدقة مع المبالغ ذات الكسور','الشريط السفلي يختفي أثناء الكتابة كي لا يغطي الحقول','رسائل التأكيد تظهر بتصميم التطبيق بدل نوافذ المتصفح','«تراجع» بعد الحذف يعيد العملية إلى صفحتها الصحيحة','الصور أخف، وحدّها 5 صور للصفحة و3 للعملية']},
@@ -948,6 +1002,18 @@ const off=pc=>C*(1-pc/100);
 const rsSt=pc=>{const len=C*pc/100,L=Math.min(len,C*.035);return 'stroke-dasharray:'+L+' '+(2*C)+';stroke-dashoffset:'+(-(len-L))+';opacity:'+(pc>0.5?'':'0')};
 
 const pbar=()=>`<div class="pbar">${S.pages.map(g=>`<button class="pchip${g.id===S.pid?' on':''}" data-a="page" data-v="${g.id}">${(g.p.avatar||g.p.imgs[0])?`<img src="${esc(g.p.avatar||g.p.imgs[0])}" alt="">`:`<i style="background:${g.acc==='custom'?g.accHex:(ACC[g.acc]||ACC.amber)[0]}"></i>`}<span>${esc(g.p.name)}</span></button>`).join('')}<button class="pchip add" data-a="addpage">${svg('plus')}<span>صفحة</span></button></div>`;
+/* stand mode: the readout next to the ring (name, remaining, a 24-light meter) */
+function fxInfo(st,done){const L=24,n=Math.round(Math.min(100,st.pc)/100*L);
+ return `<div class="fxi"><div class="fxn">${esc(S.p.name)}</div><div class="fxl">${done?'وصلت إلى الهدف':'المتبقي'}</div>
+ <div class="fxb num"><span class="cnt" data-k="rem">${fmt(prev.rem)}</span><small>${esc(S.cur)}</small></div>
+ <div class="led">${Array.from({length:L},(_,k)=>`<i style="--k:${k}"${k<n?` class="on${k===n-1&&!done?' tip':''}"`:''}></i>`).join('')}</div>
+ <div class="fxs"><span>جمعت<b class="num"><span class="cnt" data-k="s">${fmt(prev.s)}</span> ${esc(S.cur)}</b></span><span>الهدف<b class="num">${fmt(st.pr)} ${esc(S.cur)}</b></span></div></div>`}
+/* stand mode: the amount flies from the key you pressed up over the hinge into the ring */
+function flyUp(r,txt){const ring=document.querySelector('.ringw');if(!ring||!fx())return;const t=ring.getBoundingClientRect(),e=document.createElement('div');
+ e.className='fly num';e.textContent=txt;const x0=r.left+r.width/2,y0=r.top+r.height/2,dx=t.left+t.width/2-x0,dy=t.top+t.height/2-y0;
+ e.style.left=x0+'px';e.style.top=y0+'px';document.body.appendChild(e);
+ const a=e.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${dx*.45}px),calc(-50% + ${dy*.6-30}px)) scale(1.4)`,opacity:1,offset:.5},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.3)`,opacity:0}],{duration:720,easing:'cubic-bezier(.3,.7,.4,1)'});
+ a.onfinish=()=>e.remove()}
 function home(){
  const st=stats();cur={pc:st.pc,rem:st.rem,s:st.s};
  const P=S.p,done=st.pr&&st.rem===0;
@@ -962,8 +1028,9 @@ function home(){
   <div class="pair"><div class="stat"><span>جمعت</span><b><span class="cnt" data-k="s">${fmt(prev.s)}</span> ${esc(S.cur)}</b></div>
    <div class="stat"><span>الهدف</span><b>${fmt(st.pr)} ${esc(S.cur)}</b></div></div>
   <div class="ms">${[25,50,75,100].map((m,k)=>`<span style="--k:${k}" class="${st.pc>=m?'on':''}">${m===100?'الهدف':m+'%'}</span>`).join('')}</div>
- </div>
- <div class="card"><div class="seg sgn" id="seg" data-m="${mode===1?0:1}" style="--m:${mode===1?0:1}"><i class="thumb"></i>
+  ${FX?fxInfo(st,done):''}
+ </div>${FX?'<div class="fseam"></div>':''}
+ <div class="card fadd"><div class="seg sgn" id="seg" data-m="${mode===1?0:1}" style="--m:${mode===1?0:1}"><i class="thumb"></i>
    <button data-a="mode" data-v="1" class="${mode===1?'on':''}">+ إضافة</button><button data-a="mode" data-v="-1" class="${mode===-1?'on':''}">− سحب</button></div>
   <div class="amtbox"><span class="cu">${esc(S.cur)}</span><input id="amt" type="number" inputmode="decimal" placeholder="0" value="${esc(amt)}"></div>
   <input id="note" placeholder="ملاحظة (اختياري) مثلاً: مصروف اليوم" style="margin-top:8px" value="${esc(note)}" maxlength="60">
@@ -1062,6 +1129,7 @@ function sets(){
  <div class="card">${custHtml()}</div>
  ${aiCard()}
  <div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}${tg('haptic','الاهتزاز','اهتزاز خفيف عند التسجيل')}</div>
+ ${DEV!=='pc'?`<div class="card"><h2>وضع الوقوف</h2><span class="mute" style="display:block;line-height:1.7">للأجهزة القابلة للطي: عندما تطوي الجهاز نصف طيّة وتضعه على الطاولة، يعرض النصف العلوي هدفك، والنصف السفلي أزرار التسجيل.</span><div class="chips fopt" style="--qc:3">${[['auto','تلقائي'],['on','دائماً'],['off','إيقاف']].map(([v,t])=>`<button data-a="flex" data-v="${v}" class="${flexPref()===v?'on':''}">${t}</button>`).join('')}</div></div>`:''}
  <div class="card"><h2>نسخة احتياطية</h2><span class="mute" style="display:block;margin-bottom:12px;line-height:1.7">${bkInfo()}</span><div class="row"><button class="btn" style="flex:1" data-a="exp">${svg('doc')}حفظ بملف</button><button class="btn g" style="flex:1" data-a="imp">${svg('ext')}استرجاع</button></div><button class="btn g s w" style="margin-top:10px" data-a="expc">${svg('copy')}نسخ البيانات كنص</button></div>
  <button class="btn d w" data-a="reset">${svg('trash')}تصفير رصيد وسجل هذه الصفحة</button>`;
 }
@@ -1138,9 +1206,32 @@ const VIEWS={home,prod,ai:aiTab,hist,set:sets,acct};
 const DEV=(()=>{try{if(window.TajmiDesktop)return'pc';const sw=Math.min(screen.width,screen.height),touch=navigator.maxTouchPoints>0;if(touch&&sw>=600)return'tablet';return touch?'phone':'pc'}catch(e){return'phone'}})();
 document.documentElement.classList.add('dev-'+DEV);
 if(DEV==='pc'&&window.TajmiDesktop){document.documentElement.style.setProperty('--tbh','36px');const t=document.createElement('div');t.id='tbar';document.body.appendChild(t);if(TajmiDesktop.win){const w=document.createElement('div');w.id='wbtn';const MX='<rect x=".5" y=".5" width="9" height="9"/>',RS='<path d="M2.5 2.5V.5h7v7h-2"/><rect x=".5" y="2.5" width="7" height="7"/>';w.innerHTML='<button data-a="min" title="تصغير"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button><button data-a="max" title="تكبير"><svg viewBox="0 0 10 10">'+MX+'</svg></button><button class="x" data-a="close" title="إغلاق"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button>';w.onclick=e=>{const b=e.target.closest('button');if(b)TajmiDesktop.win(b.dataset.a)};w.querySelector('[data-a=max]').ondblclick=e=>e.stopPropagation();document.body.appendChild(w);TajmiDesktop.onMax(m=>{const b=w.querySelector('[data-a=max]');b.title=m?'استعادة':'تكبير';b.firstChild.innerHTML=m?RS:MX})}}
-const isWide=()=>innerWidth>=760;
+/* stand mode (flex): a foldable half-open on a table, hinge across the screen. The screen reports its two halves
+   through the Viewport Segments API (Chrome/WebView 138+), so this needs no app (APK) change.
+   Choice per device in localStorage tajmi3_flex: auto (default) | on | off. */
+let FX=null;
+const flexPref=()=>{try{return localStorage.getItem('tajmi3_flex')||'auto'}catch(e){return'auto'}};
+function flexGeo(){
+ const p=flexPref();if(p==='off')return null;
+ const H=innerHeight,W=innerWidth,sg=window.viewport&&window.viewport.segments;
+ if(sg&&sg.length===2&&sg[1].y>=sg[0].y+sg[0].height-1){const a=sg[0],b=sg[1],t=Math.round(a.y+a.height);return{t,g:Math.max(0,Math.round(b.y)-t),b:Math.max(0,H-Math.round(b.y))}}
+ // no halves reported: posture "folded" while sideways (hinge across), or the person turned it on
+ const fold=navigator.devicePosture&&navigator.devicePosture.type==='folded';
+ if((fold||p==='on')&&W>H*1.05&&H>=320&&H<=900){const g=12,t=Math.round((H-g)/2);return{t,g,b:H-t-g}}
+ return null;
+}
+function flexApply(){
+ const g=flexGeo(),was=!!FX;FX=g;
+ if(g){const s=document.documentElement.style;s.setProperty('--fT',g.t+'px');s.setProperty('--fG',g.g+'px');s.setProperty('--fB',g.b+'px')}
+ document.body.classList.toggle('flex',!!g);if(g&&!was)window.scrollTo(0,0);
+}
+flexApply();
+const isWide=()=>innerWidth>=760&&!FX;
 document.body.classList.toggle('wide',isWide());
-let wideT;addEventListener('resize',()=>{clearTimeout(wideT);wideT=setTimeout(()=>{const w=isWide();if(w!==document.body.classList.contains('wide')){document.body.classList.toggle('wide',w);if(typeof ready!=='undefined'&&ready)render()}else if(w)masonry()},120)});
+function relayout(){const was=!!FX,wasW=document.body.classList.contains('wide');flexApply();const w=isWide();document.body.classList.toggle('wide',w);if(typeof ready!=='undefined'&&ready&&(w!==wasW||!!FX!==was))render();else if(w)masonry()}
+let wideT;addEventListener('resize',()=>{clearTimeout(wideT);wideT=setTimeout(relayout,120)});
+try{matchMedia('(vertical-viewport-segments: 2)').addEventListener('change',()=>setTimeout(relayout,60))}catch(e){}
+try{navigator.devicePosture&&navigator.devicePosture.addEventListener('change',()=>setTimeout(relayout,60))}catch(e){}
 // two columns of cards on wide screens, each card goes to the shorter column
 function stuckPb(){const b=document.querySelector('#app>.pbar');if(!b)return;const t=parseFloat(getComputedStyle(b).top)||0;b.classList.toggle('stuck',scrollY>0&&b.getBoundingClientRect().top<=t+1);document.body.classList.toggle('scr',scrollY>0)}
 addEventListener('scroll',stuckPb,{passive:true});
@@ -1160,6 +1251,7 @@ function masonry(){
 function render(enter){
  theme();
  const el=$('app');
+ document.body.classList.toggle('fh',tab==='home'&&!!S.pages.length);
  el.innerHTML=S.pages.length||tab==='ai'?VIEWS[tab]():welcome();
  if(tab==='ai')setTimeout(aiImgs,0);
  $('nav').style.display=S.pages.length?'':'none';
@@ -1676,7 +1768,7 @@ const A={
   S.tx.sort((x,y)=>tm(y)-tm(x));save();closeS();render();hap(12);toast('تم تعديل العملية')},
  delt:()=>{const arr=S.tx,i=arr.findIndex(t=>t.id===td.id);if(i<0)return;const o=arr[i];arr.splice(i,1);gone(o.id);save();closeS();render();hap(15);toast('تم حذف العملية',()=>{o.r=Date.now();if(S.gone)delete S.gone[o.id];arr.push(o);arr.sort((x,y)=>tm(y)-tm(x));save();render()})},
  mode:d=>setMode(+d.v),
- add:d=>tx(+d.v*mode,($('note').value||'').trim()),
+ add:(d,ev)=>{const b=FX&&ev&&ev.target.closest('button'),r=b&&b.getBoundingClientRect();tx(+d.v*mode,($('note').value||'').trim());if(r)flyUp(r,(mode===1?'+':'−')+d.v)},
  addc:()=>{const v=parseFloat($('amt').value);if(!(v>0)){hap(30);const b=$('amt').closest('.amtbox');b.animate([{transform:'translateX(0)'},{transform:'translateX(8px)'},{transform:'translateX(-8px)'},{transform:'translateX(0)'}],{duration:300});return toast('أدخل مبلغاً صحيحاً')}
   const n=($('note').value||'').trim();amt='';note='';tx(v*mode,n)},
  tt:()=>{S.theme=S.theme==='dark'?'light':'dark';save();theme();const b=document.querySelector('[data-a=tt]');if(b)b.innerHTML=svg(S.theme==='dark'?'sun':'moon')},
@@ -1713,6 +1805,7 @@ const A={
  wlook:d=>{const [id,k]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{look:k}):w))},
  wpage:d=>{const [id,p]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{page:p==='cur'?'cur':+p}):w))},
  nset:()=>{try{TajmiAndroid.openNotifSettings()}catch(e){}},nlive:()=>{try{TajmiAndroid.openLiveSettings()}catch(e){}},
+ flex:d=>{try{localStorage.setItem('tajmi3_flex',d.v)}catch(e){}relayout();render();hap(10);if(d.v==='on'&&!FX)toast('يعمل عندما تضع الجهاز بالعرض وهو مطوي نصف طيّة')},
  tog:d=>{S[d.v]=S[d.v]===false;save();theme();render();hap(10)},
  bgn:()=>{S.bg={t:'none',v:'',dim:S.bg.dim};refresh()},
  bgg:d=>{S.bg={t:'grad',v:GR[+d.v],dim:S.bg.dim};refresh()},
