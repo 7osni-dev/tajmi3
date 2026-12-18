@@ -1,0 +1,10 @@
+/* English Siri phrases for the App Shortcuts in Intents.swift (keys are the Arabic phrases). */
+"كم جمعت في ${applicationName}" = "How much have I saved in ${applicationName}";
+"كم باقي لي في ${applicationName}" = "How much is left in ${applicationName}";
+"${applicationName} كم جمعت" = "${applicationName} progress";
+"أضف مبلغ في ${applicationName}" = "Add money in ${applicationName}";
+"أضف مبلغاً إلى ${applicationName}" = "Add an amount to ${applicationName}";
+"${applicationName} أضف مبلغ" = "${applicationName} add money";
+"اسأل ${applicationName}" = "Ask ${applicationName}";
+"اسأل ${applicationName} AI" = "Ask ${applicationName} AI";
+"${applicationName} ابحث عن سعر" = "${applicationName} find a price";

@@ -1,0 +1,10 @@
+/* Arabic Siri phrases (the development language). */
+"كم جمعت في ${applicationName}" = "كم جمعت في ${applicationName}";
+"كم باقي لي في ${applicationName}" = "كم باقي لي في ${applicationName}";
+"${applicationName} كم جمعت" = "${applicationName} كم جمعت";
+"أضف مبلغ في ${applicationName}" = "أضف مبلغ في ${applicationName}";
+"أضف مبلغاً إلى ${applicationName}" = "أضف مبلغاً إلى ${applicationName}";
+"${applicationName} أضف مبلغ" = "${applicationName} أضف مبلغ";
+"اسأل ${applicationName}" = "اسأل ${applicationName}";
+"اسأل ${applicationName} AI" = "اسأل ${applicationName} AI";
+"${applicationName} ابحث عن سعر" = "${applicationName} ابحث عن سعر";

@@ -1,0 +1,84 @@
+name: Build iPhone test (IPA)
+
+# Unsigned test build for iPhone. Install it with Sideloadly or AltStore, which sign it with your own Apple ID.
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - 'app/src/main/assets/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Copy the app page into the iPhone app
+        env:
+          TAJMI3_AI_KEY: ${{ secrets.TAJMI3_AI_KEY }}
+        run: |
+          rm -rf ios/web && mkdir -p ios/web
+          cp -R app/src/main/assets/. ios/web/
+          python3 .github/ai-key.py ios/web/index.html
+
+      - name: Generate the Xcode project
+        run: cd ios && xcodegen generate
+
+      - name: Build (no signing)
+        run: |
+          cd ios
+          xcodebuild -version
+          if ! xcodebuild -project Tajmi3.xcodeproj -scheme Tajmi3 -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > build.log 2>&1; then
+            grep -B2 -A8 "error:" build.log | head -200
+            tail -40 build.log
+            exit 1
+          fi
+          grep -E "warning:" build.log | grep -v "/build/" | sort -u | head -60 || true
+          tail -3 build.log
+
+      - name: Check and package the IPA
+        run: |
+          cd ios
+          APP=build/Build/Products/Release-iphoneos/Tajmi3.app
+          ls "$APP" "$APP/PlugIns"
+          test -d "$APP/PlugIns/TajmiLive.appex"        # Live Activity (Dynamic Island)
+          test -d "$APP/Metadata.appintents"            # Siri phrases
+          test -f "$APP/web/index.html" && test -f "$APP/bridge.js"
+          /usr/libexec/PlistBuddy -c "Print :NSSupportsLiveActivities" "$APP/Info.plist"
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qry ../tajmi3.ipa Payload
+          ls -l ../tajmi3.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tajmi3-ipa
+          path: tajmi3.ipa
+
+      - name: Publish the iPhone test build
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: iphone-test
+          target_commitish: ${{ github.sha }}
+          name: tajmi3 iPhone (نسخة تجربة)
+          body: |
+            نسخة تجربة للآيفون من الفرع ${{ github.ref_name }} (بناء رقم ${{ github.run_number }}).
+            الملف غير موقّع: ثبّته بـ Sideloadly أو AltStore بحساب Apple ID الخاص بك.
+          files: tajmi3.ipa
+          prerelease: true
+          make_latest: false
