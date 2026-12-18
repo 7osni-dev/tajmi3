@@ -402,6 +402,17 @@ body.flex.fh .fadd>#addb:active{transform:translateY(5px);box-shadow:0 1px 0 rgb
 body.flex.fh .fadd>.chips{grid-area:c;margin:0;grid-auto-rows:minmax(0,58px);align-content:center;min-height:0;gap:10px;padding-bottom:6px}
 body.flex.fh .fadd>.chips button{padding:0;font-size:19px;border:0;border-radius:18px;background:linear-gradient(180deg,rgba(var(--ink-r),.11),rgba(var(--ink-r),.04));box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 6px 0 rgba(0,0,0,.32),0 10px 18px -10px #000;transition:transform .08s,box-shadow .08s,background .2s}
 body.flex.fh .fadd>.chips button:active{transform:translateY(5px);background:rgba(var(--acc-r),.22);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 1px 0 rgba(0,0,0,.32),0 0 22px -4px var(--acc)}
+/* the app only has the top half (Samsung Flex mode panel): goal on one side, quick keys on the other */
+body.flex.fhalf.fh #app{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:14px;padding-bottom:calc(84px + env(safe-area-inset-bottom));--rs:clamp(100px,calc(var(--fT) - 190px),200px)}
+body.flex.fhalf.fh #app>.pbar{grid-column:1/-1}
+body.flex.fhalf.fh .hero{grid-row:2;grid-column:1;margin:0 0 6px;padding:10px 18px;gap:0 18px}
+body.flex.fhalf.fh .fxb{font-size:clamp(28px,calc(var(--fT) * .12),50px);letter-spacing:-1px}
+body.flex.fhalf.fh .fxl,body.flex.fhalf.fh .fxs{display:none}
+body.flex.fhalf.fh .led{gap:3px;margin:8px 0 0}body.flex.fhalf.fh .led i{height:10px}
+body.flex.fhalf.fh .fseam,body.flex.fhalf.fh .fadd>.amtbox,body.flex.fhalf.fh .fadd>#addb{display:none}
+body.flex.fhalf.fh .fadd{grid-row:2;grid-column:2;align-self:stretch;margin:0 0 6px;padding:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"s" "c";gap:8px}
+body.flex.fhalf.fh .fadd>.chips{grid-auto-rows:minmax(0,1fr);align-content:stretch;gap:8px;padding-bottom:4px}
+body.flex.fhalf.fh .fadd>.chips button{font-size:17px;border-radius:14px}
 .fly{position:fixed;z-index:60;pointer-events:none;font-weight:900;font-size:32px;direction:ltr;color:var(--acc);text-shadow:0 0 18px rgba(var(--acc-r),.85);will-change:transform,opacity}
 .chips.fopt button{font-size:15px;direction:rtl;padding:12px 0}
 .chips.fopt button.on{background:var(--acc);color:var(--ai);border-color:transparent}
@@ -1129,7 +1140,7 @@ function sets(){
  <div class="card">${custHtml()}</div>
  ${aiCard()}
  <div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}${tg('haptic','الاهتزاز','اهتزاز خفيف عند التسجيل')}</div>
- ${DEV!=='pc'?`<div class="card"><h2>وضع الوقوف</h2><span class="mute" style="display:block;line-height:1.7">للأجهزة القابلة للطي: عندما تطوي الجهاز نصف طيّة وتضعه على الطاولة، يعرض النصف العلوي هدفك، والنصف السفلي أزرار التسجيل.</span><div class="chips fopt" style="--qc:3">${[['auto','تلقائي'],['on','دائماً'],['off','إيقاف']].map(([v,t])=>`<button data-a="flex" data-v="${v}" class="${flexPref()===v?'on':''}">${t}</button>`).join('')}</div></div>`:''}
+ ${DEV!=='pc'?`<div class="card"><h2>وضع الوقوف</h2><span class="mute" style="display:block;line-height:1.7">للأجهزة القابلة للطي: عندما تطوي الجهاز نصف طيّة وتضعه على الطاولة، يعرض النصف العلوي هدفك، والنصف السفلي أزرار التسجيل.</span><div class="chips fopt" style="--qc:3">${[['auto','تلقائي'],['on','دائماً'],['off','إيقاف']].map(([v,t])=>`<button data-a="flex" data-v="${v}" class="${flexPref()===v?'on':''}">${t}</button>`).join('')}</div><div class="mute" id="fdiag" dir="rtl" style="font-size:11.5px;margin-top:10px;line-height:1.6">${flexDiag()}</div></div>`:''}
  <div class="card"><h2>نسخة احتياطية</h2><span class="mute" style="display:block;margin-bottom:12px;line-height:1.7">${bkInfo()}</span><div class="row"><button class="btn" style="flex:1" data-a="exp">${svg('doc')}حفظ بملف</button><button class="btn g" style="flex:1" data-a="imp">${svg('ext')}استرجاع</button></div><button class="btn g s w" style="margin-top:10px" data-a="expc">${svg('copy')}نسخ البيانات كنص</button></div>
  <button class="btn d w" data-a="reset">${svg('trash')}تصفير رصيد وسجل هذه الصفحة</button>`;
 }
@@ -1210,20 +1221,43 @@ if(DEV==='pc'&&window.TajmiDesktop){document.documentElement.style.setProperty('
    through the Viewport Segments API (Chrome/WebView 138+), so this needs no app (APK) change.
    Choice per device in localStorage tajmi3_flex: auto (default) | on | off. */
 let FX=null;
+/* Many phones (e.g. Galaxy Z Fold) don't tell the app's web view about the fold. Fallback guess from the motion
+   sensor: a near-square (foldable) screen, sideways, resting still on a table, with one half flat or upright. */
+const LH={};// tallest window height seen for each width (to notice the window shrinking to the top half)
+const MOT={on:false,v:null,pose:'',still:0,move:0};
+const foldShape=()=>{const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height);return b>=560&&a/b<1.28};
+addEventListener('devicemotion',e=>{
+ const a=e.accelerationIncludingGravity;if(!a||a.x==null||!foldShape())return;
+ const n=Math.hypot(a.x,a.y,a.z)||1,u=[a.x/n,a.y/n,a.z/n],t=performance.now();
+ if(!MOT.v)MOT.v=u;
+ const dot=u[0]*MOT.v[0]+u[1]*MOT.v[1]+u[2]*MOT.v[2],ang=Math.acos(Math.max(-1,Math.min(1,dot)));
+ MOT.v=MOT.v.map((x,i)=>x*.85+u[i]*.15);
+ MOT.pose=Math.abs(u[2])>.9?'flat':(Math.abs(u[0])>.9||Math.abs(u[1])>.9)?'up':'';
+ const ok=MOT.pose&&ang<.1&&Math.abs(n-9.81)<1.2&&innerWidth>innerHeight;
+ if(ok){MOT.move=0;if(!MOT.still)MOT.still=t}else{MOT.still=0;if(!MOT.move)MOT.move=t}
+ const want=MOT.on?!(MOT.move&&t-MOT.move>700):!!(MOT.still&&t-MOT.still>1200);
+ if(want!==MOT.on&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){MOT.on=want;if(typeof relayout==='function')relayout()}
+},{passive:true});
+function flexDiag(){const sg=window.viewport&&window.viewport.segments,pz=navigator.devicePosture&&navigator.devicePosture.type;
+ return `الشاشة ${innerWidth}×${innerHeight} · أجزاء: ${sg?sg.length:'غير مدعوم'} · الوضعية: ${pz||'غير مدعومة'} · الحساس: ${MOT.pose||'—'}${MOT.on?' (مطوي)':''} · ${FX?'مفعّل':'غير مفعّل'}`}
+setInterval(()=>{const d=document.getElementById('fdiag');if(d)d.textContent=flexDiag()},600);
 const flexPref=()=>{try{return localStorage.getItem('tajmi3_flex')||'auto'}catch(e){return'auto'}};
 function flexGeo(){
  const p=flexPref();if(p==='off')return null;
  const H=innerHeight,W=innerWidth,sg=window.viewport&&window.viewport.segments;
  if(sg&&sg.length===2&&sg[1].y>=sg[0].y+sg[0].height-1){const a=sg[0],b=sg[1],t=Math.round(a.y+a.height);return{t,g:Math.max(0,Math.round(b.y)-t),b:Math.max(0,H-Math.round(b.y))}}
+ // Samsung's "Flex mode panel" moves the app into the top half only: a foldable's screen, but a short, very wide window
+ LH[W]=Math.max(LH[W]||0,H);
+ if((foldShape()||H<LH[W]*.62)&&W>H*1.6&&H<600)return{t:H,g:0,b:0,half:1};
  // no halves reported: posture "folded" while sideways (hinge across), or the person turned it on
  const fold=navigator.devicePosture&&navigator.devicePosture.type==='folded';
- if((fold||p==='on')&&W>H*1.05&&H>=320&&H<=900){const g=12,t=Math.round((H-g)/2);return{t,g,b:H-t-g}}
+ if((fold||p==='on'||MOT.on)&&W>H*1.05&&H>=320&&H<=900){const g=12,t=Math.round((H-g)/2);return{t,g,b:H-t-g}}
  return null;
 }
 function flexApply(){
  const g=flexGeo(),was=!!FX;FX=g;
  if(g){const s=document.documentElement.style;s.setProperty('--fT',g.t+'px');s.setProperty('--fG',g.g+'px');s.setProperty('--fB',g.b+'px')}
- document.body.classList.toggle('flex',!!g);if(g&&!was)window.scrollTo(0,0);
+ document.body.classList.toggle('flex',!!g);document.body.classList.toggle('fhalf',!!(g&&g.half));if(g&&!was)window.scrollTo(0,0);
 }
 flexApply();
 const isWide=()=>innerWidth>=760&&!FX;
