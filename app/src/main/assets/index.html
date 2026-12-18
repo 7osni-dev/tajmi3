@@ -352,6 +352,28 @@ body.wide #sheet{align-items:center}
 body.wide #sc{max-width:580px;border-radius:28px;max-height:86vh;max-height:86dvh;padding:14px 24px 24px;transform:translateY(30px) scale(.96);opacity:0;transition:transform .45s var(--ease),opacity .3s}
 body.wide #sheet.on #sc{transform:none;opacity:1}
 body.wide .ios-tip{bottom:24px}
+/* stand mode: a foldable half-open on a table like a small laptop. The top half shows the goal, the bottom half is the keypad.
+   --fT/--fG/--fB = heights of the top half, the hinge and the bottom half (set by flexApply) */
+body.flex nav{max-width:640px}
+body.flex.fh{overflow:hidden}
+body.flex.fh #app{max-width:940px;height:100vh;height:100dvh;overflow:hidden;padding:0 18px calc(86px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) var(--fG) calc(var(--fB) - 86px - env(safe-area-inset-bottom));--rs:clamp(140px,calc(var(--fT) - 118px),230px)}
+body.flex.fh #app>:not(.pbar):not(.hero):not(.fadd){display:none}
+body.flex.fh #app>.pbar{grid-row:1;position:static;margin:0;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px}
+body.flex.fh .hero{grid-row:2;margin:0 0 8px;padding:12px 26px;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"r p" "r m";align-content:center;align-items:center;gap:14px 30px}
+body.flex.fh .ringw{grid-area:r;width:var(--rs);height:var(--rs);margin:0}
+body.flex.fh .ringc .big{font-size:clamp(28px,calc(var(--rs) * .19),46px)}
+body.flex.fh .hero .pair{grid-area:p;align-self:end}
+body.flex.fh .hero .pair b{font-size:22px}
+body.flex.fh .hero .ms{grid-area:m;align-self:start;margin:0}
+body.flex.fh .fadd{grid-row:4;margin:0;min-height:0;overflow:hidden;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"s c" "a c" "b c";gap:8px 14px}
+body.flex.fh .fadd>#note,body.flex.fh .fadd>label,body.flex.fh .fadd>.row,body.flex.fh .fadd>.thumbs2{display:none}
+body.flex.fh .fadd>.seg{grid-area:s;margin:0}
+body.flex.fh .fadd>.amtbox{grid-area:a}
+body.flex.fh .fadd>#addb{grid-area:b;margin:0!important;align-self:stretch;min-height:48px}
+body.flex.fh .fadd>.chips{grid-area:c;margin:0;grid-auto-rows:1fr;min-height:0}
+body.flex.fh .fadd>.chips button{padding:0;font-size:clamp(17px,2.6vw,24px)}
+.chips.fopt button{font-size:15px;direction:rtl;padding:12px 0}
+.chips.fopt button.on{background:var(--acc);color:var(--ai);border-color:transparent}
 @media (hover:hover) and (pointer:fine){
  .btn:hover,.ib:hover,.pchip:hover,.chips button:hover{filter:brightness(1.1)}
  nav button:not(.on):hover{color:var(--ink)}
@@ -767,6 +789,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:7,d:'18/12/2026',t:'وضع الوقوف للأجهزة القابلة للطي',new:['اطوِ الجهاز نصف طيّة وضعه على الطاولة: النصف العلوي يعرض هدفك والنصف السفلي أزرار التسجيل','يمكنك تشغيله أو إيقافه من الإعدادات ← وضع الوقوف'],fix:[]},
  {n:5,d:'16/12/2026',t:'tajmi3 6.0: ويدجتات جديدة',new:['ويدجتات للشاشة الرئيسية في أندرويد بأربعة أشكال: بطاقة ودائرة وصغير وشريط','اختر لكل ويدجت الصفحة التي يعرضها ومظهره (تلقائي، غامق، فاتح، شفاف)','تصميم جديد لويدجتات ويندوز: توهّج بلون الصفحة، وحلقة متدرجة، وشارة للمبلغ المتبقي'],fix:[]},
  {n:4,d:'14/12/2026',t:'تنقّل أنعم',new:[],fix:['لا يظهر وميض عند التنقل السريع بين الصفحات','الشريط السفلي لم يعد يسقط إلى أسفل الشاشة عند التنقل','الصفحة لم تعد تنزاح أو تهتز للجانب','لا يُحدَّد النص باللون الأزرق عند الضغط المطوّل']},
  {n:3,d:'14/12/2026',t:'مزامنة أذكى وتحسينات',new:['زر لمسح التاريخ المستهدف','يمكنك تكبير الشاشة بإصبعين','الخط يظهر كما هو حتى بدون إنترنت'],fix:['إذا سجّلت مبالغ على جهازين في الوقت نفسه تُجمع كلها ولا يضيع أي منها','الحلقة تصل إلى 100% بدقة مع المبالغ ذات الكسور','الشريط السفلي يختفي أثناء الكتابة كي لا يغطي الحقول','رسائل التأكيد تظهر بتصميم التطبيق بدل نوافذ المتصفح','«تراجع» بعد الحذف يعيد العملية إلى صفحتها الصحيحة','الصور أخف، وحدّها 5 صور للصفحة و3 للعملية']},
@@ -963,7 +986,7 @@ function home(){
    <div class="stat"><span>الهدف</span><b>${fmt(st.pr)} ${esc(S.cur)}</b></div></div>
   <div class="ms">${[25,50,75,100].map((m,k)=>`<span style="--k:${k}" class="${st.pc>=m?'on':''}">${m===100?'الهدف':m+'%'}</span>`).join('')}</div>
  </div>
- <div class="card"><div class="seg sgn" id="seg" data-m="${mode===1?0:1}" style="--m:${mode===1?0:1}"><i class="thumb"></i>
+ <div class="card fadd"><div class="seg sgn" id="seg" data-m="${mode===1?0:1}" style="--m:${mode===1?0:1}"><i class="thumb"></i>
    <button data-a="mode" data-v="1" class="${mode===1?'on':''}">+ إضافة</button><button data-a="mode" data-v="-1" class="${mode===-1?'on':''}">− سحب</button></div>
   <div class="amtbox"><span class="cu">${esc(S.cur)}</span><input id="amt" type="number" inputmode="decimal" placeholder="0" value="${esc(amt)}"></div>
   <input id="note" placeholder="ملاحظة (اختياري) مثلاً: مصروف اليوم" style="margin-top:8px" value="${esc(note)}" maxlength="60">
@@ -1062,6 +1085,7 @@ function sets(){
  <div class="card">${custHtml()}</div>
  ${aiCard()}
  <div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}${tg('haptic','الاهتزاز','اهتزاز خفيف عند التسجيل')}</div>
+ ${DEV!=='pc'?`<div class="card"><h2>وضع الوقوف</h2><span class="mute" style="display:block;line-height:1.7">للأجهزة القابلة للطي: عندما تطوي الجهاز نصف طيّة وتضعه على الطاولة، يعرض النصف العلوي هدفك، والنصف السفلي أزرار التسجيل.</span><div class="chips fopt" style="--qc:3">${[['auto','تلقائي'],['on','دائماً'],['off','إيقاف']].map(([v,t])=>`<button data-a="flex" data-v="${v}" class="${flexPref()===v?'on':''}">${t}</button>`).join('')}</div></div>`:''}
  <div class="card"><h2>نسخة احتياطية</h2><span class="mute" style="display:block;margin-bottom:12px;line-height:1.7">${bkInfo()}</span><div class="row"><button class="btn" style="flex:1" data-a="exp">${svg('doc')}حفظ بملف</button><button class="btn g" style="flex:1" data-a="imp">${svg('ext')}استرجاع</button></div><button class="btn g s w" style="margin-top:10px" data-a="expc">${svg('copy')}نسخ البيانات كنص</button></div>
  <button class="btn d w" data-a="reset">${svg('trash')}تصفير رصيد وسجل هذه الصفحة</button>`;
 }
@@ -1138,9 +1162,32 @@ const VIEWS={home,prod,ai:aiTab,hist,set:sets,acct};
 const DEV=(()=>{try{if(window.TajmiDesktop)return'pc';const sw=Math.min(screen.width,screen.height),touch=navigator.maxTouchPoints>0;if(touch&&sw>=600)return'tablet';return touch?'phone':'pc'}catch(e){return'phone'}})();
 document.documentElement.classList.add('dev-'+DEV);
 if(DEV==='pc'&&window.TajmiDesktop){document.documentElement.style.setProperty('--tbh','36px');const t=document.createElement('div');t.id='tbar';document.body.appendChild(t);if(TajmiDesktop.win){const w=document.createElement('div');w.id='wbtn';const MX='<rect x=".5" y=".5" width="9" height="9"/>',RS='<path d="M2.5 2.5V.5h7v7h-2"/><rect x=".5" y="2.5" width="7" height="7"/>';w.innerHTML='<button data-a="min" title="تصغير"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button><button data-a="max" title="تكبير"><svg viewBox="0 0 10 10">'+MX+'</svg></button><button class="x" data-a="close" title="إغلاق"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button>';w.onclick=e=>{const b=e.target.closest('button');if(b)TajmiDesktop.win(b.dataset.a)};w.querySelector('[data-a=max]').ondblclick=e=>e.stopPropagation();document.body.appendChild(w);TajmiDesktop.onMax(m=>{const b=w.querySelector('[data-a=max]');b.title=m?'استعادة':'تكبير';b.firstChild.innerHTML=m?RS:MX})}}
-const isWide=()=>innerWidth>=760;
+/* stand mode (flex): a foldable half-open on a table, hinge across the screen. The screen reports its two halves
+   through the Viewport Segments API (Chrome/WebView 138+), so this needs no app (APK) change.
+   Choice per device in localStorage tajmi3_flex: auto (default) | on | off. */
+let FX=null;
+const flexPref=()=>{try{return localStorage.getItem('tajmi3_flex')||'auto'}catch(e){return'auto'}};
+function flexGeo(){
+ const p=flexPref();if(p==='off')return null;
+ const H=innerHeight,W=innerWidth,sg=window.viewport&&window.viewport.segments;
+ if(sg&&sg.length===2&&sg[1].y>=sg[0].y+sg[0].height-1){const a=sg[0],b=sg[1],t=Math.round(a.y+a.height);return{t,g:Math.max(0,Math.round(b.y)-t),b:Math.max(0,H-Math.round(b.y))}}
+ // no halves reported: posture "folded" while sideways (hinge across), or the person turned it on
+ const fold=navigator.devicePosture&&navigator.devicePosture.type==='folded';
+ if((fold||p==='on')&&W>H*1.05&&H>=320&&H<=900){const g=12,t=Math.round((H-g)/2);return{t,g,b:H-t-g}}
+ return null;
+}
+function flexApply(){
+ const g=flexGeo(),was=!!FX;FX=g;
+ if(g){const s=document.documentElement.style;s.setProperty('--fT',g.t+'px');s.setProperty('--fG',g.g+'px');s.setProperty('--fB',g.b+'px')}
+ document.body.classList.toggle('flex',!!g);if(g&&!was)window.scrollTo(0,0);
+}
+flexApply();
+const isWide=()=>innerWidth>=760&&!FX;
 document.body.classList.toggle('wide',isWide());
-let wideT;addEventListener('resize',()=>{clearTimeout(wideT);wideT=setTimeout(()=>{const w=isWide();if(w!==document.body.classList.contains('wide')){document.body.classList.toggle('wide',w);if(typeof ready!=='undefined'&&ready)render()}else if(w)masonry()},120)});
+function relayout(){const was=!!FX,wasW=document.body.classList.contains('wide');flexApply();const w=isWide();document.body.classList.toggle('wide',w);if(typeof ready!=='undefined'&&ready&&(w!==wasW||!!FX!==was))render();else if(w)masonry()}
+let wideT;addEventListener('resize',()=>{clearTimeout(wideT);wideT=setTimeout(relayout,120)});
+try{matchMedia('(vertical-viewport-segments: 2)').addEventListener('change',()=>setTimeout(relayout,60))}catch(e){}
+try{navigator.devicePosture&&navigator.devicePosture.addEventListener('change',()=>setTimeout(relayout,60))}catch(e){}
 // two columns of cards on wide screens, each card goes to the shorter column
 function stuckPb(){const b=document.querySelector('#app>.pbar');if(!b)return;const t=parseFloat(getComputedStyle(b).top)||0;b.classList.toggle('stuck',scrollY>0&&b.getBoundingClientRect().top<=t+1);document.body.classList.toggle('scr',scrollY>0)}
 addEventListener('scroll',stuckPb,{passive:true});
@@ -1160,6 +1207,7 @@ function masonry(){
 function render(enter){
  theme();
  const el=$('app');
+ document.body.classList.toggle('fh',tab==='home'&&!!S.pages.length);
  el.innerHTML=S.pages.length||tab==='ai'?VIEWS[tab]():welcome();
  if(tab==='ai')setTimeout(aiImgs,0);
  $('nav').style.display=S.pages.length?'':'none';
@@ -1713,6 +1761,7 @@ const A={
  wlook:d=>{const [id,k]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{look:k}):w))},
  wpage:d=>{const [id,p]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{page:p==='cur'?'cur':+p}):w))},
  nset:()=>{try{TajmiAndroid.openNotifSettings()}catch(e){}},nlive:()=>{try{TajmiAndroid.openLiveSettings()}catch(e){}},
+ flex:d=>{try{localStorage.setItem('tajmi3_flex',d.v)}catch(e){}relayout();render();hap(10);if(d.v==='on'&&!FX)toast('يعمل عندما تضع الجهاز بالعرض وهو مطوي نصف طيّة')},
  tog:d=>{S[d.v]=S[d.v]===false;save();theme();render();hap(10)},
  bgn:()=>{S.bg={t:'none',v:'',dim:S.bg.dim};refresh()},
  bgg:d=>{S.bg={t:'grad',v:GR[+d.v],dim:S.bg.dim};refresh()},
