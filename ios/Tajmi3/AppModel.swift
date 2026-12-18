@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import WebKit
+import WidgetKit
 
 /// What the page reports about its own screen, so the native glass tab bar can follow it.
 struct Chrome: Equatable {
@@ -11,6 +12,8 @@ struct Chrome: Equatable {
     var wide = false        // iPad layout: the page keeps its own side rail
     var acc = "#f5a300"
     var dark = true
+    var canBack = false     // a sheet, a picture or another tab is open: the edge swipe goes back
+    var compact = false     // scrolling down: the bar gets smaller, like iOS 26 tab bars
 }
 
 @MainActor
@@ -18,6 +21,8 @@ final class AppModel: ObservableObject {
     static let shared = AppModel()
 
     @Published var chrome = Chrome()
+    /// 0...1 while the finger drags from the screen edge to go back
+    @Published var swipe: CGFloat = 0
     weak var web: WKWebView?
     private var jsReady = false
 
@@ -30,7 +35,9 @@ final class AppModel: ObservableObject {
         switch type {
         case "state":
             guard let json = value as? String, let snap = Snapshot(json: json) else { return }
+            let changed = Store.snapshot != snap
             Store.snapshot = snap
+            if changed { WidgetCenter.shared.reloadAllTimelines() }
             let active = UIApplication.shared.applicationState == .active
             Task { await LiveController.shared.sync(snap, canStart: active) }
         case "chrome":
@@ -41,6 +48,8 @@ final class AppModel: ObservableObject {
             c.wide = (o["wide"] as? Bool) ?? false
             if let a = o["acc"] as? String, !a.isEmpty { c.acc = a }
             c.dark = (o["dark"] as? Bool) ?? c.dark
+            c.canBack = (o["canBack"] as? Bool) ?? false
+            c.compact = (o["compact"] as? Bool) ?? false
             if let t = o["tabs"] as? [[String: Any]] {
                 c.tabs = t.compactMap { x in (x["v"] as? String).map { Chrome.Tab(v: $0, l: x["l"] as? String ?? "") } }
             }
@@ -51,6 +60,7 @@ final class AppModel: ObservableObject {
             jsReady = true
             deliverPending()
             deliverAsk()
+            deliverPage()
         case "hap":
             let ms = (value as? NSNumber)?.doubleValue ?? 10
             UIImpactFeedbackGenerator(style: ms >= 25 ? .medium : .light).impactOccurred()
@@ -78,6 +88,29 @@ final class AppModel: ObservableObject {
         web?.evaluateJavaScript("window.iosPending?iosPending(\(json)):false") { r, _ in
             if (r as? Bool) == true || (r as? NSNumber)?.boolValue == true {
                 Task { @MainActor in Store.dropPending(list.count) }
+            }
+        }
+    }
+
+    /// the page's own back step (closes a picture or sheet, else goes to the home tab)
+    func back() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        js("window.onBack&&onBack()")
+    }
+
+    /// tajmi3://page/<id> from a widget opens that page
+    private var wantPage: Int?
+    func open(_ url: URL) {
+        guard url.host == "page", let id = Int(url.lastPathComponent) else { return }
+        wantPage = id
+        deliverPage()
+    }
+
+    func deliverPage() {
+        guard jsReady, let id = wantPage else { return }
+        web?.evaluateJavaScript("window.iosPage?iosPage(\(id)):false") { [weak self] r, _ in
+            if (r as? Bool) == true || (r as? NSNumber)?.boolValue == true {
+                Task { @MainActor in self?.wantPage = nil }
             }
         }
     }

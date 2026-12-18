@@ -1,5 +1,18 @@
 import Foundation
 
+/// Shared with the widget extension through the App Group (if the installer kept it).
+let appGroup = "group.com.tajmi3.app"
+
+/// One savings page as the widgets show it
+struct PageInfo: Codable, Equatable, Hashable {
+    var id: Int
+    var name: String
+    var saved: Double
+    var target: Double
+    var acc: String
+    var dark: Bool
+}
+
 /// What the page last reported (open page, amounts, colour), kept so Siri and the
 /// Live Activity work while the page is closed. Pictures are left out.
 struct Snapshot: Codable, Equatable {
@@ -12,6 +25,8 @@ struct Snapshot: Codable, Equatable {
     var dark = true
     var app = "tajmi3"
     var notif = true
+    var pid = 0
+    var pages: [PageInfo] = []
 
     init() {}
 
@@ -28,6 +43,26 @@ struct Snapshot: Codable, Equatable {
         dark = (o["dark"] as? Bool) ?? true
         app = (o["app"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "tajmi3"
         notif = (o["notif"] as? Bool) ?? true
+        pid = (o["pid"] as? NSNumber)?.intValue ?? 0
+        pages = (o["pages"] as? [[String: Any]] ?? []).compactMap { g in
+            guard let id = (g["id"] as? NSNumber)?.intValue else { return nil }
+            return PageInfo(id: id, name: g["name"] as? String ?? "",
+                            saved: (g["saved"] as? NSNumber)?.doubleValue ?? 0,
+                            target: (g["target"] as? NSNumber)?.doubleValue ?? 0,
+                            acc: g["acc"] as? String ?? acc, dark: (g["dark"] as? Bool) ?? dark)
+        }
+    }
+
+    /// the open page gets an amount (from Siri) before the page itself logs it
+    mutating func add(_ a: Double) {
+        saved += a
+        if let i = pages.firstIndex(where: { $0.id == pid }) { pages[i].saved += a }
+    }
+
+    func page(_ id: Int?) -> PageInfo? {
+        if let id, let p = pages.first(where: { $0.id == id }) { return p }
+        if let p = pages.first(where: { $0.id == pid }) { return p }
+        return empty ? nil : PageInfo(id: pid, name: name, saved: saved, target: target, acc: acc, dark: dark)
     }
 
     var state: TajmiActivityAttributes.ContentState {
@@ -52,7 +87,7 @@ struct PendingAdd: Codable {
 }
 
 enum Store {
-    private static let d = UserDefaults.standard
+    private static let d = UserDefaults(suiteName: appGroup) ?? .standard
 
     static var snapshot: Snapshot? {
         get { d.data(forKey: "snap").flatMap { try? JSONDecoder().decode(Snapshot.self, from: $0) } }

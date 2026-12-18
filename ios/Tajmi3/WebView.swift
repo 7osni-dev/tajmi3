@@ -38,7 +38,12 @@ struct WebView: UIViewRepresentable {
         web.allowsBackForwardNavigationGestures = false
         web.navigationDelegate = context.coordinator
         web.uiDelegate = context.coordinator
+        web.allowsLinkPreview = false          // no long-press link previews: feels like an app, not a browser
         if #available(iOS 16.4, *) { web.isInspectable = true }
+        // back swipe from the right edge (the app is right to left), as in iPhone apps
+        let edge = UIScreenEdgePanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.edgePan(_:)))
+        edge.edges = .right
+        web.addGestureRecognizer(edge)
         AppModel.shared.web = web
         web.load(URLRequest(url: Self.start))
         return web
@@ -49,6 +54,24 @@ struct WebView: UIViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
         private var downloads: [ObjectIdentifier: URL] = [:]
+
+        @objc func edgePan(_ g: UIScreenEdgePanGestureRecognizer) {
+            let m = AppModel.shared
+            guard m.chrome.canBack else { m.swipe = 0; return }
+            let dx = -g.translation(in: g.view).x
+            switch g.state {
+            case .began, .changed:
+                let p = max(0.01, min(1, dx / 90))
+                if p >= 1 && m.swipe < 1 { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+                m.swipe = p
+            case .ended:
+                let v = -g.velocity(in: g.view).x
+                if dx >= 90 || (dx > 40 && v > 600) { m.back() }
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { m.swipe = 0 }
+            default:
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { m.swipe = 0 }
+            }
+        }
 
         func userContentController(_ uc: WKUserContentController, didReceive m: WKScriptMessage) {
             guard let b = m.body as? [String: Any], let t = b["t"] as? String else { return }

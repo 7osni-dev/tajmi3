@@ -1748,6 +1748,7 @@ function tx(a,n){
 /* amounts added from the watch arrive through the phone's queue */
 /* iPhone app: amounts added through Siri while the page was closed, and questions for tajmi3 AI */
 window.iosPending=l=>{try{if(!ready||!S.pages.length)return false;(l||[]).forEach(x=>{const a=+x.a;if(a>0)tx(a,x.n||'من Siri')});return true}catch(e){return false}};
+window.iosPage=id=>{try{if(!ready)return false;const g=S.pages.find(x=>x.id===+id);if(g&&g.id!==S.pid){closeS();A.page({v:g.id})}if(tab!=='home')setTab('home');return true}catch(e){return false}};
 window.iosAsk=q=>{try{if(!ready)return false;closeS();if(tab!=='ai')setTab('ai');setTimeout(()=>{aiQ=String(q||'');const e=$('aiq');if(e)e.value=aiQ;if(aiAuthed()&&aiQ.trim())aiRun();else render()},450);return true}catch(e){return false}};
 window.pullWatch=()=>{
  try{if(window.TajmiIOS&&ready)TajmiIOS.ready()}catch(e){}

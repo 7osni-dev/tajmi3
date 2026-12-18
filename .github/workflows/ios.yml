@@ -61,6 +61,11 @@ jobs:
           test -d "$APP/Metadata.appintents"            # Siri phrases
           test -f "$APP/web/index.html" && test -f "$APP/bridge.js"
           /usr/libexec/PlistBuddy -c "Print :NSSupportsLiveActivities" "$APP/Info.plist"
+          # ad-hoc signature that carries the App Group entitlement (widgets read the app's data through it);
+          # Sideloadly / AltStore re-sign with your Apple ID and keep the App Group
+          codesign -f -s - --entitlements Widgets/TajmiLive.entitlements "$APP/PlugIns/TajmiLive.appex"
+          codesign -f -s - --entitlements Tajmi3/Tajmi3.entitlements "$APP"
+          codesign -d --entitlements - "$APP" 2>&1 | grep -A3 application-groups
           mkdir -p Payload && cp -R "$APP" Payload/
           zip -qry ../tajmi3.ipa Payload
           ls -l ../tajmi3.ipa

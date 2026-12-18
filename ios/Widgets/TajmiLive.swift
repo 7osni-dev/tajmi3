@@ -5,6 +5,7 @@ import WidgetKit
 @main
 struct TajmiWidgets: WidgetBundle {
     var body: some Widget {
+        TajmiProgressWidget()
         TajmiLiveActivity()
     }
 }

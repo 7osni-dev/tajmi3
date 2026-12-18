@@ -29,6 +29,15 @@
     'html.ios-glass #sc{background:rgba(var(--card-r),.74);-webkit-backdrop-filter:blur(34px) saturate(1.8);backdrop-filter:blur(34px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}',
     'html.ios-glass #sheet.on{background:rgba(0,0,0,.35)}',
     'html.ios-glass #toast{-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}',
+    /* small round page buttons (back, close, edit) in glass */
+    'html.ios-glass .ib{background:rgba(var(--card-r),.42);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 20px -12px rgba(0,0,0,.5);border-radius:50%;transition:transform .25s cubic-bezier(.22,1,.36,1)}',
+    'html.ios-glass:not([data-t=dark]) .ib{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.8)}',
+    'html.ios-glass .ib:active{transform:scale(.88)}',
+    'html.ios-glass .ib.d{border-radius:50%}',
+    /* an app, not a web page: no long-press menus, no text selection outside fields, no tap flash */
+    'html.ios-app body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}',
+    'html.ios-app input,html.ios-app textarea,html.ios-app [contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}',
+    'html.ios-app img{-webkit-user-drag:none}',
     'html.ios-glass body.wide #nav{background:rgba(var(--card-r),.5);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 18px 40px -16px rgba(0,0,0,.5)}'
   ].join('\n');
 
@@ -38,16 +47,26 @@
     if (b) b.click();
   };
 
-  var kb = false, last = '', queued = false;
+  var kb = false, last = '', queued = false, compact = false, lastY = 0;
+  /* like iOS 26 tab bars: smaller while scrolling down, full size when scrolling up or at the top */
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY || 0, c = compact;
+    if (y < 40) c = false; else if (y > lastY + 6) c = true; else if (y < lastY - 6) c = false;
+    if (Math.abs(y - lastY) > 6 || y < 40) lastY = y;
+    if (c !== compact) { compact = c; soon(); }
+  }, { passive: true });
   function report() {
     queued = false;
-    var nav = document.getElementById('nav'); if (!nav) return;
+    root = document.documentElement;
+    var nav = document.getElementById('nav'); if (!nav || !root || !document.body) return;
     var sh = document.getElementById('sheet'), lb = document.getElementById('lb'), on = nav.querySelector('button.on');
     var st = {
       tab: on ? on.getAttribute('data-v') : '',
       tabs: Array.prototype.map.call(nav.querySelectorAll('button'), function (b) { return { v: b.getAttribute('data-v'), l: (b.textContent || '').trim() }; }),
       wide: document.body.classList.contains('wide'),
       hidden: nav.style.display === 'none' || kb || !!(sh && sh.classList.contains('on')) || !!(lb && lb.classList.contains('on')),
+      canBack: !!(sh && sh.classList.contains('on')) || !!(lb && lb.classList.contains('on')) || (nav.style.display !== 'none' && !!on && on.getAttribute('data-v') !== 'home'),
+      compact: compact,
       acc: getComputedStyle(root).getPropertyValue('--acc').trim(),
       dark: root.getAttribute('data-t') === 'dark'
     };
@@ -58,6 +77,9 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     mark();
+    /* no pinch zoom, like an app */
+    var vp = document.querySelector('meta[name=viewport]');
+    if (vp && !/maximum-scale/.test(vp.content)) vp.content += ', maximum-scale=1, user-scalable=no';
     var el = document.createElement('style'); el.id = 'ios-glass'; el.textContent = css; document.head.appendChild(el);
     var mo = new MutationObserver(soon);
     var opt = { attributes: true, attributeFilter: ['class', 'style', 'data-t'] };

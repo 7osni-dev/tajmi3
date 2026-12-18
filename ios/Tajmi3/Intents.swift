@@ -37,7 +37,7 @@ struct AddAmountIntent: AppIntent {
         }
         // the page logs it (note "من Siri") the next time it is open; Siri and the Live Activity show it now
         Store.addPending(amount, note: "من Siri")
-        s.saved += amount
+        s.add(amount)
         Store.snapshot = s
         await LiveController.shared.sync(s, canStart: false)
         AppModel.shared.deliverPending()
