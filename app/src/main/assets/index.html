@@ -788,7 +788,7 @@ addEventListener('online',()=>{if(ready)acSync(false)});addEventListener('offlin
 /* ---------- in-app update ----------
    Android: Updater.kt, Windows: desktop/updater.js. They read the small version file that every build
    publishes next to the app on the GitHub release, and install the new build over this one (data stays). */
-const UB=()=>{const B=window.TajmiAndroid||window.TajmiDesktop;return B&&B.updateCheck?B:null};
+const UB=()=>{const B=window.TajmiAndroid||window.TajmiDesktop;if(B&&B.fromStore){try{if(B.fromStore())return null}catch(e){}}return B&&B.updateCheck?B:null};
 const napi=()=>{try{const B=UB();return B&&B.nativeApi?+B.nativeApi():0}catch(e){return 0}};
 let UPD=null,updManual=false,updPct=-1,webReady=0;
 // quick update = only the app's page (the code you see) is replaced, no install: download, then restart the app

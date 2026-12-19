@@ -433,6 +433,10 @@ class MainActivity : Activity() {
         }
 
         // ---- in-app update ----
+        /** true in the Google Play build: the page hides its update screens, Play updates the app. */
+        @JavascriptInterface
+        fun fromStore(): Boolean = BuildConfig.PLAY
+
         @JavascriptInterface
         fun updateCheck() = updater.check()
 
