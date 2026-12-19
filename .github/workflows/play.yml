@@ -1,0 +1,81 @@
+name: Build for Google Play
+
+# Makes the .aab file to upload in Google Play Console.
+# Run it by hand: Actions → "Build for Google Play" → Run workflow.
+# The file appears on the "play" pre-release (Releases page) as tajmi3-play.aab.
+on:
+  workflow_dispatch:
+  # also runs when this file changes, so the first bundle is built right away
+  push:
+    paths:
+      - '.github/workflows/play.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    env:
+      PLAY_BUILD: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Accept Android licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+
+      # Play needs a signed bundle: the same fixed key as the GitHub builds (Play's "upload key")
+      - name: Restore signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::KEYSTORE_B64 secret is missing"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tajmi3.jks"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/tajmi3.jks" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASS=${{ secrets.KEYSTORE_PASS }}" >> "$GITHUB_ENV"
+
+      # Google Play does not allow apps to install updates themselves: drop that permission here only
+      - name: Remove self-install permission (Play build)
+        run: |
+          sed -i '/android.permission.REQUEST_INSTALL_PACKAGES/d' app/src/main/AndroidManifest.xml
+          ! grep -q REQUEST_INSTALL_PACKAGES app/src/main/AndroidManifest.xml
+
+      - name: Add the AI key
+        env:
+          TAJMI3_AI_KEY: ${{ secrets.TAJMI3_AI_KEY }}
+        run: python3 .github/ai-key.py app/src/main/assets/index.html
+
+      - name: Build release bundle
+        run: gradle :app:bundleRelease --no-daemon --stacktrace
+
+      - name: Check the bundle
+        run: |
+          cp app/build/outputs/bundle/release/app-release.aab tajmi3-play.aab
+          ls -l tajmi3-play.aab
+          jarsigner -verify tajmi3-play.aab | tail -1
+          keytool -printcert -jarfile tajmi3-play.aab | grep -E "SHA1|SHA256" | head -2
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tajmi3-play
+          path: tajmi3-play.aab
+
+      - name: Publish to the "play" pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: play
+          target_commitish: ${{ github.sha }}
+          name: tajmi3 (Google Play bundle)
+          body: "ملف tajmi3-play.aab لرفعه في Google Play Console (بناء رقم ${{ github.run_number }}، الفرع ${{ github.ref_name }}). لا يُثبَّت على الهاتف مباشرة."
+          files: tajmi3-play.aab
+          prerelease: true
+          make_latest: false
