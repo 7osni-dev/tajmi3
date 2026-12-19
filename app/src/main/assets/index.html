@@ -891,7 +891,9 @@ function save(){const d=dump(),ts=Date.now();let ok=false;
  idbPut({ts,d}).catch(()=>{if(!ok)toast('تعذّر الحفظ، المساحة ممتلئة')});push();schedSync();peerPub()}
 function dState(){const n=S.pages.length;const accNow=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||S.accHex||'#f5a300',av=a=>{a=String(a||'');return a.length<400000?a:''};return n?{name:String(S.p.name||''),avatar:av(S.p.avatar),saved:saved(),target:+S.p.price||0,cur:String(S.cur),acc:accNow,dark:S.theme==='dark',app:String(S.app||''),pid:S.pid,pages:S.pages.map(g=>({id:g.id,name:String(g.p.name||''),avatar:av(g.p.avatar),saved:Math.max(0,g.tx.reduce((a,t)=>a+t.a,0)),target:+g.p.price||0,acc:g.id===S.pid?accNow:(g.acc==='custom'?g.accHex:(ACC[g.acc]||ACC.amber)[0])||'#f5a300',dark:(g.theme||S.theme)==='dark'}))}:{empty:true,app:String(S.app||''),dark:S.theme==='dark',pages:[]}}
 function pushD(){try{const B=window.TajmiDesktop||window.TajmiExt;if(B){flush();B.update(JSON.stringify(dState()));if(window.TajmiDesktop)wprev()}}catch(e){}}
-function pushW(){try{if(window.TajmiAndroid&&TajmiAndroid.widgetState)TajmiAndroid.widgetState(JSON.stringify(dState()))}catch(e){}}
+function pushW(){try{if(window.TajmiAndroid&&TajmiAndroid.widgetState)TajmiAndroid.widgetState(JSON.stringify(dState()))}catch(e){}pushI()}
+/* iPhone app: Live Activity (Dynamic Island + Lock Screen) and Siri read this; no pictures */
+function pushI(){try{if(!window.TajmiIOS)return;const d=dState();d.avatar='';(d.pages||[]).forEach(g=>{g.avatar=''});d.notif=S.notif!==false;TajmiIOS.state(JSON.stringify(d))}catch(e){}}
 function push(){pushD();pushW();if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
 
 /* ---------- icons ---------- */
@@ -1159,8 +1161,8 @@ function wprev(){document.querySelectorAll('iframe.wpv').forEach(f=>{const send=
 const WSZ=[[.75,'أصغر'],[.9,'صغير'],[1,'عادي'],[1.25,'كبير'],[1.5,'أكبر']];
 const WLK=[['page','تلقائي'],['glass','زجاجي'],['dark','غامق'],['light','فاتح'],['clear','شفاف']];
 function acct(){
- const A=!!window.TajmiAndroid,D=!!window.TajmiDesktop,X=!!window.TajmiExt,u=AC.user;
- let nOk=true,ver='',DO={};try{if(A&&TajmiAndroid.notifAllowed)nOk=!!TajmiAndroid.notifAllowed();if(A&&TajmiAndroid.version)ver=TajmiAndroid.version();if(D){ver=TajmiDesktop.version();DO=JSON.parse(TajmiDesktop.getOpts())}if(X)ver=TajmiExt.version()}catch(e){}
+ const A=!!window.TajmiAndroid,D=!!window.TajmiDesktop,X=!!window.TajmiExt,I=!!window.TajmiIOS,u=AC.user;
+ let nOk=true,ver='',DO={};try{if(A&&TajmiAndroid.notifAllowed)nOk=!!TajmiAndroid.notifAllowed();if(A&&TajmiAndroid.version)ver=TajmiAndroid.version();if(D){ver=TajmiDesktop.version();DO=JSON.parse(TajmiDesktop.getOpts())}if(X)ver=TajmiExt.version();if(I)ver=TajmiIOS.version}catch(e){}
  // show only the release number (4.0); the build number stays inside so updates still install over old ones
  ver=String(ver||'').split('.').slice(0,2).join('.');
  // the in-app quick update brings new screens without a reinstall, so show this release even on an older installed build
@@ -1192,10 +1194,15 @@ function acct(){
   <div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" data-a="dcenter">إعادتها إلى المنتصف</button></div></div>`:''}
  ${D||X?'':`<div class="card"><h2>الإشعارات</h2>
   ${A?tg('notif','إشعار التقدّم','يعرض المبلغ المتبقي والنسبة في شريط الإشعارات و Now Bar')
+     :I?tg('notif','النشاط المباشر','يعرض النسبة والمبلغ المتبقي في الجزيرة الديناميكية وعلى شاشة القفل')
      :'<span class="mute">إشعار التقدّم متوفر في تطبيق أندرويد فقط.</span>'}
+  ${I&&!TajmiIOS.liveOK?`<div class="warn"><b>الأنشطة المباشرة مغلقة لتطبيق tajmi3</b><span class="mute">فعّلها من الإعدادات ← tajmi3 ← الأنشطة المباشرة.</span><button class="btn w s" style="margin-top:10px" data-a="iset">افتح الإعدادات</button></div>`:''}
   ${A&&!nOk?`<div class="warn"><b>الإشعارات مغلقة لتطبيق tajmi3</b><span class="mute">ليظهر التقدّم في شريط الإشعارات و Now Bar يجب السماح بالإشعارات.</span><button class="btn w s" style="margin-top:10px" data-a="nask">اسمح بالإشعارات</button></div>`:''}
   ${A?`<div class="pick2" style="margin-top:12px"><button class="btn g" data-a="nset">إعدادات الإشعارات</button><button class="btn g" data-a="nlive">الإشعارات الحية</button></div>`:''}</div>`}
  ${A&&window.TajmiAndroid.pinWidget?awCard():''}
+ ${I?`<div class="card"><h2>Siri</h2><span class="mute" style="display:block;line-height:1.8">قل لـ Siri:</span>
+  <div style="display:grid;gap:8px;margin-top:8px">${['كم جمعت في tajmi3','أضف مبلغ في tajmi3','اسأل tajmi3 AI'].map(t=>`<b style="display:block;padding:10px 14px;border-radius:14px;background:var(--soft)">«${t}»</b>`).join('')}</div>
+  <span class="mute" style="display:block;margin-top:10px;line-height:1.8">تجدها أيضاً في تطبيق «الاختصارات». المبلغ الذي تضيفه عبر Siri يُسجَّل في السجل بملاحظة «من Siri».</span></div>`:''}
  ${updCard()}
  <div class="mute" style="text-align:center;font-size:13px;margin:4px 0 10px">${esc(S.app)}${ver?' · نسخة '+esc(ver):''}${WEB_V?' · تحديث '+dstr(new Date(WEB_V*1000)):''}</div>`;
 }
@@ -1849,7 +1856,7 @@ const A={
  expc:()=>copyText(dump(),'تم نسخ البيانات، الصقها في مكان آمن'),
  imp:()=>{ask('استرجاع نسخة احتياطية','اختر ملف النسخة (tajmi3-backup…json) أو الصق النص الذي نسخته سابقاً. سيتم استبدال البيانات الحالية.',[{h:`<label class="btn w fpl" style="margin-top:10px">${svg('doc')}اختيار ملف<input type="file" data-pick="bkf"></label>`},{t:'لصق نص منسوخ',v:'paste',c:'g'}]).then(c=>{if(c==='paste')askText('لصق نسخة احتياطية','الصق النص الذي نسخته سابقاً ثم اضغط استرجاع.','','استرجاع',true).then(v=>{if(v)doImport(v)})})},
  askr:d=>{const c=askCb;let v=askVals[+d.v];if(typeof v==='function')v=v();askCb=null;closeS();if(c)c(v)},
- nask:()=>{try{TajmiAndroid.askNotif()}catch(e){}},
+ nask:()=>{try{TajmiAndroid.askNotif()}catch(e){}},  iset:()=>{try{TajmiIOS.settings()}catch(e){}},
  tgtx:()=>{S.target='';save();render();toast('تمت إزالة التاريخ المستهدف')},
  reset:()=>okAsk('تصفير الرصيد','هل تريد تصفير الرصيد والسجل؟ (يبقى المنتج والإعدادات)','تصفير',true).then(y=>{if(!y)return;S.tx.forEach(t=>gone(t.id));S.tx=[];save();render();toast('تم تصفير الرصيد')})
 };
@@ -1866,7 +1873,12 @@ function tx(a,n){
 }
 
 /* amounts added from the watch arrive through the phone's queue */
+/* iPhone app: amounts added through Siri while the page was closed, and questions for tajmi3 AI */
+window.iosPending=l=>{try{if(!ready||!S.pages.length)return false;(l||[]).forEach(x=>{const a=+x.a;if(a>0)tx(a,x.n||'من Siri')});return true}catch(e){return false}};
+window.iosPage=id=>{try{if(!ready)return false;const g=S.pages.find(x=>x.id===+id);if(g&&g.id!==S.pid){closeS();A.page({v:g.id})}if(tab!=='home')setTab('home');return true}catch(e){return false}};
+window.iosAsk=q=>{try{if(!ready)return false;closeS();if(tab!=='ai')setTab('ai');setTimeout(()=>{aiQ=String(q||'');const e=$('aiq');if(e)e.value=aiQ;if(aiAuthed()&&aiQ.trim())aiRun();else render()},450);return true}catch(e){return false}};
 window.pullWatch=()=>{
+ try{if(window.TajmiIOS&&ready)TajmiIOS.ready()}catch(e){}
  try{
   if(!ready||!window.TajmiAndroid||!S.pages.length)return;
   JSON.parse(TajmiAndroid.pending()||'[]').forEach(x=>{x=+x;if(x>0)tx(x,'من الساعة')});

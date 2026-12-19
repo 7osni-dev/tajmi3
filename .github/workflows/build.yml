@@ -8,6 +8,8 @@ on:
       - '.github/workflows/desktop.yml'
       - 'widget-provider/**'
       - '.github/workflows/widget.yml'
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
   workflow_dispatch:
 
 permissions:

@@ -8,3 +8,8 @@ server/backups/
 server/.env
 server/__pycache__/
 server/.pytest_cache/
+ios/web/
+ios/build/
+ios/*.xcodeproj/
+ios/Payload/
+ios/build.log
