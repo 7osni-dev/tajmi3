@@ -550,8 +550,27 @@ body.wide .sgh{margin-top:6px}
 
 /* ================= the new look (html.ui2) ================= */
 html.ui2{--r:28px;--sh:none}
-html.ui2:root[data-t=dark]{--card-r:20,20,23;--bg:#09090b;--card:#141417;--line:#232329;--mute:#8f8f99}
-html.ui2:root:not([data-t=dark]){--bg:#f2f1ec;--card:#fff;--card-r:255,255,255;--line:#e5e2db;--mute:#6d6a63}
+html.ui2:root[data-t=dark]{--card-r:28,22,16;--bg:#120d08;--card:#1c1610;--line:#2f261c;--mute:#a8998a;--ink:#f8efe2;--ink-r:248,239,226}
+html.ui2:root:not([data-t=dark]){--bg:#f6efe2;--card:#fffaf2;--card-r:255,250,242;--line:#e9dcc6;--mute:#7b6b58;--ink:#1f170e;--ink-r:31,23,14}
+html.ui2 #app>.pbar,html.ui2 .hometop{display:none}
+html.ui2 body.flex #app>.pbar{display:flex}
+.hd{display:flex;align-items:center;gap:10px;margin:0 0 16px;position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:30}
+.hd::before{content:"";position:absolute;inset:-16px -14px -10px;z-index:-1;background:linear-gradient(var(--bg) 60%,transparent);pointer-events:none}
+.hlg svg{width:40px;height:40px;display:block}
+.hsw{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;font:inherit;color:var(--ink);text-align:start;background:var(--card);box-shadow:0 0 0 1px var(--line) inset;border-radius:99px;padding:5px 14px 5px 6px;cursor:pointer;height:50px}
+.hsx{flex:1;min-width:0;line-height:1.25}.hsx small{display:block;font-size:11px;color:var(--mute);font-weight:700}
+.hsx b{display:block;font-size:15px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hsw .dn{width:18px;height:18px;color:var(--mute);transform:rotate(90deg);flex:none}
+.hav{width:38px;height:38px;border-radius:50%;flex:none;padding:3px;background:conic-gradient(var(--acc) var(--p),var(--line) 0);display:grid}
+.hav img,.hav>i{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--card);display:block}
+.hpf{width:44px;height:44px;border-radius:50%;border:0;padding:0;background:rgba(var(--acc-r),.18);color:var(--acc-t);display:grid;place-items:center;cursor:pointer;flex:none;overflow:hidden}
+.hpf img{width:100%;height:100%;object-fit:cover}
+.hd .ib{width:44px;height:44px;flex:none}
+.pgl{display:grid;gap:8px}
+.pgr{display:flex;align-items:center;gap:12px;width:100%;border:0;font:inherit;color:var(--ink);text-align:start;background:var(--soft);border-radius:20px;padding:10px 12px;cursor:pointer}
+.pgr.on{box-shadow:0 0 0 2px var(--acc) inset}.pgr .ok{color:var(--acc-t)}
+.pgr .hav{width:46px;height:46px}
+html.ui2 .top{margin-top:2px}html.ui2 .top .logo{font-size:26px}
 html.ui2 #glow{background:radial-gradient(70% 35% at 50% -8%,rgba(var(--acc-r),0.16),transparent 70%);animation:none}
 html.ui2 .card{border-radius:var(--r);box-shadow:none}
 html.ui2 h2{font-size:14.5px;color:var(--ink);font-weight:900;margin-bottom:10px}
@@ -1054,7 +1073,7 @@ function theme(){
  document.body.classList.toggle('has-bg',b.t!=='none');
  {const key=b.t+'|'+String(b.v).slice(0,200)+'|'+S.theme+'|'+b.dim;if(key!==bgLumKey){bgLumKey=key;const op=+ov.style.opacity||0;
   bgTone(b,c=>{if(bgLumKey!==key)return;let on='';if(c){const eff=mixc(c,pageBg,op);on=lum(eff)<.3?'dark':'light'}document.body.classList.toggle('on-dark',on==='dark');document.body.classList.toggle('on-light',on==='light')})}}
- document.querySelector('meta[name=theme-color]').content=S.theme==='dark'?'#0f1115':'#eceef2';
+ document.querySelector('meta[name=theme-color]').content=UI2()?(S.theme==='dark'?'#120d08':'#f6efe2'):S.theme==='dark'?'#0f1115':'#eceef2';
  try{if(window.TajmiAndroid)TajmiAndroid.theme(S.theme==='dark');if(window.TajmiDesktop)TajmiDesktop.theme(S.theme==='dark')}catch(e){}
  pushD();
 }
@@ -1116,11 +1135,21 @@ function flyUp(r,txt){const ring=document.querySelector('.ringw');if(!ring||!fx(
  e.style.left=x0+'px';e.style.top=y0+'px';document.body.appendChild(e);
  const a=e.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${dx*.45}px),calc(-50% + ${dy*.6-30}px)) scale(1.4)`,opacity:1,offset:.5},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.3)`,opacity:0}],{duration:720,easing:'cubic-bezier(.3,.7,.4,1)'});
  a.onfinish=()=>e.remove()}
+/* new look: one header on every tab: logo, the page you are on (tap to switch), light/dark, your account */
+const pgPc=g=>{const sv=Math.max(0,g.tx.reduce((a,t)=>a+t.a,0)),pr=+g.p.price||0;return{sv,pr,pc:pr?Math.min(100,sv/pr*100):0}};
+const pgCol=g=>g.acc==='custom'?g.accHex:(ACC[g.acc]||ACC.amber)[0];
+const hav=g=>{const im=g.p.avatar||g.p.imgs[0];return `<i class="hav" style="--p:${pgPc(g).pc}%">${im?`<img src="${esc(im)}" alt="">`:`<i style="background:${pgCol(g)}"></i>`}</i>`};
+function hdr(){const g=S.pages.find(x=>x.id===S.pid)||S.pages[0],u=AC.token&&AC.user;
+ return `<header class="hd"><span class="hlg">${LOGO}</span><button class="hsw" data-a="pages" aria-label="بدّل الصفحة">${hav(g)}<span class="hsx"><small>${S.pages.length>1?'اضغط لتبديل الصفحة':'صفحتك'}</small><b>${esc(S.p.name)}</b></span>${svg('chev','dn')}</button>
+ <button class="ib" data-a="tt" aria-label="الوضع">${svg(S.theme==='dark'?'sun':'moon')}</button><button class="hpf" data-a="tab" data-v="acct" aria-label="الحساب">${u&&u.picture?`<img src="${esc(u.picture)}" referrerpolicy="no-referrer" alt="">`:svg('acct')}</button></header>`}
+function pagesSheet(){sheet(`<div class="row sp" style="margin-bottom:10px"><b style="font-size:19px;font-weight:900">صفحاتك</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
+ <div class="pgl">${S.pages.map(g=>{const k=pgPc(g),on=g.id===S.pid;return `<button class="pgr${on?' on':''}" data-a="pgo" data-v="${g.id}">${hav(g)}<span class="stx"><b>${esc(g.p.name)}</b><small class="num">${Math.round(k.pc)}% · ${fmt(Math.max(0,k.pr-k.sv))} ${esc(S.cur)} متبقٍ</small></span>${on?svg('check','ok'):''}</button>`}).join('')}</div>
+ <div class="pick2" style="margin-top:14px"><button class="btn" data-a="addpage">${svg('plus')}صفحة جديدة</button><button class="btn g" data-a="cust">${svg('brush')}تخصيص هذه الصفحة</button></div>`)}
 function home(){
  const st=stats();cur={pc:st.pc,rem:st.rem,s:st.s};
  const P=S.p,done=st.pr&&st.rem===0;
  const ins=insights(st);
- return `<div class="top"><div class="logo">${S.p.avatar?`<img class="av0" src="${esc(S.p.avatar)}" alt="">`:LOGO}${esc(S.app)}</div><div class="row"><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button><button class="ib" data-a="tt" aria-label="الوضع">${svg(S.theme==='dark'?'sun':'moon')}</button></div></div>
+ return `<div class="top hometop"><div class="logo">${S.p.avatar?`<img class="av0" src="${esc(S.p.avatar)}" alt="">`:LOGO}${esc(S.app)}</div><div class="row"><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button><button class="ib" data-a="tt" aria-label="الوضع">${svg(S.theme==='dark'?'sun':'moon')}</button></div></div>
  ${pbar()}<div class="card hero${done?' done':''}">
   <div class="ringw"><svg viewBox="0 0 244 244"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--acc-l)"/></linearGradient></defs>
    <circle class="rt" cx="122" cy="122" r="104"/><circle class="rg" id="rg" cx="122" cy="122" r="104" style="stroke-dasharray:${C};stroke-dashoffset:${off(prev.pc)}"/>${fx()?`<circle class="rs" id="rs" cx="122" cy="122" r="104" style="${rsSt(prev.pc)}"/>`:''}</svg>
@@ -1435,7 +1464,7 @@ function render(enter){
  theme();
  const el=$('app');
  document.body.classList.toggle('fh',tab==='home'&&!!S.pages.length);
- el.innerHTML=S.pages.length||tab==='ai'?VIEWS[tab]():welcome();
+ el.innerHTML=S.pages.length||tab==='ai'?(S.pages.length&&UI2()?hdr():'')+VIEWS[tab]():welcome();
  if(tab==='ai')setTimeout(aiImgs,0);
  $('nav').style.display=S.pages.length?'':'none';
  [].forEach.call(el.children,(c,i)=>c.style.setProperty('--i',i));
@@ -1916,6 +1945,8 @@ function tsheet(){
 }
 const A={
  tab:d=>setTab(d.v),
+ pages:()=>pagesSheet(),
+ pgo:d=>{closeS();A.page(d)},
  ss:d=>{ss=d.v||'';render(true)},
  ui:d=>{try{localStorage.setItem('tajmi3_ui',d.v)}catch(e){}hap(10);render()},
  cust:()=>csheet(),
@@ -1962,7 +1993,7 @@ const A={
  add:(d,ev)=>{const b=FX&&ev&&ev.target.closest('button'),r=b&&b.getBoundingClientRect();tx(+d.v*mode,($('note').value||'').trim());if(r)flyUp(r,(mode===1?'+':'−')+d.v)},
  addc:()=>{const v=parseFloat($('amt').value);if(!(v>0)){hap(30);const b=$('amt').closest('.amtbox');b.animate([{transform:'translateX(0)'},{transform:'translateX(8px)'},{transform:'translateX(-8px)'},{transform:'translateX(0)'}],{duration:300});return toast('أدخل مبلغاً صحيحاً')}
   const n=($('note').value||'').trim();amt='';note='';tx(v*mode,n)},
- tt:()=>{S.theme=S.theme==='dark'?'light':'dark';save();theme();const b=document.querySelector('[data-a=tt]');if(b)b.innerHTML=svg(S.theme==='dark'?'sun':'moon')},
+ tt:()=>{S.theme=S.theme==='dark'?'light':'dark';save();theme();document.querySelectorAll('[data-a=tt]').forEach(b=>b.innerHTML=svg(S.theme==='dark'?'sun':'moon'))},
  del:(d,e)=>{
   const row=e.target.closest('.tx'),i=S.tx.findIndex(t=>t.id==d.v);if(i<0)return;
   const arr=S.tx,o=arr[i],pid=S.pid,go=()=>{const j=arr.indexOf(o);if(j<0)return;arr.splice(j,1);gone(o.id);save();render();hap(15);toast('تم حذف العملية',()=>{flush();const g=S.pages.find(x=>x.id===pid);if(!g||g.tx.some(t=>t.id===o.id))return;o.r=Date.now();if(S.gone)delete S.gone[o.id];g.tx.push(o);g.tx.sort((x,y)=>tm(y)-tm(x));if(g.id===S.pid)S.tx=g.tx;save();render()})};
