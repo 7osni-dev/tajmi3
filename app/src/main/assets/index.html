@@ -1572,7 +1572,7 @@ function aiTab(){
   <span class="mute">تُحفظ محادثاتك في حسابك، فتجدها على هاتفك وحاسوبك ولا تضيع.</span>${gbtn(A||D||X)}${A||D||X?'':'<span class="mute" style="font-size:12.5px">تسجيل الدخول متوفر في تطبيق أندرويد والحاسوب.</span>'}</div>`}
  if(!aiKey())return top+`<div class="card"><div class="aihi" style="margin-top:0"><b>tajmi3 AI غير مفعّل في هذه النسخة</b><span class="mute">حدّث التطبيق من صفحة الحساب، أو ضع مفتاحاً خاصاً بك في الإعدادات ← tajmi3 AI ← متقدم.</span></div><button class="btn w" data-a="aiset">افتح الإعدادات</button></div>`;
  const wh=`<div class="aiwh">${svg('flag')}<span class="mute">مكانك:</span><input id="aiw" value="${esc(aiW)}" aria-label="مكانك"></div>`;
- const err=aiErr?`<div class="warn" style="margin-top:12px"><b>تعذّر البحث</b><span class="mute">${esc(aiErr)}</span></div>`:'';
+ const err=aiErr?`<div class="warn" style="margin-top:12px"><b>تعذّر البحث</b><span class="mute">${esc(aiErr)}</span>${/الإعدادات/.test(aiErr)?`<button class="btn g s" style="margin-top:10px" data-a="aiset">${svg('set')}افتح الإعدادات</button>`:''}</div>`:'';
  if(c){
   return top+`<div class="aichat">${c.m.map((x,i)=>x.q?`<div class="aiu"><span>${esc(x.q)}</span><small class="mute">${tstr(x.ts)}</small></div>`:x.r?aiView(x.r,c.id,i):'').join('')}
   ${aiBusy?aiLoading():''}${err}
@@ -1667,12 +1667,27 @@ async function aiFetch(u,o,ms){const ac=new AbortController(),tm=setTimeout(()=>
  try{const res=await fetch(u,Object.assign({signal:ac.signal},o));let j=null;try{j=await res.json()}catch(e){}return{res,j}}
  catch(e){const er=new Error(e&&e.name==='AbortError'?'استغرق البحث وقتاً طويلاً. جرّب مرة أخرى.':'لا يوجد اتصال بالإنترنت، أو أن الخدمة لا تستجيب.');er.slow=!!(e&&e.name==='AbortError');throw er}
  finally{clearTimeout(tm)}}
-function aiHttpErr(res,j){const m=(j&&j.error&&(j.error.message||j.error.type))||'';
- if(res.status===400&&/key/i.test(m)||res.status===401||res.status===403)return 'المفتاح غير صحيح أو لا يملك صلاحية. تأكّد منه في صفحة الإعدادات.';
- if(res.status===404)return 'اسم النموذج غير موجود. امسح حقل النموذج في الإعدادات ليُستخدم الافتراضي.';
- if(res.status===429)return 'وصلت إلى حد الاستخدام المسموح الآن. انتظر قليلاً ثم جرّب مرة أخرى.';
- if(res.status>=500)return 'الخدمة مشغولة الآن. جرّب بعد قليل.';
- return 'حدث خطأ ('+res.status+')'+(m?': '+m.slice(0,160):'')}
+/* Say the real reason a request failed. Google and Anthropic both answer 403 for several different problems
+   (no free tier on the project, a key reported as leaked, the API turned off), so read the message, not only the code. */
+function aiHttpErr(res,j){const e=(j&&j.error)||{},m=String(e.message||e.type||''),t=(e.status||e.type||'')+' '+m+' '+JSON.stringify(e.details||''),st=res.status;
+ const own=!!AI.key,fix=own?' ضع مفتاحاً آخر في صفحة الإعدادات (tajmi3 AI ← متقدم).':' يمكنك الآن وضع مفتاحك الخاص في صفحة الإعدادات (tajmi3 AI ← متقدم).';
+ const svc=own?'المفتاح الذي وضعته':'خدمة tajmi3 AI';
+ if(/free tier is not available|set up billing|billing to upgrade/i.test(t))return own
+  ?'المفتاح صحيح، لكن المشروع الذي أُنشئ فيه لم يعد يسمح بالاستخدام المجاني. فعّل الدفع لهذا المشروع، أو أنشئ مفتاحاً في مشروع جديد ثم ضعه في صفحة الإعدادات.'
+  :'tajmi3 AI متوقف مؤقتاً لأن حساب الخدمة يحتاج إلى تفعيل الدفع.'+fix;
+ if(/FREE_TIER_VERIFICATION_REQUIRED|verify/i.test(t)&&st===403)return 'يحتاج '+svc+' إلى توثيق الحساب برقم الهاتف قبل الاستخدام.'+(own?' وثّق الحساب من صفحة المفاتيح ثم جرّب مرة أخرى.':fix);
+ if(/leaked/i.test(t))return 'أُوقف '+(own?'المفتاح':'مفتاح خدمة tajmi3 AI')+' لأنه ظهر علناً على الإنترنت.'+(own?' أنشئ مفتاحاً جديداً وضعه في صفحة الإعدادات.':fix);
+ if(/expired/i.test(t))return 'انتهت صلاحية '+(own?'المفتاح':'مفتاح خدمة tajmi3 AI')+'.'+fix;
+ if(/credit balance|insufficient|billing|prepay|credits? (are|is) depleted|quota.*exceeded.*plan/i.test(t))return 'لا يوجد رصيد كافٍ في الحساب الذي أُنشئ منه '+(own?'المفتاح':'مفتاح الخدمة')+'.'+(own?' أضف رصيداً أو ضع مفتاحاً آخر في صفحة الإعدادات.':fix);
+ if(/SERVICE_DISABLED|has not been used|is disabled|API_KEY_SERVICE_BLOCKED|blocked/i.test(t))return 'الخدمة غير مفعّلة لهذا '+(own?'المفتاح':'الحساب')+'.'+(own?' أنشئ المفتاح من صفحة المفاتيح نفسها، أو فعّل الخدمة في مشروعه.':fix);
+ if(/location is not supported|region/i.test(t))return 'الخدمة غير متاحة الآن من البلد الذي تتصل منه.';
+ if(/API_KEY_INVALID|API key not valid|invalid.*key|authentication_error|invalid x-api-key/i.test(t)||st===401)return own?'المفتاح غير صحيح. انسخه كاملاً مرة أخرى (دون مسافات) وضعه في صفحة الإعدادات.':'مفتاح خدمة tajmi3 AI لم يعد صالحاً.'+fix;
+ if(st===403)return (own?'المفتاح لا يملك صلاحية لهذه الخدمة.':'خدمة tajmi3 AI لا تملك صلاحية الآن.')+fix+(m?' ('+m.slice(0,140)+')':'');
+ if(st===400&&/key/i.test(m))return own?'المفتاح غير صحيح. انسخه كاملاً مرة أخرى وضعه في صفحة الإعدادات.':'مفتاح خدمة tajmi3 AI لا يعمل.'+fix;
+ if(st===404)return 'اسم النموذج غير موجود. امسح حقل النموذج في الإعدادات ليُستخدم الافتراضي.';
+ if(st===429)return 'وصلت إلى حد الاستخدام المسموح الآن. انتظر قليلاً ثم جرّب مرة أخرى.';
+ if(st>=500)return 'الخدمة مشغولة الآن. جرّب بعد قليل.';
+ return 'حدث خطأ ('+st+')'+(m?': '+m.slice(0,160):'')}
 /* Google may refuse web search on a free key (429) or retire a model (404): try other models, then answer without live search */
 const AI_NOSEARCH=`
 You cannot search the web for this answer. Use your own knowledge of typical recent prices, say in "summary" that the prices are approximate, and for "url" give only the main homepage of well-known stores or leave it empty. Leave "image" and every "phone" empty unless you are sure.`;
@@ -1690,6 +1705,7 @@ async function aiGemini(sys,turns){
    headers:{'content-type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify(body)},live?45000:30000))}
   catch(e){if(e.slow){slow=e;continue}throw e}
   if(!res.ok){last={res,j};const m=(j&&j.error&&j.error.message)||'';
+   if(res.status===429&&/billing|credits|prepay/i.test(m))throw new Error(aiHttpErr(res,j));
    if(live&&res.status===429){try{localStorage.setItem(AI_NS,Date.now())}catch(e){}break}
    if(res.status===429||res.status===404||res.status>=500||(res.status===400&&!/key/i.test(m)))continue;throw new Error(aiHttpErr(res,j))}
   const cd=j&&j.candidates&&j.candidates[0];if(!cd||!cd.content){last=null;continue}
