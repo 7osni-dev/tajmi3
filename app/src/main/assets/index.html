@@ -670,6 +670,67 @@ body.wide nav .nadd i{margin:0;box-shadow:0 10px 24px -8px rgba(var(--acc-r),.9)
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr}
 .kp button{border:0;border-radius:20px;background:var(--soft);color:var(--ink);font:inherit;font-size:24px;font-weight:800;height:58px;cursor:pointer;transition:transform .1s,background .15s}
 .kp button:active{transform:scale(.94);background:rgba(var(--acc-r),.22)}
+
+/* stand mode in the new look: the top half is the solid goal card with the product photo, the bottom half the keys */
+.fxph{display:none}
+.ringw .fxph svg{transform:none;overflow:hidden}
+.fxs b{text-align:right}
+html.ui2 body.flex.fh .hero{background:linear-gradient(155deg,var(--acc-l) -25%,var(--acc) 60%);color:var(--ai);box-shadow:none;border:0;overflow:hidden}
+html.ui2 body.flex.fh .hero::before{inset:-40% auto auto -12%;width:420px;height:420px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 24px,color-mix(in srgb,var(--ai) 7%,transparent) 24px 26px);animation:none;opacity:1}
+html.ui2 body.flex.fh .ringw{filter:none}
+html.ui2 body.flex.fh .rt{stroke:color-mix(in srgb,var(--ai) 16%,transparent)}
+html.ui2 body.flex.fh .rg{stroke:var(--ai);filter:none}
+html.ui2 body.flex.fh .rs{display:none}
+html.ui2 body.flex.fh .fxph{display:grid;place-items:center;position:absolute;inset:15%;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--ai) 12%,transparent);color:var(--ai)}
+html.ui2 body.flex.fh .fxph img{width:100%;height:100%;object-fit:cover}
+html.ui2 body.flex.fh .fxph svg{width:42%;height:42%;opacity:.8}
+html.ui2 body.flex.fh .ringc{justify-content:flex-end}
+html.ui2 body.flex.fh .ringc .pct{position:relative;z-index:1;margin-bottom:2%;background:var(--ai);color:var(--acc);padding:5px 12px;border-radius:99px;font-size:0;line-height:1}
+html.ui2 body.flex.fh .ringc .pct .cnt{font-size:clamp(16px,calc(var(--rs) * .1),24px)}
+html.ui2 body.flex.fh .ringc .pct .cnt::after{color:var(--acc);opacity:.8}
+html.ui2 body.flex.fh .ringc .pct::after{display:none}
+html.ui2 body.flex.fh .fxn{color:var(--ai);font-size:15px;font-weight:900;opacity:.85}
+html.ui2 body.flex.fh .fxn::before{display:none}
+html.ui2 body.flex.fh .fxl{color:var(--ai);opacity:.7}
+html.ui2 body.flex.fh .fxb{background:none;color:var(--ai);-webkit-text-fill-color:var(--ai)}
+html.ui2 body.flex.fh .fxb small{-webkit-text-fill-color:var(--ai);opacity:.7}
+html.ui2 body.flex.fh .led i{background:color-mix(in srgb,var(--ai) 15%,transparent);border-radius:99px}
+html.ui2 body.flex.fh .led i.on{background:var(--ai);box-shadow:none}
+html.ui2 body.flex.fh .fxs{color:var(--ai)}
+html.ui2 body.flex.fh .fxs>span{opacity:.75}
+html.ui2 body.flex.fh .fxs b{color:var(--ai);opacity:1}
+html.ui2 body.flex.fh .fseam{background:linear-gradient(90deg,transparent,rgba(var(--acc-r),.6),transparent);box-shadow:none}
+html.ui2 body.flex.fh .fadd{background:var(--card);box-shadow:0 0 0 1px var(--line) inset}
+html.ui2 body.flex.fh .fadd>.chips button{background:rgba(var(--acc-r),.13);box-shadow:none;border-radius:20px;color:var(--ink)}
+html.ui2 body.flex.fh .fadd>.chips button:active{transform:scale(.94);background:rgba(var(--acc-r),.3);box-shadow:none}
+html.ui2 body.flex.fh .fadd>.amtbox{background:var(--bg);border:0;box-shadow:0 0 0 1.5px var(--line) inset;border-radius:20px}
+html.ui2 body.flex.fh .fadd>.amtbox input{color:var(--ink);text-shadow:none}
+html.ui2 body.flex.fh .fadd>.amtbox .cu{color:var(--mute)}
+html.ui2 body.flex.fh .fadd>#addb{background:var(--acc);box-shadow:none;border-radius:99px}
+html.ui2 body.flex.fh .fadd>#addb:active{transform:scale(.97);box-shadow:none}
+
+/* big screens (computer, iPad, unfolded Fold) in the new look: the goal card runs full width with the product photo in its ring */
+html.ui2 body.wide:not(.flex) .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 40px;padding:30px 40px;margin-bottom:18px}
+html.ui2 body.wide:not(.flex) .hero>.ringw{display:block;order:2;width:230px;height:230px;margin:0;filter:none}
+html.ui2 body.wide:not(.flex) .rt{stroke:color-mix(in srgb,var(--ai) 16%,transparent)}
+html.ui2 body.wide:not(.flex) .rg{stroke:var(--ai);filter:none}
+html.ui2 body.wide:not(.flex) .rs{display:none}
+html.ui2 body.wide:not(.flex) .ringc .lbl,html.ui2 body.wide:not(.flex) .ringc .big{display:none}
+html.ui2 body.wide:not(.flex) .fxph{display:grid;place-items:center;position:absolute;inset:15%;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--ai) 12%,transparent);color:var(--ai)}
+html.ui2 body.wide:not(.flex) .fxph img{width:100%;height:100%;object-fit:cover}
+html.ui2 body.wide:not(.flex) .fxph svg{width:42%;height:42%;opacity:.8}
+html.ui2 body.wide:not(.flex) .ringc{justify-content:flex-end}
+html.ui2 body.wide:not(.flex) .ringc .pct{position:relative;z-index:1;margin:0 0 4px;background:var(--ai);color:var(--acc);padding:6px 14px;font-size:16px}
+html.ui2 body.wide:not(.flex) .h2p{display:none}
+html.ui2 body.wide:not(.flex) .h2b{font-size:76px}
+html.ui2 body.wide:not(.flex) .h2l{margin-top:16px;font-size:16px}
+html.ui2 body.wide:not(.flex) .h2s b{font-size:21px}
+html.ui2 body.wide:not(.flex) .h2bar{height:16px}
+html.ui2 body.wide .hd{margin-bottom:20px}
+html.ui2 body.wide .hsw{flex:0 1 380px;margin-inline-end:auto}
+html.ui2 body.wide .hpn{inset-inline:auto;inset-inline-start:52px;width:min(640px,calc(100vw - 180px))}
+html.ui2 body.wide .qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin-inline:0;padding-inline:0}
+html.ui2 body.wide .qrow button{min-width:0}
 </style>
 </head>
 <body>
@@ -1225,7 +1286,7 @@ function home(){
  ${pbar()}<div class="card hero${done?' done':''}">
   <div class="ringw"><svg viewBox="0 0 244 244"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--acc-l)"/></linearGradient></defs>
    <circle class="rt" cx="122" cy="122" r="104"/><circle class="rg" id="rg" cx="122" cy="122" r="104" style="stroke-dasharray:${C};stroke-dashoffset:${off(prev.pc)}"/>${fx()?`<circle class="rs" id="rs" cx="122" cy="122" r="104" style="${rsSt(prev.pc)}"/>`:''}</svg>
-   <div class="ringc"><div class="lbl">${done?'وصلت إلى الهدف':'المتبقي'}</div>
+   <div class="ringc"><i class="fxph">${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:svg(P.kind==='car'?'car':P.kind==='trip'?'plane':'prod')}</i><div class="lbl">${done?'وصلت إلى الهدف':'المتبقي'}</div>
     <div class="big num"><span class="cnt" data-k="rem">${fmt(prev.rem)}</span><small>${esc(S.cur)}</small></div>
     <div class="pct num"><span class="cnt" data-k="pc">${Math.round(prev.pc)}</span>% مُنجز</div></div></div>
   <div class="pair"><div class="stat"><span>جمعت</span><b><span class="cnt" data-k="s">${fmt(prev.s)}</span> ${esc(S.cur)}</b></div>
@@ -1525,7 +1586,9 @@ function masonry(){
  if(old){kids=kids.filter(k=>k!==old).concat([].slice.call(old.querySelectorAll(':scope>.col>*')));old.remove();
   kids.sort((a,b)=>(+a.dataset.o)-(+b.dataset.o))}
  kids.forEach((k,i)=>{if(k.dataset.o==null)k.dataset.o=i});
- const first=kids.findIndex(k=>k.classList.contains('card'));if(first<0)return;
+ let first=kids.findIndex(k=>k.classList.contains('card'));if(first<0)return;
+ // new look: the goal card stays full width above the two columns
+ if(UI2()&&kids[first].classList.contains('hero'))first++;
  const body=kids.slice(first);if(body.length<2)return;
  const wrap=document.createElement('div');wrap.className='cols';
  const c1=document.createElement('div'),c2=document.createElement('div');c1.className=c2.className='col';
