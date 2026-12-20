@@ -390,6 +390,14 @@ ipcMain.on('widget-open', () => openMain());
 ipcMain.on('widget-ready', (e, id) => widgetSend(+id));
 ipcMain.on('widgets-set', (e, json) => setWidgets(String(json)));
 ipcMain.on('widget-add', (e, style) => addWidget(String(style)));
+// logo style from Settings → المظهر: window, taskbar and tray icon
+ipcMain.on('set-icon', (e, style) => {
+  const k = ['dark', 'light'].includes(style) ? style : 'gold';
+  try {
+    if (win && !win.isDestroyed()) win.setIcon(path.join(__dirname, `assets/icon-${k}.png`));
+    if (tray) tray.setImage(path.join(__dirname, `assets/tray-${k}.png`));
+  } catch (x) {}
+});
 // window.confirm / window.prompt with Arabic buttons (Electron has no window.prompt)
 ipcMain.on('confirm', (e, msg) => {
   const parent = BrowserWindow.fromWebContents(e.sender);

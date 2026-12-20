@@ -58,6 +58,12 @@
     signIn,
     update,
     theme: () => {},
+    // logo style from Settings → المظهر: the toolbar icon follows it (sw.js sets it again when Chrome starts)
+    setIcon: (style) => {
+      const k = ['dark', 'light'].includes(style) ? style : 'gold';
+      const path = {}; for (const s of [16, 32, 48, 128]) path[s] = `icons/icon${s}-${k}.png`;
+      try { chrome.action.setIcon({ path }); chrome.storage.local.set({ icon: k }); } catch (e) {}
+    },
     version: () => chrome.runtime.getManifest().version,
     openTab: () => { tab(''); if (POPUP) window.close(); }
   };

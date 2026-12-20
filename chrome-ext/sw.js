@@ -79,8 +79,9 @@ function setup() {
 chrome.runtime.onInstalled.addListener(setup);
 chrome.runtime.onStartup.addListener(async () => {
   setup();
-  const { st } = await chrome.storage.local.get('st');
+  const { st, icon } = await chrome.storage.local.get(['st', 'icon']);
   badge(st);
+  if (icon && icon !== 'gold') { const path = {}; for (const s of [16, 32, 48, 128]) path[s] = `icons/icon${s}-${icon}.png`; chrome.action.setIcon({ path }).catch(() => {}); }
   poll();
 });
 chrome.alarms.onAlarm.addListener(a => { if (a.name === 'poll') poll(); });
