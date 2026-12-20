@@ -226,6 +226,7 @@ label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px;font-weig
 .i.flip,svg.flip{transform:scaleX(-1)}
 .aiph{margin:-18px -18px 14px;background:#fff;border-radius:var(--r) var(--r) 0 0;overflow:hidden;display:grid;place-items:center;height:210px}.aiph img{max-width:100%;max-height:100%;object-fit:contain}
 .aicol{border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:6px 12px;font-size:13px}
+.pck{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pck a{justify-content:space-between;padding:12px 14px;text-align:start;min-width:0}.pck a span{min-width:0}.pck a small{display:block;font-weight:500;font-size:11px;opacity:.7;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pck a.w2{grid-column:1/-1}
 .aitel{background:linear-gradient(120deg,#16a34a,#22c55e);color:#fff;border:0}.lk .aitel{flex:0 0 52px;width:52px;height:auto;min-height:52px}.lk>.btn{flex:1;min-width:0}.aiphn{display:flex;align-items:center;gap:6px;font-size:12.5px;margin:6px 4px 0}.aiphn .i{width:14px;height:14px}
 .spin{display:inline-block;width:18px;height:18px;border:2.5px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:spn .8s linear infinite;vertical-align:middle}@keyframes spn{to{transform:rotate(1turn)}}
 .tg{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
@@ -831,6 +832,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:8,d:'20/12/2026',t:'افحص السعر بنفسك',new:['في صفحة المنتج بطاقة «افحص السعر»: اضغط زاب أو KSP أو Ivory أو מחסני חשמל أو Google Shopping ليفتح بحث المتجر باسم منتجك','مجانية ولا تحتاج إلى الذكاء الاصطناعي'],fix:[]},
  {n:7,d:'18/12/2026',t:'وضع الوقوف للأجهزة القابلة للطي',new:['اطوِ الجهاز نصف طيّة وضعه على الطاولة: النصف العلوي يعرض هدفك والنصف السفلي أزرار التسجيل','يمكنك تشغيله أو إيقافه من الإعدادات ← وضع الوقوف'],fix:[]},
  {n:5,d:'16/12/2026',t:'tajmi3 6.0: ويدجتات جديدة',new:['ويدجتات للشاشة الرئيسية في أندرويد بأربعة أشكال: بطاقة ودائرة وصغير وشريط','اختر لكل ويدجت الصفحة التي يعرضها ومظهره (تلقائي، غامق، فاتح، شفاف)','تصميم جديد لويدجتات ويندوز: توهّج بلون الصفحة، وحلقة متدرجة، وشارة للمبلغ المتبقي'],fix:[]},
  {n:4,d:'14/12/2026',t:'تنقّل أنعم',new:[],fix:['لا يظهر وميض عند التنقل السريع بين الصفحات','الشريط السفلي لم يعد يسقط إلى أسفل الشاشة عند التنقل','الصفحة لم تعد تنزاح أو تهتز للجانب','لا يُحدَّد النص باللون الأزرق عند الضغط المطوّل']},
@@ -872,6 +874,12 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const url=u=>{u=String(u||'').replace(/[\u0000-\u0020]+/g,' ').trim();if(!u)return '';if(/^https?:\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u)&&!/^[^:\/]+:\d+(\/|$)/.test(u))return '';return 'https://'+u};
 const host=u=>{try{return new URL(url(u)).hostname.replace(/^www\./,'')}catch(e){return''}};
+// free price check: opens each store's own search with the product name (no AI, no key)
+const PCK=[['زاب · كل المحلات','https://www.zap.co.il/search.aspx?keyword=',1],['KSP','https://ksp.co.il/web/cat/?search='],['Ivory','https://www.ivory.co.il/catalog.php?act=cat&q='],['מחסני חשמל','https://www.payngo.co.il/catalogsearch/result/?q='],['Google Shopping','https://www.google.com/search?tbm=shop&q=']];
+function pckCard(P){if(P.kind==='trip'||P.kind==='car'||!(P.name||'').trim())return '';const q=encodeURIComponent(P.name.trim());
+ return `<div class="card"><h2>افحص السعر</h2><p class="mute" style="margin:-4px 0 10px;font-size:13px;line-height:1.7">اضغط على متجر ليفتح بحثه عن «${esc(P.name.trim())}». مجاني ولا يحتاج إلى الذكاء الاصطناعي.</p>
+ <div class="pck">${PCK.map(([n,u,w])=>`<a class="btn g${w?' w2':''}" target="_blank" rel="noopener" href="${esc(u+q)}"><span>${esc(n)}<small>${esc(host(u))}</small></span>${svg('ext')}</a>`).join('')}</div>
+ <p class="mute" style="margin:10px 0 0;font-size:12px">وجدت سعراً أفضل؟ اضغط تعديل وغيّر السعر.</p></div>`}
 const r2=n=>Math.round((+n||0)*100)/100;
 const saved=()=>Math.max(0,r2(S.tx.reduce((s,t)=>s+t.a,0)));
 const p2=n=>('0'+n).slice(-2);
@@ -1065,6 +1073,7 @@ function prod(){
   ${P.url?`<div class="lk" style="margin-top:12px"><a class="btn" target="_blank" rel="noopener" href="${esc(url(P.url))}"><span>${P.kind==='trip'?'فتح رابط الحجز':'فتح صفحة المنتج'}<small>${esc(host(P.url))}</small></span>${svg('ext')}</a><button class="ib" data-a="copyu" aria-label="نسخ">${svg('copy')}</button></div>`:''}
   <div style="margin-top:14px"><div class="bar"><i style="--w:${st.pc}%"></i></div><div class="row sp mute" style="margin-top:7px"><span>جمعت ${Math.round(st.pc)}%</span><span class="num">${fmt(st.rem)} ${esc(S.cur)} متبقي</span></div></div>
   ${P.notes?`<p style="white-space:pre-wrap;color:var(--mute);line-height:1.8;margin:14px 0 0">${esc(P.notes)}</p>`:''}</div>
+ ${pckCard(P)}
  ${costCard(P)}
  ${P.links.length?`<div class="card"><h2>الروابط</h2>${P.links.map((k,i)=>`<div class="lk"><a class="btn" target="_blank" rel="noopener" href="${esc(url(k.u))}"><span>${esc(k.l||'فتح الرابط')}<small>${esc(host(k.u))}</small></span>${svg('ext')}</a><button class="ib" data-a="copy" data-v="${i}" aria-label="نسخ">${svg('copy')}</button></div>`).join('')}</div>`:''}`;
 }
