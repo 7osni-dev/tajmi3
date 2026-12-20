@@ -731,6 +731,20 @@ html.ui2 body.wide .hsw{flex:0 1 380px;margin-inline-end:auto}
 html.ui2 body.wide .hpn{inset-inline:auto;inset-inline-start:52px;width:min(640px,calc(100vw - 180px))}
 html.ui2 body.wide .qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin-inline:0;padding-inline:0}
 html.ui2 body.wide .qrow button{min-width:0}
+
+/* the ring with the product photo on the phone too (same idea as on the computer) */
+@property --hp{syntax:'<percentage>';inherits:false;initial-value:0%}
+.h2m{display:flex;align-items:center;gap:12px;margin-top:16px}
+.h2mt{flex:1;min-width:0}
+.h2m .h2l{margin-top:0}
+.h2m .h2b{font-size:var(--fs,50px);white-space:nowrap}
+.h2r{flex:none;width:108px;height:108px;border-radius:50%;padding:9px;background:conic-gradient(var(--ai) var(--hp),color-mix(in srgb,var(--ai) 16%,transparent) 0);transition:--hp 1.4s var(--ease)}
+.h2r>i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--acc) 80%,var(--ai));box-shadow:0 0 0 4px var(--acc);color:var(--ai)}
+.h2r{transform:scaleX(-1)}.h2r>i{transform:scaleX(-1)}
+.h2r img{width:100%;height:100%;object-fit:cover}.h2r svg{width:44%;height:44%;opacity:.85}
+html.ui2 .h2t img{display:none}
+html.ui2 body.wide .h2r{display:none}
+html.ui2 body.wide:not(.flex) .h2m .h2b{font-size:76px}
 </style>
 </head>
 <body>
@@ -1294,8 +1308,9 @@ function home(){
   <div class="ms">${[25,50,75,100].map((m,k)=>`<span style="--k:${k}" class="${st.pc>=m?'on':''}">${m===100?'الهدف':m+'%'}</span>`).join('')}</div>
   <div class="h2v">
    <div class="h2t"><button class="h2d" data-a="tab" data-v="prod">${svg(P.kind==='car'?'car':P.kind==='trip'?'plane':'prod')}<span>التفاصيل</span></button>${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:''}<span class="h2n">${esc(P.name)}</span><span class="h2p num"><span class="cnt" data-k="pc">${Math.round(prev.pc)}</span>%</span></div>
-   <div class="h2l">${done?'وصلت إلى الهدف 🎉':'المتبقي لتصل'}</div>
-   <div class="h2b num"><span class="cnt" data-k="rem">${fmt(prev.rem)}</span><small>${esc(S.cur)}</small></div>
+   <div class="h2m"><div class="h2mt"><div class="h2l">${done?'وصلت إلى الهدف 🎉':'المتبقي لتصل'}</div>
+   <div class="h2b num" style="--fs:${(n=>n>8?34:n>6?42:50)(fmt(st.rem).length)}px"><span class="cnt" data-k="rem">${fmt(prev.rem)}</span><small>${esc(S.cur)}</small></div></div>
+   <div class="h2r" style="--hp:${prev.pc}%"><i>${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:svg(P.kind==='car'?'car':P.kind==='trip'?'plane':'prod')}</i></div></div>
    <div class="h2bar"><i id="h2f" style="width:${prev.pc}%"></i>${[25,50,75].map(m=>`<b style="right:${m}%" class="${st.pc>=m?'on':''}"></b>`).join('')}</div>
    <div class="h2s"><span><em>جمعت</em><b class="num"><span class="cnt" data-k="s">${fmt(prev.s)}</span> ${esc(S.cur)}</b></span><span><em>الهدف</em><b class="num">${fmt(st.pr)} ${esc(S.cur)}</b></span></div>
   </div>
@@ -1622,6 +1637,7 @@ function after(){
   const go=()=>{
    if(rg)rg.style.strokeDashoffset=off(cur.pc);
    const hf=$('h2f');if(hf)hf.style.width=cur.pc+'%';
+   const hr=document.querySelector('.h2r');if(hr)hr.style.setProperty('--hp',cur.pc+'%');
    const rs=$('rs');if(rs)rs.style.cssText=rsSt(cur.pc);
    [].forEach.call(document.querySelectorAll('.cnt'),e=>{
     const k=e.dataset.k,from=prev[k],to=cur[k];
@@ -1630,7 +1646,7 @@ function after(){
   };
   if(fx())requestAnimationFrame(()=>requestAnimationFrame(go));else{
    if(rg){rg.style.transition='none';rg.style.strokeDashoffset=off(cur.pc)}
-   {const hf=$('h2f');if(hf){hf.style.transition='none';hf.style.width=cur.pc+'%'}}
+   {const hf=$('h2f');if(hf){hf.style.transition='none';hf.style.width=cur.pc+'%'}const hr=document.querySelector('.h2r');if(hr){hr.style.transition='none';hr.style.setProperty('--hp',cur.pc+'%')}}
    [].forEach.call(document.querySelectorAll('.cnt'),e=>{const k=e.dataset.k;e.textContent=k==='pc'?Math.round(cur.pc):fmt(cur[k])});
    prev={pc:cur.pc,rem:cur.rem,s:cur.s}}
   if(fx())dust();
