@@ -566,6 +566,8 @@ html.ui2 #app>.pbar,html.ui2 .hometop{display:none}
 html.ui2 body.flex #app>.pbar{display:flex}
 .hd{display:flex;align-items:center;gap:10px;margin:0 0 16px;position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:30}
 .hd::before{content:"";position:absolute;inset:-16px -14px -10px;z-index:-1;background:linear-gradient(var(--bg) 60%,transparent);pointer-events:none}
+/* with a page background (photo or colour) the header is frosted glass over it, not a solid band */
+body.has-bg .hd::before{background:color-mix(in srgb,var(--card) 45%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
 .hlg svg{width:40px;height:40px;display:block}
 .hsw{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;font:inherit;color:var(--ink);text-align:start;background:var(--card);box-shadow:0 0 0 1px var(--line) inset;border-radius:99px;padding:5px 14px 5px 6px;cursor:pointer;height:50px}
 .hsx{flex:1;min-width:0;line-height:1.25}.hsx small{display:block;font-size:11px;color:var(--mute);font-weight:700}
