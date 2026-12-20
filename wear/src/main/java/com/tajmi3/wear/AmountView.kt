@@ -35,12 +35,15 @@ class AmountView(
     private class Btn(val r: RectF, val id: String)
     private var btns = listOf<Btn>()
 
-    private val amber = 0xFFFFC247.toInt()
+    // tajmi3 look: warm dark face, warm brown keys, amber accents
+    private val bg = 0xFF120D08.toInt()
+    private val amber = 0xFFF5A400.toInt()
+    private val ink = 0xFF14110A.toInt()
     private val green = 0xFF5BD68A.toInt()
-    private val white = 0xFFF2F2F5.toInt()
-    private val muted = 0xFF9A9AA3.toInt()
-    private val key = 0xFF1E1E22.toInt()
-    private val keyDown = 0xFF3A3A40.toInt()
+    private val white = 0xFFF6EFE2.toInt()
+    private val muted = 0xFFA89B86.toInt()
+    private val key = 0xFF2E2418.toInt()
+    private val keyDown = 0xFF4A3A26.toInt()
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
@@ -69,7 +72,7 @@ class AmountView(
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF000000.toInt())
+        c.drawColor(bg)
         val side = min(width, height).toFloat()
         val ox = (width - side) / 2
         val oy = (height - side) / 2
@@ -79,23 +82,26 @@ class AmountView(
         val list = ArrayList<Btn>()
 
         if (done.isNotEmpty()) {
-            label(c, "✓", width / 2f, height / 2f - side * 0.1f, side * 0.25f, green, true, side * 0.5f)
+            fill.color = amber
+            c.drawCircle(width / 2f, height / 2f - side * 0.1f, side * 0.16f, fill)
+            label(c, "✓", width / 2f, height / 2f - side * 0.1f, side * 0.18f, ink, true, side * 0.3f)
             label(c, done, width / 2f, height / 2f + side * 0.12f, side * 0.075f, white, true, side * 0.6f)
             btns = emptyList()
             return
         }
 
         if (!pad) {
-            label(c, "أضف مبلغ", width / 2f, oy + side * 0.13f, side * 0.07f, muted, false, side * 0.5f)
+            Logo.draw(c, width / 2f, oy + side * 0.1f, side * 0.09f)
+            label(c, "أضف مبلغاً", width / 2f, oy + side * 0.185f, side * 0.06f, muted, true, side * 0.5f)
             val qs = quick.take(4)
             qs.forEachIndexed { i, q ->
                 val col = i % 2
                 val row = i / 2
                 val x0 = if (col == 0) 0.14f else 0.52f
-                val y0 = 0.22f + row * 0.18f
+                val y0 = 0.245f + row * 0.18f
                 button(c, list, rect(x0, y0, x0 + 0.34f, y0 + 0.15f), "q$i", "+" + fmt(q), key, amber, side * 0.07f)
             }
-            button(c, list, rect(0.22f, 0.60f, 0.78f, 0.75f), "other", "مبلغ آخر", amber, 0xFF000000.toInt(), side * 0.065f)
+            button(c, list, rect(0.22f, 0.615f, 0.78f, 0.765f), "other", "مبلغ آخر", amber, ink, side * 0.065f)
         } else {
             val shown = (if (digits.isEmpty()) "0" else digits) + " " + cur
             label(c, shown, width / 2f, oy + side * 0.17f, side * 0.11f, amber, true, side * 0.5f)
@@ -108,7 +114,7 @@ class AmountView(
                 val r = rect(x0 + 0.005f, y0, x0 + 0.215f, y0 + 0.135f)
                 val id = when (k) { "⌫" -> "del"; "✓" -> "ok"; else -> "d$k" }
                 val bg = if (k == "✓") amber else key
-                val fg = if (k == "✓") 0xFF000000.toInt() else white
+                val fg = if (k == "✓") ink else white
                 button(c, list, r, id, k, bg, fg, side * 0.075f)
             }
         }
