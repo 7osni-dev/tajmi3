@@ -567,6 +567,14 @@ html.ui2 #app>.pbar,html.ui2 .hometop{display:none}
 html.ui2 body.flex #app>.pbar{display:flex}
 .hd{display:flex;align-items:center;gap:10px;margin:0 0 16px;position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:30}
 .hd::before{content:"";position:absolute;inset:-16px -14px -10px;z-index:-1;background:linear-gradient(var(--bg) 60%,transparent);pointer-events:none}
+/* with a page background (photo or colour) the header is frosted glass over it, not a solid band */
+body.has-bg .hd::before{display:none}
+/* no band behind the header any more, so it scrolls with the page instead of covering it */
+html.ui2 body.has-bg .hd{position:relative;top:0}
+/* with a page background everything is see-through over it: a clear black tint in dark mode, a clear white tint in light mode, no blur */
+html.ui2 body.has-bg{--glass:rgba(0,0,0,.38);--glass-l:rgba(255,255,255,.1)}
+html.ui2[data-t=light] body.has-bg{--glass:rgba(255,255,255,.5);--glass-l:rgba(255,255,255,.6)}
+html.ui2 body.has-bg .card:not(.hero),html.ui2 body.has-bg .hpn,html.ui2 body.has-bg nav,html.ui2 body.has-bg .hsw,html.ui2 body.has-bg .hd .ib{background:var(--glass);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1px var(--glass-l) inset}
 .hlg svg{width:40px;height:40px;display:block}
 .hsw{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;font:inherit;color:var(--ink);text-align:start;background:var(--card);box-shadow:0 0 0 1px var(--line) inset;border-radius:99px;padding:5px 14px 5px 6px;cursor:pointer;height:50px}
 .hsx{flex:1;min-width:0;line-height:1.25}.hsx small{display:block;font-size:11px;color:var(--mute);font-weight:700}
@@ -1078,7 +1086,8 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
- {n:9,d:'20/12/2026',t:'tajmi3 بشكل جديد',new:['شعار جديد وافتتاحية جديدة عند فتح التطبيق، ويمكنك اختيار شكل الشعار من الإعدادات ← المظهر','زر + كبير في الأسفل يفتح لوحة أرقام لتسجيل أي مبلغ','اضغط على اسم الصفحة في الأعلى لتظهر كل صفحاتك كبطاقات وتنتقل بينها','الرئيسية: بطاقة الهدف بلون صفحتك، ومبالغ سريعة بضغطة، وآخر العمليات','الإعدادات صارت قائمة مرتبة، والحساب داخلها','يمكنك الرجوع إلى الشكل الكلاسيكي من الإعدادات ← المظهر'],fix:[]},
+ {n:10,d:'20/12/2026',t:'tajmi3 7.0',new:['عند وضع خلفية للصفحة تصبح البطاقات والقوائم زجاجاً شفافاً تظهر الخلفية من ورائه','حركة انتقال جميلة عند التبديل بين الشكل الجديد والكلاسيكي','الساعة بشكل جديد، وأيقونة جديدة للتطبيق (مع النسخة الكاملة)','في صفحة المنتج بطاقة «افحص السعر»: اضغط زاب أو KSP أو Ivory أو מחסני חשמל أو Google Shopping ليفتح بحث المتجر باسم منتجك، مجاناً','tajmi3 AI يعمل الآن مجاناً بنموذج جديد، والأسعار فيه تقريبية'],fix:[]},
+ {n:9,d:'20/12/2026',t:'tajmi3 7.0 بشكل جديد',new:['شعار جديد وافتتاحية جديدة عند فتح التطبيق، ويمكنك اختيار شكل الشعار من الإعدادات ← المظهر','زر + كبير في الأسفل يفتح لوحة أرقام لتسجيل أي مبلغ','اضغط على اسم الصفحة في الأعلى لتظهر كل صفحاتك كبطاقات وتنتقل بينها','الرئيسية: بطاقة الهدف بلون صفحتك، ومبالغ سريعة بضغطة، وآخر العمليات','الإعدادات صارت قائمة مرتبة، والحساب داخلها','يمكنك الرجوع إلى الشكل الكلاسيكي من الإعدادات ← المظهر'],fix:[]},
  {n:7,d:'18/12/2026',t:'وضع الوقوف للأجهزة القابلة للطي',new:['اطوِ الجهاز نصف طيّة وضعه على الطاولة: النصف العلوي يعرض هدفك والنصف السفلي أزرار التسجيل','يمكنك تشغيله أو إيقافه من الإعدادات ← وضع الوقوف'],fix:[]},
  {n:5,d:'16/12/2026',t:'tajmi3 6.0: ويدجتات جديدة',new:['ويدجتات للشاشة الرئيسية في أندرويد بأربعة أشكال: بطاقة ودائرة وصغير وشريط','اختر لكل ويدجت الصفحة التي يعرضها ومظهره (تلقائي، غامق، فاتح، شفاف)','تصميم جديد لويدجتات ويندوز: توهّج بلون الصفحة، وحلقة متدرجة، وشارة للمبلغ المتبقي'],fix:[]},
  {n:4,d:'14/12/2026',t:'تنقّل أنعم',new:[],fix:['لا يظهر وميض عند التنقل السريع بين الصفحات','الشريط السفلي لم يعد يسقط إلى أسفل الشاشة عند التنقل','الصفحة لم تعد تنزاح أو تهتز للجانب','لا يُحدَّد النص باللون الأزرق عند الضغط المطوّل']},

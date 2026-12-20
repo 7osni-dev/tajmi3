@@ -358,8 +358,9 @@ const updater = require('./updater');
 ipcMain.on('update-check', async () => { const r = await updater.check(app.getVersion()); toRenderer(`window.onUpdateInfo&&window.onUpdateInfo(${JSON.stringify(r)})`); });
 ipcMain.on('native-api', e => { e.returnValue = updater.NATIVE_API; });
 ipcMain.on('widget-url', e => { e.returnValue = require('url').pathToFileURL(path.join(__dirname, 'widget.html')).href; });
-ipcMain.on('web-download', async () => { const v = await updater.webDownload(path.join(app.getPath('userData'), 'web')); toRenderer(`window.onWebReady&&window.onWebReady(${+v})`); });
-ipcMain.on('web-apply', () => { if (win && !win.isDestroyed()) win.loadFile(updater.startPage(path.join(app.getPath('userData'), 'web'), path.join(__dirname, 'app/index.html'))); });
+// the smoke test checks the page it was built with: a quick update would reload the window in the middle of it
+ipcMain.on('web-download', async () => { if (SMOKE) return; const v = await updater.webDownload(path.join(app.getPath('userData'), 'web')); toRenderer(`window.onWebReady&&window.onWebReady(${+v})`); });
+ipcMain.on('web-apply', () => { if (SMOKE) return; if (win && !win.isDestroyed()) win.loadFile(updater.startPage(path.join(app.getPath('userData'), 'web'), path.join(__dirname, 'app/index.html'))); });
 ipcMain.on('update-install', () => {
   if (SMOKE) return;
   updater.install(p => toRenderer(`window.onUpdateProgress&&window.onUpdateProgress(${+p})`), () => { quitting = true; app.quit(); })
@@ -437,7 +438,7 @@ async function smoke() {
     await wait(800);
     await win.webContents.executeJavaScript(`(document.querySelector('[data-a="ss"][data-v="notif"]')||{click(){}}).click();1`);
     await wait(800);
-    log('settings page: tab=' + await win.webContents.executeJavaScript(`(()=>{try{return tab+' ss='+ss+' sheet='+document.getElementById('sheet').classList.contains('on')+' wadd='+document.querySelectorAll('[data-a="wadd"]').length}catch(e){return 'ERR '+e.message}})()`));
+    log('settings page: tab=' + await win.webContents.executeJavaScript(`(()=>{try{return document.documentElement.className+' sheet='+document.getElementById('sheet').classList.contains('on')+' wadd='+document.querySelectorAll('[data-a="wadd"]').length}catch(e){return 'ERR '+e.message}})()`));
     // add the other three styles from the settings page, like a user would
     for (const st of ['ring', 'mini', 'bar']) { await win.webContents.executeJavaScript(`(document.querySelector('[data-a="wadd"]')||{click(){}}).click();1`); await wait(1200);
       await win.webContents.executeJavaScript(`(()=>{const r=[...document.querySelectorAll('[data-a="wsty"][data-v$=":${st}"]')].pop();r&&r.click();return 1})()`); await wait(1200); }
