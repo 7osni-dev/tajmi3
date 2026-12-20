@@ -1140,7 +1140,7 @@ function pckCard(P){if(P.kind==='trip'||P.kind==='car'||!(P.name||'').trim())ret
 const r2=n=>Math.round((+n||0)*100)/100;
 const saved=()=>Math.max(0,r2(S.tx.reduce((s,t)=>s+t.a,0)));
 const p2=n=>('0'+n).slice(-2);
-const APP_REL='6.0';
+const APP_REL='7.0';
 const dys=n=>n===1?'يوم واحد':n===2?'يومين':n+' '+(n<=10?'أيام':'يوماً');
 const dstr=d=>d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
 const tstr=ts=>{const d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())};
