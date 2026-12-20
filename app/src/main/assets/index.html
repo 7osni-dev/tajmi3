@@ -1086,6 +1086,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:11,d:'21/12/2026',t:'أيقونة التطبيق',new:['شكل الشعار الذي تختاره من الإعدادات ← المظهر يغيّر أيقونة التطبيق نفسها: في الهاتف والتابلت (مع آخر نسخة كاملة)، وفي شريط مهام ويندوز، وفي شريط كروم'],fix:[]},
  {n:10,d:'20/12/2026',t:'tajmi3 7.0',new:['عند وضع خلفية للصفحة تصبح البطاقات والقوائم زجاجاً شفافاً تظهر الخلفية من ورائه','حركة انتقال جميلة عند التبديل بين الشكل الجديد والكلاسيكي','الساعة بشكل جديد، وأيقونة جديدة للتطبيق (مع النسخة الكاملة)','في صفحة المنتج بطاقة «افحص السعر»: اضغط زاب أو KSP أو Ivory أو מחסני חשמל أو Google Shopping ليفتح بحث المتجر باسم منتجك، مجاناً','tajmi3 AI يعمل الآن مجاناً بنموذج جديد، والأسعار فيه تقريبية'],fix:[]},
  {n:9,d:'20/12/2026',t:'tajmi3 7.0 بشكل جديد',new:['شعار جديد وافتتاحية جديدة عند فتح التطبيق، ويمكنك اختيار شكل الشعار من الإعدادات ← المظهر','زر + كبير في الأسفل يفتح لوحة أرقام لتسجيل أي مبلغ','اضغط على اسم الصفحة في الأعلى لتظهر كل صفحاتك كبطاقات وتنتقل بينها','الرئيسية: بطاقة الهدف بلون صفحتك، ومبالغ سريعة بضغطة، وآخر العمليات','الإعدادات صارت قائمة مرتبة، والحساب داخلها','يمكنك الرجوع إلى الشكل الكلاسيكي من الإعدادات ← المظهر'],fix:[]},
  {n:7,d:'18/12/2026',t:'وضع الوقوف للأجهزة القابلة للطي',new:['اطوِ الجهاز نصف طيّة وضعه على الطاولة: النصف العلوي يعرض هدفك والنصف السفلي أزرار التسجيل','يمكنك تشغيله أو إيقافه من الإعدادات ← وضع الوقوف'],fix:[]},
@@ -1196,6 +1197,8 @@ const LOGO='<svg class="lg2" width="32" height="32" viewBox="0 0 64 64" fill="no
 /* logo styles (Settings → المظهر → شعار التطبيق), kept per device */
 const LOGOS={gold:['الذهبي','#f5a400','#14110a','#7d5304','transparent'],dark:['الغامق','#1f1912','#f5a400','#a07a30','#3a2e20'],light:['الفاتح','#fbf4e6','#14110a','#b98a2e','#e6d8bd'],page:['بلون الصفحة','var(--acc)','var(--ai)','color-mix(in srgb,var(--ai) 45%,var(--acc))','transparent']};
 const logoK=()=>{let k='gold';try{k=localStorage.getItem('tajmi3_logo')||'gold'}catch(e){}return LOGOS[k]?k:'gold'};
+/* the app's own icon outside (launcher, taskbar, Chrome toolbar) follows the logo style where the app can change it */
+function outIcon(){const k=logoK(),v=k==='page'?'gold':k;try{if(window.TajmiAndroid&&TajmiAndroid.setIcon)TajmiAndroid.setIcon(v);else if(window.TajmiDesktop&&TajmiDesktop.setIcon)TajmiDesktop.setIcon(v);else if(window.TajmiExt&&TajmiExt.setIcon)TajmiExt.setIcon(v)}catch(e){}}
 function logoVars(){const L=LOGOS[logoK()],r=document.documentElement.style;r.setProperty('--lgt',L[1]);r.setProperty('--lgi',L[2]);r.setProperty('--lgc',L[3]);r.setProperty('--lgs',L[4])}
 const ph=()=>`<div class="ph"><svg class="i" style="width:28px;height:28px" viewBox="0 0 24 24">${IC.prod}</svg></div>`;
 
@@ -1485,7 +1488,7 @@ function setSub(){
   h=`<div class="card"><h2>شكل الواجهة</h2><div class="seg" style="--m:${u2?0:1}"><i class="thumb"></i><button data-a="ui" data-v="new" class="${u2?'on':''}">الجديد</button><button data-a="ui" data-v="classic" class="${u2?'':'on'}">الكلاسيكي</button></div>
    <span class="mute" style="display:block;line-height:1.7">يتغيّر الشكل على هذا الجهاز فقط.</span></div>
   <div class="card"><h2>شعار التطبيق</h2><div class="lgp">${Object.keys(LOGOS).map(k=>{const L=LOGOS[k];return `<button data-a="logo" data-v="${k}" class="${logoK()===k?'on':''}" style="--lgt:${L[1]};--lgi:${L[2]};--lgc:${L[3]};--lgs:${L[4]}">${LOGO}<span>${L[0]}</span></button>`}).join('')}</div>
-   <span class="mute" style="display:block;line-height:1.7;margin-top:10px">يظهر في أعلى التطبيق وعند فتحه. أيقونة الشاشة الرئيسية تتغيّر مع النسخة الكاملة القادمة.</span></div>
+   <span class="mute" style="display:block;line-height:1.7;margin-top:10px">يظهر في أعلى التطبيق وعند فتحه، وتتغيّر معه أيقونة التطبيق في الهاتف وويندوز وكروم («بلون الصفحة» يستخدم الذهبي). على الهاتف يحتاج ذلك آخر نسخة كاملة من التطبيق.</span></div>
   ${pbar()}<div class="card">${custHtml()}</div>
   <div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}</div>
   ${DEV!=='pc'?`<div class="card"><h2>وضع الوقوف</h2><span class="mute" style="display:block;line-height:1.7">للأجهزة القابلة للطي: عندما تطوي الجهاز نصف طيّة وتضعه على الطاولة، يعرض النصف العلوي هدفك، والنصف السفلي أزرار التسجيل.</span><div class="chips fopt" style="--qc:3">${[['auto','تلقائي'],['on','دائماً'],['off','إيقاف']].map(([v,t])=>`<button data-a="flex" data-v="${v}" class="${flexPref()===v?'on':''}">${t}</button>`).join('')}</div><div class="mute" id="fdiag" dir="rtl" style="font-size:11.5px;margin-top:10px;line-height:1.6">${flexDiag()}</div></div>`:''}`}
@@ -2162,7 +2165,7 @@ const A={
  pages:()=>{const o=!document.body.classList.contains('pgo');document.body.classList.toggle('pgo',o);const b=document.querySelector('.hsw');if(b)b.setAttribute('aria-expanded',o);hap(8);if(o){const c=document.querySelector('.hpc.on');if(c)try{c.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}},
  pgo:d=>{document.body.classList.remove('pgo');closeS();A.page(d)},
  ss:d=>{ss=d.v||'';render(true)},
- logo:d=>{try{localStorage.setItem('tajmi3_logo',d.v)}catch(e){}hap(10);logoVars();render()},
+ logo:d=>{try{localStorage.setItem('tajmi3_logo',d.v)}catch(e){}hap(10);logoVars();outIcon();render()},
  ui:(d,e)=>{if(d.v===(UI2()?'new':'classic')&&document.querySelector('[data-a="ui"].on'))return;
   const go=()=>{try{localStorage.setItem('tajmi3_ui',d.v)}catch(er){}theme();buildNav();render()};hap(10);
   if(!fx()){go();return}
@@ -2327,7 +2330,7 @@ function health(){
  const d=document.createElement('div');d.className='ios-tip';
  d.innerHTML='<div style="flex:1"><b>'+(bad?'الحفظ لا يعمل':'مفتوح من ملف مباشرة')+'</b><p>'+(bad?'المتصفح يمنع تخزين البيانات، لذا قد تضيع الصور والمبالغ. افتحه من رابط (https) وثبّته على الشاشة الرئيسية.':'عند فتح الملف من واتساب أو تطبيق الملفات قد لا تعمل الصور والحفظ. ارفعه على رابط وافتحه في Safari.')+'</p></div><button aria-label="إغلاق">✕</button>';
  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
-function start(){buildNav();resetPrev();ready=true;render(true);introOut();push();try{health()}catch(e){}
+function start(){buildNav();resetPrev();ready=true;render(true);introOut();push();if(!window.TajmiAndroid)outIcon();try{health()}catch(e){}
  setTimeout(()=>window.pullWatch(),300);setTimeout(()=>acSync(false),1200);
  setTimeout(()=>updSoon(60e3),2500);
  if(S.pages.length)newsAfterUpdate();}

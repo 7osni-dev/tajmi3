@@ -471,6 +471,19 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun peerTake(): String = peer.take()
 
+        /** Logo style from Settings: gold, dark or light launcher icon (the page colour style uses gold). */
+        @JavascriptInterface
+        fun setIcon(style: String) {
+            val want = if (style == "dark" || style == "light") style else "gold"
+            val pm = packageManager
+            for (s in listOf("gold", "dark", "light")) {
+                val c = android.content.ComponentName(packageName, "com.tajmi3.app.Launcher" + s.replaceFirstChar { it.uppercase() })
+                val state = if (s == want) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                    else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                if (pm.getComponentEnabledSetting(c) != state) pm.setComponentEnabledSetting(c, state, android.content.pm.PackageManager.DONT_KILL_APP)
+            }
+        }
+
         @JavascriptInterface
         fun theme(dark: Boolean) {
             runOnUiThread { applyTheme(dark) }
