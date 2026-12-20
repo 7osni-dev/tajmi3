@@ -59,6 +59,13 @@ button{-webkit-appearance:none;appearance:none}
 .enter>*{animation:rise .65s var(--ease) both;animation-delay:calc(var(--i,0)*70ms)}
 /* the page-panel backdrop must stay see-through until opened: an entrance animation would leave it at full opacity */
 .enter>.hpk,#app.leave>.hpk{animation:none!important}
+/* switching between the classic and new look */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
+.uisw{position:fixed;z-index:99999;width:var(--r);height:var(--r);margin:calc(var(--r)/-2) 0 0 calc(var(--r)/-2);border-radius:50%;background:var(--acc);transform:scale(0);animation:uisw .45s cubic-bezier(.75,0,.2,1) forwards;pointer-events:none}
+.uisw.out{animation:uiswo .45s ease forwards}
+@keyframes uisw{to{transform:scale(1)}}@keyframes uiswo{from{transform:scale(1);opacity:1}to{transform:scale(1);opacity:0}}
+
 @keyframes rise{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
 h2{font-size:13px;color:var(--mute);margin:0 0 8px;font-weight:700}
 .top{display:flex;justify-content:space-between;align-items:center;margin:0 2px 14px}
@@ -2124,7 +2131,16 @@ const A={
  pgo:d=>{document.body.classList.remove('pgo');closeS();A.page(d)},
  ss:d=>{ss=d.v||'';render(true)},
  logo:d=>{try{localStorage.setItem('tajmi3_logo',d.v)}catch(e){}hap(10);logoVars();render()},
- ui:d=>{try{localStorage.setItem('tajmi3_ui',d.v)}catch(e){}hap(10);theme();buildNav();render()},
+ ui:(d,e)=>{if(d.v===(UI2()?'new':'classic')&&document.querySelector('[data-a="ui"].on'))return;
+  const go=()=>{try{localStorage.setItem('tajmi3_ui',d.v)}catch(er){}theme();buildNav();render()};hap(10);
+  if(!fx()){go();return}
+  // switching looks: the new one opens as a circle from the finger, the old one sinks back and blurs away
+  const x=e&&e.clientX||innerWidth/2,y=e&&e.clientY||innerHeight/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),E='cubic-bezier(.75,0,.2,1)';
+  if(document.startViewTransition){const t=document.startViewTransition(go);t.ready.then(()=>{const h=document.documentElement;
+   h.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:850,easing:E,pseudoElement:'::view-transition-new(root)'});
+   h.animate({transform:['scale(1)','scale(.9)'],filter:['none','blur(8px) brightness(.55)'],borderRadius:['0px','40px']},{duration:850,easing:E,pseudoElement:'::view-transition-old(root)'})}).catch(()=>{});return}
+  const o=document.createElement('div');o.className='uisw';o.style.cssText=`left:${x}px;top:${y}px;--r:${R*2.2}px`;document.body.appendChild(o);
+  setTimeout(go,420);setTimeout(()=>o.classList.add('out'),520);setTimeout(()=>o.remove(),1000)},
  cust:()=>{document.body.classList.remove('pgo');csheet()},
  page:d=>{if(+d.v===S.pid)return;flush();useP(+d.v);save();resetPrev();hap(8);render(true)},
  addpage:()=>(document.body.classList.remove('pgo'),sheet)(`<div class="row sp" style="margin-bottom:10px"><b style="font-size:19px;font-weight:900">ماذا تريد أن تجمع له؟</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
