@@ -57,6 +57,8 @@ button{-webkit-appearance:none;appearance:none}
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px;box-shadow:var(--sh)}
 .has-bg .card{background:rgba(var(--card-r),0.78);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
 .enter>*{animation:rise .65s var(--ease) both;animation-delay:calc(var(--i,0)*70ms)}
+/* the page-panel backdrop must stay see-through until opened: an entrance animation would leave it at full opacity */
+.enter>.hpk,#app.leave>.hpk{animation:none!important}
 @keyframes rise{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
 h2{font-size:13px;color:var(--mute);margin:0 0 8px;font-weight:700}
 .top{display:flex;justify-content:space-between;align-items:center;margin:0 2px 14px}
@@ -745,11 +747,16 @@ html.ui2 body.wide .qrow button{min-width:0}
 html.ui2 .h2t img{display:none}
 html.ui2 body.wide .h2r{display:none}
 html.ui2 body.wide:not(.flex) .h2m .h2b{font-size:76px}
+
+.lgp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lgp button{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;font:inherit;color:var(--ink);background:var(--soft);border-radius:18px;padding:12px 4px 10px;cursor:pointer;font-size:12px;font-weight:800}
+.lgp button svg{width:46px;height:46px}
+.lgp button.on{box-shadow:0 0 0 2px var(--acc) inset;background:rgba(var(--acc-r),.1)}
 </style>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><i class="halo"></i>
-<svg viewBox="0 0 64 64" fill="none"><rect class="sq" x="2" y="2" width="60" height="60" rx="19" fill="#f5a400"/><path class="bw" pathLength="1" d="M15 31c0 10 7.6 17 17 17s17-7 17-17" stroke="#14110a" stroke-width="6.5" stroke-linecap="round"/><circle class="c1" cx="25.5" cy="22" r="5" fill="#14110a"/><circle class="c2" cx="39.5" cy="16" r="5" fill="#7d5304"/></svg>
+<svg viewBox="0 0 64 64" fill="none"><rect class="sq" x="2" y="2" width="60" height="60" rx="19" style="fill:var(--lgt,#f5a400);stroke:var(--lgs,transparent);stroke-width:1.5"/><path class="bw" pathLength="1" d="M15 31c0 10 7.6 17 17 17s17-7 17-17" style="stroke:var(--lgi,#14110a)" stroke-width="6.5" stroke-linecap="round"/><circle class="c1" cx="25.5" cy="22" r="5" style="fill:var(--lgi,#14110a)"/><circle class="c2" cx="39.5" cy="16" r="5" style="fill:var(--lgc,#7d5304)"/></svg>
 <b>tajmi3</b><small>خطوة بخطوة نحو هدفك</small></div>
 <div id="bg"></div><div id="ov"></div><div id="glow"></div>
 <div id="app"></div>
@@ -763,6 +770,10 @@ html.ui2 body.wide:not(.flex) .h2m .h2b{font-size:76px}
 'use strict';
 /* opening titles: once per app launch, not in the extension popup, never with animations off */
 try{const i=document.getElementById('intro'),r=JSON.parse(localStorage.getItem('tajmi3_v1')||'{}');
+ // the chosen logo style, before the rest of the page loads
+ {const k=localStorage.getItem('tajmi3_logo'),g=(r.pages||[]).find(x=>x.id===r.pid)||{},A={amber:'#f5a300',green:'#22c55e',blue:'#3b82f6',rose:'#f43f5e',violet:'#8b5cf6'},pc=g.acc==='custom'?g.accHex:A[g.acc]||'#f5a400',
+  L={dark:['#1f1912','#f5a400','#a07a30','#3a2e20'],light:['#fbf4e6','#14110a','#b98a2e','#e6d8bd'],page:[pc,'#14110a','rgba(20,17,10,.5)','transparent']}[k];
+  if(L)['--lgt','--lgi','--lgc','--lgs'].forEach((v,j)=>i.style.setProperty(v,L[j]))}
  if(r.anim===false||matchMedia('(prefers-reduced-motion: reduce)').matches||/^chrome-extension:/.test(location.protocol)||(sessionStorage.getItem('tajmi3_intro')&&!localStorage.getItem('tajmi3_upd_done')))i.remove();
  else{sessionStorage.setItem('tajmi3_intro','1');i.classList.add('go');if(localStorage.getItem('tajmi3_upd_done')){i.classList.add('upd');i.querySelector('small').textContent='تم تحديث التطبيق ✓'}}}catch(e){const i=document.getElementById('intro');if(i)i.remove()}
 const KEY='tajmi3_v1';
@@ -1059,7 +1070,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
- {n:9,d:'20/12/2026',t:'tajmi3 بشكل جديد',new:['شعار جديد وافتتاحية جديدة عند فتح التطبيق','زر + كبير في الأسفل يفتح لوحة أرقام لتسجيل أي مبلغ','اضغط على اسم الصفحة في الأعلى لتظهر كل صفحاتك كبطاقات وتنتقل بينها','الرئيسية: بطاقة الهدف بلون صفحتك، ومبالغ سريعة بضغطة، وآخر العمليات','الإعدادات صارت قائمة مرتبة، والحساب داخلها','يمكنك الرجوع إلى الشكل الكلاسيكي من الإعدادات ← المظهر'],fix:[]},
+ {n:9,d:'20/12/2026',t:'tajmi3 بشكل جديد',new:['شعار جديد وافتتاحية جديدة عند فتح التطبيق، ويمكنك اختيار شكل الشعار من الإعدادات ← المظهر','زر + كبير في الأسفل يفتح لوحة أرقام لتسجيل أي مبلغ','اضغط على اسم الصفحة في الأعلى لتظهر كل صفحاتك كبطاقات وتنتقل بينها','الرئيسية: بطاقة الهدف بلون صفحتك، ومبالغ سريعة بضغطة، وآخر العمليات','الإعدادات صارت قائمة مرتبة، والحساب داخلها','يمكنك الرجوع إلى الشكل الكلاسيكي من الإعدادات ← المظهر'],fix:[]},
  {n:7,d:'18/12/2026',t:'وضع الوقوف للأجهزة القابلة للطي',new:['اطوِ الجهاز نصف طيّة وضعه على الطاولة: النصف العلوي يعرض هدفك والنصف السفلي أزرار التسجيل','يمكنك تشغيله أو إيقافه من الإعدادات ← وضع الوقوف'],fix:[]},
  {n:5,d:'16/12/2026',t:'tajmi3 6.0: ويدجتات جديدة',new:['ويدجتات للشاشة الرئيسية في أندرويد بأربعة أشكال: بطاقة ودائرة وصغير وشريط','اختر لكل ويدجت الصفحة التي يعرضها ومظهره (تلقائي، غامق، فاتح، شفاف)','تصميم جديد لويدجتات ويندوز: توهّج بلون الصفحة، وحلقة متدرجة، وشارة للمبلغ المتبقي'],fix:[]},
  {n:4,d:'14/12/2026',t:'تنقّل أنعم',new:[],fix:['لا يظهر وميض عند التنقل السريع بين الصفحات','الشريط السفلي لم يعد يسقط إلى أسفل الشاشة عند التنقل','الصفحة لم تعد تنزاح أو تهتز للجانب','لا يُحدَّد النص باللون الأزرق عند الضغط المطوّل']},
@@ -1158,7 +1169,11 @@ const IC={
  brush:'<path d="M18 3l3 3-9 9-3-3zM9 12c-3 0-4 2-4 4 0 2-1 3-2 4 3 1 7 0 7-4 0-1 0-2-1-4"/>'
 };
 const svg=(n,c)=>`<svg class="i ${c||''}" viewBox="0 0 24 24">${IC[n]}</svg>`;
-const LOGO='<svg class="lg2" width="32" height="32" viewBox="0 0 64 64" fill="none"><rect x="2" y="2" width="60" height="60" rx="19" fill="var(--acc)"/><path d="M15 31c0 10 7.6 17 17 17s17-7 17-17" stroke="var(--ai)" stroke-width="6.5" stroke-linecap="round"/><circle cx="25.5" cy="22" r="5" fill="var(--ai)"/><circle cx="39.5" cy="16" r="5" fill="var(--ai)" opacity=".55"/></svg>';
+const LOGO='<svg class="lg2" width="32" height="32" viewBox="0 0 64 64" fill="none"><rect x="2" y="2" width="60" height="60" rx="19" style="fill:var(--lgt);stroke:var(--lgs);stroke-width:1.5"/><path d="M15 31c0 10 7.6 17 17 17s17-7 17-17" style="stroke:var(--lgi)" stroke-width="6.5" stroke-linecap="round"/><circle cx="25.5" cy="22" r="5" style="fill:var(--lgi)"/><circle cx="39.5" cy="16" r="5" style="fill:var(--lgc)"/></svg>';
+/* logo styles (Settings → المظهر → شعار التطبيق), kept per device */
+const LOGOS={gold:['الذهبي','#f5a400','#14110a','#7d5304','transparent'],dark:['الغامق','#1f1912','#f5a400','#a07a30','#3a2e20'],light:['الفاتح','#fbf4e6','#14110a','#b98a2e','#e6d8bd'],page:['بلون الصفحة','var(--acc)','var(--ai)','color-mix(in srgb,var(--ai) 45%,var(--acc))','transparent']};
+const logoK=()=>{let k='gold';try{k=localStorage.getItem('tajmi3_logo')||'gold'}catch(e){}return LOGOS[k]?k:'gold'};
+function logoVars(){const L=LOGOS[logoK()],r=document.documentElement.style;r.setProperty('--lgt',L[1]);r.setProperty('--lgi',L[2]);r.setProperty('--lgc',L[3]);r.setProperty('--lgs',L[4])}
 const ph=()=>`<div class="ph"><svg class="i" style="width:28px;height:28px" viewBox="0 0 24 24">${IC.prod}</svg></div>`;
 
 /* ---------- theme ---------- */
@@ -1185,7 +1200,7 @@ function theme(){
  const ai=cr([255,255,255],acc)>=cr([20,16,10],acc)?'#fff':'#14100a';
  r.dataset.t=S.theme;r.style.setProperty('--acc',hexc(acc));r.style.setProperty('--acc-t',hexc(accT));
  r.style.setProperty('--acc-r',acc.join(','));r.style.setProperty('--acc-l',hexc(mixc(acc,[255,255,255],.45)));r.style.setProperty('--ai',ai);
- r.classList.toggle('noanim',!fx());r.classList.toggle('ui2',UI2());
+ r.classList.toggle('noanim',!fx());r.classList.toggle('ui2',UI2());logoVars();
  const b=S.bg,bg=$('bg'),ov=$('ov'),k=b.t+'|'+b.v;
  if(k!==bgKey){bgKey=k;bg.style.background='';bg.style.backgroundImage='';
   if(b.t==='color'||b.t==='grad')bg.style.background=b.v;
@@ -1421,7 +1436,7 @@ function sets(){
   <span class="stx"><b>${u?esc(u.name):'الحساب والمزامنة'}</b><small${u?' dir="ltr"':''}>${u?esc(u.email):'سجّل الدخول لحفظ بياناتك ومزامنتها بين أجهزتك'}</small></span>${svg('chev','chev')}</button>
  <div class="sgh">التطبيق</div>
  <div class="card grp">
-  ${row('look','brush','#8b5cf6','المظهر',`${S.theme==='dark'?'داكن':'فاتح'} · الألوان والخلفية${DEV!=='pc'?' · وضع الوقوف':''}`)}
+  ${row('look','brush','#8b5cf6','المظهر',`${S.theme==='dark'?'داكن':'فاتح'} · الشعار ${LOGOS[logoK()][0]} · الألوان${DEV!=='pc'?' · وضع الوقوف':''}`)}
   ${nt?row('notif',D?'set':'clock','#ef4444',D?'ويدجتات سطح المكتب':'الإشعارات و Now Bar',D?'تظهر على خلفية سطح المكتب':(S.notif!==false?'إشعار التقدّم يعمل':'إشعار التقدّم متوقف')+(A&&window.TajmiAndroid.pinWidget?' · ويدجتات':'')):''}
   ${row('rec','plus','#22c55e','التسجيل والمبالغ',`${esc(S.cur)} · ${S.quick.slice(0,4).join('، ')}`)}
   ${row('ai','spark','#d946ef','tajmi3 AI','المفتاح الخاص والنموذج')}
@@ -1445,6 +1460,8 @@ function setSub(){
  if(ss==='look'){const u2=UI2();
   h=`<div class="card"><h2>شكل الواجهة</h2><div class="seg" style="--m:${u2?0:1}"><i class="thumb"></i><button data-a="ui" data-v="new" class="${u2?'on':''}">الجديد</button><button data-a="ui" data-v="classic" class="${u2?'':'on'}">الكلاسيكي</button></div>
    <span class="mute" style="display:block;line-height:1.7">يتغيّر الشكل على هذا الجهاز فقط.</span></div>
+  <div class="card"><h2>شعار التطبيق</h2><div class="lgp">${Object.keys(LOGOS).map(k=>{const L=LOGOS[k];return `<button data-a="logo" data-v="${k}" class="${logoK()===k?'on':''}" style="--lgt:${L[1]};--lgi:${L[2]};--lgc:${L[3]};--lgs:${L[4]}">${LOGO}<span>${L[0]}</span></button>`}).join('')}</div>
+   <span class="mute" style="display:block;line-height:1.7;margin-top:10px">يظهر في أعلى التطبيق وعند فتحه. أيقونة الشاشة الرئيسية تتغيّر مع النسخة الكاملة القادمة.</span></div>
   ${pbar()}<div class="card">${custHtml()}</div>
   <div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}</div>
   ${DEV!=='pc'?`<div class="card"><h2>وضع الوقوف</h2><span class="mute" style="display:block;line-height:1.7">للأجهزة القابلة للطي: عندما تطوي الجهاز نصف طيّة وتضعه على الطاولة، يعرض النصف العلوي هدفك، والنصف السفلي أزرار التسجيل.</span><div class="chips fopt" style="--qc:3">${[['auto','تلقائي'],['on','دائماً'],['off','إيقاف']].map(([v,t])=>`<button data-a="flex" data-v="${v}" class="${flexPref()===v?'on':''}">${t}</button>`).join('')}</div><div class="mute" id="fdiag" dir="rtl" style="font-size:11.5px;margin-top:10px;line-height:1.6">${flexDiag()}</div></div>`:''}`}
@@ -2106,6 +2123,7 @@ const A={
  pages:()=>{const o=!document.body.classList.contains('pgo');document.body.classList.toggle('pgo',o);const b=document.querySelector('.hsw');if(b)b.setAttribute('aria-expanded',o);hap(8);if(o){const c=document.querySelector('.hpc.on');if(c)try{c.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}},
  pgo:d=>{document.body.classList.remove('pgo');closeS();A.page(d)},
  ss:d=>{ss=d.v||'';render(true)},
+ logo:d=>{try{localStorage.setItem('tajmi3_logo',d.v)}catch(e){}hap(10);logoVars();render()},
  ui:d=>{try{localStorage.setItem('tajmi3_ui',d.v)}catch(e){}hap(10);theme();buildNav();render()},
  cust:()=>{document.body.classList.remove('pgo');csheet()},
  page:d=>{if(+d.v===S.pid)return;flush();useP(+d.v);save();resetPrev();hap(8);render(true)},
