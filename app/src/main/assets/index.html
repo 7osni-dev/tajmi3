@@ -245,6 +245,7 @@ label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px;font-weig
 .i.flip,svg.flip{transform:scaleX(-1)}
 .aiph{margin:-18px -18px 14px;background:#fff;border-radius:var(--r) var(--r) 0 0;overflow:hidden;display:grid;place-items:center;height:210px}.aiph img{max-width:100%;max-height:100%;object-fit:contain}
 .aicol{border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:6px 12px;font-size:13px}
+.pck{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pck a{justify-content:space-between;padding:12px 14px;text-align:start;min-width:0}.pck a span{min-width:0}.pck a small{display:block;font-weight:500;font-size:11px;opacity:.7;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pck a.w2{grid-column:1/-1}
 .aitel{background:linear-gradient(120deg,#16a34a,#22c55e);color:#fff;border:0}.lk .aitel{flex:0 0 52px;width:52px;height:auto;min-height:52px}.lk>.btn{flex:1;min-width:0}.aiphn{display:flex;align-items:center;gap:6px;font-size:12.5px;margin:6px 4px 0}.aiphn .i{width:14px;height:14px}
 .spin{display:inline-block;width:18px;height:18px;border:2.5px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:spn .8s linear infinite;vertical-align:middle}@keyframes spn{to{transform:rotate(1turn)}}
 .tg{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
@@ -1121,6 +1122,12 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const url=u=>{u=String(u||'').replace(/[\u0000-\u0020]+/g,' ').trim();if(!u)return '';if(/^https?:\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u)&&!/^[^:\/]+:\d+(\/|$)/.test(u))return '';return 'https://'+u};
 const host=u=>{try{return new URL(url(u)).hostname.replace(/^www\./,'')}catch(e){return''}};
+// free price check: opens each store's own search with the product name (no AI, no key)
+const PCK=[['زاب · كل المحلات','https://www.zap.co.il/search.aspx?keyword=',1],['KSP','https://ksp.co.il/web/cat/?search='],['Ivory','https://www.ivory.co.il/catalog.php?act=cat&q='],['מחסני חשמל','https://www.payngo.co.il/catalogsearch/result/?q='],['Google Shopping','https://www.google.com/search?tbm=shop&q=']];
+function pckCard(P){if(P.kind==='trip'||P.kind==='car'||!(P.name||'').trim())return '';const q=encodeURIComponent(P.name.trim());
+ return `<div class="card"><h2>افحص السعر</h2><p class="mute" style="margin:-4px 0 10px;font-size:13px;line-height:1.7">اضغط على متجر ليفتح بحثه عن «${esc(P.name.trim())}». مجاني ولا يحتاج إلى الذكاء الاصطناعي.</p>
+ <div class="pck">${PCK.map(([n,u,w])=>`<a class="btn g${w?' w2':''}" target="_blank" rel="noopener" href="${esc(u+q)}"><span>${esc(n)}<small>${esc(host(u))}</small></span>${svg('ext')}</a>`).join('')}</div>
+ <p class="mute" style="margin:10px 0 0;font-size:12px">وجدت سعراً أفضل؟ اضغط تعديل وغيّر السعر.</p></div>`}
 const r2=n=>Math.round((+n||0)*100)/100;
 const saved=()=>Math.max(0,r2(S.tx.reduce((s,t)=>s+t.a,0)));
 const p2=n=>('0'+n).slice(-2);
@@ -1364,6 +1371,7 @@ function prod(){
   ${P.url?`<div class="lk" style="margin-top:12px"><a class="btn" target="_blank" rel="noopener" href="${esc(url(P.url))}"><span>${P.kind==='trip'?'فتح رابط الحجز':'فتح صفحة المنتج'}<small>${esc(host(P.url))}</small></span>${svg('ext')}</a><button class="ib" data-a="copyu" aria-label="نسخ">${svg('copy')}</button></div>`:''}
   <div style="margin-top:14px"><div class="bar"><i style="--w:${st.pc}%"></i></div><div class="row sp mute" style="margin-top:7px"><span>جمعت ${Math.round(st.pc)}%</span><span class="num">${fmt(st.rem)} ${esc(S.cur)} متبقي</span></div></div>
   ${P.notes?`<p style="white-space:pre-wrap;color:var(--mute);line-height:1.8;margin:14px 0 0">${esc(P.notes)}</p>`:''}</div>
+ ${pckCard(P)}
  ${costCard(P)}
  ${P.links.length?`<div class="card"><h2>الروابط</h2>${P.links.map((k,i)=>`<div class="lk"><a class="btn" target="_blank" rel="noopener" href="${esc(url(k.u))}"><span>${esc(k.l||'فتح الرابط')}<small>${esc(host(k.u))}</small></span>${svg('ext')}</a><button class="ib" data-a="copy" data-v="${i}" aria-label="نسخ">${svg('copy')}</button></div>`).join('')}</div>`:''}`;
 }
@@ -1897,7 +1905,10 @@ let AI={key:'',model:'',where:''};
 try{Object.assign(AI,JSON.parse(localStorage.getItem(AIK))||{})}catch(e){}
 const aiStore=()=>{try{localStorage.setItem(AIK,JSON.stringify(AI))}catch(e){}};
 const aiKey=()=>AI.key||AI_BUILTIN;
-const aiProv=()=>/^sk-ant-/.test(aiKey())?'claude':'gemini';
+/* free keys: Groq (gsk_…, Qwen and other open models, no card) or OpenRouter (sk-or-…, its free models). No live web search there. */
+const aiProv=()=>{const k=aiKey();return /^sk-ant-/.test(k)?'claude':/^gsk_/.test(k)?'groq':/^sk-or-/.test(k)?'openrouter':'gemini'};
+const AI_OPEN={groq:{u:'https://api.groq.com/openai/v1/chat/completions',m:['qwen/qwen3.8-27b','openai/gpt-oss-120b','openai/gpt-oss-20b']},
+ openrouter:{u:'https://openrouter.ai/api/v1/chat/completions',m:['z-ai/glm-5.3:free','openrouter/free','google/gemma-4-31b-it:free','nvidia/nemotron-3.5-lightning:free']}};
 const AI_DEF={gemini:'gemini-flash-latest',claude:'claude-opus-5-5'};
 const AI_EX=['آيفون 17 برو 256 جيجا','سيارة كيا بيكانتو 2022','رحلة إلى إسطنبول 5 أيام لشخصين','بلايستيشن 5','لابتوب للدراسة بأقل من 3000 ₪','رحلة عمرة لشخص واحد'];
 const AI_STEPS=['أبحث عن أحدث الأسعار…','أقارن بين المتاجر…','أحسب التكلفة كاملة…','أقارنها بما جمعته…'];
@@ -1914,7 +1925,7 @@ function aiCard(){
  <span class="mute" style="display:block;line-height:1.8;margin-top:4px">اكتب اسم منتج أو سيارة أو رحلة، فيبحث لك عن السعر الحالي وأين تشتري، ويقارن ذلك بما جمعته. تُحفظ محادثاتك في حسابك.</span>
  <button class="btn w" style="margin-top:14px" data-a="ai">${svg('spark')}افتح tajmi3 AI</button>
  <details style="margin-top:12px"><summary class="mute" style="cursor:pointer">متقدم</summary>
-  <span class="mute" style="display:block;line-height:1.8;margin-top:8px">${AI_BUILTIN?'يعمل tajmi3 AI دون أي إعداد. إذا أردت استخدام مفتاحك الخاص بدلاً منه فضعه هنا.':'ضع مفتاحك الخاص لتشغيل tajmi3 AI. يمكنك إنشاء مفتاح مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--acc-t)">هذه الصفحة</a>.'}</span>
+  <span class="mute" style="display:block;line-height:1.8;margin-top:8px">${AI_BUILTIN?'يعمل tajmi3 AI دون أي إعداد. إذا أردت استخدام مفتاحك الخاص بدلاً منه فضعه هنا.':'ضع مفتاحك الخاص لتشغيل tajmi3 AI. يمكنك إنشاء مفتاح مجاني دون بطاقة من <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:var(--acc-t)">Groq</a> أو <a href="https://openrouter.ai/keys" target="_blank" rel="noopener" style="color:var(--acc-t)">OpenRouter</a>.'}</span>
   <label>مفتاح خاص (اختياري)</label><input id="aik" type="password" dir="ltr" autocomplete="off" spellcheck="false" value="${esc(AI.key)}">
   <span class="mute" style="display:block;font-size:12.5px;margin-top:6px;line-height:1.7">يُحفظ على هذا الجهاز فقط، ولا يُرفع مع المزامنة ولا مع النسخة الاحتياطية.</span>
   <label>النموذج (اتركه فارغاً للافتراضي)</label><input id="aim" dir="ltr" value="${esc(AI.model)}"></details></div>`}
@@ -1961,7 +1972,7 @@ function aiView(r,cid,i){
  return `<div class="air"><div class="card aitop">${r.image||r.wiki?`<div class="aiph"><img alt="" referrerpolicy="no-referrer" ${r.image?`src="${esc(r.image)}"`:''} data-w="${esc(r.wiki||'')}"></div>`:''}<div class="row" style="gap:10px;align-items:flex-start"><div class="aiic">${svg(kicon)}</div><div style="min-width:0"><div style="font-size:18px;font-weight:900;line-height:1.4">${esc(r.name)}</div>
  ${r.summary?`<p class="mute" style="line-height:1.8;margin:4px 0 0">${esc(r.summary)}</p>`:''}</div></div>
  ${tot>0?`<span class="mute" style="display:block;margin-top:14px">التكلفة التقديرية</span><div class="price num">${R(tot)}${c}</div>${r.low>0&&r.high>0&&r.high>r.low?`<div class="mute" style="font-size:13px">بين <span class="num">${R(r.low)}</span> و<span class="num">${R(r.high)}</span>${c} حسب الخيار والمكان</div>`:''}`:''}
- ${money}${r.live===false?'<span class="mute" style="display:block;font-size:12.5px;margin-top:10px;line-height:1.7">لم يتمكّن tajmi3 AI من البحث المباشر في الإنترنت الآن، فهذه أسعار تقريبية. جرّب مرة أخرى لاحقاً للحصول على أسعار محدّثة.</span>':''}</div>
+ ${money}${r.live===false?'<span class="mute" style="display:block;font-size:12.5px;margin-top:10px;line-height:1.7">'+(/^(groq|openrouter)$/.test(aiProv())?'هذه أسعار تقريبية من معرفة tajmi3 AI. لمعرفة السعر الحالي افتح صفحة المنتج واضغط «افحص السعر».':'لم يتمكّن tajmi3 AI من البحث المباشر في الإنترنت الآن، فهذه أسعار تقريبية. جرّب مرة أخرى لاحقاً للحصول على أسعار محدّثة.')+'</span>':''}</div>
  ${(r.specs||[]).length||(r.colors||[]).length?`<div class="card"><h2>المواصفات</h2>${(r.specs||[]).map(k=>`<div class="crw"><span>${esc(k.k)}</span><b>${esc(k.v)}</b></div>`).join('')}${(r.colors||[]).length?`<span class="mute" style="display:block;margin-top:10px">الألوان</span><div class="aiex" style="margin-top:6px">${r.colors.map(x=>`<span class="aicol">${esc(x)}</span>`).join('')}</div>`:''}</div>`:''}
  ${r.costs.length?`<div class="card"><h2>تفاصيل التكلفة</h2>${r.costs.map(k=>`<div class="crw"><span>${esc(k.l)}</span><b class="num">${R(k.v)}${c}</b></div>`).join('')}</div>`:''}
  ${r.stores.length?`<div class="card"><h2>${r.kind==='trip'?'روابط للحجز':'أين تشتري'}</h2>${r.stores.map(k=>`<div class="lk">${k.url?`<a class="btn g" target="_blank" rel="noopener" href="${esc(url(k.url))}"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note||host(k.url))}</small></span>${svg('ext')}</a>`:`<div class="btn g" style="cursor:default"><span>${esc(k.name)}${k.price>0?' · <span class="num">'+R(k.price)+c+'</span>':''}<small>${esc(k.note)}</small></span></div>`}${k.phone?`<a class="ib aitel" href="tel:${esc(k.phone.replace(/[\s\-]/g,''))}" aria-label="اتصل بـ ${esc(k.name)}">${svg('phone')}</a>`:''}</div>${k.phone?`<div class="mute aiphn">${svg('phone')}<span dir="ltr">${esc(k.phone)}</span> · تأكّد من الرقم قبل الاتصال</div>`:''}`).join('')}</div>`:''}
@@ -2058,6 +2069,18 @@ async function aiGemini(sys,turns){
   return r}
  if(slow&&!last)throw slow;
  throw new Error(last?aiHttpErr(last.res,last.j):'لم يُرجع الذكاء الاصطناعي نتيجة لهذا الطلب. جرّب صياغة أخرى.')}
+async function aiOpen(sys,turns){
+ const P=AI_OPEN[aiProv()],models=[...new Set(AI.model?[AI.model,...P.m]:P.m)];let last=null,slow=null;
+ const msgs=[{role:'system',content:sys+AI_NOSEARCH},...turns.map(t=>({role:t.ai?'assistant':'user',content:t.text}))];
+ for(const model of models){let res,j;
+  try{({res,j}=await aiFetch(P.u,{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+aiKey()},
+   body:JSON.stringify({model,messages:msgs,temperature:.4,max_tokens:4000})},40000))}
+  catch(e){if(e.slow){slow=e;continue}throw e}
+  if(!res.ok){last={res,j};if(res.status===401||res.status===403)throw new Error(aiHttpErr(res,j));continue}
+  const t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!t){last=null;continue}
+  try{const r=aiParse(String(t).replace(/<think>[\s\S]*?<\/think>/g,''));r.live=false;return r}catch(e){last=null;continue}}
+ if(slow&&!last)throw slow;
+ throw new Error(last?aiHttpErr(last.res,last.j):'لم يُرجع الذكاء الاصطناعي نتيجة لهذا الطلب. جرّب صياغة أخرى.')}
 async function aiClaude(sys,turns){
  const model=AI.model||AI_DEF.claude,msgs=turns.map(t=>({role:t.ai?'assistant':'user',content:t.text}));
  for(let i=0;i<4;i++){
@@ -2083,7 +2106,7 @@ async function aiRun(){
  const turns=[];c.m.forEach(x=>{if(x.q)turns.push({text:x.q});else if(x.r)turns.push({ai:1,text:aiTurn(x.r)})});
  // a failed question stays out of the next request, so user turns never follow each other
  for(let i=turns.length-2;i>=0;i--)if(!turns[i].ai&&!(turns[i+1]&&turns[i+1].ai))turns.splice(i,1);
- try{const r=await(aiProv()==='claude'?aiClaude:aiGemini)(aiPrompt(AI.where||'فلسطين'),turns);c.m.push({r,ts:Date.now()});c.ts=Date.now();if(c.m.filter(x=>x.r).length===1&&r.name)c.t=r.name.slice(0,60);hap(12)}
+ try{const r=await({claude:aiClaude,gemini:aiGemini}[aiProv()]||aiOpen)(aiPrompt(AI.where||'فلسطين'),turns);c.m.push({r,ts:Date.now()});c.ts=Date.now();if(c.m.filter(x=>x.r).length===1&&r.name)c.t=r.name.slice(0,60);hap(12)}
  catch(e){aiErr=(e&&e.message)||'حدث خطأ غير متوقع.'}
  clearInterval(aiStepT);aiBusy=false;save();if(tab==='ai'&&!$('sheet').classList.contains('on')){render();aiBottom()}}
 function aiBottom(){setTimeout(()=>{const l=document.querySelectorAll('.aiu');const e=l[l.length-1];if(e&&aiConv)e.scrollIntoView({block:'start',behavior:fx()?'smooth':'auto'})},60)}
