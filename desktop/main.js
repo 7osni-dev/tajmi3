@@ -432,10 +432,12 @@ async function smoke() {
     log('layout: ' + await win.webContents.executeJavaScript("document.documentElement.className+' wide='+document.body.classList.contains('wide')+' cols='+document.querySelectorAll('#app .col').length"));
     log('window buttons: ' + await win.webContents.executeJavaScript("document.querySelectorAll('#wbtn button').length") + ' drawn by the app, native frame=' + (process.platform === 'win32' ? 'off' : 'n/a'));
     // desktop widgets live in Settings → الإشعارات و Now Bar
-    await win.webContents.executeJavaScript(`(document.querySelector('#nav [data-v="set"]')||{click(){}}).click();1`);
+    // (close any sheet first, such as "what's new", so it can't cover the page)
+    await win.webContents.executeJavaScript(`(()=>{try{closeS()}catch(e){}(document.querySelector('#nav [data-v="set"]')||{click(){}}).click();return 1})()`);
     await wait(800);
     await win.webContents.executeJavaScript(`(document.querySelector('[data-a="ss"][data-v="notif"]')||{click(){}}).click();1`);
     await wait(800);
+    log('settings page: tab=' + await win.webContents.executeJavaScript(`(()=>{try{return tab+' ss='+ss+' sheet='+document.getElementById('sheet').classList.contains('on')+' wadd='+document.querySelectorAll('[data-a="wadd"]').length}catch(e){return 'ERR '+e.message}})()`));
     // add the other three styles from the settings page, like a user would
     for (const st of ['ring', 'mini', 'bar']) { await win.webContents.executeJavaScript(`(document.querySelector('[data-a="wadd"]')||{click(){}}).click();1`); await wait(1200);
       await win.webContents.executeJavaScript(`(()=>{const r=[...document.querySelectorAll('[data-a="wsty"][data-v$=":${st}"]')].pop();r&&r.click();return 1})()`); await wait(1200); }
