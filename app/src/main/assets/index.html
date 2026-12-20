@@ -1548,7 +1548,7 @@ const aiStore=()=>{try{localStorage.setItem(AIK,JSON.stringify(AI))}catch(e){}};
 const aiKey=()=>AI.key||AI_BUILTIN;
 /* free keys: Groq (gsk_…, Qwen and other open models, no card) or OpenRouter (sk-or-…, its free models). No live web search there. */
 const aiProv=()=>{const k=aiKey();return /^sk-ant-/.test(k)?'claude':/^gsk_/.test(k)?'groq':/^sk-or-/.test(k)?'openrouter':'gemini'};
-const AI_OPEN={groq:{u:'https://api.groq.com/openai/v1/chat/completions',m:['qwen/qwen3.8-27b','openai/gpt-oss-120b','moonshotai/kimi-k2-instruct-0905','openai/gpt-oss-20b']},
+const AI_OPEN={groq:{u:'https://api.groq.com/openai/v1/chat/completions',m:['qwen/qwen3.8-27b','openai/gpt-oss-120b','openai/gpt-oss-20b']},
  openrouter:{u:'https://openrouter.ai/api/v1/chat/completions',m:['z-ai/glm-5.3:free','openrouter/free','google/gemma-4-31b-it:free','nvidia/nemotron-3.5-lightning:free']}};
 const AI_DEF={gemini:'gemini-flash-latest',claude:'claude-opus-5-5'};
 const AI_EX=['آيفون 17 برو 256 جيجا','سيارة كيا بيكانتو 2022','رحلة إلى إسطنبول 5 أيام لشخصين','بلايستيشن 5','لابتوب للدراسة بأقل من 3000 ₪','رحلة عمرة لشخص واحد'];
