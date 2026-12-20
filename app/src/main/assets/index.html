@@ -927,7 +927,7 @@ window.onGoogleToken=async t=>{
  await setPeerKey();
  toast('أهلاً '+user.name+'. الخادم متوقف حالياً، لذلك ستتزامن أجهزتك مع بعضها مباشرة');
  syncMsg='الخادم متوقف، وأجهزتك تتزامن مع بعضها مباشرة';srvMark(false);render()};
-window.tajmiRefresh=()=>{try{if(tab==='acct'&&!cust)render()}catch(e){}};
+window.tajmiRefresh=()=>{try{if((tab==='acct'||tab==='set'&&ss==='notif')&&!cust)render()}catch(e){}};
 window.onGoogleError=m=>toast(m==='cancel'?'تم إلغاء تسجيل الدخول':m==='busy'?'نافذة جوجل مفتوحة بالفعل، أكمل فيها أو أغلقها وحاول مرة أخرى':'لم يتم تسجيل الدخول');
 
 /* ---------- server down: devices sync with each other on the same Wi-Fi ----------
@@ -2241,7 +2241,7 @@ window.pullWatch=()=>{
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset,e)});
 document.addEventListener('pointerdown',ripple);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){window.pullWatch();acSync(false)}});
-window.onAppResume=()=>{if(!ready)return;push();if(tab==='acct'&&!$('sheet').classList.contains('on'))render()};
+window.onAppResume=()=>{if(!ready)return;push();if((tab==='acct'||tab==='set'&&ss==='notif')&&!$('sheet').classList.contains('on'))render()};
 document.addEventListener('input',e=>{
  if(e.target.id==='amt')amt=e.target.value;
  else if(e.target.id==='note')note=e.target.value;
