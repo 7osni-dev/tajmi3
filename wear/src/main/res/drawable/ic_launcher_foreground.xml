@@ -1,31 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- tajmi3 logo: a smile (the letter ت as a bowl) and two coins; the amber squircle is the icon background -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- ring track -->
-    <path
-        android:pathData="M54,28 A26,26 0 0 1 54,80 A26,26 0 0 1 54,28"
-        android:strokeColor="#F5A300"
-        android:strokeAlpha="0.28"
-        android:strokeWidth="5" />
-    <!-- progress arc (70%) -->
-    <path
-        android:pathData="M54,28 A26,26 0 1 1 29.27,62.03"
-        android:strokeColor="#F5A300"
-        android:strokeWidth="5"
-        android:strokeLineCap="round" />
-    <!-- laptop screen -->
-    <path
-        android:pathData="M44,44 h20 v12 h-20 z"
-        android:strokeColor="#F5A300"
-        android:strokeWidth="3"
-        android:strokeLineJoin="round" />
-    <!-- laptop base -->
-    <path
-        android:pathData="M40,60 h28"
-        android:strokeColor="#F5A300"
-        android:strokeWidth="3.5"
-        android:strokeLineCap="round" />
+    <group
+        android:scaleX="1.25"
+        android:scaleY="1.25"
+        android:translateX="14"
+        android:translateY="14">
+        <path
+            android:pathData="M15,31c0,10 7.6,17 17,17s17,-7 17,-17"
+            android:strokeColor="#14110A"
+            android:strokeWidth="6.5"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#14110A"
+            android:pathData="M25.5,22m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+        <path
+            android:fillColor="#7D5304"
+            android:pathData="M39.5,16m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    </group>
 </vector>
