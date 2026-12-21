@@ -110,33 +110,55 @@ nav .bar{pointer-events:auto;max-width:1120px;margin:0 auto;width:calc(100% - 28
 /* live phone */
 .stage{position:relative;height:640px;display:grid;place-items:center;perspective:1400px}
 .dev{position:relative;width:300px;height:620px;border-radius:50px;padding:11px;background:linear-gradient(160deg,#3a3b48,#111219 40%,#262733);box-shadow:0 0 0 1.5px rgba(255,255,255,.12) inset,0 60px 120px -40px rgba(0,0,0,.9),0 0 90px -30px color-mix(in srgb,var(--gold) 60%,transparent);transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.scr{position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;background:radial-gradient(120% 60% at 50% 0,#2e2108,#121110 55%);color:#f4f4f6;padding:46px 14px 14px;font-size:12px;direction:rtl}
+.scr{position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;background:radial-gradient(120% 50% at 50% 0,#2a1a07,#120d08 60%);color:#f6efe2;padding:44px 11px 12px;font-size:11px;direction:rtl}
 .scr::before{content:"";position:absolute;top:12px;left:50%;width:84px;height:24px;margin-left:-42px;border-radius:20px;background:#000;z-index:3}
-.s-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.s-top b{font:800 15px var(--hd)}
-.s-top .av{width:30px;height:30px;border-radius:9px}
-.s-chips{display:flex;gap:6px;margin-bottom:12px}
-.s-chips span{padding:6px 11px;border-radius:999px;background:#1d1e26;font-weight:600;font-size:11px;white-space:nowrap}
-.s-chips span.on{background:#f5a400;color:#1c1200}
-.s-card{background:#191a22;border-radius:24px;padding:14px;border:1px solid rgba(255,255,255,.06)}
-.s-ring{position:relative;width:176px;height:176px;margin:4px auto 10px}
+.s-hd{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.s-hd .lg{width:30px;height:30px;border-radius:9px;flex:none}
+.s-pill{flex:1;display:flex;align-items:center;gap:7px;padding:4px 6px 4px 8px;border-radius:999px;background:#1d150d;border:1px solid rgba(255,255,255,.07);min-width:0}
+.s-pill .r{width:22px;height:22px;border-radius:50%;flex:none;background:conic-gradient(#f5a400 var(--pp,52%),#3a2c1c 0);display:grid;place-items:center}
+.s-pill .r::after{content:"";width:15px;height:15px;border-radius:50%;background:#f5a400;box-shadow:0 0 0 2px #1d150d}
+.s-pill div{flex:1;line-height:1.15;min-width:0}.s-pill small{display:block;font-size:7.5px;color:#a9998a}.s-pill b{font-size:10px;white-space:nowrap}
+.s-pill svg{width:12px;height:12px;color:#a9998a}
+.s-c{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;background:#1d150d;border:1px solid rgba(255,255,255,.07);color:#f6efe2}
+.s-c.ac{background:#3a2708;color:#f5a400}.s-c svg{width:14px;height:14px}
+.s-goal{position:relative;overflow:hidden;border-radius:22px;padding:12px 13px;color:#14110a;background:radial-gradient(90% 120% at 0 0,#ffd166,#f5a400 60%);box-shadow:0 18px 40px -18px #f5a400}
+.s-goal::before{content:"";position:absolute;left:-40px;top:-40px;width:150px;height:150px;border-radius:50%;border:1px solid rgba(20,17,10,.12);box-shadow:0 0 0 14px rgba(20,17,10,.03),0 0 0 28px rgba(20,17,10,.03)}
+.s-gt{position:relative;display:flex;align-items:center;gap:5px}
+.s-gt b{flex:1;font:800 11px var(--hd)}
+.s-gt em{font-style:normal;font-weight:800;font-size:9.5px;background:#14110a;color:#f5a400;border-radius:999px;padding:2px 8px}
+.s-gt span{font-size:8.5px;font-weight:700;background:rgba(20,17,10,.12);border-radius:999px;padding:2px 8px}
+.s-gm{position:relative;display:flex;align-items:center;gap:10px;margin:6px 0 8px}
+.s-ring{position:relative;width:74px;height:74px;flex:none}
 .s-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.s-ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.15}
-.s-ring small{color:#9a9cb3;font-size:11px}
-.s-ring b{font:800 32px var(--hd);font-variant-numeric:tabular-nums}
-.s-ring em{font-style:normal;font-size:10.5px;font-weight:700;color:#f5a400;background:rgba(255,178,30,.14);padding:2px 9px;border-radius:999px;margin-top:4px;justify-self:center}
-.s-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.s-two div{background:#22232d;border-radius:14px;padding:8px 10px}
-.s-two small{color:#9a9cb3;font-size:10px;display:block}
-.s-two b{font:700 15px var(--hd);font-variant-numeric:tabular-nums}
+.s-ring .ph{position:absolute;inset:11px;border-radius:50%;background:#d98f00;display:grid;place-items:center;color:#14110a}
+.s-ring .ph svg{transform:none;width:22px;height:22px}
+.s-rem{flex:1;text-align:start}.s-rem small{font-size:9px;font-weight:700;opacity:.75}
+.s-rem b{display:block;font:800 32px/1.05 var(--hd);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.s-rem b i{font-style:normal;font-size:13px;margin-inline-start:3px}
+.s-bar{position:relative;height:9px;border-radius:9px;background:rgba(20,17,10,.16);overflow:hidden}
+.s-bar i{position:absolute;inset-block:0;inset-inline-end:0;width:52%;border-radius:9px;background:#14110a;transition:width .7s cubic-bezier(.2,.7,.2,1)}
+.s-gb{position:relative;display:flex;justify-content:space-between;margin-top:7px;line-height:1.2}
+.s-gb small{display:block;font-size:8px;font-weight:700;opacity:.7}.s-gb b{font:800 11.5px var(--hd);font-variant-numeric:tabular-nums}
+.s-sec{margin-top:9px;background:#1a130c;border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:10px}
+.s-st{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.s-st b{font:800 11px var(--hd)}.s-st span{color:#f5a400;font-weight:700;font-size:9.5px}
 .s-q{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.s-q span{position:relative;overflow:hidden;text-align:center;padding:8px 0;border-radius:12px;background:#22232d;font-weight:700;font-size:12px;transition:transform .15s,background .2s}
-.s-q span.tap{transform:scale(.9);background:#f5a400;color:#1c1200}
-.s-add{margin-top:10px;background:#f5a400;color:#1c1200;text-align:center;border-radius:14px;padding:10px;font-weight:800}
-.s-nav{position:absolute;bottom:10px;left:10px;right:10px;height:54px;border-radius:20px;background:rgba(30,31,40,.92);display:flex;justify-content:space-around;align-items:center}
-.s-nav i{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;color:#9a9cb3}
-.s-nav i.on{background:#f5a400;color:#1c1200}
-.s-nav .i{width:17px;height:17px}
+.s-q span{position:relative;text-align:center;padding:10px 0;border-radius:14px;background:#2b1f12;font:800 13px var(--hd);transition:transform .15s,background .2s,color .2s}
+.s-q span::before{content:"+";color:#f5a400;font-size:9px;margin-inline-end:1px}
+.s-q span.tap{transform:scale(.9);background:#f5a400;color:#14110a}.s-q span.tap::before{color:#14110a}
+.s-tx{display:grid}
+.s-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.05);line-height:1.25}
+.s-row:first-child{border-top:0}
+.s-row .pl{width:24px;height:24px;border-radius:50%;background:rgba(74,222,128,.14);color:#4ade80;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.s-row div{flex:1}.s-row b{color:#4ade80;font:800 11px var(--hd)}.s-row small{display:block;color:#a9998a;font-size:8px}
+.s-row.fresh{animation:rowin .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes rowin{from{opacity:0;transform:translateY(-10px);background:rgba(245,164,0,.12)}}
+.s-nav{position:absolute;bottom:10px;left:10px;right:10px;height:52px;border-radius:20px;background:rgba(29,21,13,.96);border:1px solid rgba(255,255,255,.06);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;justify-items:center}
+.s-nav i{display:grid;justify-items:center;gap:1px;font-style:normal;font-size:7.5px;color:#a9998a;padding:4px 8px;border-radius:13px}
+.s-nav i.on{background:#3a2708;color:#f5a400}
+.s-nav .i{width:15px;height:15px}
+.s-nav .plus{width:42px;height:42px;border-radius:50%;background:#f5a400;color:#14110a;display:grid;place-items:center;margin-top:-22px;box-shadow:0 8px 20px -6px #f5a400,0 0 0 5px #120d08;padding:0}
+.s-nav .plus .i{width:20px;height:20px;stroke-width:2.6}
 .toast{position:absolute;top:44px;left:14px;right:14px;z-index:4;background:rgba(40,41,52,.95);border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:center;transform:translateY(-130%);opacity:0;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .3s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .toast.show{transform:none;opacity:1}
 .toast .ti{width:30px;height:30px;border-radius:10px;background:#f5a400;display:grid;place-items:center;color:#1c1200;flex:none}
@@ -228,6 +250,17 @@ nav .bar{pointer-events:auto;max-width:1120px;margin:0 auto;width:calc(100% - 28
 .b .ib.v{background:color-mix(in srgb,var(--vio) 18%,transparent);color:var(--vio)}
 .b .ib.t{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal)}
 .b .ib.r{background:color-mix(in srgb,var(--rose) 16%,transparent);color:var(--rose)}
+.new{display:inline-block;vertical-align:middle;font:700 11px var(--tx);padding:1px 9px;border-radius:999px;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold);margin-inline-start:6px}
+.wk .seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--card2);border:1px solid var(--line);margin-bottom:14px}
+.wk .seg span{padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--mute)}
+.wk .seg .on{background:var(--gold);color:#1c1200}
+.wk .cols{display:flex;align-items:flex-end;gap:10px;height:110px}
+.wk .cols i{flex:1;height:0;border-radius:8px 8px 4px 4px;background:linear-gradient(var(--gold2),var(--gold));transition:height 1s cubic-bezier(.2,.7,.2,1)}
+.wk .cols i:last-child{background:linear-gradient(var(--rose),var(--gold))}
+.in .wk .cols i{height:var(--h)}
+.wk .cols i:nth-child(2){transition-delay:.06s}.wk .cols i:nth-child(3){transition-delay:.12s}.wk .cols i:nth-child(4){transition-delay:.18s}.wk .cols i:nth-child(5){transition-delay:.24s}.wk .cols i:nth-child(6){transition-delay:.3s}.wk .cols i:nth-child(7){transition-delay:.36s}
+.rem{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:20px;background:var(--card2);border:1px solid var(--line2);box-shadow:0 16px 30px -18px rgba(0,0,0,.5);animation:np 4s ease-in-out infinite}
+.rem img{width:38px;height:38px;border-radius:11px;flex:none}.rem b{display:block;font-size:13px}.rem small{color:var(--mute);font-size:13.5px}
 .spark{position:absolute;inset:auto -40px -60px auto;width:200px;height:200px;border-radius:50%;background:var(--gold);filter:blur(60px);opacity:.18;pointer-events:none}
 
 /* ---------- AI ---------- */
@@ -425,6 +458,12 @@ footer .bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;ma
 <symbol id="i-noads" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M5.3 5.3l13.4 13.4"/></symbol>
 <symbol id="i-phonecall" viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.5 4.5-2.2 1.5a11 11 0 0 0 6.7 6.7L16 14l4.5 1.5V19a1.5 1.5 0 0 1-1.6 1.5C10.5 20 4 13.5 3.5 5.1A1.5 1.5 0 0 1 5 3.5z"/></symbol>
 <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V9H15"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4M12 8v4.5l3 2"/></symbol>
 </defs></svg>
 <div id="prog"></div>
 
@@ -446,7 +485,7 @@ footer .bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;ma
  <div class="gridbg" aria-hidden="true"></div>
  <div class="wrap">
   <div>
-   <span class="pill"><b>6.0</b>ويدجتات للشاشة الرئيسية وصلت</span>
+   <span class="pill"><b>7.5</b>رسوم أسبوعية وشهرية، وتذكير بالتحويش</span>
    <h1><span class="ln"><span>حلمك،</span></span><span class="ln"><span class="grad">عم يكبر كل يوم.</span></span></h1>
    <p class="sub">tajmi3 بيخليك تحوّش للشي اللي نفسك فيه: حط هدف، سجّل كل مبلغ بكبسة، وشوف الدائرة تتعبى لحد ما توصل.</p>
    <div class="cta">
@@ -463,16 +502,17 @@ footer .bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;ma
    <div class="dev" id="dev">
     <div class="scr" id="scr">
      <div class="toast" id="toast"><span class="ti"><svg class="i" style="width:16px;height:16px"><use href="#i-watch"/></svg></span><div><b id="tt">+200 ₪ من الساعة</b><small>DJI Mini 5 Pro · هلأ</small></div></div>
-     <div class="s-top"><img class="av" src="logo.svg" alt=""><b>tajmi3</b></div>
-     <div class="s-chips"><span class="on">DJI Mini 5 Pro</span><span>سيارة</span><span>+ صفحة</span></div>
-     <div class="s-card">
-      <div class="s-ring" id="sring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="#2a2b36" stroke-width="8"/><circle id="sarc" cx="50" cy="50" r="43" fill="none" stroke="url(#sg)" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><defs><linearGradient id="sg"><stop offset="0" stop-color="#ffc542"/><stop offset="1" stop-color="#e08a00"/></linearGradient></defs></svg>
-       <div class="mid"><small>المتبقي</small><b id="sleft">1,450</b><em id="spct">52% منجز</em></div></div>
-      <div class="s-two"><div><small>جمعت</small><b id="ssaved">1,550 ₪</b></div><div><small>الهدف</small><b>3,000 ₪</b></div></div>
-      <div class="s-q" id="sq"><span>+10</span><span>+50</span><span>+100</span><span>+200</span></div>
-      <div class="s-add">+ إضافة</div>
+     <div class="s-hd"><img class="lg" src="logo.svg" alt=""><div class="s-pill" id="spill"><span class="r"></span><div><small>اضغط لتبديل الصفحة</small><b>DJI Mini 5 Pro</b></div><svg class="i"><use href="#i-down"/></svg></div><span class="s-c"><svg class="i"><use href="#i-sun"/></svg></span><span class="s-c ac"><svg class="i"><use href="#i-user"/></svg></span></div>
+     <div class="s-goal">
+      <div class="s-gt"><b>DJI Mini 5 Pro</b><span>التفاصيل</span><em id="spct">52%</em></div>
+      <div class="s-gm"><div class="s-rem"><small>المتبقي لتصل</small><b><span id="sleft">1,450</span><i>₪</i></b></div>
+       <div class="s-ring" id="sring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(20,17,10,.16)" stroke-width="9"/><circle id="sarc" cx="50" cy="50" r="44" fill="none" stroke="#14110a" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><span class="ph"><svg class="i"><use href="#i-laptop"/></svg></span></div></div>
+      <div class="s-bar"><i id="sbar"></i></div>
+      <div class="s-gb"><div><small>جمعت</small><b id="ssaved">1,550 ₪</b></div><div style="text-align:end"><small>الهدف</small><b>3,000 ₪</b></div></div>
      </div>
-     <div class="s-nav"><i class="on"><svg class="i"><use href="#i-target"/></svg></i><i><svg class="i"><use href="#i-spark"/></svg></i><i><svg class="i"><use href="#i-chart"/></svg></i><i><svg class="i"><use href="#i-palette"/></svg></i></div>
+     <div class="s-sec"><div class="s-st"><b>سجّل بضغطة</b><span>مبلغ آخر</span></div><div class="s-q" id="sq"><span>200</span><span>100</span><span>50</span><span>10</span></div></div>
+     <div class="s-sec"><div class="s-st"><b>آخر العمليات</b><span>عرض الكل</span></div><div class="s-tx" id="stx"><div class="s-row"><span class="pl">+</span><div><b>+100 ₪</b><small>أمس · 18:00</small></div></div><div class="s-row"><span class="pl">+</span><div><b>+50 ₪</b><small>18/12 · مصروف اليوم</small></div></div><div class="s-row"><span class="pl">+</span><div><b>+300 ₪</b><small>13/12 · راتب</small></div></div></div></div>
+     <div class="s-nav"><i class="on"><svg class="i"><use href="#i-home"/></svg>الرئيسية</i><i><svg class="i"><use href="#i-archive"/></svg>السجل</i><i class="plus"><svg class="i"><use href="#i-plus"/></svg></i><i><svg class="i"><use href="#i-spark"/></svg>AI</i><i><svg class="i"><use href="#i-sun"/></svg>الإعدادات</i></div>
     </div>
    </div>
    <div class="fl f1"><span class="mini-ring"></span><div><b>آيباد Air</b><small>ضلّك 700 ₪</small></div></div>
@@ -499,12 +539,14 @@ footer .bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;ma
    <div class="viz"><div class="bigring" id="bring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line2)" stroke-width="7"/><circle id="barc" cx="50" cy="50" r="42" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="filter:drop-shadow(0 0 8px var(--gold))"/></svg><div class="mid"><b id="bpct">0%</b><small>منجز</small></div></div></div><span class="spark"></span></div>
   <div class="b c3 rv"><span class="ib"><svg class="i"><use href="#i-zap"/></svg></span><h3>إضافة بثانية</h3><p>أزرار مبالغ جاهزة، وسحب لما تحتاج، وكل إشي بالسجل.</p><div class="viz chips"><span>+10</span><span>+50</span><span>+100</span><span>+200</span></div></div>
   <div class="b c3 rv"><span class="ib t"><svg class="i"><use href="#i-cloud"/></svg></span><h3>مزامنة بين أجهزتك</h3><p>بحساب جوجل. وإذا السيرفر مش شغال، الأجهزة بتتزامن على نفس الواي فاي.</p><div class="viz syncv"><span><svg class="i"><use href="#i-phone"/></svg></span><i></i><i></i><span><svg class="i"><use href="#i-watch"/></svg></span><span><svg class="i"><use href="#i-laptop"/></svg></span></div></div>
+  <div class="b c3 rv"><span class="ib v"><svg class="i"><use href="#i-chart"/></svg></span><h3>رسوم أسبوعية وشهرية <span class="new">جديد</span></h3><p>شوف قديش حوّشت كل يوم وكل أسبوع وكل شهر، وقارن بسهولة.</p><div class="viz wk"><div class="seg"><span>يوم</span><span class="on">أسبوع</span><span>شهر</span></div><div class="cols"><i style="--h:35%"></i><i style="--h:60%"></i><i style="--h:45%"></i><i style="--h:80%"></i><i style="--h:55%"></i><i style="--h:95%"></i><i style="--h:70%"></i></div></div></div>
+  <div class="b c3 rv"><span class="ib r"><svg class="i"><use href="#i-cal"/></svg></span><h3>تذكير بالتحويش <span class="new">جديد</span></h3><p>اختار اليوم والساعة، وtajmi3 بيذكّرك تحط مبلغك.</p><div class="viz"><div class="rem"><img src="logo.svg" alt=""><div><b>tajmi3 · هلأ</b><small>وقت التحويش! حط 50 ₪ لـ DJI Mini 5 Pro</small></div></div></div></div>
   <div class="b c2 rv"><span class="ib"><svg class="i"><use href="#i-bell"/></svg></span><h3>شاشة القفل</h3><p>النسبة بالإشعار وبالـ Now Bar.</p><div class="viz"><div class="npill"><span class="d"></span><div><b>45%</b> <small>باقي 1,650 ₪</small></div></div></div></div>
   <div class="b c2 rv"><span class="ib t"><svg class="i"><use href="#i-offline"/></svg></span><h3>بدون إنترنت</h3><p>بياناتك على جهازك، وبيشتغل بالطيارة.</p><div class="viz"><div class="toggle"></div></div></div>
-  <div class="b c2 rv"><span class="ib r"><svg class="i"><use href="#i-palette"/></svg></span><h3>شكلك إنت</h3><p>فاتح أو غامق، ألوان وخلفيات وصور لكل صفحة.</p><div class="viz sw"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="b c2 rv"><span class="ib r"><svg class="i"><use href="#i-palette"/></svg></span><h3>شكلك إنت</h3><p>فاتح أو غامق، ألوان وخلفيات لكل صفحة، وشكل الشعار بيغيّر أيقونة التطبيق كمان.</p><div class="viz sw"><i></i><i></i><i></i><i></i><i></i></div></div>
   <div class="b c2 rv"><span class="ib v"><svg class="i"><use href="#i-spark"/></svg></span><h3>حركات سينمائية</h3><p>افتتاحية، انتقالات ناعمة، ولحظة احتفال لما توصل.</p></div>
   <div class="b c2 rv"><span class="ib"><svg class="i"><use href="#i-refresh"/></svg></span><h3>بيتحدّث لحاله</h3><p>التحديثات بتنزل لحالها، وبعدها بيفرجيك شو الجديد.</p></div>
-  <div class="b c2 rv"><span class="ib t"><svg class="i"><use href="#i-archive"/></svg></span><h3>نسخة احتياطية</h3><p>حفظ واسترجاع بملف، وبياناتك دايمًا معك.</p></div>
+  <div class="b c2 rv"><span class="ib t"><svg class="i"><use href="#i-archive"/></svg></span><h3>نسخ احتياطي مع سجل <span class="new">جديد</span></h3><p>حفظ واسترجاع بملف، وسجل بكل نسخة عملتها.</p></div>
  </div>
 </div></section>
 
@@ -583,7 +625,7 @@ footer .bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;ma
 <section class="sec" id="faq" style="padding-top:20px"><div class="wrap">
  <div class="head center rv"><h2>أسئلة بتيجي عالبال</h2></div>
  <div class="faq" id="faqs"></div>
- <p class="en">Tajmi3 (تجميع) is a free Arabic savings-goal app: set a target, log every amount you put aside and watch the progress ring fill up. Android, Wear OS, Windows (with desktop widgets) and Chrome. Works offline, with optional Google sign-in sync, tajmi3 AI price lookup and price alerts, and car and trip goals with a loan calculator. Version 6.0 adds Android Home Screen widgets.</p>
+ <p class="en">Tajmi3 (تجميع) is a free Arabic savings-goal app: set a target, log every amount you put aside and watch the progress ring fill up. Android, Wear OS, Windows (with desktop widgets) and Chrome. Works offline, with optional Google sign-in sync, tajmi3 AI price lookup and price alerts, and car and trip goals with a loan calculator. Version 7.5 adds weekly and monthly charts, saving reminders and a backup history; 7.0 brought a completely new look and logo styles that also change the app icon.</p>
 </div></section>
 
 <section class="final rv">
@@ -600,7 +642,7 @@ footer .bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;ma
   <div><h4>التحميل</h4><a href="https://github.com/7osni-dev/tajmi3/releases/latest/download/tajmi3.apk">أندرويد</a><a href="https://github.com/7osni-dev/tajmi3/releases/latest/download/tajmi3-setup.exe">ويندوز</a><a href="https://github.com/7osni-dev/tajmi3/releases/latest/download/tajmi3-watch.apk">الساعة</a><a href="https://github.com/7osni-dev/tajmi3/releases/latest/download/tajmi3-chrome.zip">إضافة كروم</a></div>
   <div><h4>المشروع</h4><a href="#tour">جولة بالتطبيق</a><a href="#faq">أسئلة</a><a href="privacy.html">الخصوصية</a></div>
  </div>
- <div class="bot"><span>© 2026 tajmi3 · تجميع</span><span>النسخة 6.0</span></div>
+ <div class="bot"><span>© 2026 tajmi3 · تجميع</span><span>النسخة 7.5</span></div>
 </div></footer>
 
 <script>
@@ -611,7 +653,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const ico=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 
 /* marquee */
-const MQ=[['phone','أندرويد وتابلت'],['laptop','ويندوز مع ويدجتات'],['watch','ساعة Wear OS'],['browser','إضافة كروم'],['spark','tajmi3 AI'],['offline','بدون إنترنت'],['noads','بدون إعلانات'],['cloud','مزامنة'],['bell','Now Bar'],['shield','بياناتك إلك']];
+const MQ=[['phone','أندرويد وتابلت'],['laptop','ويندوز مع ويدجتات'],['watch','ساعة Wear OS'],['browser','إضافة كروم'],['spark','tajmi3 AI'],['offline','بدون إنترنت'],['noads','بدون إعلانات'],['cloud','مزامنة'],['bell','Now Bar'],['cal','تذكير بالتحويش'],['chart','رسوم أسبوعية وشهرية'],['shield','بياناتك إلك']];
 const mrow=MQ.map(([i,t])=>`<span>${ico(i)}${t}</span>`).join('');$('#mq').innerHTML=mrow+mrow;
 
 /* tour */
@@ -619,7 +661,8 @@ const TOUR=[
  ['ph-home','حط هدفك','اسم الشي، صورته، وسعره. والدائرة بتبلّش تتعبى من أول مبلغ.','#f5a400'],
  ['ph-prod','صفحة لكل حلم','صور المنتج، المواصفات، روابط المحلات وزر لفحص السعر، كله بمكان واحد.','#ff7a1a'],
  ['ph-ai','اسأل tajmi3 AI','بيلاقيلك السعر ووين تشتري، وبينبهك لما ينزل السعر.','#8b6cff'],
- ['ph-hist','كل شيكل محسوب','سجل كامل مع التاريخ والملاحظات، ورسم بياني وتوقّع متى رح توصل.','#2dd4bf'],
+ ['ph-hist','كل شيكل محسوب','سجل كامل، وإحصائيات باليوم والأسبوع والشهر، وتوقّع متى رح توصل.','#2dd4bf'],
+ ['ph-remind','ولا مرة بتنسى','تذكير بالوقت اللي بتختاره عشان تحط مبلغك.','#ff7a1a'],
  ['ph-car','سيارة؟ محسوبة','كل تكاليف السيارة مع حاسبة القرض والقسط الشهري.','#f5a400'],
  ['ph-light','على ذوقك','فاتح أو غامق، وألوان وخلفيات لكل صفحة.','#ff7a1a'],
  ['ph-set','إعدادات مرتبة','كل شي بمكانه: المظهر، الإشعارات والـ Now Bar، المبالغ، والنسخ الاحتياطي.','#2dd4bf']];
@@ -644,24 +687,25 @@ function tab(k,focus){tbs.forEach((b,j)=>{b.setAttribute('aria-selected',j==k);b
 tbs.forEach((b,k)=>{b.onclick=()=>tab(k);b.onkeydown=e=>{if(e.key=='ArrowLeft'||e.key=='ArrowRight'){e.preventDefault();const d=(e.key=='ArrowLeft')?1:-1;tab((k+d+tbs.length)%tbs.length,true)}}});
 
 /* faq */
-const FAQ=[['بكم التطبيق؟','مجاني بالكامل، بدون إعلانات وبدون اشتراكات.'],['وين بتنحفظ بياناتي؟','على جهازك. وإذا سجلت دخول بحساب جوجل، بتتزامن بين أجهزتك.'],['لازم يكون في إنترنت؟','لا، بيشتغل أوفلاين بالكامل، والمزامنة بتصير لما يرجع النت.'],['بيشتغل على آيفون؟','هلأ النسخ الأساسية للأندرويد والساعة والويندوز وكروم.'],['كيف بحدّث لنسخة جديدة؟','التطبيق بيدوّر على تحديثات لحاله وبيتحدّث، وبعدها بيفرجيك شو الجديد. وإذا بدك، نزّل الملف من جديد وثبّته فوق القديم، وبياناتك بتضل زي ما هي.'],['شو هو tajmi3 AI؟','مساعد جوا التطبيق بيدوّر لك على سعر الشي ووين بتشتريه، مع المواصفات والألوان وأرقام المحلات. بدّه إنترنت وتسجيل دخول بحساب جوجل، والأسعار تقريبية، فتأكد منها قبل ما تشتري.']];
+const FAQ=[['شو الجديد بالنسخة 7.5؟','رسوم بيانية باليوم والأسبوع والشهر بالسجل، تذكير بالتحويش بالوقت اللي بتختاره، وسجل لكل نسخة احتياطية عملتها.'],['بكم التطبيق؟','مجاني بالكامل، بدون إعلانات وبدون اشتراكات.'],['وين بتنحفظ بياناتي؟','على جهازك. وإذا سجلت دخول بحساب جوجل، بتتزامن بين أجهزتك.'],['لازم يكون في إنترنت؟','لا، بيشتغل أوفلاين بالكامل، والمزامنة بتصير لما يرجع النت.'],['بيشتغل على آيفون؟','هلأ النسخ الأساسية للأندرويد والساعة والويندوز وكروم.'],['كيف بحدّث لنسخة جديدة؟','التطبيق بيدوّر على تحديثات لحاله وبيتحدّث، وبعدها بيفرجيك شو الجديد. وإذا بدك، نزّل الملف من جديد وثبّته فوق القديم، وبياناتك بتضل زي ما هي.'],['شو هو tajmi3 AI؟','مساعد جوا التطبيق بيدوّر لك على سعر الشي ووين بتشتريه، مع المواصفات والألوان وأرقام المحلات. بدّه إنترنت وتسجيل دخول بحساب جوجل، والأسعار تقريبية، فتأكد منها قبل ما تشتري.']];
 $('#faqs').innerHTML=FAQ.map(([q,a],k)=>`<div class="qa rv${k?'':' open'}"><button type="button" aria-expanded="${!k}" aria-controls="fa${k}">${q}<span class="pl">${'<svg class="i" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg>'}</span></button><div class="a" id="fa${k}"><div><p>${a}</p></div></div></div>`).join('');
 $$('.qa button').forEach(b=>b.onclick=()=>{const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 
 /* hero live phone demo */
 const GOAL=3000;let saved=1550,shown=0;
-const sarc=$('#sarc'),sleft=$('#sleft'),spct=$('#spct'),ssaved=$('#ssaved'),qs=$$('#sq span'),toast=$('#toast'),scr=$('#scr');
-function paint(v){const p=Math.min(v/GOAL,1);sarc.setAttribute('stroke-dasharray',(p*100).toFixed(2)+' 100');sleft.textContent=fmt(GOAL-v);spct.textContent=Math.round(p*100)+'% منجز';ssaved.textContent=fmt(v)+' ₪'}
+const sarc=$('#sarc'),sleft=$('#sleft'),spct=$('#spct'),ssaved=$('#ssaved'),sbar=$('#sbar'),spill=$('#spill'),stx=$('#stx'),qs=$$('#sq span'),toast=$('#toast'),scr=$('#scr');
+function paint(v){const p=Math.min(v/GOAL,1),pc=(p*100).toFixed(2);sarc.setAttribute('stroke-dasharray',pc+' 100');sleft.textContent=fmt(GOAL-v);spct.textContent=Math.round(p*100)+'%';ssaved.textContent=fmt(v)+' ₪';sbar.style.width=pc+'%';spill.style.setProperty('--pp',pc+'%')}
 function tween(from,to,ms,cb){if(reduce){cb(to);return}const t0=performance.now();const st=t=>{const k=Math.min((t-t0)/ms,1);cb(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 tween(0,saved,1800,v=>{shown=v;paint(v)});
-const SEQ=[[3,'+200 ₪ من الساعة','watch'],[1,'+50 ₪ انضافوا','zap'],[2,'+100 ₪ من الويدجت','target'],[0,'+10 ₪ فكة','zap']];let si=0;
+const SEQ=[[0,'+200 ₪ من الساعة','watch','من الساعة'],[2,'+50 ₪ انضافوا','zap','مصروف اليوم'],[1,'+100 ₪ من الويدجت','target','من الويدجت'],[3,'+10 ₪ فكة','zap','فكة']];let si=0;
 function coin(fromEl){const r=scr.getBoundingClientRect(),a=fromEl.getBoundingClientRect(),ring=$('#sring').getBoundingClientRect();const s=r.width/scr.offsetWidth;
  const c=document.createElement('div');c.className='coin';c.textContent='₪';scr.appendChild(c);
  const x0=(a.left+a.width/2-r.left)/s-13,y0=(a.top-r.top)/s-13,x1=(ring.left+ring.width/2-r.left)/s-13,y1=(ring.top+ring.height/2-r.top)/s-13;
  c.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`,opacity:0},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-60}px) scale(1.1)`,opacity:1,offset:.5},{transform:`translate(${x1}px,${y1}px) scale(.5)`,opacity:0}],{duration:800,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>{c.remove();const b=document.createElement('div');b.className='burst';$('#sring').appendChild(b);setTimeout(()=>b.remove(),700)}}
-function step(){if(document.hidden)return;const [q,txt,ic]=SEQ[si++%SEQ.length];const amt=+qs[q].textContent;
+function addRow(a,n){const r=document.createElement('div');r.className='s-row fresh';r.innerHTML=`<span class="pl">+</span><div><b>+${a} ₪</b><small>اليوم · هلأ · ${n}</small></div>`;stx.prepend(r);while(stx.children.length>3)stx.lastElementChild.remove()}
+function step(){if(document.hidden)return;const [q,txt,ic,nt]=SEQ[si++%SEQ.length];const amt=+qs[q].textContent;
  qs[q].classList.add('tap');setTimeout(()=>qs[q].classList.remove('tap'),220);coin(qs[q]);
- if(saved+amt>GOAL)saved=1550;const from=shown;saved+=amt;setTimeout(()=>tween(from,saved,700,v=>{shown=v;paint(v)}),650);
+ if(saved+amt>GOAL)saved=1550;const from=shown;saved+=amt;setTimeout(()=>{tween(from,saved,700,v=>{shown=v;paint(v)});addRow(amt,nt)},650);
  $('#tt').textContent=txt;toast.querySelector('use').setAttribute('href','#i-'+ic);toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1900)}
 if(!reduce)setInterval(step,2800);
 
