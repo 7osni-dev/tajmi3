@@ -17,7 +17,7 @@ android {
         // the GitHub builds so a Play version always counts as newer
         val play = System.getenv("PLAY_BUILD") == "1"
         versionCode = if (play) 100000 + runNo else runNo
-        versionName = "7.0"
+        versionName = "7.5"
         // Play build: no self-update (Play policy), updates come from Google Play
         buildConfigField("boolean", "PLAY", play.toString())
     }

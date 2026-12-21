@@ -24,6 +24,7 @@ if (/\son[a-z]+=["']/i.test(html.replace(/<svg[\s\S]*?<\/svg>/g, ''))) console.w
 fs.writeFileSync(path.join(out, 'app.html'), html);
 
 for (const f of ['bridge.js', 'sw.js', 'ext.css']) fs.copyFileSync(path.join(__dirname, f), path.join(out, f));
+fs.copyFileSync(path.join(root, 'desktop/reminder.js'), path.join(out, 'reminder.js'));
 for (const f of fs.readdirSync(path.join(__dirname, 'icons'))) fs.copyFileSync(path.join(__dirname, 'icons', f), path.join(out, 'icons', f));
 const m = JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.json'), 'utf8'));
 if (version) { m.version = version; m.version_name = version.split('.').slice(0, 2).join('.'); }

@@ -251,7 +251,7 @@ label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px;font-weig
 .pck{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pck a{justify-content:space-between;padding:12px 14px;text-align:start;min-width:0}.pck a span{min-width:0}.pck a small{display:block;font-weight:500;font-size:11px;opacity:.7;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pck a.w2{grid-column:1/-1}
 .aitel{background:linear-gradient(120deg,#16a34a,#22c55e);color:#fff;border:0}.lk .aitel{flex:0 0 52px;width:52px;height:auto;min-height:52px}.lk>.btn{flex:1;min-width:0}.aiphn{display:flex;align-items:center;gap:6px;font-size:12.5px;margin:6px 4px 0}.aiphn .i{width:14px;height:14px}
 .spin{display:inline-block;width:18px;height:18px;border:2.5px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:spn .8s linear infinite;vertical-align:middle}@keyframes spn{to{transform:rotate(1turn)}}
-.tg{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+.tg{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:8px 0}
 .tg+.tg{border-top:1px solid var(--line)}
 .tg b{font-weight:800;font-size:14px;display:block}
 .sw2{position:relative;width:52px;height:30px;border-radius:99px;background:var(--line);border:0;flex:none;transition:background .3s;cursor:pointer;padding:0}
@@ -771,6 +771,25 @@ html.ui2 body.wide:not(.flex) .h2m .h2b{font-size:76px}
 .lgp button{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;font:inherit;color:var(--ink);background:var(--soft);border-radius:18px;padding:12px 4px 10px;cursor:pointer;font-size:12px;font-weight:800}
 .lgp button svg{width:46px;height:46px}
 .lgp button.on{box-shadow:0 0 0 2px var(--acc) inset;background:rgba(var(--acc-r),.1)}
+.sg3{--m:0;grid-template-columns:repeat(3,1fr)}.sg3 .thumb{width:calc((100% - 8px)/3)}
+.stb{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:14px 2px 0;min-height:52px}
+.stb small{display:block;color:var(--mute);font-size:12.5px;font-weight:700}.stb b{display:block;font-size:28px;font-weight:900;line-height:1.25;unicode-bidi:isolate}
+.stb .sx{text-align:end;font-size:12.5px;font-weight:700;color:var(--mute);line-height:1.7}
+.stp{display:flex;direction:ltr;margin-top:10px}
+.stp button{flex:1;min-width:0;border:0;background:none;padding:0;font:inherit;color:var(--mute);cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.stp .pl{position:relative;display:block;height:132px}
+.stp .pl::before{content:"";position:absolute;left:0;right:0;top:var(--z);height:1px;background:var(--line)}
+.stp .pl i{position:absolute;left:50%;width:min(24px,62%);transform:translateX(-50%);background:rgba(var(--acc-r),.42);border-radius:4px 4px 0 0;transition:background .2s}
+.stp .pl i.n{background:rgba(var(--danger-r),.5);border-radius:0 0 4px 4px}
+.stp button.on .pl i{background:var(--acc)}.stp button.on .pl i.n{background:var(--danger)}
+.stp button:focus-visible{outline:2px solid var(--acc)}
+@media (hover:hover){.stp button:hover .pl i:not(.n){background:var(--acc)}}
+.stp em{display:block;font-style:normal;font-size:11px;font-weight:700;padding:7px 0 5px;white-space:nowrap;overflow:hidden}
+.stp button.on em{color:var(--ink);font-weight:900}
+.enter .stp .pl i{animation:fade .7s ease both}
+.bkr{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.bkr .stx small{white-space:normal;line-height:1.6}
+input[type=time]{min-height:48px;text-align:center;display:block;direction:ltr}
 </style>
 </head>
 <body>
@@ -938,8 +957,9 @@ async function acSync(manual){
   if(sv&&!AC.last&&has&&lt){
    // first sync on this device and both sides have data: ask which copy to keep
    if(!manual&&syncSkip){syncMsg='المزامنة بانتظار اختيارك، اضغط «زامن الآن»';return}
-   const ch=await ask('توجد بيانات في مكانين','توجد نسخة من بياناتك على الخادم، وبيانات أخرى على هذا الجهاز. أيّهما تريد الاحتفاظ بها؟ سيتم حذف الأخرى.',[{t:'استخدم نسخة الخادم',v:'srv'},{t:'ارفع بيانات هذا الجهاز',v:'loc',c:'g'}]);
+   const ch=await ask('توجد بيانات في مكانين','توجد نسخة من بياناتك على الخادم، وبيانات أخرى على هذا الجهاز. أيّهما تريد الاحتفاظ بها؟ سنحفظ نسخة من الأخرى في سجل النسخ الاحتياطية على هذا الجهاز.',[{t:'استخدم نسخة الخادم',v:'srv'},{t:'ارفع بيانات هذا الجهاز',v:'loc',c:'g'}]);
    if(!ch){syncSkip=true;syncMsg='المزامنة بانتظار اختيارك، اضغط «زامن الآن»';return}
+   if(!await snapFirst(ch==='srv'?'sync':'server',ch==='srv'?null:sv)){syncSkip=true;syncMsg='المزامنة بانتظار اختيارك، اضغط «زامن الآن»';return}
    if(ch==='srv')applyRemote(sv,st,true);
    else{setTs(Math.max(Date.now(),st+1));if(!await putData(g.j.rev,true)){syncMsg='فشل رفع البيانات';return}}
   }else if(sv&&st>lt){applyRemote(sv,st);if(manual)toast('تم تحديث البيانات من الخادم')}
@@ -1126,7 +1146,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
- {n:12,d:'21/12/2026',t:'أمان أقوى ومزامنة أدق',new:['tajmi3 AI يعمل الآن عبر خادم التطبيق، فلا يوجد أي مفتاح داخل التطبيق'],fix:['إذا عدّلت على جهازين في اللحظة نفسها تُدمج التعديلات ولا يستبدل أحدها الآخر، حتى لو كانت ساعة أحد الجهازين غير مضبوطة','محادثات tajmi3 AI من أجهزتك تُجمع معاً ولا تضيع عند المزامنة','تشفير أقوى للمزامنة المباشرة بين أجهزتك عندما يكون الخادم متوقفاً','حماية إضافية عند استرجاع نسخة احتياطية من ملف']},
+ {n:12,d:'22/12/2026',t:'tajmi3 7.5',new:['إحصائيات التوفير في السجل: رسوم يومية وأسبوعية وشهرية مع المعدل وأفضل فترة، لصفحة واحدة أو لكل الصفحات','تذكير يومي أو أسبوعي بالتوفير من الإعدادات ← التذكيرات، ولا يزعجك إذا كنت قد سجّلت مبلغاً (على الهاتف يحتاج آخر نسخة كاملة)','سجل النسخ الاحتياطية: يحفظ التطبيق نسخة كل يوم تستخدمه فيه، وقبل أي حذف كبير، ويمكنك الرجوع إلى أي منها من الإعدادات ← النسخ الاحتياطي','tajmi3 AI يعمل الآن عبر خادم التطبيق، فلا يوجد أي مفتاح داخل التطبيق'],fix:['إذا عدّلت على جهازين في اللحظة نفسها تُدمج التعديلات ولا يستبدل أحدها الآخر، حتى لو كانت ساعة أحد الجهازين غير مضبوطة','محادثات tajmi3 AI من أجهزتك تُجمع معاً ولا تضيع عند المزامنة','تشفير أقوى للمزامنة المباشرة بين أجهزتك عندما يكون الخادم متوقفاً','حماية إضافية عند استرجاع نسخة احتياطية من ملف']},
  {n:11,d:'21/12/2026',t:'أيقونة التطبيق',new:['شكل الشعار الذي تختاره من الإعدادات ← المظهر يغيّر أيقونة التطبيق نفسها: في الهاتف والتابلت (مع آخر نسخة كاملة)، وفي شريط مهام ويندوز، وفي شريط كروم'],fix:[]},
  {n:10,d:'20/12/2026',t:'tajmi3 7.0',new:['عند وضع خلفية للصفحة تصبح البطاقات والقوائم زجاجاً شفافاً تظهر الخلفية من ورائه','حركة انتقال جميلة عند التبديل بين الشكل الجديد والكلاسيكي','الساعة بشكل جديد، وأيقونة جديدة للتطبيق (مع النسخة الكاملة)','في صفحة المنتج بطاقة «افحص السعر»: اضغط زاب أو KSP أو Ivory أو מחסני חשמל أو Google Shopping ليفتح بحث المتجر باسم منتجك، مجاناً','tajmi3 AI يعمل الآن مجاناً بنموذج جديد، والأسعار فيه تقريبية'],fix:[]},
  {n:9,d:'20/12/2026',t:'tajmi3 7.0 بشكل جديد',new:['شعار جديد وافتتاحية جديدة عند فتح التطبيق، ويمكنك اختيار شكل الشعار من الإعدادات ← المظهر','زر + كبير في الأسفل يفتح لوحة أرقام لتسجيل أي مبلغ','اضغط على اسم الصفحة في الأعلى لتظهر كل صفحاتك كبطاقات وتنتقل بينها','الرئيسية: بطاقة الهدف بلون صفحتك، ومبالغ سريعة بضغطة، وآخر العمليات','الإعدادات صارت قائمة مرتبة، والحساب داخلها','يمكنك الرجوع إلى الشكل الكلاسيكي من الإعدادات ← المظهر'],fix:[]},
@@ -1182,7 +1202,7 @@ function pckCard(P){if(P.kind==='trip'||P.kind==='car'||!(P.name||'').trim())ret
 const r2=n=>Math.round((+n||0)*100)/100;
 const saved=()=>Math.max(0,r2(S.tx.reduce((s,t)=>s+t.a,0)));
 const p2=n=>('0'+n).slice(-2);
-const APP_REL='7.0';
+const APP_REL='7.5';
 const dys=n=>n===1?'يوم واحد':n===2?'يومين':n+' '+(n<=10?'أيام':'يوماً');
 const dstr=d=>d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
 const tstr=ts=>{const d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())};
@@ -1196,10 +1216,11 @@ function save(){const d=dump(),ts=Math.max(Date.now(),localTs()+1);let ok=false;
  try{localStorage.setItem(KEY,d);localStorage.setItem(KEY+'_t',String(ts));ok=true}catch(e){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_t')}catch(x){}}
  try{localStorage.setItem(KEY+'_m',String(ts))}catch(e){}
  idbPut({ts,d}).catch(()=>{if(!ok)toast('تعذّر الحفظ، المساحة ممتلئة')});push();schedSync();peerPub()}
-function dState(){const n=S.pages.length;const accNow=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||S.accHex||'#f5a300',av=a=>{a=String(a||'');return a.length<400000?a:''};return n?{name:String(S.p.name||''),avatar:av(S.p.avatar),saved:saved(),target:+S.p.price||0,cur:String(S.cur),acc:accNow,dark:S.theme==='dark',app:String(S.app||''),pid:S.pid,pages:S.pages.map(g=>({id:g.id,name:String(g.p.name||''),avatar:av(g.p.avatar),saved:Math.max(0,g.tx.reduce((a,t)=>a+t.a,0)),target:+g.p.price||0,acc:g.id===S.pid?accNow:(g.acc==='custom'?g.accHex:(ACC[g.acc]||ACC.amber)[0])||'#f5a300',dark:(g.theme||S.theme)==='dark'}))}:{empty:true,app:String(S.app||''),dark:S.theme==='dark',pages:[]}}
+const lastAdd=()=>{const now=Date.now();let m=0;S.pages.forEach(g=>(g.id===S.pid?S.tx:g.tx).forEach(x=>{const d=tm(x)>1e14?tm(x)/1000:tm(x);if(x.a>0&&d<=now&&d>m)m=d}));return Math.floor(m)};
+function dState(){const n=S.pages.length;const accNow=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||S.accHex||'#f5a300',av=a=>{a=String(a||'');return a.length<400000?a:''};return n?{name:String(S.p.name||''),avatar:av(S.p.avatar),saved:saved(),target:+S.p.price||0,cur:String(S.cur),acc:accNow,dark:S.theme==='dark',app:String(S.app||''),last:lastAdd(),pid:S.pid,pages:S.pages.map(g=>({id:g.id,name:String(g.p.name||''),avatar:av(g.p.avatar),saved:Math.max(0,g.tx.reduce((a,t)=>a+t.a,0)),target:+g.p.price||0,acc:g.id===S.pid?accNow:(g.acc==='custom'?g.accHex:(ACC[g.acc]||ACC.amber)[0])||'#f5a300',dark:(g.theme||S.theme)==='dark'}))}:{empty:true,app:String(S.app||''),dark:S.theme==='dark',pages:[]}}
 function pushD(){try{const B=window.TajmiDesktop||window.TajmiExt;if(B){flush();B.update(JSON.stringify(dState()));if(window.TajmiDesktop)wprev()}}catch(e){}}
 function pushW(){try{if(window.TajmiAndroid&&TajmiAndroid.widgetState)TajmiAndroid.widgetState(JSON.stringify(dState()))}catch(e){}}
-function push(){pushD();pushW();if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
+function push(){pushD();pushW();pushRem();if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{if(TajmiAndroid.week)TajmiAndroid.week(perStats('w',S.tx,1)[0].net,perStats('w',S.tx,1)[0].t0);TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
 
 /* ---------- icons ---------- */
 const IC={
@@ -1212,6 +1233,8 @@ const IC={
  set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
  fire:'<path d="M12 3c1 3.5 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 2.8 2 2.5-.5-3 0-5.500 1-8z"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+ chart:'<path d="M5 20v-7M12 20V5M19 20v-10"/>',
  flag:'<path d="M5 21V4M5 4h12l-2.500 4 2.500 4H5"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/>',
  moon:'<path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/>',
@@ -1435,6 +1458,34 @@ function costCard(P){const t=costT(P);if(!t)return '';const c=' '+esc(S.cur),r=n
  ${t.mo?`<h2 style="margin-top:16px">القرض</h2><div class="crw"><span>الدفعة الأولى (${fmt(+P.loan.down)}%)</span><b class="num">${r(t.down)}${c}</b></div><div class="crw"><span>مبلغ القرض</span><b class="num">${r(t.fin)}${c}</b></div>
  <div class="crw"><span>القسط الشهري لمدة ${t.n} شهراً</span><b class="num">${r(t.mo)}${c}</b></div><div class="crw"><span>الفوائد تقريباً (${fmt(+P.loan.rate)}% سنوياً)</span><b class="num">${r(t.int)}${c}</b></div>
  <div class="crw tot hl"><span>المطلوب جمعه قبل الشراء</span><b class="num">${r(t.need)}${c}</b></div><span class="mute" style="display:block;font-size:12.5px;margin-top:6px;line-height:1.7">الحساب تقريبي، وشروط البنك أو الوكالة هي المرجع.</span>`:''}</div>`}
+/* savings per day, week (from Sunday) or month: the last n periods, oldest first */
+function perStats(k,tx,n){
+ const d=new Date(),y=d.getFullYear(),m=d.getMonth(),q=d.getDate(),w=d.getDay();
+ const at=i=>k==='m'?new Date(y,m-i,1):k==='w'?new Date(y,m,q-w-7*i):new Date(y,m,q-i);
+ const L=[];for(let i=n-1;i>=0;i--)L.push({i,t0:at(i).getTime(),t1:at(i-1).getTime(),add:0,sub:0,net:0});
+ tx.forEach(t=>{const x=tm(t),b=L.find(e=>x>=e.t0&&x<e.t1);if(b){if(t.a>0)b.add+=t.a;else b.sub-=t.a}});
+ L.forEach(b=>{b.add=r2(b.add);b.sub=r2(b.sub);b.net=r2(b.add-b.sub)});return L}
+const PER={d:{n:7,t:'يومي',cur:'اليوم',prev:'أمس',avg:'المعدل',best:'أفضل يوم',tot:'آخر 7 أيام'},w:{n:8,t:'أسبوعي',cur:'هذا الأسبوع',prev:'الأسبوع الماضي',avg:'المعدل',best:'أفضل أسبوع',tot:'آخر 8 أسابيع'},m:{n:6,t:'شهري',cur:'هذا الشهر',prev:'الشهر الماضي',avg:'المعدل',best:'أفضل شهر',tot:'آخر 6 أشهر'}};
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+let sk='w',sAll=false,sSel=0;/* sSel: how many periods back the tapped bar is */
+const sgn=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));
+function statCard(){
+ const tx=sAll&&S.pages.length>1?S.pages.reduce((a,g)=>a.concat(g.id===S.pid?S.tx:g.tx),[]):S.tx,has=S.pages.some(g=>(g.id===S.pid?S.tx:g.tx).length);
+ if(!has)return '';
+ const K=PER[sk],L=perStats(sk,tx,K.n),c=' '+esc(S.cur),dm=x=>{const d=new Date(x);return d.getDate()+'/'+(d.getMonth()+1)};
+ const name=b=>b.i===0?K.cur:b.i===1?K.prev:sk==='m'?MON[new Date(b.t0).getMonth()]:sk==='w'?'أسبوع '+dm(b.t0):WD[new Date(b.t0).getDay()]+' '+dm(b.t0);
+ const lab=b=>sk==='m'?MON[new Date(b.t0).getMonth()]:sk==='w'?dm(b.t0):WD[new Date(b.t0).getDay()].replace(/^ال/,'');
+ const hi=Math.max(0,...L.map(b=>b.net)),lo=Math.min(0,...L.map(b=>b.net)),R=hi-lo||1,z=hi/R*100||(lo<0?0:100);
+ const s=L.find(b=>b.i===sSel)||L[L.length-1];
+ // the average starts at the first saved amount, so a new page is not dragged down by empty weeks before it
+ const first=tx.length?Math.min(...tx.map(tm)):Date.now(),act=L.filter(b=>b.t1>first),tot=r2(L.reduce((a,b)=>a+b.net,0)),avg=act.length?r2(tot/act.length):0;
+ const best=L.reduce((a,b)=>b.net>a.net?b:a,L[0]);
+ return `<div class="card" id="stc"><div class="row sp"><h2 style="margin:0">إحصائيات التوفير</h2>${S.pages.length>1?`<button class="lnk" data-a="sall">${sAll?'كل الصفحات':'هذه الصفحة'} ⇄</button>`:''}</div>
+  <div class="seg sg3" style="--m:${'dwm'.indexOf(sk)};margin:12px 0 0"><i class="thumb"></i>${['d','w','m'].map(k=>`<button data-a="sk" data-v="${k}" class="${sk===k?'on':''}">${PER[k].t}</button>`).join('')}</div>
+  <div class="stb" aria-live="polite"><div><small>${name(s)}</small><b class="num">${sgn(s.net)}${c}</b></div><div class="sx">${s.sub?`إضافات <span class="num">${fmt(s.add)}</span><br>سحوبات <span class="num">${fmt(s.sub)}</span>`:s.add?'':'لا توجد إضافات'}</div></div>
+  <div class="stp" style="--z:${z}%">${L.map(b=>{const h=Math.abs(b.net)/R*100;return `<button data-a="sbar" data-v="${b.i}" class="${b===s?'on':''}" title="${esc(name(b)+': '+sgn(b.net)+' '+S.cur)}" aria-label="${esc(name(b)+': '+sgn(b.net)+' '+S.cur)}"><span class="pl">${b.net?`<i class="${b.net<0?'n':''}" style="${b.net<0?`top:${z}%`:`bottom:${100-z}%`};height:max(3px,${h}%)"></i>`:''}</span><em>${lab(b)}</em></button>`}).join('')}</div>
+  <div class="g3" style="margin-top:12px"><div class="stat"><span>${K.avg}</span><b class="num">${fmt(avg)}</b></div><div class="stat"><span>${K.best}</span><b class="num">${best.net>0?fmt(best.net):'—'}</b></div><div class="stat"><span>${K.tot}</span><b class="num">${fmt(tot)}</b></div></div></div>`}
+const statUp=()=>{const e=$('stc');if(e)e.outerHTML=statCard()};
 function chart(st){
  const tx=S.tx.slice().sort((a,b)=>tm(a)-tm(b));
  if(tx.length<2)return '';
@@ -1468,6 +1519,7 @@ function hist(){
    <button class="ib d q" data-a="del" data-v="${t.id}" aria-label="حذف">${svg('trash')}</button></div>`})}
  return `<div class="top"><div class="logo">السجل</div><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button></div>${pbar()}
  <div class="card"><div class="g3"><div class="stat"><span>إضافات</span><b class="pos">${fmt(add)}</b></div><div class="stat"><span>سحوبات</span><b class="neg">${fmt(sub)}</b></div><div class="stat"><span>عمليات</span><b>${S.tx.length}</b></div></div></div>
+ ${statCard()}
  ${chart(st)}
  <div class="card"><h2>موعد الشراء</h2><span class="mute" style="display:block;font-size:12.5px;line-height:1.7;margin-bottom:8px">حدّد متى تريد الشراء، فنحسب لك كم تحتاج يومياً.</span><div class="row" style="gap:8px"><input type="date" id="tgt" value="${esc(S.target)}" data-c="target" style="flex:1;min-width:0">${S.target?`<button class="ib" data-a="tgtx" aria-label="إزالة التاريخ">${svg('x')}</button>`:''}</div></div>
  <div class="card">${S.tx.length?'<h2>العمليات <span class="mute" style="font-weight:700;font-size:12px">· اضغط على عملية لتعديلها</span></h2>':''}${list}</div>`;
@@ -1492,7 +1544,7 @@ function bkInfo(){let t=0;try{t=+localStorage.getItem('tajmi3_bk')||0}catch(e){}
  if(!t)return 'لم تحفظ نسخة احتياطية بعد. إذا حُذف التطبيق ستضيع البيانات، لذا احفظ نسخة في ملف من وقت لآخر.';
  const days=Math.floor((Date.now()-t)/864e5);
  return 'آخر نسخة: '+dstr(new Date(t))+(days>=14?' · مضى عليها '+days+' يوم، احفظ نسخة جديدة':'')+' · لديك '+S.pages.length+' صفحة و'+n+' عملية'}
-const SSEC={look:'المظهر',notif:'الإشعارات و Now Bar',rec:'التسجيل والمبالغ',ai:'tajmi3 AI',data:'النسخ الاحتياطي',upd:'التحديثات'};
+const SSEC={look:'المظهر',notif:'الإشعارات و Now Bar',rec:'التسجيل والمبالغ',ai:'tajmi3 AI',data:'النسخ الاحتياطي',rem:'التذكيرات',upd:'التحديثات'};
 function sets(){
  if(ss&&SSEC[ss]){try{return setSub()}catch(e){ss=''}}
  const A=!!window.TajmiAndroid,D=!!window.TajmiDesktop,X=!!window.TajmiExt,u=AC.token&&AC.user;
@@ -1506,18 +1558,19 @@ function sets(){
  <div class="card grp">
   ${row('look','brush','#8b5cf6','المظهر',`${S.theme==='dark'?'داكن':'فاتح'} · الشعار ${LOGOS[logoK()][0]} · الألوان${DEV!=='pc'?' · وضع الوقوف':''}`)}
   ${nt?row('notif',D?'set':'clock','#ef4444',D?'ويدجتات سطح المكتب':'الإشعارات و Now Bar',D?'تظهر على خلفية سطح المكتب':(S.notif!==false?'إشعار التقدّم يعمل':'إشعار التقدّم متوقف')+(A&&window.TajmiAndroid.pinWidget?' · ويدجتات':'')):''}
+  ${row('rem','bell','#f97316','التذكيرات',remLine())}
   ${row('rec','plus','#22c55e','التسجيل والمبالغ',`${esc(S.cur)} · ${S.quick.slice(0,4).join('، ')}`)}
   ${row('ai','spark','#d946ef','tajmi3 AI','المفتاح الخاص والنموذج')}
  </div>
  <div class="sgh">البيانات</div>
  <div class="card grp">
-  ${row('data','doc','#3b82f6','النسخ الاحتياطي',bk?'آخر نسخة: '+dstr(new Date(bk)):'لم تحفظ نسخة بعد')}
+  ${row('data','doc','#3b82f6','النسخ الاحتياطي',bk?'آخر ملف: '+dstr(new Date(bk))+' · سجل النسخ':'سجل النسخ والحفظ بملف')}
   ${UB()?row('upd','ext','#f59e0b','التحديثات',UPD&&UPD.ok&&!updKind()?'لديك أحدث نسخة':'ابحث عن تحديث، وما الجديد'):''}
  </div>
  <div class="sgh dz">منطقة الخطر · ${esc(S.p.name)}</div>
  <div class="card grp">
   <button class="srow dz" data-a="reset"><i class="sic" style="--c:#e5484d">${svg('minus')}</i><span class="stx"><b>تصفير الرصيد والسجل</b><small>يبقى المنتج والإعدادات</small></span></button>
-  <button class="srow dz" data-a="delpage"><i class="sic" style="--c:#e5484d">${svg('trash')}</i><span class="stx"><b>حذف هذه الصفحة</b><small>مع كامل سجلها، ولا يمكن التراجع</small></span></button>
+  <button class="srow dz" data-a="delpage"><i class="sic" style="--c:#e5484d">${svg('trash')}</i><span class="stx"><b>حذف هذه الصفحة</b><small>مع كامل سجلها</small></span></button>
  </div>
  <div class="mute" style="text-align:center;font-size:12.5px;margin:6px 0 10px">${verLine()}</div>`;
 }
@@ -1534,16 +1587,95 @@ function setSub(){
   <div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}</div>
   ${DEV!=='pc'?`<div class="card"><h2>وضع الوقوف</h2><span class="mute" style="display:block;line-height:1.7">للأجهزة القابلة للطي: عندما تطوي الجهاز نصف طيّة وتضعه على الطاولة، يعرض النصف العلوي هدفك، والنصف السفلي أزرار التسجيل.</span><div class="chips fopt" style="--qc:3">${[['auto','تلقائي'],['on','دائماً'],['off','إيقاف']].map(([v,t])=>`<button data-a="flex" data-v="${v}" class="${flexPref()===v?'on':''}">${t}</button>`).join('')}</div><div class="mute" id="fdiag" dir="rtl" style="font-size:11.5px;margin-top:10px;line-height:1.6">${flexDiag()}</div></div>`:''}`}
  else if(ss==='notif')h=notifCards();
+ else if(ss==='rem')h=remCard();
  else if(ss==='rec')h=`<div class="card"><label style="margin-top:0">رمز العملة</label><input data-c="cur" value="${esc(S.cur)}">
   <label>المبالغ السريعة (افصل بفاصلة)</label><input data-c="quick" dir="ltr" inputmode="numeric" style="text-align:right" value="${S.quick.join(', ')}">
   <span class="mute" style="display:block;margin-top:6px;line-height:1.7">تظهر في الرئيسية وعلى الساعة، وتُسجَّل بضغطة واحدة.</span>
   <label>اسم التطبيق</label><input data-c="app" value="${esc(S.app)}"></div>
   <div class="card">${tg('haptic','الاهتزاز','اهتزاز خفيف عند التسجيل')}</div>`;
  else if(ss==='ai')h=aiCard();
- else if(ss==='data')h=`<div class="card"><h2>نسخة احتياطية</h2><span class="mute" style="display:block;margin-bottom:12px;line-height:1.7">${bkInfo()}</span><div class="row"><button class="btn" style="flex:1" data-a="exp">${svg('doc')}حفظ بملف</button><button class="btn g" style="flex:1" data-a="imp">${svg('ext')}استرجاع</button></div><button class="btn g s w" style="margin-top:10px" data-a="expc">${svg('copy')}نسخ البيانات كنص</button></div>`;
+ else if(ss==='data')h=`<div class="card"><h2>نسخة احتياطية</h2><span class="mute" style="display:block;margin-bottom:12px;line-height:1.7">${bkInfo()}</span><div class="row"><button class="btn" style="flex:1" data-a="exp">${svg('doc')}حفظ بملف</button><button class="btn g" style="flex:1" data-a="imp">${svg('ext')}استرجاع</button></div><button class="btn g s w" style="margin-top:10px" data-a="expc">${svg('copy')}نسخ البيانات كنص</button></div>`+snapCard();
  else if(ss==='upd')h=updCard()+`<div class="mute" style="text-align:center;font-size:12.5px;margin:6px 0 10px">${verLine()}</div>`;
  return top+h;
 }
+/* ---------- saving reminders ----------
+   The choice is per device (localStorage tajmi3_rem), so one evening does not ring on every device.
+   The page only hands the plan over; the phone app, the Windows app or the extension shows it while the page is closed. */
+let REM={on:false,freq:'day',h:20,m:0,dow:4,skip:true};
+const remClean=r=>{r=r&&typeof r==='object'?r:{};const n=(v,a,b,d)=>{v=Math.round(+v);return v>=a&&v<=b?v:d};return{on:r.on===true,freq:r.freq==='week'?'week':'day',h:n(r.h,0,23,20),m:n(r.m,0,59,0),dow:n(r.dow,0,6,4),skip:r.skip!==false}};
+try{REM=remClean(JSON.parse(localStorage.getItem('tajmi3_rem')))}catch(e){}
+const RB=()=>[window.TajmiAndroid,window.TajmiDesktop,window.TajmiExt].find(b=>b&&b.setReminder);
+const remTime=()=>p2(REM.h)+':'+p2(REM.m);
+const remLine=()=>!REM.on||!RB()?'تذكير يومي أو أسبوعي بالتوفير':(REM.freq==='week'?'كل يوم '+WD[REM.dow].replace(/^ال/,'')+' ':'كل يوم ')+'الساعة '+remTime();
+function remPlan(test){
+ const st=S.pages.length?stats():null,nm=String(S.p.name||'').slice(0,60),day=REM.freq==='day';
+ const body=!st||!st.pr?'سجّل المبلغ الذي وفّرته في tajmi3.':st.rem>0?'المتبقي '+fmt(st.rem)+' '+S.cur+' لتصل إلى «'+nm+'». حتى المبلغ الصغير يقرّبك.':'وصلت إلى هدف «'+nm+'»! ابدأ هدفاً جديداً أو أكمل التوفير.';
+ return Object.assign({},REM,{on:REM.on&&S.pages.length>0,last:lastAdd(),title:day?'هل وفّرت شيئاً اليوم؟':'هل وفّرت شيئاً هذا الأسبوع؟',body,test:!!test})}
+function pushRem(test){try{const b=RB();if(b)b.setReminder(JSON.stringify(remPlan(test)))}catch(e){}}
+function remSet(o,quiet){REM=remClean(Object.assign({},REM,o));try{localStorage.setItem('tajmi3_rem',JSON.stringify(REM))}catch(e){}pushRem();if(!quiet){render();hap(10)}}
+function remCard(){
+ const A=window.TajmiAndroid,ok=!!RB();let nOk=true;try{if(A&&A.notifAllowed)nOk=!!A.notifAllowed()}catch(e){}
+ if(!ok){const own=A||window.TajmiDesktop,store=own&&!UB();
+  return `<div class="card"><h2>تذكير بالتوفير</h2><span class="mute" style="display:block;line-height:1.8">${own?'التذكيرات تحتاج النسخة الكاملة 7.5 من التطبيق. تُثبَّت مرة واحدة فوق النسخة الحالية وتبقى بياناتك كما هي.':window.TajmiExt?'التذكيرات تحتاج النسخة 7.5 من إضافة كروم. نزّلها من صفحة tajmi3 وضعها مكان القديمة.':'التذكيرات متوفرة في تطبيق أندرويد وويندوز وإضافة كروم.'}</span>${own&&!store?`<button class="btn w" style="margin-top:14px" data-a="fullupd">تنزيل النسخة الكاملة</button>`:''}</div>`}
+ const sw=(on,a,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${on?' on':''}" data-a="${a}" role="switch" aria-checked="${on}" aria-label="${t}"></button></div>`;
+ return `<div class="card">${sw(REM.on,'remon','تذكير بالتوفير','إشعار على هذا الجهاز حتى لو كان التطبيق مغلقاً'+(A?'، ويظهر على الساعة أيضاً':''))}
+  ${REM.on&&A&&!nOk?`<div class="warn"><b>الإشعارات مغلقة لتطبيق tajmi3</b><span class="mute">اسمح بالإشعارات حتى يصلك التذكير.</span><button class="btn w s" style="margin-top:10px" data-a="nask">اسمح بالإشعارات</button></div>`:''}</div>
+ ${REM.on?`<div class="card"><h2>متى نذكّرك؟</h2><div class="seg" style="--m:${REM.freq==='day'?0:1}"><i class="thumb"></i><button data-a="remf" data-v="day" class="${REM.freq==='day'?'on':''}">كل يوم</button><button data-a="remf" data-v="week" class="${REM.freq==='week'?'on':''}">كل أسبوع</button></div>
+  ${REM.freq==='week'?`<span class="wl">اليوم</span><div class="wopt">${WD.map((d,i)=>`<button data-a="remd" data-v="${i}" class="${REM.dow===i?'on':''}">${d}</button>`).join('')}</div>`:''}
+  <label for="remt">الساعة</label><input type="time" id="remt" value="${remTime()}" required>
+  <span class="mute" style="display:block;font-size:12.5px;margin-top:8px;line-height:1.7">${A?'قد يتأخر التذكير بضع دقائق لأن الهاتف يوفّر البطارية.':window.TajmiExt?'يعمل ما دام متصفح كروم مفتوحاً.':'يعمل ما دام tajmi3 مفتوحاً أو بجانب الساعة في شريط المهام.'}</span></div>
+ <div class="card">${sw(REM.skip,'remsk','لا تذكّرني إذا وفّرت',REM.freq==='day'?'لا يصلك تذكير في يوم سجّلت فيه مبلغاً':'لا يصلك تذكير في أسبوع سجّلت فيه مبلغاً')}
+  <button class="btn g w" style="margin-top:10px" data-a="remtest">${svg('bell')}جرّب التذكير الآن</button></div>`:''}`}
+
+/* ---------- backup history ----------
+   Copies of all the data kept on this device in their own database (tajmi3_bk), apart from the live data:
+   one a day, plus one before anything that replaces or deletes a lot. 'meta' is the list, 'data' the copies. */
+const SNK={auto:'نسخة تلقائية',manual:'نسخة حفظتها أنت',restore:'قبل الاسترجاع',reset:'قبل التصفير',delete:'قبل حذف صفحة',sync:'قبل المزامنة',server:'بيانات الخادم قبل استبدالها'};
+const bkdb=(()=>{let p=null;return()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('tajmi3_bk',1);r.onupgradeneeded=()=>{r.result.createObjectStore('meta',{keyPath:'id'});r.result.createObjectStore('data')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}).catch(e=>{p=null;throw e}))})();
+const bkRun=(mode,fn)=>bkdb().then(db=>new Promise((res,rej)=>{const t=db.transaction(['meta','data'],mode),q=fn(t.objectStore('meta'),t.objectStore('data'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)}));
+const snapList=()=>bkRun('readonly',m=>m.getAll()).then(l=>(l||[]).sort((a,b)=>b.id-a.id));
+const hash=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=(a*33^c)|0;b=(b*31+c)|0}return (a>>>0).toString(36)+(b>>>0).toString(36)+s.length};
+/* what to drop: automatic copies older than the newest 10 thin out to one a week (6 weeks), other kinds keep
+   the newest 10, and everything together stays under 60 MB. The newest 3 always stay. */
+function snapOld(l){
+ const drop=new Set(),auto=l.filter(x=>x.k==='auto'),wk=new Set();
+ auto.slice(10).forEach(x=>{const w=Math.floor(x.id/6048e5);if(wk.has(w)||wk.size>=6)drop.add(x.id);else wk.add(w)});
+ l.filter(x=>x.k!=='auto').slice(10).forEach(x=>drop.add(x.id));
+ let sum=0;l.forEach((x,i)=>{if(drop.has(x.id))return;sum+=x.b;if(i>2&&sum>6e7)drop.add(x.id)});return [...drop]}
+/* -> true when the copy is saved (or an identical one already is) */
+let snapQ=Promise.resolve();
+function snap(k,d){
+ d=d||dump();let n;try{n=norm(JSON.parse(d))}catch(e){return Promise.resolve(false)}
+ if(!n.pages.length)return Promise.resolve(true);
+ const go=async()=>{
+  const l=await snapList(),h=hash(JSON.stringify([n.pages,n.ai,n.cur,n.quick]));
+  if(l[0]&&l[0].h===h)return true;
+  const z=await gz(new TextEncoder().encode(d),true),v=z||d;
+  const m={id:Math.max(Date.now(),l[0]?l[0].id+1:0),k,h,b:z?z.length:d.length*2,p:n.pages.length,t:n.pages.reduce((a,g)=>a+g.tx.length,0),s:r2(n.pages.reduce((a,g)=>a+Math.max(0,g.tx.reduce((x,t)=>x+t.a,0)),0)),c:String(n.cur||S.cur)};
+  const put=()=>bkRun('readwrite',(M,D)=>{M.put(m);D.put(v,m.id);snapOld([m].concat(l)).forEach(i=>{M.delete(i);D.delete(i)})});
+  try{await put()}catch(e){
+   // storage full: make room by dropping the oldest copies, then try once more
+   const old=l.slice(2).map(x=>x.id);if(!old.length)throw e;
+   await bkRun('readwrite',(M,D)=>{old.forEach(i=>{M.delete(i);D.delete(i)})});l.length=2;await put()}
+  return true};
+ return snapQ=snapQ.then(go,go).catch(()=>false)}
+const snapGet=id=>bkRun('readonly',(m,d)=>d.get(id)).then(async v=>{if(typeof v==='string')return v;const u=v&&await gz(v,false);if(!u)throw new Error('empty');return new TextDecoder().decode(u)});
+/* one automatic copy a day; the day is marked only once the copy is really saved */
+let snapDayB=false;
+function snapDay(){let l='';try{l=localStorage.getItem('tajmi3_snapd')}catch(e){}const k=dkey(new Date());if(l===k||snapDayB||!S.pages.length)return;
+ snapDayB=true;snap('auto').then(ok=>{snapDayB=false;if(ok)try{localStorage.setItem('tajmi3_snapd',k)}catch(e){}})}
+setInterval(()=>{if(ready)snapDay()},36e5);
+/* before deleting a lot: false = the copy failed and the person chose to stop */
+const snapFirst=(k,d)=>snap(k,d).then(ok=>ok||okAsk('تعذّر حفظ نسخة احتياطية','لم نتمكن من حفظ نسخة قبل هذه الخطوة. هل تريد المتابعة بدونها؟','متابعة',true));
+let snapL=null,snapAll=false;
+function snapLoad(){snapList().then(l=>l,()=>[]).then(l=>{const s=JSON.stringify(l);if(s!==JSON.stringify(snapL)){snapL=l;const e=$('snc');if(e)e.outerHTML=snapCard(true)}})}
+function snapCard(fresh){if(!fresh)setTimeout(snapLoad,0);
+ const l=snapL||[],sh=snapAll?l:l.slice(0,5);
+ return `<div class="card" id="snc"><h2>سجل النسخ</h2><span class="mute" style="display:block;line-height:1.7;margin-bottom:12px">نسخة تلقائية كل يوم تفتح فيه التطبيق، ونسخة قبل كل حذف أو استرجاع. تبقى على هذا الجهاز وتُحذف مع حذف التطبيق، لذا احفظ ملفاً من وقت لآخر.</span>
+  <button class="btn g w" style="margin-bottom:12px" data-a="snnow">${svg('plus')}احفظ نسخة الآن</button>
+  ${sh.map(x=>`<div class="bkr"><span class="stx"><b>${dayLabel(x.id)} · <span class="num">${tstr(x.id)}</span></b><small>${SNK[x.k]||SNK.auto} · الصفحات ${+x.p} · العمليات ${+x.t} · <span class="num">${fmt(x.s)} ${esc(x.c)}</span></small></span>
+   <button class="ib" data-a="snf" data-v="${+x.id}" aria-label="حفظ هذه النسخة بملف">${svg('doc')}</button><button class="btn s g" data-a="snr" data-v="${+x.id}">استرجاع</button></div>`).join('')||'<div class="mute" style="padding:6px 0">لا توجد نسخ بعد.</div>'}
+  ${l.length>5?`<button class="lnk" style="width:100%;padding-top:12px" data-a="snall">${snapAll?'عرض أقل':'عرض كل النسخ ('+l.length+')'}</button>`:''}</div>`}
 const G_ICON='<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" xmlns:xlink="http://www.w3.org/1999/xlink" style="display:block"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path><path fill="none" d="M0 0h48v48H0z"></path></svg>';
 const gbtn=on=>`<button class="gbtn"${on?' data-a="signin"':' disabled'} aria-label="تسجيل الدخول باستخدام Google">${G_ICON}<span>تسجيل الدخول باستخدام Google</span></button>`;
 function wset(fn){try{const l=fn(JSON.parse(TajmiDesktop.getOpts()).widgets||[]);TajmiDesktop.widgets(JSON.stringify(l))}catch(e){}hap(10)}
@@ -1897,14 +2029,15 @@ function procSq(f,max,q,cb){toast('جارٍ تجهيز الصورة...');
   if(u)cb(u);else rawAccept(f,cb)},e=>rawAccept(f,cb,e))}
 function bkName(){const d=new Date();return 'tajmi3-backup-'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.json'}
 function bkDone(){try{localStorage.setItem('tajmi3_bk',String(Date.now()))}catch(e){}}
-window.onBackupSaved=ok=>{if(ok===true){bkDone();toast('تم حفظ النسخة الاحتياطية في ملف');if(tab==='set'&&!cust&&!$('sheet').classList.contains('on'))render()}else toast(ok===false?'تعذّر حفظ الملف':'تم إلغاء الحفظ')};
-function saveFile(){
- const d=dump();
- if(window.TajmiAndroid&&TajmiAndroid.saveBackup){try{TajmiAndroid.saveBackup(bkName(),d);return}catch(e){}}
- try{const b=new Blob([d],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=bkName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);bkDone();toast('تم حفظ الملف في التنزيلات')}catch(e){toast('تعذّر حفظ الملف')}}
+let bkOwn=true;
+window.onBackupSaved=ok=>{if(ok===true){if(bkOwn)bkDone();toast('تم حفظ النسخة الاحتياطية في ملف');if(tab==='set'&&!cust&&!$('sheet').classList.contains('on'))render()}else toast(ok===false?'تعذّر حفظ الملف':'تم إلغاء الحفظ')};
+function saveFile(d,name){
+ const own=!d;d=d||dump();name=name||bkName();
+ bkOwn=own;if(window.TajmiAndroid&&TajmiAndroid.saveBackup){try{TajmiAndroid.saveBackup(name,d);return}catch(e){}}
+ try{const b=new Blob([d],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);if(own)bkDone();toast('تم حفظ الملف في التنزيلات')}catch(e){toast('تعذّر حفظ الملف')}}
 function doImport(v){
  let n;try{const o=JSON.parse(v);if(!(o.pages||o.p))throw 0;n=norm(o);if(!n.pages.length)throw 0}catch(e){toast('البيانات غير صحيحة');return}
- (S.pages.length?okAsk('استرجاع البيانات','سيستبدل الاسترجاع كل البيانات الموجودة على هذا الجهاز ('+S.pages.length+' صفحة). هل أنت متأكد؟','نعم، استرجع',true):Promise.resolve(true)).then(y=>{if(!y)return;
+ (S.pages.length?okAsk('استرجاع البيانات','سيستبدل الاسترجاع كل البيانات الموجودة على هذا الجهاز ('+S.pages.length+' صفحة). هل أنت متأكد؟','نعم، استرجع',true).then(y=>y&&snapFirst('restore')):Promise.resolve(true)).then(y=>{if(!y)return;
  flush();const keepP=new Set(n.pages.map(g=>g.id)),keepT=new Set();n.pages.forEach(g=>g.tx.forEach(t=>keepT.add(t.id)));S.pages.forEach(g=>{if(!keepP.has(g.id))gone('p'+g.id);g.tx.forEach(t=>{if(!keepT.has(t.id))gone(t.id)})});const keepC=new Set(n.ai.map(c=>c.id));(S.ai||[]).forEach(c=>{if(!keepC.has(c.id))gone('c'+c.id)});const G=Object.assign({},n.gone,S.gone),now=Date.now();n.ai.forEach(c=>{if(G['c'+c.id]){c.r=now;delete G['c'+c.id]}});n.pages.forEach(g=>{if(G['p'+g.id]){g.r=now;delete G['p'+g.id]}g.tx.forEach(t=>{if(G[t.id]){t.r=now;delete G[t.id]}})});n.gone=G;
  Object.assign(S,n);useP(n.pid);save();closeS();resetPrev();tab='home';navSet();render(true);toast('تم استرجاع البيانات')})}
 const MAXP=5,MAXT=3,full=(a,m)=>{if(a&&a.length>=m){toast('الحد الأقصى '+m+' صور، احذف صورة لإضافة أخرى');return true}return false};
@@ -2251,7 +2384,7 @@ const A={
  aimk:d=>aiUse(true,d.v),
  aiap:d=>aiUse(false,d.v),
 
- delpage:()=>okAsk('حذف الصفحة','هل تريد حذف صفحة «'+S.p.name+'» مع كامل سجلها؟ لا يمكن التراجع عن ذلك.','حذف الصفحة',true).then(y=>{if(!y)return;gone('p'+S.pid);S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('تم حذف الصفحة')}),
+ delpage:()=>okAsk('حذف الصفحة','هل تريد حذف صفحة «'+S.p.name+'» مع كامل سجلها؟ نحفظ نسخة من بياناتك قبل الحذف في سجل النسخ.','حذف الصفحة',true).then(y=>y&&snapFirst('delete')).then(y=>{if(!y)return;gone('p'+S.pid);S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('تم حذف الصفحة')}),
  avf:()=>{sync();pickSq(400,.8,u=>{dr.avatar=u;psheet()})},
  avu:()=>{sync();askText('صورة من رابط','الصق رابط الصورة ثم اضغط إضافة.','https://...','إضافة',true).then(u=>{if(u&&dr){dr.avatar=url(u);psheet()}})},
  avx:()=>{sync();dr.avatar='';psheet()},
@@ -2313,12 +2446,25 @@ const A={
  bgf:()=>pick(1200,.7,u=>{S.bg={t:'img',v:u,dim:S.bg.dim};refresh()}),
  bgu:()=>askText('صورة من رابط','الصق رابط الصورة ثم اضغط إضافة.','https://...','إضافة',true).then(u=>{if(u){S.bg={t:'img',v:url(u),dim:S.bg.dim};refresh()}}),
  exp:()=>saveFile(),
+ sk:d=>{sk=PER[d.v]?d.v:'w';sSel=0;hap(6);statUp()},
+ sall:()=>{sAll=!sAll;hap(6);statUp()},
+ sbar:d=>{sSel=+d.v;hap(6);statUp()},
+ remon:()=>{const on=!REM.on;remSet({on});try{const T=window.TajmiAndroid;if(on&&T&&T.notifAllowed&&!T.notifAllowed())T.askNotif()}catch(e){}},
+ remf:d=>remSet({freq:d.v}),
+ remd:d=>remSet({dow:+d.v}),
+ remsk:()=>remSet({skip:!REM.skip}),
+ remtest:()=>{pushRem(true);toast('أرسلنا التذكير، انظر إلى الإشعارات')},
+ fullupd:()=>{const B=UB();if(!B)return;ss='upd';updPct=0;toast('جارٍ تنزيل النسخة الكاملة…');try{B.updateInstall()}catch(e){updPct=-1}render(true)},
+ snnow:()=>snap('manual').then(ok=>{toast(ok?'حُفظت نسخة في السجل':'تعذّر حفظ النسخة، المساحة ممتلئة');snapLoad()}),
+ snall:()=>{snapAll=!snapAll;const e=$('snc');if(e)e.outerHTML=snapCard(true)},
+ snf:d=>snapGet(+d.v).then(v=>{const x=new Date(+d.v);saveFile(v,'tajmi3-backup-'+x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate())+'.json')}).catch(()=>toast('تعذّر فتح هذه النسخة')),
+ snr:d=>snapGet(+d.v).then(doImport).catch(()=>toast('تعذّر فتح هذه النسخة')),
  expc:()=>copyText(dump(),'تم نسخ البيانات، الصقها في مكان آمن'),
  imp:()=>{ask('استرجاع نسخة احتياطية','اختر ملف النسخة (tajmi3-backup…json) أو الصق النص الذي نسخته سابقاً. سيتم استبدال البيانات الحالية.',[{h:`<label class="btn w fpl" style="margin-top:10px">${svg('doc')}اختيار ملف<input type="file" data-pick="bkf"></label>`},{t:'لصق نص منسوخ',v:'paste',c:'g'}]).then(c=>{if(c==='paste')askText('لصق نسخة احتياطية','الصق النص الذي نسخته سابقاً ثم اضغط استرجاع.','','استرجاع',true).then(v=>{if(v)doImport(v)})})},
  askr:d=>{const c=askCb;let v=askVals[+d.v];if(typeof v==='function')v=v();askCb=null;closeS();if(c)c(v)},
  nask:()=>{try{TajmiAndroid.askNotif()}catch(e){}},
  tgtx:()=>{S.target='';save();render();toast('تمت إزالة التاريخ المستهدف')},
- reset:()=>okAsk('تصفير الرصيد','هل تريد تصفير الرصيد والسجل؟ (يبقى المنتج والإعدادات)','تصفير',true).then(y=>{if(!y)return;S.tx.forEach(t=>gone(t.id));S.tx=[];save();render();toast('تم تصفير الرصيد')})
+ reset:()=>okAsk('تصفير الرصيد','هل تريد تصفير الرصيد والسجل؟ (يبقى المنتج والإعدادات) نحفظ نسخة من بياناتك قبل ذلك في سجل النسخ.','تصفير',true).then(y=>y&&snapFirst('reset')).then(y=>{if(!y)return;S.tx.forEach(t=>gone(t.id));S.tx=[];save();render();toast('تم تصفير الرصيد')})
 };
 function tx(a,n){
  const before=saved();
@@ -2343,8 +2489,8 @@ window.pullWatch=()=>{
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset,e)});
 document.addEventListener('pointerdown',ripple);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){window.pullWatch();acSync(false)}});
-window.onAppResume=()=>{if(!ready)return;push();if((tab==='acct'||tab==='set'&&ss==='notif')&&!$('sheet').classList.contains('on'))render()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){snapDay();window.pullWatch();acSync(false)}});
+window.onAppResume=()=>{if(!ready)return;push();if((tab==='acct'||tab==='set'&&/^(notif|rem)$/.test(ss))&&!$('sheet').classList.contains('on'))render()};
 document.addEventListener('input',e=>{
  if(e.target.id==='amt')amt=e.target.value;
  else if(e.target.id==='note')note=e.target.value;
@@ -2356,11 +2502,12 @@ document.addEventListener('keydown',e=>{
  if($('kv')&&$('sheet').classList.contains('on')&&!/INPUT|TEXTAREA/.test(e.target.tagName)){if(/^[0-9.]$/.test(e.key)){A.kk({v:e.key});return}if(e.key==='Backspace'){A.kk({v:'<'});return}if(e.key==='Enter'){A.kgo();return}}
  if(e.key==='Enter'&&(e.target.id==='amt'||e.target.id==='note')){e.preventDefault();if($('kv'))A.kgo();else A.addc()}
  else if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='aiq'){e.preventDefault();aiRun()}});
-const typeT=t=>/INPUT|TEXTAREA/.test(t.tagName)&&!/^(range|checkbox|radio|color|file|button|submit|date|datetime-local)$/.test(t.type);
+const typeT=t=>/INPUT|TEXTAREA/.test(t.tagName)&&!/^(range|checkbox|radio|color|file|button|submit|date|time|datetime-local)$/.test(t.type);
 document.addEventListener('focusout',e=>{setTimeout(()=>{const a=document.activeElement;document.body.classList.toggle('typing',!!a&&typeT(a))},60)});
 document.addEventListener('focusin',e=>{document.body.classList.toggle('typing',typeT(e.target));if(/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')setTimeout(()=>{try{e.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},320)});
 document.addEventListener('change',e=>{const t=e.target;
  if(t&&t.hasAttribute&&t.hasAttribute('data-srv')){AC.srv=t.value.trim();saveAC();toast('تم حفظ العنوان');return}
+ if(t&&t.id==='remt'){const m=/^(\d\d):(\d\d)/.exec(t.value);if(m)remSet({h:+m[1],m:+m[2]},true);return}
  if(t&&t.id==='aik'){aiSave(t.value,false);return}if(t&&t.id==='aim'){AI.model=t.value.trim();aiStore();return}
  const pk=e.target.dataset&&e.target.dataset.pick;
  if(pk){const f=e.target.files&&e.target.files[0];e.target.value='';if(f&&PKH[pk])PKH[pk](f);return}
@@ -2382,7 +2529,7 @@ function health(){
  const d=document.createElement('div');d.className='ios-tip';
  d.innerHTML='<div style="flex:1"><b>'+(bad?'الحفظ لا يعمل':'مفتوح من ملف مباشرة')+'</b><p>'+(bad?'المتصفح يمنع تخزين البيانات، لذا قد تضيع الصور والمبالغ. افتحه من رابط (https) وثبّته على الشاشة الرئيسية.':'عند فتح الملف من واتساب أو تطبيق الملفات قد لا تعمل الصور والحفظ. ارفعه على رابط وافتحه في Safari.')+'</p></div><button aria-label="إغلاق">✕</button>';
  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
-function start(){buildNav();resetPrev();ready=true;render(true);introOut();push();if(!window.TajmiAndroid)outIcon();try{health()}catch(e){}
+function start(){buildNav();resetPrev();ready=true;snapDay();render(true);introOut();push();if(!window.TajmiAndroid)outIcon();try{health()}catch(e){}
  setTimeout(()=>window.pullWatch(),300);setTimeout(()=>acSync(false),1200);
  setTimeout(()=>updSoon(60e3),2500);
  if(S.pages.length)newsAfterUpdate();}

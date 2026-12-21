@@ -331,6 +331,14 @@ class MainActivity : Activity() {
             WatchSync.send(applicationContext, saved, target, cur, name, quick)
         }
 
+        /** Net amount saved this week, for the watch. Sent along with the next watch() call. */
+        @JavascriptInterface
+        fun week(net: Double, start: Double) = WatchSync.setWeek(applicationContext, net, start.toLong())
+
+        /** The daily or weekly saving reminder (Reminders.kt). */
+        @JavascriptInterface
+        fun setReminder(json: String) = Reminders.set(applicationContext, json)
+
         /** Everything the Home Screen widgets show (dState() in index.html). */
         @JavascriptInterface
         fun widgetState(json: String) = TajWidgets.saveState(applicationContext, json)

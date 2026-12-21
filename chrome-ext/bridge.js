@@ -57,6 +57,8 @@
     popup: POPUP,
     signIn,
     update,
+    // daily or weekly saving reminder: the background worker keeps the plan and shows it (sw.js)
+    setReminder: json => { try { chrome.runtime.sendMessage({ type: 'reminder', plan: String(json) }); } catch (e) {} },
     theme: () => {},
     // logo style from Settings → المظهر: the toolbar icon follows it (sw.js sets it again when Chrome starts)
     setIcon: (style) => {
