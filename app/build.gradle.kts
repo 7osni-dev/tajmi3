@@ -17,7 +17,7 @@ android {
         // the GitHub builds so a Play version always counts as newer
         val play = System.getenv("PLAY_BUILD") == "1"
         versionCode = if (play) 100000 + runNo else runNo
-        versionName = "7.0"
+        versionName = "7.5"
         // Play build: no self-update (Play policy), updates come from Google Play
         buildConfigField("boolean", "PLAY", play.toString())
     }
@@ -44,7 +44,9 @@ android {
             // the Google Play bundle is signed with the same fixed key (it becomes Play's "upload key")
             signingConfigs.findByName("tajmi3")?.let { signingConfig = it }
         }
+        // this is the build people install: a debuggable app would let a computer read its data over USB
         debug {
+            isDebuggable = false
             signingConfigs.findByName("tajmi3")?.let { signingConfig = it }
         }
     }

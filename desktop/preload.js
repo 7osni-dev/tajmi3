@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('TajmiDesktop', {
   widgets: json => ipcRenderer.send('widgets-set', String(json)),
   addWidget: style => ipcRenderer.send('widget-add', String(style || 'card')),
   signIn: cid => ipcRenderer.send('signin', String(cid)),
+  setReminder: json => ipcRenderer.send('reminder-set', String(json)),
   theme: dark => ipcRenderer.send('theme', !!dark),
   setIcon: style => ipcRenderer.send('set-icon', String(style || 'gold')),
   win: a => ipcRenderer.send('win', String(a)),

@@ -16,6 +16,7 @@ import java.net.Socket
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Semaphore
 import kotlin.concurrent.thread
 
 /**
@@ -25,7 +26,9 @@ import kotlin.concurrent.thread
  * - Each device keeps its latest data (already encrypted by the page with the account's key) and hands it
  *   to any device that asks for it over a plain TCP socket: "GET <tag>\n" → the encrypted blob.
  * - The page decrypts what it gets and keeps the newest copy (same rule as the server).
- * Nothing here can read the data: without the account key the blob is just noise.
+ * Nothing here can read the data: without the account key the blob is just noise, and a blob made without the key
+ * is thrown away by the page. Anyone on the Wi-Fi can still send us packets, so the limits below keep what a
+ * stranger can make us do small.
  */
 class PeerSync(private val ctx: Context, private val onPeers: (Int) -> Unit) {
 
@@ -41,6 +44,7 @@ class PeerSync(private val ctx: Context, private val onPeers: (Int) -> Unit) {
     @Volatile private var blob: ByteArray = ByteArray(0)
     @Volatile private var blobHash = ""
     @Volatile private var running = false
+    private val conns = Semaphore(MAX_CONNS)
     private var udp: DatagramSocket? = null
     private var tcp: ServerSocket? = null
     private var lock: WifiManager.MulticastLock? = null
@@ -101,6 +105,8 @@ class PeerSync(private val ctx: Context, private val onPeers: (Int) -> Unit) {
             peers.values.removeIf { now - it.seen > 20_000 }
             for ((pid, p) in peers) {
                 if (gotHash[pid] == p.hash) continue
+                if (fetched.size >= MAX_WAITING) break
+                val end = System.currentTimeMillis() + DEADLINE_MS
                 try {
                     Socket().use { s ->
                         s.connect(InetSocketAddress(p.ip, p.port), 4000)
@@ -114,6 +120,7 @@ class PeerSync(private val ctx: Context, private val onPeers: (Int) -> Unit) {
                             if (n < 0) break
                             out.write(buf, 0, n)
                             if (out.size() > MAX) throw IllegalStateException("too big")
+                            if (System.currentTimeMillis() > end) throw IllegalStateException("too slow")
                         }
                         if (out.size() > 0) {
                             fetched[pid] = JSONObject().put("n", p.name).put("b", out.toString("UTF-8"))
@@ -138,13 +145,18 @@ class PeerSync(private val ctx: Context, private val onPeers: (Int) -> Unit) {
         val srv = tcp ?: return
         while (running) {
             val s = try { srv.accept() } catch (e: Exception) { break }
+            if (!conns.tryAcquire()) {
+                try { s.close() } catch (e: Exception) {}
+                continue
+            }
             thread(isDaemon = true) {
                 try {
                     s.use {
                         it.soTimeout = 5000
+                        val end = System.currentTimeMillis() + 10_000
                         val line = StringBuilder()
                         val ins = it.getInputStream()
-                        while (line.length < 100) {
+                        while (line.length < 100 && System.currentTimeMillis() < end) {
                             val c = ins.read()
                             if (c < 0 || c == '\n'.code) break
                             line.append(c.toChar())
@@ -154,6 +166,8 @@ class PeerSync(private val ctx: Context, private val onPeers: (Int) -> Unit) {
                         }
                     }
                 } catch (e: Exception) {
+                } finally {
+                    conns.release()
                 }
             }
         }
@@ -168,10 +182,15 @@ class PeerSync(private val ctx: Context, private val onPeers: (Int) -> Unit) {
                 sock.receive(pk)
                 val j = JSONObject(String(pk.data, 0, pk.length, Charsets.UTF_8))
                 if (j.optString("a") != "tajmi3" || j.optString("id") == id || j.optString("t") != tag) continue
-                val pid = j.optString("id")
+                val pid = j.optString("id").take(16)
+                val port = j.optInt("p")
+                // a local network address only, so a faked packet can't point us at a machine on the internet
+                if (pid.isEmpty() || port !in 1024..65535) continue
+                if (!pk.address.isSiteLocalAddress && !pk.address.isLinkLocalAddress) continue
+                if (!peers.containsKey(pid) && peers.size >= MAX_PEERS) continue
                 peers[pid] = Peer(
-                    pk.address.hostAddress ?: continue, j.optInt("p"), j.optString("n").take(40),
-                    j.optString("h"), System.currentTimeMillis()
+                    pk.address.hostAddress ?: continue, port, j.optString("n").take(40),
+                    j.optString("h").take(64), System.currentTimeMillis()
                 )
             } catch (e: Exception) {
                 if (!running) break
@@ -212,6 +231,10 @@ class PeerSync(private val ctx: Context, private val onPeers: (Int) -> Unit) {
 
     companion object {
         const val PORT = 47621
-        private const val MAX = 60 * 1024 * 1024
+        private const val MAX = 32 * 1024 * 1024
+        private const val MAX_PEERS = 16
+        private const val MAX_CONNS = 8
+        private const val MAX_WAITING = 4       // blobs fetched but not yet read by the page
+        private const val DEADLINE_MS = 60_000L
     }
 }

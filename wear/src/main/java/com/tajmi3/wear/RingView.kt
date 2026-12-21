@@ -95,7 +95,8 @@ class RingView(ctx: Context) : View(ctx) {
             } else {
                 rows += Row("المتبقي", side * 0.05f, muted, false)
                 rows += Row("${fmt(remaining)} ${d.cur}", side * 0.155f, cream, true)
-                rows += Row("${pct.roundToInt()}%", side * 0.058f, ink, true, 2, amber)
+                val week = if (d.week > 0) " · هذا الأسبوع ${fmt(d.week)}" else ""
+                rows += Row("${pct.roundToInt()}%$week", side * 0.058f, ink, true, 2, amber)
             }
             rows += Row("+", side * 0.15f, ink, true, 3, amber)
         }

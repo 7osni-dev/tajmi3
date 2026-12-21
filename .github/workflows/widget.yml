@@ -18,17 +18,19 @@ jobs:
       run:
         shell: pwsh
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '8.0.x'
 
-      - uses: microsoft/setup-msbuild@v2
+      - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
 
       - name: Version
         run: |
-          $v = "7.0.${{ github.run_number }}.0"
+          $v = "7.5.${{ github.run_number }}.0"
           (Get-Content widget-provider/Package.appxmanifest -Raw) -replace 'Version="1\.0\.0\.0"', "Version=""$v""" | Set-Content widget-provider/Package.appxmanifest -Encoding utf8
           Select-String -Path widget-provider/Package.appxmanifest -Pattern '<Identity'
 
@@ -87,7 +89,7 @@ jobs:
           Compress-Archive -Path "$dst\*" -DestinationPath tajmi3-widget.zip -Force
           Get-Item tajmi3-widget.zip | Select-Object Name, Length
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: tajmi3-widget
           path: tajmi3-widget.zip

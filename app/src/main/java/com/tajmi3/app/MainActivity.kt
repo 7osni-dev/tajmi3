@@ -82,6 +82,7 @@ class MainActivity : Activity() {
 
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
+        web.settings.allowFileAccess = false
         web.addJavascriptInterface(Bridge(), "TajmiAndroid")
 
         val loader = WebViewAssetLoader.Builder()
@@ -98,7 +99,9 @@ class MainActivity : Activity() {
             // product links open in the phone's browser
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val uri = request?.url ?: return false
-                if (uri.host == "appassets.androidplatform.net") return false
+                // only the app's own page may open here: every page in this WebView can call TajmiAndroid
+                if (isOwnPage(uri)) return false
+                if (uri.scheme?.lowercase() !in OUTSIDE) return true
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
                 } catch (e: Exception) {
@@ -328,6 +331,14 @@ class MainActivity : Activity() {
             WatchSync.send(applicationContext, saved, target, cur, name, quick)
         }
 
+        /** Net amount saved this week, for the watch. Sent along with the next watch() call. */
+        @JavascriptInterface
+        fun week(net: Double, start: Double) = WatchSync.setWeek(applicationContext, net, start.toLong())
+
+        /** The daily or weekly saving reminder (Reminders.kt). */
+        @JavascriptInterface
+        fun setReminder(json: String) = Reminders.set(applicationContext, json)
+
         /** Everything the Home Screen widgets show (dState() in index.html). */
         @JavascriptInterface
         fun widgetState(json: String) = TajWidgets.saveState(applicationContext, json)
@@ -491,6 +502,13 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        /** The pages served by the asset loader: the one inside the APK and the quick-update copy. */
+        fun isOwnPage(u: Uri) = u.scheme == "https" && u.host == "appassets.androidplatform.net" && u.port == -1 &&
+            (u.path == "/assets/index.html" || u.path == "/web/index.html")
+
+        /** Links that may leave the app for the browser, phone or mail app. */
+        private val OUTSIDE = setOf("http", "https", "tel", "mailto")
+
         private const val REQ_FILE = 11
         private const val REQ_NOTIF = 12
         private const val REQ_CAM = 13

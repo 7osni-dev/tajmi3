@@ -1,5 +1,5 @@
 // tajmi3 لويندوز: نفس واجهة تطبيق الأندرويد (app/index.html) + ويدجت على سطح المكتب
-const { app, BrowserWindow, ipcMain, Tray, Menu, shell, screen, dialog, nativeTheme } = require('electron');
+const { app, BrowserWindow, ipcMain, Tray, Menu, shell, screen, dialog, nativeTheme, Notification } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -24,12 +24,13 @@ const STYLES = {
 let win = null, tray = null, quitting = false, authSrv = null;
 let opts = { locked: true, autostart: true, widgets: [{ id: 1, style: 'card', page: 'cur', x: null, y: null }] };
 let state = null;
+let rem = null, remDone = 0;           // saving reminder (reminder.js) and the last time it was handled
 const wins = new Map();   // widget id -> BrowserWindow
 
 const file = n => path.join(app.getPath('userData'), n);
 function readJSON(n, d) { try { return JSON.parse(fs.readFileSync(file(n), 'utf8')); } catch (e) { return d; } }
 let saveT = null;
-function persist() { clearTimeout(saveT); saveT = setTimeout(() => { try { fs.writeFileSync(file('desktop.json'), JSON.stringify({ opts, state })); } catch (e) {} }, 400); }
+function persist() { clearTimeout(saveT); saveT = setTimeout(() => { try { fs.writeFileSync(file('desktop.json'), JSON.stringify({ opts, state, rem, remDone })); } catch (e) {} }, 400); }
 function loadOpts(saved) {
   const o = saved || {};
   if (typeof o.locked === 'boolean') opts.locked = o.locked;
@@ -55,7 +56,11 @@ function createMain(show) {
   win.webContents.on('did-finish-load', () => win.webContents.insertCSS('::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35);border-radius:8px}::-webkit-scrollbar-track{background:transparent}'));
   if (show) win.once('ready-to-show', () => win.show());
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); } });
+  win.webContents.on('will-navigate', (e, url) => {
+    // only the app's own page may open here (a reload); it has the preload bridge, so no other page or file gets in
+    if (url.split(/[?#]/)[0] === win.webContents.getURL().split(/[?#]/)[0]) return;
+    e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url);
+  });
   // closing keeps the app in the tray so the widgets stay and data keeps syncing
   const maxed = () => { try { win.webContents.send('maxed', win.isMaximized()); } catch (x) {} };
   win.on('maximize', maxed); win.on('unmaximize', maxed);
@@ -373,6 +378,26 @@ ipcMain.on('peer-set', (e, blob) => peer.set(String(blob)));
 ipcMain.on('peer-stop', () => peer.stop());
 ipcMain.on('peer-scan', () => peer.scan());
 ipcMain.on('peer-take', e => { e.returnValue = peer.take(); });
+// daily or weekly saving reminder: checked twice a minute, so it also works after sleep
+const reminder = require('./reminder');
+let remN = null;   // kept here so it is not garbage collected before it is clicked
+function remShow(p) {
+  if (!Notification.isSupported()) return;
+  remN = new Notification({ title: p.title, body: p.body, icon: path.join(__dirname, 'assets/icon.png') });
+  remN.on('click', openMain);
+  remN.show();
+}
+function remTick() {
+  const r = reminder.check(rem, remDone, Date.now());
+  if (rem && rem.on && r.done !== remDone) { remDone = r.done; persist(); }
+  if (r.show) remShow(rem);
+}
+ipcMain.on('reminder-set', (e, json) => {
+  const p = reminder.clean(json); if (!p) return;
+  if (p.test) { remShow(p); return; }
+  if (!reminder.sameTime(rem, p)) remDone = Date.now();
+  rem = p; persist();
+});
 ipcMain.on('theme', (e, dark) => {
   nativeTheme.themeSource = dark ? 'dark' : 'light';
   if (!win || win.isDestroyed()) return;
@@ -458,6 +483,12 @@ async function smoke() {
     setWidgets(JSON.stringify(opts.widgets.map((w, i) => Object.assign({}, w, { look: looks[i][0], size: looks[i][1] }))));
     await wait(2500);
     fs.writeFileSync(path.join(out, 'account-looks.png'), (await win.capturePage()).toPNG());
+    // saving reminder: switch it on from the settings page, the plan must reach this process
+    await win.webContents.executeJavaScript(`(()=>{const c=s=>(document.querySelector(s)||{click(){}}).click();c('[data-a="ss"][data-v=""]');c('[data-a="ss"][data-v="rem"]');c('[data-a="remon"]');c('[data-a="remtest"]');return 1})()`);
+    await wait(800);
+    log('reminder: ' + JSON.stringify(rem) + ' toasts=' + Notification.isSupported());
+    if (!rem || !rem.on) { fail = true; log('FAIL reminder did not arrive'); }
+    fs.writeFileSync(path.join(out, 'reminder.png'), (await win.capturePage()).toPNG());
     log('dbg: ' + await win.webContents.executeJavaScript("(()=>{try{return typeof window.tajmiRefresh}catch(e){return 'ERR '+e.message}})()"));
     log('widgets: ' + JSON.stringify(opts.widgets.map(w => [w.id, w.style, w.page])));
     if (opts.widgets.length !== 4) { fail = true; log('FAIL expected 4 widgets'); }
@@ -502,6 +533,8 @@ if (!SMOKE && !app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     const saved = readJSON('desktop.json', {});
     loadOpts(saved.opts); state = saved.state || null;
+    rem = saved.rem ? reminder.clean(JSON.stringify(saved.rem)) : null; remDone = +saved.remDone || 0;
+    app.setAppUserModelId('com.tajmi3.desktop');   // same as appId in package.json: Windows shows toasts only with it
     if (SMOKE) { applyWidgets(); smoke(); return; }
     if (!saved.opts) applyAutostart();           // first run: start with Windows by default
     tray = new Tray(path.join(__dirname, 'assets/tray.png'));
@@ -511,6 +544,7 @@ if (!SMOKE && !app.requestSingleInstanceLock()) {
     createMain(!HIDDEN);                           // hidden at login: still loads so it can sync
     applyWidgets();
     screen.on('display-removed', () => { if (opts.widgets.some(w => !validPos(w))) setOpt('center', true); });
+    setInterval(remTick, 30 * 1000);
     // pull changes from the phone every 5 minutes while the app runs in the tray
     setInterval(() => toRenderer("try{acSync(false)}catch(e){}"), 5 * 60 * 1000);
   });

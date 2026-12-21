@@ -46,10 +46,10 @@
   function update(json) {
     clearTimeout(t);
     t = setTimeout(() => {
-      let ac = {}, data = null, ts = 0;
+      let ac = {}, data = null, ts = 0, base = null;
       try { ac = JSON.parse(localStorage.getItem(AK)) || {}; } catch (e) {}
-      try { data = localStorage.getItem(KEY); ts = +localStorage.getItem(KEY + '_t') || 0; } catch (e) {}
-      try { chrome.runtime.sendMessage({ type: 'state', state: String(json), data, ts, token: ac.local ? '' : (ac.token || ''), srv: ac.srv || '' }); } catch (e) {}
+      try { data = localStorage.getItem(KEY); ts = +localStorage.getItem(KEY + '_t') || 0; base = localStorage.getItem(KEY + '_r'); } catch (e) {}
+      try { chrome.runtime.sendMessage({ type: 'state', state: String(json), data, ts, base: base == null ? null : +base, token: ac.local ? '' : (ac.token || ''), srv: ac.srv || '' }); } catch (e) {}
     }, 300);
   }
 
@@ -57,6 +57,8 @@
     popup: POPUP,
     signIn,
     update,
+    // daily or weekly saving reminder: the background worker keeps the plan and shows it (sw.js)
+    setReminder: json => { try { chrome.runtime.sendMessage({ type: 'reminder', plan: String(json) }); } catch (e) {} },
     theme: () => {},
     // logo style from Settings → المظهر: the toolbar icon follows it (sw.js sets it again when Chrome starts)
     setIcon: (style) => {
