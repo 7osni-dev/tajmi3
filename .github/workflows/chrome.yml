@@ -16,16 +16,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-
-      - name: Add the AI key
-        env:
-          TAJMI3_AI_KEY: ${{ secrets.TAJMI3_AI_KEY }}
-        run: python3 .github/ai-key.py app/src/main/assets/index.html
 
       - name: Build
         run: node chrome-ext/build.js build/tajmi3-chrome 7.0.${{ github.run_number }}
@@ -33,21 +30,21 @@ jobs:
       # quick check: load the extension in Chromium, open the popup page, check the badge
       - name: Smoke test
         run: |
-          npm install --no-save --no-audit --no-fund playwright@1
+          npm install --no-save --no-audit --no-fund playwright@1.66.1
           npx playwright install --with-deps chromium
           node chrome-ext/smoke.js build/tajmi3-chrome
 
       - name: Zip
         run: cd build/tajmi3-chrome && zip -r -X ../../tajmi3-chrome.zip .
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: tajmi3-chrome
           path: tajmi3-chrome.zip
 
       - name: Publish to Releases (main)
         if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: latest
           files: tajmi3-chrome.zip

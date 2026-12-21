@@ -46,10 +46,10 @@
   function update(json) {
     clearTimeout(t);
     t = setTimeout(() => {
-      let ac = {}, data = null, ts = 0;
+      let ac = {}, data = null, ts = 0, base = null;
       try { ac = JSON.parse(localStorage.getItem(AK)) || {}; } catch (e) {}
-      try { data = localStorage.getItem(KEY); ts = +localStorage.getItem(KEY + '_t') || 0; } catch (e) {}
-      try { chrome.runtime.sendMessage({ type: 'state', state: String(json), data, ts, token: ac.local ? '' : (ac.token || ''), srv: ac.srv || '' }); } catch (e) {}
+      try { data = localStorage.getItem(KEY); ts = +localStorage.getItem(KEY + '_t') || 0; base = localStorage.getItem(KEY + '_r'); } catch (e) {}
+      try { chrome.runtime.sendMessage({ type: 'state', state: String(json), data, ts, base: base == null ? null : +base, token: ac.local ? '' : (ac.token || ''), srv: ac.srv || '' }); } catch (e) {}
     }, 300);
   }
 

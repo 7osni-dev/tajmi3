@@ -34,16 +34,19 @@ const base = srv => String(srv || '').trim().replace(/\/+$/, '');
 
 async function upload(m) {
   if (!m.token || !m.srv || !m.data || !m.ts) return;
-  const { sentTs } = await chrome.storage.local.get('sentTs');
+  const { sentTs, sentRev } = await chrome.storage.local.get(['sentTs', 'sentRev']);
   if (sentTs === m.ts) return;
   try {
     const r = await fetch(base(m.srv) + '/sync', {
       method: 'PUT',
       headers: { 'Authorization': 'Bearer ' + m.token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ data: m.data, ts: m.ts })
+      // base = the server revision this copy started from (or our own last upload), so the server can refuse to
+      // write over something another device saved in between; the app then merges both
+      body: JSON.stringify({ data: m.data, ts: m.ts, ...(m.base == null ? {} : { base: Math.max(m.base, sentRev || 0) }) })
     });
     // 409 = the server has a newer copy (e.g. from the phone): the app takes it next time it opens
-    if (r.ok || r.status === 409) await chrome.storage.local.set({ sentTs: m.ts });
+    if (r.ok) { const j = await r.json().catch(() => ({})); await chrome.storage.local.set({ sentTs: m.ts, sentRev: j.rev || 0 }); }
+    else if (r.status === 409) await chrome.storage.local.set({ sentTs: m.ts });
   } catch (e) { /* offline: the app retries when it opens */ }
 }
 

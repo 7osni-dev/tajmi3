@@ -9,7 +9,7 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'icons'), { recursive: true });
 
 let html = fs.readFileSync(path.join(root, 'app/src/main/assets/index.html'), 'utf8');
-const re = /<script>([\s\S]*?)<\/script>/g;
+const re = /<script nonce="t3">([\s\S]*?)<\/script>/g;
 const scripts = [...html.matchAll(re)];
 if (scripts.length !== 1) throw new Error('expected exactly one inline <script>, found ' + scripts.length);
 fs.writeFileSync(path.join(out, 'app.js'), scripts[0][1]);

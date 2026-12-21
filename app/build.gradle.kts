@@ -44,7 +44,9 @@ android {
             // the Google Play bundle is signed with the same fixed key (it becomes Play's "upload key")
             signingConfigs.findByName("tajmi3")?.let { signingConfig = it }
         }
+        // this is the build people install: a debuggable app would let a computer read its data over USB
         debug {
+            isDebuggable = false
             signingConfigs.findByName("tajmi3")?.let { signingConfig = it }
         }
     }

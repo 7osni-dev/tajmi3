@@ -16,9 +16,11 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
 
@@ -31,16 +33,10 @@ jobs:
           sed -i "s/const WEB_V=0;/const WEB_V=$V;/" desktop/app/index.html
           grep -q "const WEB_V=$V;" desktop/app/index.html
 
-      - name: Add the AI key
-        shell: bash
-        env:
-          TAJMI3_AI_KEY: ${{ secrets.TAJMI3_AI_KEY }}
-        run: python .github/ai-key.py desktop/app/index.html
-
       - name: Install
         working-directory: desktop
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm pkg set version=7.0.${{ github.run_number }}
 
       - name: Build installer (.exe)
@@ -65,7 +61,7 @@ jobs:
           Get-Content (Join-Path $out 'log.txt')
           if (-not (Select-String -Path (Join-Path $out 'log.txt') -Pattern '^OK$' -Quiet)) { exit 1 }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: tajmi3-windows
@@ -76,7 +72,7 @@ jobs:
 
       - name: Publish to Releases (main)
         if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: latest
           files: |

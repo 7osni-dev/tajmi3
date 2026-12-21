@@ -55,7 +55,11 @@ function createMain(show) {
   win.webContents.on('did-finish-load', () => win.webContents.insertCSS('::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35);border-radius:8px}::-webkit-scrollbar-track{background:transparent}'));
   if (show) win.once('ready-to-show', () => win.show());
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); } });
+  win.webContents.on('will-navigate', (e, url) => {
+    // only the app's own page may open here (a reload); it has the preload bridge, so no other page or file gets in
+    if (url.split(/[?#]/)[0] === win.webContents.getURL().split(/[?#]/)[0]) return;
+    e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url);
+  });
   // closing keeps the app in the tray so the widgets stay and data keeps syncing
   const maxed = () => { try { win.webContents.send('maxed', win.isMaximized()); } catch (x) {} };
   win.on('maximize', maxed); win.on('unmaximize', maxed);

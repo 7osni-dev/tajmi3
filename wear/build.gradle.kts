@@ -32,7 +32,9 @@ android {
 
     buildTypes {
         release { isMinifyEnabled = false }
+        // this is the build people install: a debuggable app would let a computer read its data over USB
         debug {
+            isDebuggable = false
             signingConfigs.findByName("tajmi3")?.let { signingConfig = it }
         }
     }
