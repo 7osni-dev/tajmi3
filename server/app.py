@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import sqlite3
 import threading
@@ -22,6 +23,13 @@ BASE = Path(__file__).resolve().parent
 DB_PATH = os.environ.get("TAJMI3_DB", str(BASE / "data" / "tajmi3.db"))
 CLIENT_IDS = [c.strip() for c in os.environ.get("GOOGLE_CLIENT_ID", "").split(",") if c.strip()]
 ALLOWED = {e.strip().lower() for e in os.environ.get("ALLOWED_EMAILS", "").split(",") if e.strip()}
+# Developer mode: which signed-in accounts see it and may read the totals (GET /stats). EMPTY = nobody.
+# The list lives only in .env on the server, never in the app or the repository.
+DEV_EMAILS = {e.strip().lower() for e in os.environ.get("DEV_EMAILS", "").split(",") if e.strip()}
+# Trial versions of the app for those accounts: files of the GitHub release "trials" in this repository. The token
+# (fine-grained, this repository only, Contents: read) is needed only once the repository is private.
+TRIALS_REPO = os.environ.get("TRIALS_REPO", "7osni-dev/tajmi3").strip()
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 SESSION_DAYS = int(os.environ.get("SESSION_DAYS", "60"))
 MAX_BYTES = int(os.environ.get("MAX_BYTES", str(15 * 1024 * 1024)))  # per user data
 MAX_USERS = int(os.environ.get("MAX_USERS", "1000"))
@@ -146,6 +154,12 @@ def read_token(token: str) -> str:
         raise HTTPException(401, "invalid session")
 
 
+# When each account last talked to the server, for the "in the app lately" total. Kept in memory only: it is
+# never written to disk and is empty again after a restart.
+SEEN: dict[str, float] = {}
+STARTED = time.time()
+
+
 def current_user(authorization: str | None) -> sqlite3.Row:
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(401, "missing token")
@@ -156,7 +170,12 @@ def current_user(authorization: str | None) -> sqlite3.Row:
         raise HTTPException(401, "unknown user")
     if ALLOWED and (u["email"] or "").lower() not in ALLOWED:
         raise HTTPException(403, "email not allowed")
+    SEEN[sub] = time.time()
     return u
+
+
+def is_dev(email: str | None) -> bool:
+    return (email or "").lower() in DEV_EMAILS
 
 
 def peer_secret(sub: str) -> str:
@@ -191,6 +210,8 @@ class RateLimit:
 LOGIN_LIMIT = RateLimit(20, 300)   # per address
 SYNC_LIMIT = RateLimit(120, 60)    # per account
 AI_LIMIT = RateLimit(6, 60)        # per account
+STATS_LIMIT = RateLimit(30, 60)    # per account
+TRIAL_LIMIT = RateLimit(30, 60)    # per account
 
 
 def client_ip(request: Request) -> str:
@@ -260,6 +281,7 @@ async def auth_google(request: Request):
         "token": make_token(info["sub"]),
         "peer": peer_secret(info["sub"]),
         "user": {"email": email, "name": info.get("name") or email, "picture": info.get("picture") or ""},
+        "dev": is_dev(email),
     }
 
 
@@ -268,7 +290,7 @@ def me(authorization: str | None = Header(default=None)):
     u = current_user(authorization)
     # sub: the Google account id; the app uses it for the backup sync between devices while the server is off
     return {"email": u["email"], "name": u["name"], "picture": u["picture"], "sub": u["sub"],
-            "peer": peer_secret(u["sub"])}
+            "peer": peer_secret(u["sub"]), "dev": is_dev(u["email"])}
 
 
 # Every saved copy has a revision number. A client sends back, as "base", the revision it started from; if
@@ -326,6 +348,203 @@ def save_blob(sub: str, data: str, ts: int, base: int | None):
         )
         con.commit()
     return {"ok": True, "ts": ts, "rev": have + 1}
+
+
+# ---------- totals for developer mode ----------
+# Numbers only: no names, emails, ids, page names or amounts of money leave this function. It counts what the
+# server already has, so people who use the app without signing in are not in it.
+KINDS = ("item", "car", "trip")
+COUNTS: dict[str, tuple[int, dict]] = {}  # account -> (revision, its counts), so only changed copies are read again
+COUNTS_LOCK = threading.Lock()
+
+
+def count_blob(data: str) -> dict:
+    n = {"pages": 0, "tx": 0, "done": 0, "item": 0, "car": 0, "trip": 0}
+    try:
+        pages = json.loads(data).get("pages")
+    except (ValueError, AttributeError):
+        return n
+    for g in pages if isinstance(pages, list) else []:
+        if not isinstance(g, dict):
+            continue
+        p = g.get("p") if isinstance(g.get("p"), dict) else {}
+        tx = [t for t in g["tx"] if isinstance(t, dict)] if isinstance(g.get("tx"), list) else []
+        kind = p.get("kind")
+        n["pages"] += 1
+        n["tx"] += len(tx)
+        n[kind if kind in KINDS else "item"] += 1
+        try:
+            price = float(p.get("price") or 0)
+            if price > 0 and sum(float(t.get("a") or 0) for t in tx) + 0.005 >= price:
+                n["done"] += 1
+        except (TypeError, ValueError):
+            pass
+    return n
+
+
+def totals() -> dict:
+    now = int(time.time())
+    out = {"pages": 0, "tx": 0, "done": 0, "item": 0, "car": 0, "trip": 0}
+    with COUNTS_LOCK, closing(db()) as con:
+        def one(sql, *a):
+            return con.execute(sql, a).fetchone()[0]
+
+        revs = {r["sub"]: r["rev"] for r in con.execute("SELECT sub, rev FROM blobs")}
+        for sub in [s for s in COUNTS if s not in revs]:
+            del COUNTS[sub]
+        for sub, rev in revs.items():
+            if sub not in COUNTS or COUNTS[sub][0] != rev:
+                r = con.execute("SELECT data, rev FROM blobs WHERE sub=?", (sub,)).fetchone()
+                if r:
+                    COUNTS[sub] = (r["rev"], count_blob(r["data"]))
+        for _, n in COUNTS.values():
+            for k in out:
+                out[k] += n[k]
+        users = {
+            "total": one("SELECT COUNT(*) FROM users"),
+            "new7": one("SELECT COUNT(*) FROM users WHERE created>=?", now - 7 * 86400),
+            "synced": len(revs),
+            "saved7": one("SELECT COUNT(*) FROM blobs WHERE updated>=?", now - 7 * 86400),
+            "saved30": one("SELECT COUNT(*) FROM blobs WHERE updated>=?", now - 30 * 86400),
+        }
+    seen = list(SEEN.values())
+    users["now"] = sum(t >= now - 15 * 60 for t in seen)
+    users["day"] = sum(t >= now - 86400 for t in seen)
+    return {"users": users, "data": out, "up": int(now - STARTED), "at": now}
+
+
+@app.get("/stats")
+def stats(authorization: str | None = Header(default=None)):
+    u = current_user(authorization)
+    if not is_dev(u["email"]):
+        raise HTTPException(403, "not a developer account")
+    STATS_LIMIT.check(u["sub"])
+    return totals()
+
+
+# ---------- trial versions for developer mode ----------
+# Every branch with something to try publishes trial-<id>.json and trial-<id>.html (see build.yml). This server
+# picks them up by itself when a developer account asks, checks them and keeps a copy, so the last ones still
+# open when GitHub does not answer.
+TRIALS_DIR = Path(os.environ.get("TRIALS_DIR", str(BASE / "data" / "trials")))
+TRIAL_ID = re.compile(r"[a-z0-9-]{1,40}")
+TRIAL_MAX = 5 * 1024 * 1024
+TRIAL_EVERY = 120  # seconds between looks at GitHub
+TRIALS = {"at": 0.0, "stale": False}
+TRIALS_LOCK = threading.Lock()
+
+
+def gh_get(url: str, accept: str, limit: int) -> bytes:
+    head = {"Accept": accept, "User-Agent": "tajmi3-server"}
+    if GITHUB_TOKEN:
+        head["Authorization"] = "Bearer " + GITHUB_TOKEN  # requests drops it when GitHub redirects to its file host
+    with requests.get(url, headers=head, timeout=(5, 15), stream=True) as r:
+        if r.status_code == 404:
+            raise FileNotFoundError(url)
+        r.raise_for_status()
+        out = bytearray()
+        for part in r.iter_content(65536):
+            out += part
+            if len(out) > limit:
+                raise ValueError("file too large")
+    return bytes(out)
+
+
+def trial_index() -> dict:
+    try:
+        d = json.loads((TRIALS_DIR / "index.json").read_text("utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def trial_put(name: str, data: bytes):
+    TRIALS_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = TRIALS_DIR / (name + ".tmp")
+    tmp.write_bytes(data)
+    tmp.replace(TRIALS_DIR / name)
+
+
+def trial_fetch(tid: str, meta_asset: dict, page_asset: dict) -> dict:
+    m = json.loads(gh_get(meta_asset["url"], "application/octet-stream", 64 * 1024))
+    page = gh_get(page_asset["url"], "application/octet-stream", TRIAL_MAX)
+    if hashlib.sha256(page).hexdigest() != m["sha256"]:
+        raise ValueError("checksum")  # seen while a new build is being uploaded: the next look gets it
+    page.decode("utf-8")
+    t = {"id": tid, "v": int(m["v"]), "api": int(m["api"]), "title": str(m["title"])[:80],
+         "note": str(m.get("note") or "")[:400], "sha256": m["sha256"]}
+    trial_put(tid + ".html", page)
+    return t
+
+
+def trials_refresh() -> dict:
+    """The trials on GitHub now, downloading only what changed. Keeps the saved ones when GitHub does not answer."""
+    with TRIALS_LOCK:
+        have = trial_index()
+        if time.time() - TRIALS["at"] < TRIAL_EVERY:
+            return have
+        TRIALS["at"] = time.time()
+        stale, new = False, {}
+        try:
+            url = f"https://api.github.com/repos/{TRIALS_REPO}/releases/tags/trials"
+            files = {a["name"]: a for a in json.loads(gh_get(url, "application/vnd.github+json", TRIAL_MAX))["assets"]}
+        except FileNotFoundError:
+            # no trials yet. A private repository without a token looks the same, so keep what we have
+            files, stale, new = {}, bool(have), have
+        except (requests.RequestException, ValueError, KeyError, TypeError) as e:
+            print(f"tajmi3 trials: GitHub did not answer ({type(e).__name__})", flush=True)
+            files, stale, new = {}, True, have
+        for name, a in files.items():
+            tid = name[6:-5]
+            page = files.get(f"trial-{tid}.html")
+            if not (name.startswith("trial-") and name.endswith(".json") and TRIAL_ID.fullmatch(tid) and page):
+                continue
+            stamp = f'{a["id"]}-{page["id"]}'
+            old = have.get(tid)
+            if old and old["stamp"] == stamp:
+                new[tid] = old
+                continue
+            try:
+                new[tid] = {"stamp": stamp, "t": trial_fetch(tid, a, page)}
+            except (requests.RequestException, OSError, ValueError, KeyError, TypeError) as e:
+                print(f"tajmi3 trials: {tid} skipped ({type(e).__name__})", flush=True)
+                stale = True
+                if old:
+                    new[tid] = old
+        TRIALS["stale"] = stale
+        if new != have:
+            trial_put("index.json", json.dumps(new, ensure_ascii=False).encode())
+            for tid in have.keys() - new.keys():
+                (TRIALS_DIR / (tid + ".html")).unlink(missing_ok=True)
+        return new
+
+
+def trial_user(authorization: str | None):
+    u = current_user(authorization)
+    if not is_dev(u["email"]):
+        raise HTTPException(403, "not a developer account")
+    TRIAL_LIMIT.check(u["sub"])
+
+
+@app.get("/trials")
+def trials(authorization: str | None = Header(default=None)):
+    trial_user(authorization)
+    l = sorted((x["t"] for x in trials_refresh().values()), key=lambda t: -t["v"])
+    return {"trials": l, "stale": TRIALS["stale"]}
+
+
+@app.get("/trials/{tid}/{v}")
+def trial_page(tid: str, v: int, authorization: str | None = Header(default=None)):
+    trial_user(authorization)
+    with TRIALS_LOCK:
+        x = trial_index().get(tid)  # only ids from our own list reach the file name
+        if not x or x["t"]["v"] != v:
+            raise HTTPException(404, "no such trial")
+        try:
+            page = (TRIALS_DIR / (tid + ".html")).read_bytes().decode("utf-8")
+        except OSError:
+            raise HTTPException(404, "no such trial")
+    return {"html": page}  # inside JSON, so a browser never opens it as a page of this server
 
 
 # ---------- tajmi3 AI ----------

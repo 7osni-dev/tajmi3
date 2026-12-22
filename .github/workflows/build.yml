@@ -128,3 +128,37 @@ jobs:
             tajmi3-web.json
           prerelease: true
           make_latest: false
+
+      # A trial version: a branch that changes .github/trial.txt puts its page in the "trials" release. The home
+      # server fetches it from there and shows it to developer accounts inside the app (developer mode).
+      - name: Publish as a trial version (branches)
+        if: github.ref != 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [ -f .github/trial.txt ] || { echo "no trial.txt"; exit 0; }
+          if gh api -H 'Accept: application/vnd.github.raw' "repos/$GH_REPO/contents/.github/trial.txt?ref=main" > main-trial.txt 2>/dev/null \
+            && cmp -s main-trial.txt .github/trial.txt; then echo "trial.txt is the same as on main: nothing to try"; exit 0; fi
+          field() { sed -n "s/^$1: *//p" .github/trial.txt | head -1; }
+          ID=$(field id)
+          [[ "$ID" =~ ^[a-z0-9-]{1,40}$ ]] || { echo "trial.txt: bad id"; exit 1; }
+          cp tajmi3-web.html "trial-$ID.html"
+          jq --arg t "$(field title)" --arg n "$(field note)" '. + {title: $t, note: $n}' tajmi3-web.json > "trial-$ID.json"
+          cat "trial-$ID.json"
+          gh release view trials > /dev/null 2>&1 || gh release create trials --prerelease --latest=false --target main \
+            --title "tajmi3 (trial versions)" --notes "Trial pages for developer mode inside the app. Nothing to install here."
+          gh release upload trials "trial-$ID.html" "trial-$ID.json" --clobber
+
+      # merged = published for everyone, so it is no longer a trial
+      - name: Remove the merged trial version (main)
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [ -f .github/trial.txt ] || exit 0
+          ID=$(sed -n 's/^id: *//p' .github/trial.txt | head -1)
+          for f in "trial-$ID.json" "trial-$ID.html"; do gh release delete-asset trials "$f" -y 2>/dev/null || true; done
