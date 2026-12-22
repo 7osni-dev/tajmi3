@@ -2060,6 +2060,8 @@ function devPage(){
  const back=dv?`<button class="btn s g back" data-a="dv" data-v="">${svg('chev')}لوحة المطور</button>`:`<button class="btn s g back" data-a="ss" data-v="">${svg('chev')}الإعدادات</button>`;
  return `<div class="top"><div class="logo">${DVT[dv]||'لوحة المطور'}</div>${back}</div>`+({log:devLog,sync:devSyncV,db:devDb,crash:devCrash,test:devTest,trial:devTrial}[dv]||devHome)()}
 
+/* the design pictures: a private page that only its owner's Claude account can open, so the link itself is no secret */
+const GALLERY='https://claude.ai/artifact/6ynsdcRHsvaWhfyDkYnS3r';
 /* the dashboard: totals of the whole app, then this device */
 function devHome(){
  if(!dStat)setTimeout(()=>devStats(),0);
@@ -2071,7 +2073,8 @@ function devHome(){
  ${row('log','hist','#64748b','ما يفعله التطبيق الآن')}
  ${row('sync','clock','#22c55e','هل بيانات هذا الجهاز مطابقة للخادم؟')}
  ${row('db','doc','#3b82f6','البيانات المحفوظة على هذا الجهاز')}
- ${row('crash','minus','#e5484d',cr?'عدد الأعطال المسجلة: '+cr:'لا توجد أعطال مسجلة')}</div>`}
+ ${row('crash','minus','#e5484d',cr?'عدد الأعطال المسجلة: '+cr:'لا توجد أعطال مسجلة')}
+ <a class="srow" style="text-decoration:none" target="_blank" rel="noopener" href="${GALLERY}"><i class="sic" style="--c:#c2410c">${svg('img')}</i><span class="stx"><b>صور التطبيق</b><small>كل صور التصميم، تفتح في المتصفح</small></span>${svg('ext','chev')}</a></div>`}
 function devState(){
  const nat=window.TajmiAndroid?'أندرويد':window.TajmiDesktop?'ويندوز':window.TajmiExt?'إضافة كروم':'متصفح',up=Math.round(performance.now()/6e4);
  return kvr('أخطاء منذ فتح التطبيق',logErr,logErr?'bad':'ok')+kvr('الخادم',!AC.token?'لم تسجّل الدخول':srvDown||AC.local?'متوقف':AC.last?'يعمل':'لم يُفحص بعد',srvDown||AC.local?'bad':AC.last?'ok':'')
