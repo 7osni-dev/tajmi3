@@ -9,6 +9,8 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'icons'), { recursive: true });
 
 let html = fs.readFileSync(path.join(root, 'app/src/main/assets/index.html'), 'utf8');
+// the trial-version starter: trials are pages with inline code, which an extension may not run
+html = html.replace(/<script nonce="t3" data-boot>[\s\S]*?<\/script>\n?/, '');
 const re = /<script nonce="t3">([\s\S]*?)<\/script>/g;
 const scripts = [...html.matchAll(re)];
 if (scripts.length !== 1) throw new Error('expected exactly one inline <script>, found ' + scripts.length);

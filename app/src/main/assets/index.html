@@ -857,6 +857,8 @@ html.noanim .bdp{animation:none}html.noanim .masc,html.noanim .masc .mey{animati
 .drow{border-top:1px solid var(--line)}.drow summary{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none}.drow summary::-webkit-details-marker{display:none}
 .drow summary .stx small{white-space:normal}.drow summary .chev{margin-inline-start:auto;color:var(--mute);transform:rotate(-90deg);transition:transform .2s;flex:none}.drow[open] summary .chev{transform:rotate(90deg)}
 .djs{direction:ltr;text-align:left;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:14px;padding:12px;margin:0 0 12px;max-height:46vh;overflow:auto}
+
+.trr .btn:disabled{opacity:.45;cursor:default}.trr{padding:14px 0;border-top:1px solid var(--line)}.trr:first-of-type{border-top:0}.trr p{margin:4px 0 0;line-height:1.8;font-size:14px}.trr small{display:block;color:var(--mute);margin:6px 0 12px}
 #tstb{position:fixed;z-index:34;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:#b42318;color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:6px 14px 6px 6px;box-shadow:0 10px 28px -10px #000a}
 #tstb[hidden]{display:none}#tstb button{border:0;border-radius:99px;background:#fff;color:#b42318;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 body.wide #tstb{bottom:22px}body.typing #tstb{display:none}
@@ -866,6 +868,45 @@ body.testing::after{content:"";position:fixed;inset:0;border:3px solid #b42318;p
 </style>
 </head>
 <body>
+<!-- Trial versions (developer mode). When a developer account has started one, this small script stops the page
+     you are reading before it runs, takes the saved trial page from IndexedDB (tajmi3_trial) and shows that
+     instead, in the same window, so the native bridge keeps working. It belongs to the installed version, not to
+     the trial, so the way back always works: the button is drawn here, and a trial that fails to open is dropped. -->
+<script nonce="t3" data-boot>
+(function(){
+'use strict';
+if(window.__trial||/^chrome-extension:/.test(location.protocol))return;
+const K='tajmi3_trial',get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const T=get(K);if(!T)return;
+const stop=why=>{try{localStorage.removeItem(K);if(why)localStorage.setItem(K+'_msg',why)}catch(e){}};
+const back=why=>{stop(why);location.reload()};
+const a=get('tajmi3_acct');
+if(!a||!a.token||a.dev!==true||!T.id)return stop('');
+const n=(+T.n||0)+1;if(n>3)return stop('fail');
+try{localStorage.setItem(K,JSON.stringify(Object.assign({},T,{n})))}catch(e){return stop('fail')}
+// everything after this line of the installed page is read as hidden plain text, so none of it runs
+document.write('<plaintext style="display:none">');
+const load=new Promise((ok,no)=>{setTimeout(no,6000);const r=indexedDB.open(K,1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onerror=no;
+ r.onsuccess=()=>{const q=r.result.transaction('p').objectStore('p').get('page');q.onerror=no;q.onsuccess=()=>{r.result.close();const x=q.result;x&&x.id===T.id&&x.v===T.v&&typeof x.html==='string'?ok(x.html):no()}}});
+const dom=new Promise(r=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',r):r());
+Promise.all([load,dom]).then(([html])=>{
+ window.__trial=Object.freeze({id:T.id,v:T.v,title:String(T.title||''),end:()=>back('')});
+ document.open();document.write(html);document.close();
+ const h=document.createElement('div'),r=h.attachShadow({mode:'closed'});h.id='trial-back';
+ r.innerHTML='<style>*{box-sizing:border-box;font-family:Tajawal,system-ui,sans-serif}.p{position:fixed;z-index:2147483000;inset-inline-start:12px;bottom:calc(158px + env(safe-area-inset-bottom));border:0;border-radius:99px;background:#0369a1;color:#fff;font-size:13px;font-weight:800;padding:10px 14px;box-shadow:0 6px 20px #0006;cursor:pointer}@media(min-width:900px){.p{bottom:22px}}.o{position:fixed;z-index:2147483001;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:16px}.o[hidden]{display:none}.b{width:100%;max-width:440px;background:#fff;color:#1c1917;border-radius:22px;padding:22px;margin-bottom:env(safe-area-inset-bottom)}.b b{display:block;font-size:18px;margin-bottom:6px}.b p{margin:0 0 16px;font-size:14px;line-height:1.8;color:#57534e}.b button{width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;background:#0369a1;color:#fff}.b button+button{margin-top:10px;background:#e7e5e4;color:#1c1917}</style><div dir="rtl"><button class="p">نسخة تجريبية</button><div class="o" hidden><div class="b" role="dialog" aria-modal="true"><b></b><p>ما تضيفه هنا يُحفظ في بياناتك الحقيقية ويبقى بعد الرجوع.</p><button class="y">الرجوع إلى النسخة العادية</button><button class="c">متابعة التجربة</button></div></div></div>';
+ const q=c=>r.querySelector(c),o=q('.o');q('.b b').textContent=T.title||'نسخة تجريبية';
+ q('.p').onclick=()=>{o.hidden=false};q('.c').onclick=()=>{o.hidden=true};o.onclick=e=>{if(e.target===o)o.hidden=true};
+ // the page saves as it goes; the short wait lets the last save finish
+ q('.y').onclick=()=>{q('.y').disabled=true;setTimeout(()=>back(''),400)};
+ document.documentElement.appendChild(h);
+ // it counts as opened once the app has drawn itself and stayed for 3 seconds; not drawn in 12 seconds = failed
+ const t0=Date.now(),drawn=()=>{const e=document.getElementById('app');return !!(e&&e.children.length)};
+ const w=setInterval(()=>{
+  if(drawn()){clearInterval(w);setTimeout(()=>{const c=get(K);if(c&&drawn())try{c.n=0;localStorage.setItem(K,JSON.stringify(c))}catch(e){}},3000)}
+  else if(Date.now()-t0>12000){clearInterval(w);back('fail')}},400);
+}).catch(()=>back('fail'));
+})();
+</script>
 <div id="intro" aria-hidden="true"><i class="halo"></i>
 <svg viewBox="0 0 64 64" fill="none"><rect class="sq" x="2" y="2" width="60" height="60" rx="19" style="fill:var(--lgt,#f5a400);stroke:var(--lgs,transparent);stroke-width:1.5"/><path class="bw" pathLength="1" d="M15 31c0 10 7.6 17 17 17s17-7 17-17" style="stroke:var(--lgi,#14110a)" stroke-width="6.5" stroke-linecap="round"/><circle class="c1" cx="25.5" cy="22" r="5" style="fill:var(--lgi,#14110a)"/><circle class="c2" cx="39.5" cy="16" r="5" style="fill:var(--lgc,#7d5304)"/></svg>
 <b>tajmi3</b><small>خطوة بخطوة نحو هدفك</small></div>
@@ -1085,7 +1126,7 @@ async function acSync(manual){
   }
   AC.last=Date.now();saveAC();srvMark(true);
   // once per launch: the account id, the device sync secret, and whether the server lists this account as a developer
-  if(!AC.user||!AC.user.sub||!meAsked){meAsked=true;const k=await api('/me').catch(()=>null);if(k&&k.ok&&k.j.sub){devSet(k.j.dev);AC.user=Object.assign({},AC.user,{sub:k.j.sub});AC.ps=k.j.peer||'';saveAC();await setPeerKey()}}
+  if(!AC.user||!AC.user.sub||!meAsked){meAsked=true;const k=await api('/me').catch(()=>null);if(k&&k.ok&&k.j.sub){devSet(k.j.dev);AC.user=Object.assign({},AC.user,{sub:k.j.sub});AC.ps=k.j.peer||'';saveAC();await setPeerKey();if(devOn())trLoad(true)}}
   const d=new Date();syncMsg='آخر مزامنة '+p2(d.getHours())+':'+p2(d.getMinutes());
   if(manual)toast('تمت المزامنة');
  }catch(e){syncMsg='الخادم غير متاح حالياً';srvMark(false);if(manual)toast(syncMsg)}
@@ -1224,8 +1265,8 @@ const UB=()=>{const B=window.TajmiAndroid||window.TajmiDesktop;if(B&&B.fromStore
 const napi=()=>{try{const B=UB();return B&&B.nativeApi?+B.nativeApi():0}catch(e){return 0}};
 let UPD=null,updManual=false,updPct=-1,webReady=0;
 // quick update = only the app's page (the code you see) is replaced, no install: download, then restart the app
-function updCheck(manual){const B=UB();if(!B)return;updManual=!!manual;if(manual)toast('جارٍ البحث عن تحديث…');try{localStorage.setItem('tajmi3_updchk',String(Date.now()))}catch(e){}try{B.updateCheck()}catch(e){}}
-const updKind=()=>{const w=UPD&&UPD.web;if(webReady)return'ready';if(!w||!(+w.v>WEB_V))return'';return +w.api<=napi()?'web':'app'};
+function updCheck(manual){const B=UB();if(!B)return;if(window.__trial){if(manual)toast('ارجع إلى النسخة العادية للبحث عن تحديث');return}updManual=!!manual;if(manual)toast('جارٍ البحث عن تحديث…');try{localStorage.setItem('tajmi3_updchk',String(Date.now()))}catch(e){}try{B.updateCheck()}catch(e){}}
+const updKind=()=>{if(window.__trial)return'';const w=UPD&&UPD.web;if(webReady)return'ready';if(!w||!(+w.v>WEB_V))return'';return +w.api<=napi()?'web':'app'};
 window.onUpdateInfo=r=>{
  UPD=r||{};const k=updKind();log(UPD.ok?'app':'err',UPD.ok?'فحص التحديثات: '+(k?'يوجد تحديث':'لديك أحدث نسخة'):'تعذّر فحص التحديثات');
  if(!UPD.ok){if(updManual)toast('تعذّر الوصول إلى صفحة التحديثات، حاول لاحقاً')}
@@ -2007,17 +2048,17 @@ function remCard(){
 let dv='',dLog='all',dPause=false,dTab='pages',dRaw=20,dStat=null,dSync=null,dTickT=0;
 const devOk=()=>!!(AC.token&&AC.user&&AC.dev);
 const devOn=()=>{try{return devOk()&&localStorage.getItem('tajmi3_dev')==='1'}catch(e){return false}};
-function devSet(v){v=v===true;if(!!AC.dev===v)return;AC.dev=v;if(!v){if(TEST)testEnd();try{localStorage.removeItem(CRK)}catch(e){}}saveAC();if(tab==='set'&&(!ss||ss==='dev')&&!$('sheet').classList.contains('on'))render()}
+function devSet(v){v=v===true;if(!!AC.dev===v)return;AC.dev=v;if(!v){if(TEST)testEnd();try{localStorage.removeItem(CRK)}catch(e){}}saveAC();if(!v&&window.__trial)return window.__trial.end();if(tab==='set'&&(!ss||ss==='dev')&&!$('sheet').classList.contains('on'))render()}
 const kb=n=>'\u2066'+(n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB')+'\u2069';
 const kvr=(k,v,c)=>`<div class="kv"><span>${k}</span><b${c?` class="${c}"`:''}>${v}</b></div>`;
-const DVT={log:'السجل المباشر',sync:'فحص المزامنة',db:'عارض البيانات',crash:'تقارير الأعطال',test:'وضع التجربة'};
+const DVT={log:'السجل المباشر',sync:'فحص المزامنة',db:'عارض البيانات',crash:'تقارير الأعطال',test:'وضع التجربة',trial:'النسخ التجريبية'};
 function devRow(){
  if(!devOk())return'';const on=devOn();
  return `<div class="sgh">المطور</div><div class="card grp"><div class="tg" style="padding:13px 0"><div><b>وضع المطور</b><span class="mute">يظهر للحسابات المسموح لها فقط</span></div><button class="sw2${on?' on':''}" data-a="devt" role="switch" aria-checked="${on}" aria-label="وضع المطور"></button></div>
- ${on?`<button class="srow" style="border-top:1px solid var(--line)" data-a="ss" data-v="dev"><i class="sic" style="--c:#0ea5e9">${svg('set')}</i><span class="stx"><b>لوحة المطور</b><small>الأعداد والحالة والسجل والأعطال</small></span>${svg('chev','chev')}</button>`:''}</div>`}
+ ${on?`<button class="srow" style="border-top:1px solid var(--line)" data-a="ss" data-v="dev"><i class="sic" style="--c:#0ea5e9">${svg('set')}</i><span class="stx"><b>لوحة المطور</b><small>${trNew()?'وصلت نسخة تجريبية جديدة':'النسخ التجريبية والأعداد والسجل والأعطال'}</small></span>${svg('chev','chev')}</button>`:''}</div>`}
 function devPage(){
  const back=dv?`<button class="btn s g back" data-a="dv" data-v="">${svg('chev')}لوحة المطور</button>`:`<button class="btn s g back" data-a="ss" data-v="">${svg('chev')}الإعدادات</button>`;
- return `<div class="top"><div class="logo">${DVT[dv]||'لوحة المطور'}</div>${back}</div>`+({log:devLog,sync:devSyncV,db:devDb,crash:devCrash,test:devTest}[dv]||devHome)()}
+ return `<div class="top"><div class="logo">${DVT[dv]||'لوحة المطور'}</div>${back}</div>`+({log:devLog,sync:devSyncV,db:devDb,crash:devCrash,test:devTest,trial:devTrial}[dv]||devHome)()}
 
 /* the dashboard: totals of the whole app, then this device */
 function devHome(){
@@ -2025,7 +2066,8 @@ function devHome(){
  const cr=crashes().reduce((a,x)=>a+(+x.n||1),0),row=(k,ic,c,sub)=>`<button class="srow" data-a="dv" data-v="${k}"><i class="sic" style="--c:${c}">${svg(ic)}</i><span class="stx"><b>${DVT[k]}</b><small>${sub}</small></span>${svg('chev','chev')}</button>`;
  return `${statsCard()}
  <div class="card" id="dst"><h2>حالة التطبيق على هذا الجهاز</h2>${devState()}</div>
- <div class="card grp">${row('test','plus','#b42318',TEST?'يعمل الآن':'جرّب إضافة مبالغ وهمية وحذفها')}
+ <div class="card grp">${row('trial','gift','#0369a1',window.__trial?'تعمل الآن: '+esc(window.__trial.title):trNew()?'توجد نسخة جديدة لتجربتها':'جرّب الميزات الجديدة قبل نشرها')}
+ ${row('test','plus','#b42318',TEST?'يعمل الآن':'جرّب إضافة مبالغ وهمية وحذفها')}
  ${row('log','hist','#64748b','ما يفعله التطبيق الآن')}
  ${row('sync','clock','#22c55e','هل بيانات هذا الجهاز مطابقة للخادم؟')}
  ${row('db','doc','#3b82f6','البيانات المحفوظة على هذا الجهاز')}
@@ -2162,10 +2204,60 @@ function devTest(){
  <div class="card"><span class="mute" style="line-height:1.8">يمكنك أيضاً استخدام كل صفحات التطبيق كالمعتاد: إضافة وسحب وحذف وتعديل.</span></div>`
  :`<div class="card"><h2>مبالغ وهمية</h2><span class="mute" style="display:block;line-height:1.8;margin-bottom:14px">يفتح التطبيق بمنتج تجريبي لتضيف وتحذف كما تريد. بياناتك الحقيقية ومستواك والمزامنة والنسخ والإشعارات لا تتغيّر، وكل ما هو وهمي يختفي عند الإنهاء أو إغلاق التطبيق.</span><button class="btn w" data-a="tson">ابدأ التجربة</button></div>`}
 
+/* trial versions: pages built from work that is not published yet. The home server fetches them and gives them to
+   developer accounts only (GET /trials). Starting one saves the page on this device and restarts; the small script
+   at the top of <body> then shows it instead of the installed page until you go back. */
+let TRS=null;
+const TRK='tajmi3_trial',trSeen=()=>{try{return JSON.parse(localStorage.getItem(TRK+'_seen'))||{}}catch(e){return{}}};
+const trNew=()=>!!(TRS&&TRS.l||[]).find(x=>trSeen()[x.id]!==x.v);
+const trMark=()=>{const o={};TRS.l.forEach(x=>{o[x.id]=x.v});try{localStorage.setItem(TRK+'_seen',JSON.stringify(o))}catch(e){}};
+const trUp=()=>{const e=$('dtr');if(e)e.outerHTML=trCard()};
+const trApi=()=>{const B=window.TajmiAndroid||window.TajmiDesktop;if(!B)return 99;try{return B.nativeApi?+B.nativeApi():0}catch(e){return 0}};
+async function trLoad(quiet){
+ if(TRS&&TRS.busy)return;const old=TRS&&TRS.l||[];if(!quiet){TRS={l:old,busy:true};trUp()}
+ let er='',l=null;
+ if(AC.local)er='الخادم متوقف. تصل النسخ التجريبية عندما يعود للعمل.';
+ else try{const g=await api('/trials');
+  if(g.ok&&Array.isArray(g.j.trials)){l=g.j.trials.filter(x=>x&&/^[a-z0-9-]{1,40}$/.test(x.id)&&+x.v>0).map(x=>({id:x.id,v:+x.v,api:+x.api||0,title:String(x.title||x.id),note:String(x.note||''),sha:String(x.sha256||'')}));if(g.j.stale)er='تعذّر على الخادم فحص النسخ الجديدة الآن، وهذه آخر نسخ وصلته.'}
+  else if(g.status===403){TRS=null;return devSet(false)}
+  else er=g.status===404?'الخادم يعمل بنسخة قديمة. حدّثه لتصل النسخ التجريبية.':g.status===429?'طلبات كثيرة، انتظر دقيقة.':'لم يرسل الخادم النسخ ('+g.status+').'}
+ catch(e){er='تعذّر الوصول إلى الخادم. تصل النسخ التجريبية عندما يعود الاتصال.'}
+ TRS={l:l||old,er};
+ if($('dtr')){if(l)trMark();trUp()}
+ else if(quiet&&l&&trNew()){const s=trSeen(),x=l.find(x=>s[x.id]!==x.v);toast('نسخة تجريبية جديدة: '+x.title+'. تجدها في لوحة المطور')}}
+function devTrial(){if(!TRS||!TRS.t0){setTimeout(()=>{trLoad().then(()=>{if(TRS)TRS.t0=1})},0)}return trCard()}
+function trCard(){
+ const x=TRS||{l:[],busy:true},R=window.__trial,lim=trApi(),ext=/^chrome-extension:/.test(location.protocol);
+ return `<div id="dtr">${R?`<div class="card"><h2>تعمل الآن: ${esc(R.title)}</h2><span class="mute" style="display:block;line-height:1.8;margin-bottom:14px">بُنيت في ${dstr(new Date(R.v*1000))} ${tstr(R.v*1000)}</span><button class="btn w" data-a="trend">الرجوع إلى النسخة العادية</button></div>`:''}
+ <div class="card"><div class="row sp" style="margin-bottom:10px"><h2 style="margin:0">نسخ جاهزة للتجربة</h2><button class="btn s g" data-a="trref"${x.busy?' disabled':''}>${x.busy?'لحظة…':'تحديث'}</button></div>
+ ${x.er?`<div class="ver bad" style="margin:0 0 12px"><span>${x.er}</span></div>`:''}
+ ${ext?'<div class="mute" style="line-height:1.8">لا تعمل النسخ التجريبية في إضافة كروم. جرّبها من أندرويد أو ويندوز.</div>'
+ :x.l.map(t=>{const on=R&&R.id===t.id,nw=on&&t.v>R.v,no=t.api>lim;
+  return `<div class="trr"><b>${esc(t.title)}</b>${t.note?`<p>${esc(t.note)}</p>`:''}<small>${dstr(new Date(t.v*1000))} ${tstr(t.v*1000)}${no?' · تحتاج إلى تثبيت نسخة كاملة أولاً':''}</small>
+   <button class="btn w${on&&!nw?' g':''}" data-a="trgo" data-v="${t.id}"${no||x.go||on&&!nw?' disabled':''}>${x.go===t.id?'جارٍ التنزيل…':on?nw?'حدّث هذه النسخة':'تعمل الآن':'جرّبها'}</button></div>`}).join('')
+ ||(x.busy?'<span class="mute">جارٍ البحث…</span>':x.er?'':'<div class="mute" style="line-height:1.8">لا توجد نسخ للتجربة الآن. تظهر هنا كل ميزة جديدة قبل نشرها.</div>')}</div>
+ <div class="card"><span class="mute" style="line-height:1.8">تفتح النسخة التجريبية على بياناتك الحقيقية، ونحفظ نسخة منها قبل البدء في سجل النسخ. لتجربة الإضافة والحذف بمبالغ وهمية، شغّل «وضع التجربة» داخلها.</span></div></div>`}
+async function trGo(id){
+ const t=TRS&&TRS.l.find(x=>x.id===id);if(!t||TRS.go||t.api>trApi())return;
+ if(TEST)return toast('أنهِ وضع التجربة أولاً');
+ TRS.go=id;trUp();const fail=m=>{if(TRS)TRS.go='';trUp();toast(m)};
+ try{
+  const g=await api('/trials/'+t.id+'/'+t.v);
+  if(g.status===404){fail('تغيّرت هذه النسخة، جارٍ تحديث القائمة');return trLoad()}
+  if(!g.ok||typeof g.j.html!=='string')return fail('لم يرسل الخادم النسخة، حاول بعد قليل');
+  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(g.j.html)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(h!==t.sha)return fail('وصلت النسخة ناقصة، حاول مرة أخرى');
+  flush();save();if(!await snapFirst('trial'))return fail('لم تبدأ التجربة');
+  await new Promise((ok,no)=>{const r=indexedDB.open(TRK,1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onerror=()=>no(r.error);
+   r.onsuccess=()=>{const q=r.result.transaction('p','readwrite');q.objectStore('p').put({id:t.id,v:t.v,html:g.j.html},'page');q.oncomplete=()=>{r.result.close();ok()};q.onerror=q.onabort=()=>no(q.error)}});
+  localStorage.setItem(TRK,JSON.stringify({id:t.id,v:t.v,title:t.title,n:0}));
+  log('app','بدء النسخة التجريبية '+t.id);setTimeout(()=>location.reload(),400)
+ }catch(e){fail('تعذّر تنزيل النسخة، حاول بعد قليل')}}
+
 /* ---------- backup history ----------
    Copies of all the data kept on this device in their own database (tajmi3_bk), apart from the live data:
    one a day, plus one before anything that replaces or deletes a lot. 'meta' is the list, 'data' the copies. */
-const SNK={auto:'نسخة تلقائية',manual:'نسخة حفظتها أنت',restore:'قبل الاسترجاع',reset:'قبل التصفير',delete:'قبل حذف صفحة',sync:'قبل المزامنة',server:'بيانات الخادم قبل استبدالها'};
+const SNK={auto:'نسخة تلقائية',manual:'نسخة حفظتها أنت',restore:'قبل الاسترجاع',reset:'قبل التصفير',delete:'قبل حذف صفحة',sync:'قبل المزامنة',trial:'قبل نسخة تجريبية',server:'بيانات الخادم قبل استبدالها'};
 const bkdb=(()=>{let p=null;return()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('tajmi3_bk',1);r.onupgradeneeded=()=>{r.result.createObjectStore('meta',{keyPath:'id'});r.result.createObjectStore('data')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}).catch(e=>{p=null;throw e}))})();
 const bkRun=(mode,fn)=>bkdb().then(db=>new Promise((res,rej)=>{const t=db.transaction(['meta','data'],mode),q=fn(t.objectStore('meta'),t.objectStore('data'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)}));
 const snapList=()=>bkRun('readonly',m=>m.getAll()).then(l=>(l||[]).sort((a,b)=>b.id-a.id));
@@ -2944,6 +3036,9 @@ const A={
  dcrc:()=>okAsk('مسح تقارير الأعطال','هل تريد مسح كل التقارير المحفوظة على هذا الجهاز؟','مسح',true).then(y=>{if(!y)return;try{localStorage.removeItem(CRK)}catch(e){}render();toast('مُسحت التقارير')}),
  dcrcp:d=>{const x=crashes()[+d.v];if(x)copyText(devInfo()+'\n\n'+crText(x),'تم نسخ التقرير')},
  dcrt:()=>{setTimeout(()=>{throw new Error('عطل تجريبي من وضع المطور')},0);setTimeout(render,150)},
+ trref:()=>trLoad(),
+ trgo:d=>trGo(d.v),
+ trend:()=>{flush();save();setTimeout(()=>window.__trial&&window.__trial.end(),400)},
  tson:()=>testStart(),
  tsoff:()=>testEnd(),
  tsadd:d=>{if(TEST)testFill(+d.v)},
@@ -3171,7 +3266,8 @@ function health(){
 function start(){log('app','بدأ التطبيق في '+Math.round(performance.now())+' ms');buildNav();resetPrev();ready=true;snapDay();render(true);introOut();push();if(!window.TajmiAndroid)outIcon();try{health()}catch(e){}
  setTimeout(()=>window.pullWatch(),300);setTimeout(()=>acSync(false),1200);
  setTimeout(()=>updSoon(60e3),2500);
- if(S.pages.length)newsAfterUpdate();}
+ try{const m=localStorage.getItem(TRK+'_msg');if(m){localStorage.removeItem(TRK+'_msg');setTimeout(()=>toast('لم تعمل النسخة التجريبية، فعُدنا إلى النسخة العادية'),900)}}catch(e){}
+ if(S.pages.length&&!window.__trial)newsAfterUpdate();}
 /* look for an update on every launch and when coming back to the app (not more than every few minutes) */
 function updSoon(gap){let t=0;try{t=+localStorage.getItem('tajmi3_updchk')||0}catch(e){}if(Date.now()-t>gap&&updPct<0&&!webReady)updCheck(false)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready)updSoon(20*60e3)});

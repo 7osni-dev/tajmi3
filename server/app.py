@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import sqlite3
 import threading
@@ -25,6 +26,10 @@ ALLOWED = {e.strip().lower() for e in os.environ.get("ALLOWED_EMAILS", "").split
 # Developer mode: which signed-in accounts see it and may read the totals (GET /stats). EMPTY = nobody.
 # The list lives only in .env on the server, never in the app or the repository.
 DEV_EMAILS = {e.strip().lower() for e in os.environ.get("DEV_EMAILS", "").split(",") if e.strip()}
+# Trial versions of the app for those accounts: files of the GitHub release "trials" in this repository. The token
+# (fine-grained, this repository only, Contents: read) is needed only once the repository is private.
+TRIALS_REPO = os.environ.get("TRIALS_REPO", "7osni-dev/tajmi3").strip()
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 SESSION_DAYS = int(os.environ.get("SESSION_DAYS", "60"))
 MAX_BYTES = int(os.environ.get("MAX_BYTES", str(15 * 1024 * 1024)))  # per user data
 MAX_USERS = int(os.environ.get("MAX_USERS", "1000"))
@@ -206,6 +211,7 @@ LOGIN_LIMIT = RateLimit(20, 300)   # per address
 SYNC_LIMIT = RateLimit(120, 60)    # per account
 AI_LIMIT = RateLimit(6, 60)        # per account
 STATS_LIMIT = RateLimit(30, 60)    # per account
+TRIAL_LIMIT = RateLimit(30, 60)    # per account
 
 
 def client_ip(request: Request) -> str:
@@ -414,6 +420,131 @@ def stats(authorization: str | None = Header(default=None)):
         raise HTTPException(403, "not a developer account")
     STATS_LIMIT.check(u["sub"])
     return totals()
+
+
+# ---------- trial versions for developer mode ----------
+# Every branch with something to try publishes trial-<id>.json and trial-<id>.html (see build.yml). This server
+# picks them up by itself when a developer account asks, checks them and keeps a copy, so the last ones still
+# open when GitHub does not answer.
+TRIALS_DIR = Path(os.environ.get("TRIALS_DIR", str(BASE / "data" / "trials")))
+TRIAL_ID = re.compile(r"[a-z0-9-]{1,40}")
+TRIAL_MAX = 5 * 1024 * 1024
+TRIAL_EVERY = 120  # seconds between looks at GitHub
+TRIALS = {"at": 0.0, "stale": False}
+TRIALS_LOCK = threading.Lock()
+
+
+def gh_get(url: str, accept: str, limit: int) -> bytes:
+    head = {"Accept": accept, "User-Agent": "tajmi3-server"}
+    if GITHUB_TOKEN:
+        head["Authorization"] = "Bearer " + GITHUB_TOKEN  # requests drops it when GitHub redirects to its file host
+    with requests.get(url, headers=head, timeout=(5, 15), stream=True) as r:
+        if r.status_code == 404:
+            raise FileNotFoundError(url)
+        r.raise_for_status()
+        out = bytearray()
+        for part in r.iter_content(65536):
+            out += part
+            if len(out) > limit:
+                raise ValueError("file too large")
+    return bytes(out)
+
+
+def trial_index() -> dict:
+    try:
+        d = json.loads((TRIALS_DIR / "index.json").read_text("utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def trial_put(name: str, data: bytes):
+    TRIALS_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = TRIALS_DIR / (name + ".tmp")
+    tmp.write_bytes(data)
+    tmp.replace(TRIALS_DIR / name)
+
+
+def trial_fetch(tid: str, meta_asset: dict, page_asset: dict) -> dict:
+    m = json.loads(gh_get(meta_asset["url"], "application/octet-stream", 64 * 1024))
+    page = gh_get(page_asset["url"], "application/octet-stream", TRIAL_MAX)
+    if hashlib.sha256(page).hexdigest() != m["sha256"]:
+        raise ValueError("checksum")  # seen while a new build is being uploaded: the next look gets it
+    page.decode("utf-8")
+    t = {"id": tid, "v": int(m["v"]), "api": int(m["api"]), "title": str(m["title"])[:80],
+         "note": str(m.get("note") or "")[:400], "sha256": m["sha256"]}
+    trial_put(tid + ".html", page)
+    return t
+
+
+def trials_refresh() -> dict:
+    """The trials on GitHub now, downloading only what changed. Keeps the saved ones when GitHub does not answer."""
+    with TRIALS_LOCK:
+        have = trial_index()
+        if time.time() - TRIALS["at"] < TRIAL_EVERY:
+            return have
+        TRIALS["at"] = time.time()
+        stale, new = False, {}
+        try:
+            url = f"https://api.github.com/repos/{TRIALS_REPO}/releases/tags/trials"
+            files = {a["name"]: a for a in json.loads(gh_get(url, "application/vnd.github+json", TRIAL_MAX))["assets"]}
+        except FileNotFoundError:
+            # no trials yet. A private repository without a token looks the same, so keep what we have
+            files, stale, new = {}, bool(have), have
+        except (requests.RequestException, ValueError, KeyError, TypeError) as e:
+            print(f"tajmi3 trials: GitHub did not answer ({type(e).__name__})", flush=True)
+            files, stale, new = {}, True, have
+        for name, a in files.items():
+            tid = name[6:-5]
+            page = files.get(f"trial-{tid}.html")
+            if not (name.startswith("trial-") and name.endswith(".json") and TRIAL_ID.fullmatch(tid) and page):
+                continue
+            stamp = f'{a["id"]}-{page["id"]}'
+            old = have.get(tid)
+            if old and old["stamp"] == stamp:
+                new[tid] = old
+                continue
+            try:
+                new[tid] = {"stamp": stamp, "t": trial_fetch(tid, a, page)}
+            except (requests.RequestException, OSError, ValueError, KeyError, TypeError) as e:
+                print(f"tajmi3 trials: {tid} skipped ({type(e).__name__})", flush=True)
+                stale = True
+                if old:
+                    new[tid] = old
+        TRIALS["stale"] = stale
+        if new != have:
+            trial_put("index.json", json.dumps(new, ensure_ascii=False).encode())
+            for tid in have.keys() - new.keys():
+                (TRIALS_DIR / (tid + ".html")).unlink(missing_ok=True)
+        return new
+
+
+def trial_user(authorization: str | None):
+    u = current_user(authorization)
+    if not is_dev(u["email"]):
+        raise HTTPException(403, "not a developer account")
+    TRIAL_LIMIT.check(u["sub"])
+
+
+@app.get("/trials")
+def trials(authorization: str | None = Header(default=None)):
+    trial_user(authorization)
+    l = sorted((x["t"] for x in trials_refresh().values()), key=lambda t: -t["v"])
+    return {"trials": l, "stale": TRIALS["stale"]}
+
+
+@app.get("/trials/{tid}/{v}")
+def trial_page(tid: str, v: int, authorization: str | None = Header(default=None)):
+    trial_user(authorization)
+    with TRIALS_LOCK:
+        x = trial_index().get(tid)  # only ids from our own list reach the file name
+        if not x or x["t"]["v"] != v:
+            raise HTTPException(404, "no such trial")
+        try:
+            page = (TRIALS_DIR / (tid + ".html")).read_bytes().decode("utf-8")
+        except OSError:
+            raise HTTPException(404, "no such trial")
+    return {"html": page}  # inside JSON, so a browser never opens it as a page of this server
 
 
 # ---------- tajmi3 AI ----------

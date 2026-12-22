@@ -240,3 +240,75 @@ def test_count_blob_survives_odd_data():
     for bad in ("[1]", "null", "nope", '{"pages": 5}'):
         assert A.count_blob(bad) == zero
     assert A.count_blob('{"pages":[{"p":{"price":"x","kind":["a"]},"tx":[{"a":1}]}]}')["pages"] == 1
+
+
+class FakeGitHub:
+    """Stands in for gh_get: a release with trial files that can change or go down."""
+    def __init__(self):
+        self.files, self.down, self.calls, self.n = {}, False, [], 0
+
+    def put(self, name, data):
+        self.n += 1
+        self.files[name] = (self.n, data)
+
+    def trial(self, tid, html, v=100, sha=None, title="T"):
+        import hashlib
+        self.put(f"trial-{tid}.html", html.encode())
+        self.put(f"trial-{tid}.json", json.dumps({"v": v, "api": 2, "title": title, "note": "n",
+                 "sha256": sha or hashlib.sha256(html.encode()).hexdigest()}).encode())
+
+    def __call__(self, url, accept, limit):
+        self.calls.append(url)
+        if self.down:
+            raise A.requests.ConnectionError("down")
+        if url.endswith("/releases/tags/trials"):
+            return json.dumps({"assets": [{"id": i, "name": n, "url": "asset:" + n}
+                                          for n, (i, _) in self.files.items()]}).encode()
+        return self.files[url[6:]][1]
+
+
+def test_trials(user, monkeypatch, tmp_path):
+    gh = FakeGitHub()
+    monkeypatch.setattr(A, "gh_get", gh)
+    monkeypatch.setattr(A, "TRIALS_DIR", tmp_path / "t")
+    monkeypatch.setattr(A, "TRIALS", {"at": 0.0, "stale": False})
+    gh.trial("new-look", "<b>أهلا</b>")
+    gh.trial("broken", "x", sha="0" * 64)          # half uploaded: must not be offered
+    gh.put("trial-../../evil.json", b"{}")
+    gh.put("trial-../../evil.html", b"x")
+
+    assert c.get("/trials").status_code == 401
+    monkeypatch.setattr(A, "DEV_EMAILS", set())
+    assert c.get("/trials", headers=user).status_code == 403
+    assert c.get("/trials/new-look/100", headers=user).status_code == 403
+    assert gh.calls == []                          # an ordinary account never makes the server fetch anything
+
+    monkeypatch.setattr(A, "DEV_EMAILS", {c.get("/me", headers=user).json()["email"]})
+    r = c.get("/trials", headers=user).json()
+    assert [t["id"] for t in r["trials"]] == ["new-look"] and r["stale"] is True
+    assert c.get("/trials/new-look/100", headers=user).json() == {"html": "<b>أهلا</b>"}
+    assert c.get("/trials/new-look/99", headers=user).status_code == 404
+    assert c.get("/trials/broken/100", headers=user).status_code == 404
+
+    # asked again right away: no new look at GitHub
+    n = len(gh.calls)
+    c.get("/trials", headers=user)
+    assert len(gh.calls) == n
+    # later: only what changed is downloaded
+    gh.trial("broken", "fixed", v=101)
+    A.TRIALS["at"] = 0
+    r = c.get("/trials", headers=user).json()
+    assert [t["id"] for t in r["trials"]] == ["broken", "new-look"] and r["stale"] is False
+    assert "asset:trial-new-look.html" not in gh.calls[n:]
+    # GitHub down: the saved ones still open
+    gh.down = True
+    A.TRIALS["at"] = 0
+    r = c.get("/trials", headers=user).json()
+    assert len(r["trials"]) == 2 and r["stale"] is True
+    assert c.get("/trials/broken/101", headers=user).json()["html"] == "fixed"
+    # merged: gone from the list and from the disk
+    gh.down = False
+    del gh.files["trial-broken.json"], gh.files["trial-broken.html"]
+    A.TRIALS["at"] = 0
+    assert [t["id"] for t in c.get("/trials", headers=user).json()["trials"]] == ["new-look"]
+    assert not (tmp_path / "t" / "broken.html").exists()
