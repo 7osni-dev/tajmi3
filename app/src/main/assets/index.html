@@ -846,6 +846,23 @@ html.noanim .bdp{animation:none}html.noanim .masc,html.noanim .masc .mey{animati
 #cine.lvc .masc{width:180px;height:180px;margin:18px auto 6px;animation:focus .9s cubic-bezier(.34,1.4,.64,1) .15s both}
 #cine.lvc h3{font-size:36px}
 .lvg{display:flex;justify-content:center;gap:12px;margin-top:20px;animation:rise .8s var(--ease) 1.2s both}.lvg>span{width:112px;display:grid;gap:6px;font-size:13px;font-weight:800}.lvg em{font-style:normal}
+/* developer mode */
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;font-size:13.5px}.kv+.kv{border-top:1px solid var(--line)}
+.kv span{color:var(--mute);flex:none}.kv b{font-weight:800;text-align:end;min-width:0;overflow-wrap:anywhere;unicode-bidi:isolate}
+.kv b.ok{color:var(--ok)}.kv b.bad{color:var(--danger)}
+.dg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.dg .stat.big{grid-column:1/-1}.dg .stat.big b{font-size:34px;line-height:1.15}
+.dlog{max-height:56vh;overflow:auto;margin-top:12px;border-radius:16px;background:var(--soft);padding:4px 12px;overscroll-behavior:contain}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:8px 0;font-size:12.5px;line-height:1.6}.dl+.dl{border-top:1px solid var(--line)}
+.dl time{color:var(--mute);font-variant-numeric:tabular-nums;direction:ltr}.dl span{overflow-wrap:anywhere;unicode-bidi:plaintext}.dl.err span{color:var(--danger);font-weight:800}.dl.warn{margin:0;border-radius:0;background:none;border-width:0}.dl.warn+.dl,.dl+.dl.warn{border-top:1px solid var(--line)}
+.drow{border-top:1px solid var(--line)}.drow summary{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none}.drow summary::-webkit-details-marker{display:none}
+.drow summary .stx small{white-space:normal}.drow summary .chev{margin-inline-start:auto;color:var(--mute);transform:rotate(-90deg);transition:transform .2s;flex:none}.drow[open] summary .chev{transform:rotate(90deg)}
+.djs{direction:ltr;text-align:left;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:14px;padding:12px;margin:0 0 12px;max-height:46vh;overflow:auto}
+#tstb{position:fixed;z-index:34;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:#b42318;color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:6px 14px 6px 6px;box-shadow:0 10px 28px -10px #000a}
+#tstb[hidden]{display:none}#tstb button{border:0;border-radius:99px;background:#fff;color:#b42318;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
+body.wide #tstb{bottom:22px}body.typing #tstb{display:none}
+html #app .dtabs button{min-width:0;padding:9px 4px;font-size:12.5px}
+body.testing #app{padding-bottom:170px}body.testing #toast{bottom:calc(150px + env(safe-area-inset-bottom))}body.wide.testing #toast{bottom:76px}
+body.testing::after{content:"";position:fixed;inset:0;border:3px solid #b42318;pointer-events:none;z-index:59}
 </style>
 </head>
 <body>
@@ -857,6 +874,7 @@ html.noanim .bdp{animation:none}html.noanim .masc,html.noanim .masc .mey{animati
 <nav id="nav"></nav>
 <div id="sheet"><div id="sc"></div></div>
 <div id="toast"></div>
+<div id="tstb" hidden><span>وضع التجربة · المبالغ وهمية</span><button data-a="tsoff">إنهاء</button></div>
 <div id="lb"><img alt=""></div>
 <canvas id="cf"></canvas>
 <script nonce="t3">
@@ -871,6 +889,31 @@ try{const i=document.getElementById('intro'),r=JSON.parse(localStorage.getItem('
  if(r.anim===false||matchMedia('(prefers-reduced-motion: reduce)').matches||/^chrome-extension:/.test(location.protocol)||(sessionStorage.getItem('tajmi3_intro')&&!localStorage.getItem('tajmi3_upd_done')))i.remove();
  else{sessionStorage.setItem('tajmi3_intro','1');i.classList.add('go');if(localStorage.getItem('tajmi3_upd_done')){i.classList.add('upd');i.querySelector('small').textContent='تم تحديث التطبيق ✓'}}}catch(e){const i=document.getElementById('intro');if(i)i.remove()}
 const KEY='tajmi3_v1';
+/* ---------- app log and crash capture (shown in developer mode) ----------
+   The log lives in memory and is gone when the app closes. Crashes are kept on this device (localStorage
+   tajmi3_crash) only for a developer account. Nothing here is ever sent anywhere, and red() hides sign-in
+   tokens, AI keys, sync keys and email names before a line is stored. */
+const CRK='tajmi3_crash',LOG=[];let logErr=0;
+const red=s=>String(s==null?'':s).slice(0,4000)
+ .replace(/data:[\w\/+.-]*;base64,[\w+\/=]+/g,'[صورة]')
+ .replace(/(?<![a-z])(["']?(?:token|id_token|idt|peer|ps|key|secret|password|authorization|x-api-key)["']?\s*[:=]\s*["']?)(?!\[)[^"'\s,;&}]+/gi,'$1[مخفي]')
+ .replace(/Bearer\s+(?!\[)\S+/gi,'Bearer [مخفي]')
+ .replace(/\b(?:gsk_|sk-|AIza)[\w-]+/g,'[مخفي]')
+ .replace(/\b(?=[\w-]*\d)[\w-]{32,}={0,2}/g,'[مخفي]')
+ .replace(/([\w.+-])[\w.+-]*@([\w-]+\.[\w.-]+)/g,'$1***@$2');
+function log(k,m){LOG.push({t:Date.now(),k,m:red(m).slice(0,600)});if(LOG.length>400)LOG.shift();if(k==='err')logErr++;devTick()}
+const crashes=()=>{try{const l=JSON.parse(localStorage.getItem(CRK));return Array.isArray(l)?l.filter(x=>x&&typeof x==='object'):[]}catch(e){return[]}};
+function crash(kind,er,at){
+ const m=red(er&&er.message||er||'خطأ غير معروف').slice(0,300);if(/ResizeObserver loop/.test(m))return;
+ log('err',m);
+ try{if(!(JSON.parse(localStorage.getItem('tajmi3_acct'))||{}).dev)return;
+  const l=crashes(),s=red(er&&er.stack||at||'').slice(0,1500),h=l[0],now=Date.now();
+  if(h&&h.m===m&&h.s===s){h.n=(+h.n||1)+1;h.t=now}
+  else{let tb='';try{tb=tab}catch(e){}l.unshift({t:now,k:kind,m,s,n:1,v:WEB_V,tab:tb,last:LOG.slice(-7,-1).map(x=>x.m.slice(0,160))})}
+  localStorage.setItem(CRK,JSON.stringify(l.slice(0,30)))}catch(e){}}
+addEventListener('error',e=>crash('error',e.error||e.message,(e.filename||'')+':'+(e.lineno||0)+':'+(e.colno||0)));
+addEventListener('unhandledrejection',e=>crash('promise',e.reason));
+['warn','error'].forEach(k=>{const f=console[k];console[k]=function(){try{log(k==='error'?'err':'warn',[].map.call(arguments,x=>x instanceof Error?x.message:typeof x==='string'?x:JSON.stringify(x)).join(' '))}catch(e){}return f.apply(console,arguments)}});
 /* WEB_V: when this page was built (the build stamps it). NEED_API: the native bridge version this page needs.
    Raise NEED_API (and NATIVE_API in MainActivity.kt + desktop/main.js) only when the page starts using a new
    native function: then devices with an older app get a full app update instead of the quick in-app one. */
@@ -938,7 +981,11 @@ function norm(r){
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)Object.assign(S,norm(r))}catch(e){}
 function useP(id){const g=S.pages.find(x=>x.id===id)||S.pages[0];if(!g){S.pid=0;S.p=NP();S.tx=[];S.target='';S.bg=NB();return}S.pid=g.id;S.p=g.p;S.tx=g.tx;S.target=g.target;S.acc=g.acc;S.accHex=g.accHex;S.theme=g.theme;S.bg=g.bg}
 function flush(){const g=S.pages.find(x=>x.id===S.pid);if(g){g.p=S.p;g.tx=S.tx;g.target=S.target;g.acc=S.acc;g.accHex=S.accHex;g.theme=S.theme;g.bg=S.bg}}
-const dump=()=>{flush();return JSON.stringify({app:S.app,theme:S.theme,cur:S.cur,quick:S.quick,anim:S.anim,haptic:S.haptic,notif:S.notif,pages:S.pages,pid:S.pid,ai:S.ai||[],ch:S.ch||[],old:S.old||[],gone:S.gone||{}})};
+/* Test mode (developer mode): S holds made-up data and TEST.real the real data as text. dump() keeps returning the
+   real data and save(), push() and every sync path do nothing, so the made-up amounts live in memory only.
+   Closing the app in the middle simply ends the test. */
+let TEST=null;
+const dump=()=>{if(TEST)return TEST.real;flush();return JSON.stringify({app:S.app,theme:S.theme,cur:S.cur,quick:S.quick,anim:S.anim,haptic:S.haptic,notif:S.notif,pages:S.pages,pid:S.pid,ai:S.ai||[],ch:S.ch||[],old:S.old||[],gone:S.gone||{}})};
 useP(S.pid);
 
 /* ---------- account + sync ---------- */
@@ -973,19 +1020,24 @@ async function putData(rev,force){
  return false}
 /* add what only the server's copy has to this device's copy -> true if something was added */
 function mergeIn(sv){
+ if(TEST)return false;
  try{flush();const m=mergeSt({pages:S.pages,gone:S.gone,pid:S.pid,ai:S.ai,ch:S.ch,old:S.old},norm(JSON.parse(sv)));
   if(!m.ch)return false;
   S.pages=m.st.pages;S.gone=m.st.gone;S.pid=m.st.pid;S.ai=m.st.ai;S.ch=m.st.ch;S.old=m.st.old;useP(S.pid);save();render();toast('تم دمج تعديلات من جهاز آخر مع تعديلاتك');return true}catch(e){return false}}
 async function api(path,opt){
- const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000),t0=performance.now();
  try{
   const r=await fetch(srvUrl()+path,Object.assign({signal:ac.signal,headers:{'Authorization':'Bearer '+AC.token,'Content-Type':'application/json'}},opt||{}));
   let j={};try{j=await r.json()}catch(e){}
+  log(r.ok?'net':'err',((opt||{}).method||'GET')+' '+path+' ← '+r.status+' ('+Math.round(performance.now()-t0)+' ms)');
   if(r.status===401){AC.token='';AC.user=null;saveAC();toast('انتهت الجلسة، سجّل الدخول من جديد');if(tab==='acct')render()}
   return{ok:r.ok,status:r.status,j};
- }finally{clearTimeout(to)}
+ }catch(e){log('err',((opt||{}).method||'GET')+' '+path+' ← '+(e.name==='AbortError'?'انتهت المهلة':'لا يوجد اتصال'));throw e}
+ finally{clearTimeout(to)}
 }
 function applyRemote(data,ts,exact){
+ if(TEST)return;
+ log('sync','وصلت نسخة أحدث وطُبِّقت على هذا الجهاز');
  const r=norm(JSON.parse(data));
  if(!exact&&S.pages.length){flush();const m=mergeSt(r,{pages:S.pages,gone:S.gone,ai:S.ai,ch:S.ch,old:S.old});
   // this device had records the other copy lacks: keep both, save as a new copy and send it on
@@ -1006,11 +1058,11 @@ async function localSync(manual){
  if(AC.idt&&(AC.idtExp||0)*1000>Date.now()+60000){
   try{const r=await fetch(srvUrl()+'/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id_token:AC.idt})});
    const j=await r.json().catch(()=>({}));
-   if(r.ok&&j.token){AC.token=j.token;AC.ps=j.peer||'';AC.local=false;AC.idt='';saveAC();needRelogin=false;await setPeerKey();return true}}catch(e){}
+   if(r.ok&&j.token){AC.token=j.token;AC.ps=j.peer||'';AC.dev=j.dev===true;AC.local=false;AC.idt='';saveAC();needRelogin=false;await setPeerKey();return true}}catch(e){}
  }
  needRelogin=true;syncMsg='عاد الخادم للعمل! اضغط «تسجيل الدخول» مرة واحدة للمتابعة';srvUI();if(manual)toast(syncMsg);return false}
 async function acSync(manual){
- if(!ready||!AC.token||!srvUrl()||syncBusy)return;
+ if(TEST||!ready||!AC.token||!srvUrl()||syncBusy)return;
  syncBusy=true;
  try{
   if(AC.local){const ok=await localSync(manual);if(!ok)return}
@@ -1032,7 +1084,8 @@ async function acSync(manual){
    if((!sv||lt>st||added)&&!await putData(g.j.rev)){syncMsg='فشل رفع البيانات';return}
   }
   AC.last=Date.now();saveAC();srvMark(true);
-  if(!AC.user||!AC.user.sub||!AC.ps&&!psAsked){psAsked=true;const k=await api('/me').catch(()=>null);if(k&&k.ok&&k.j.sub){AC.user=Object.assign({},AC.user,{sub:k.j.sub});AC.ps=k.j.peer||'';saveAC();await setPeerKey()}}
+  // once per launch: the account id, the device sync secret, and whether the server lists this account as a developer
+  if(!AC.user||!AC.user.sub||!meAsked){meAsked=true;const k=await api('/me').catch(()=>null);if(k&&k.ok&&k.j.sub){devSet(k.j.dev);AC.user=Object.assign({},AC.user,{sub:k.j.sub});AC.ps=k.j.peer||'';saveAC();await setPeerKey()}}
   const d=new Date();syncMsg='آخر مزامنة '+p2(d.getHours())+':'+p2(d.getMinutes());
   if(manual)toast('تمت المزامنة');
  }catch(e){syncMsg='الخادم غير متاح حالياً';srvMark(false);if(manual)toast(syncMsg)}
@@ -1045,7 +1098,7 @@ function jwt(t){try{return JSON.parse(new TextDecoder().decode(b64d(String(t).sp
    to this account, so nobody can make the key from an email address. A device that has not reached the server since
    signing in has no secret yet and uses the older key made from the Google account; it finds devices like itself,
    and all the others once the server is back. */
-let psAsked=false;
+let meAsked=false;
 async function setPeerKey(){
  const u=AC.user;if(!u||!u.sub||!window.crypto||!crypto.subtle)return;
  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(AC.ps?'tajmi3-peer-v2|'+u.sub+'|'+AC.ps:'tajmi3-peer-v1|'+u.sub+'|'+String(u.email||'').toLowerCase())));
@@ -1058,11 +1111,11 @@ window.onGoogleToken=async t=>{
  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
   r=await fetch(srvUrl()+'/auth/google',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({id_token:t})});clearTimeout(to);
   try{j=await r.json()}catch(e){}}catch(e){r=null}
- if(r&&r.ok&&j.token){AC.token=j.token;AC.user=Object.assign({},j.user,{sub:info.sub});AC.ps=j.peer||'';AC.local=false;AC.idt='';AC.last=0;saveAC();needRelogin=false;await setPeerKey();toast('أهلاً '+AC.user.name);render();acSync(true);return}
+ if(r&&r.ok&&j.token){AC.token=j.token;AC.user=Object.assign({},j.user,{sub:info.sub});AC.ps=j.peer||'';AC.dev=j.dev===true;AC.local=false;AC.idt='';AC.last=0;saveAC();needRelogin=false;await setPeerKey();toast('أهلاً '+AC.user.name);render();acSync(true);return}
  if(r&&(r.status===403||r.status===401)){toast(r.status===403?'هذا البريد غير مسموح له بالدخول':'رفض الخادم تسجيل الدخول');return}
  // server off or unreachable: sign in on this device anyway
  const same=AC.user&&AC.user.sub===info.sub;
- AC.token='local';AC.local=true;AC.idt=t;AC.idtExp=+info.exp||0;AC.user=user;if(!same){AC.last=0;AC.ps=''}saveAC();needRelogin=false;
+ AC.token='local';AC.local=true;AC.idt=t;AC.idtExp=+info.exp||0;AC.user=user;if(!same){AC.last=0;AC.ps='';AC.dev=false}saveAC();needRelogin=false;
  await setPeerKey();
  toast('أهلاً '+user.name+'. الخادم متوقف حالياً، لذلك ستتزامن أجهزتك مع بعضها مباشرة');
  syncMsg='الخادم متوقف، وأجهزتك تتزامن مع بعضها مباشرة';srvMark(false);render()};
@@ -1123,10 +1176,10 @@ async function relayPubNow(){
  try{const P=await pkey(),b=await sealB();if(b.length>14.5*1024*1024){relayOk=false;srvUI();return}
   const r=await fetch(RELAY+P.topic+'?filename=t'+localTs()+'.bin',{method:'POST',body:new Blob([b])});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status);
-  if(j.id)relayMine.add(j.id);relayLast=Date.now();relayOk=true}catch(e){relayOk=false}
+  if(j.id)relayMine.add(j.id);relayLast=Date.now();relayOk=true;log('sync','أُرسلت نسخة مشفّرة عبر الوسيط')}catch(e){relayOk=false;log('err','تعذّر الإرسال عبر الوسيط')}
  srvUI()}
 async function relayPoll(){
- if(!relayOn)return;
+ if(!relayOn||TEST)return;
  try{const P=await pkey(),r=await fetch(RELAY+P.topic+'/json?poll=1&since=3h',{cache:'no-store'});if(!r.ok)throw new Error(r.status);
   let best=null;(await r.text()).split('\n').forEach(l=>{try{const m=JSON.parse(l),a=m.attachment;if(m.event!=='message'||!a||!String(a.url).startsWith(RELAY)||relayMine.has(m.id))return;
    const ts=+(String(a.name||'').match(/^t(\d+)\.bin$/)||[])[1]||0;if(ts&&(!best||ts>best.ts))best={ts,url:a.url}}catch(e){}});
@@ -1138,7 +1191,8 @@ async function relayPoll(){
  }catch(e){relayOk=false}
  srvUI()}
 window.onPeers=async n=>{
- peerN=+n||0;let best=null;
+ if((+n||0)!==peerN)log('sync','أجهزة على نفس الشبكة: '+(+n||0));
+ peerN=+n||0;if(TEST)return;let best=null;
  try{const L=JSON.parse(PB().peerTake()||'[]');
   for(const x of L){try{const r=await unseal(x.b);if(r&&r.d&&r.ts&&(!best||r.ts>best.ts))best={ts:+r.ts,d:r.d,n:x.n}}catch(e){}}}catch(e){}
  if(best&&best.ts>localTs()){applyRemote(best.d,best.ts);peerFrom=best.n||'جهاز آخر';peerAt=Date.now();toast('تم تحديث بياناتك من '+peerFrom)}
@@ -1146,7 +1200,7 @@ window.onPeers=async n=>{
 function srvMark(up){
  if(!AC.token)up=true;
  if(up===!srvDown)return;
- srvDown=!up;
+ srvDown=!up;log(up?'sync':'err',up?'عاد الاتصال بالخادم':'انقطع الاتصال بالخادم، بدأت المزامنة بين الأجهزة');
  if(srvDown){peerUp();clearInterval(srvRetry);srvRetry=setInterval(()=>{if(!document.hidden)acSync(false)},45000)}
  else{peerDown();clearInterval(srvRetry);srvRetry=null}
  srvUI()}
@@ -1161,7 +1215,7 @@ function srvBanner(){
  return `<div id="srvw" role="status"><span class="d"></span><div style="flex:1;min-width:0"><b>${t}</b><p>${m}</p></div></div>`}
 // the server notice lives on the Account page only (inside the account card)
 function srvUI(){try{const e=$('srvw'),h=srvBanner();if(e){if(h)e.outerHTML=h;else e.remove()}else if(h&&ready&&tab==='acct'&&!cust&&!$('sheet').classList.contains('on'))render()}catch(e){}}
-addEventListener('online',()=>{if(ready)acSync(false)});addEventListener('offline',srvUI);
+addEventListener('online',()=>{log('net','الجهاز متصل بالإنترنت');if(ready)acSync(false)});addEventListener('offline',()=>{log('err','الجهاز غير متصل بالإنترنت');srvUI()});
 
 /* ---------- in-app update ----------
    Android: Updater.kt, Windows: desktop/updater.js. They read the small version file that every build
@@ -1173,7 +1227,7 @@ let UPD=null,updManual=false,updPct=-1,webReady=0;
 function updCheck(manual){const B=UB();if(!B)return;updManual=!!manual;if(manual)toast('جارٍ البحث عن تحديث…');try{localStorage.setItem('tajmi3_updchk',String(Date.now()))}catch(e){}try{B.updateCheck()}catch(e){}}
 const updKind=()=>{const w=UPD&&UPD.web;if(webReady)return'ready';if(!w||!(+w.v>WEB_V))return'';return +w.api<=napi()?'web':'app'};
 window.onUpdateInfo=r=>{
- UPD=r||{};const k=updKind();
+ UPD=r||{};const k=updKind();log(UPD.ok?'app':'err',UPD.ok?'فحص التحديثات: '+(k?'يوجد تحديث':'لديك أحدث نسخة'):'تعذّر فحص التحديثات');
  if(!UPD.ok){if(updManual)toast('تعذّر الوصول إلى صفحة التحديثات، حاول لاحقاً')}
  else if(!k){if(updManual)toast('لديك أحدث نسخة')}
  else if(k==='web'){if(updPct<0){updPct=0;try{UB().webDownload()}catch(e){updPct=-1}}}
@@ -1277,15 +1331,16 @@ const hap=ms=>{if(S.haptic!==false)try{navigator.vibrate&&navigator.vibrate(ms)}
 const getdb=(()=>{let p=null;return()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('tajmi3',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))})();
 const idbPut=v=>getdb().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,'state');t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error)}));
 const idbGet=()=>getdb().then(db=>new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
-function save(){const d=dump(),ts=Math.max(Date.now(),localTs()+1);let ok=false;
+function save(){if(TEST)return;const d=dump(),ts=Math.max(Date.now(),localTs()+1);let ok=false;
  try{localStorage.setItem(KEY,d);localStorage.setItem(KEY+'_t',String(ts));ok=true}catch(e){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_t')}catch(x){}}
  try{localStorage.setItem(KEY+'_m',String(ts))}catch(e){}
+ log('app','حُفظت البيانات ('+kb(d.length)+')');
  idbPut({ts,d}).catch(()=>{if(!ok)toast('تعذّر الحفظ، المساحة ممتلئة')});push();schedSync();peerPub()}
 const lastAdd=()=>{const now=Date.now();let m=0;S.pages.forEach(g=>(g.id===S.pid?S.tx:g.tx).forEach(x=>{const d=tm(x)>1e14?tm(x)/1000:tm(x);if(x.a>0&&d<=now&&d>m)m=d}));return Math.floor(m)};
 function dState(){const n=S.pages.length;const accNow=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||S.accHex||'#f5a300',av=a=>{a=String(a||'');return a.length<400000?a:''};return n?{name:String(S.p.name||''),avatar:av(S.p.avatar),saved:saved(),target:+S.p.price||0,cur:String(S.cur),acc:accNow,dark:S.theme==='dark',app:String(S.app||''),last:lastAdd(),pid:S.pid,pages:S.pages.map(g=>({id:g.id,name:String(g.p.name||''),avatar:av(g.p.avatar),saved:Math.max(0,g.tx.reduce((a,t)=>a+t.a,0)),target:+g.p.price||0,acc:g.id===S.pid?accNow:(g.acc==='custom'?g.accHex:(ACC[g.acc]||ACC.amber)[0])||'#f5a300',dark:(g.theme||S.theme)==='dark'}))}:{empty:true,app:String(S.app||''),dark:S.theme==='dark',pages:[]}}
-function pushD(){try{const B=window.TajmiDesktop||window.TajmiExt;if(B){flush();B.update(JSON.stringify(dState()));if(window.TajmiDesktop)wprev()}}catch(e){}}
-function pushW(){try{if(window.TajmiAndroid&&TajmiAndroid.widgetState)TajmiAndroid.widgetState(JSON.stringify(dState()))}catch(e){}}
-function push(){pushD();pushW();pushRem();if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{if(TajmiAndroid.week)TajmiAndroid.week(perStats('w',S.tx,1)[0].net,perStats('w',S.tx,1)[0].t0);TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
+function pushD(){if(TEST)return;try{const B=window.TajmiDesktop||window.TajmiExt;if(B){flush();B.update(JSON.stringify(dState()));if(window.TajmiDesktop)wprev()}}catch(e){}}
+function pushW(){if(TEST)return;try{if(window.TajmiAndroid&&TajmiAndroid.widgetState)TajmiAndroid.widgetState(JSON.stringify(dState()))}catch(e){}}
+function push(){if(TEST)return;pushD();pushW();pushRem();if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{if(TajmiAndroid.week)TajmiAndroid.week(perStats('w',S.tx,1)[0].net,perStats('w',S.tx,1)[0].t0);TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
 
 /* ---------- icons ---------- */
 const IC={
@@ -1857,8 +1912,9 @@ function bkInfo(){let t=0;try{t=+localStorage.getItem('tajmi3_bk')||0}catch(e){}
  if(!t)return 'لم تحفظ نسخة احتياطية بعد. إذا حُذف التطبيق ستضيع البيانات، لذا احفظ نسخة في ملف من وقت لآخر.';
  const days=Math.floor((Date.now()-t)/864e5);
  return 'آخر نسخة: '+dstr(new Date(t))+(days>=14?' · مضى عليها '+days+' يوم، احفظ نسخة جديدة':'')+' · لديك '+S.pages.length+' صفحة و'+n+' عملية'}
-const SSEC={look:'المظهر',notif:'الإشعارات و Now Bar',rec:'التسجيل والمبالغ',ai:'tajmi3 AI',data:'النسخ الاحتياطي',rem:'التذكيرات',upd:'التحديثات'};
+const SSEC={look:'المظهر',notif:'الإشعارات و Now Bar',rec:'التسجيل والمبالغ',ai:'tajmi3 AI',data:'النسخ الاحتياطي',rem:'التذكيرات',upd:'التحديثات',dev:'وضع المطور'};
 function sets(){
+ if(ss==='dev'&&!devOn())ss='';
  if(ss&&SSEC[ss]){try{return setSub()}catch(e){ss=''}}
  const A=!!window.TajmiAndroid,D=!!window.TajmiDesktop,X=!!window.TajmiExt,u=AC.token&&AC.user;
  let bk=0;try{bk=+localStorage.getItem('tajmi3_bk')||0}catch(e){}
@@ -1885,9 +1941,11 @@ function sets(){
   <button class="srow dz" data-a="reset"><i class="sic" style="--c:#e5484d">${svg('minus')}</i><span class="stx"><b>تصفير الرصيد والسجل</b><small>يبقى المنتج والإعدادات</small></span></button>
   <button class="srow dz" data-a="delpage"><i class="sic" style="--c:#e5484d">${svg('trash')}</i><span class="stx"><b>حذف هذه الصفحة</b><small>مع كامل سجلها</small></span></button>
  </div>
+ ${devRow()}
  <div class="mute" style="text-align:center;font-size:12.5px;margin:6px 0 10px">${verLine()}</div>`;
 }
 function setSub(){
+ if(ss==='dev')return devPage();
  const tg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${S[k]!==false?' on':''}" data-a="tog" data-v="${k}" aria-label="${t}"></button></div>`;
  const top=`<div class="top"><div class="logo">${SSEC[ss]}</div><button class="btn s g back" data-a="ss" data-v="">${svg('chev')}الإعدادات</button></div>`;
  let h='';
@@ -1926,7 +1984,7 @@ function remPlan(test){
  const st=S.pages.length?stats():null,nm=String(S.p.name||'').slice(0,60),day=REM.freq==='day';
  const body=!st||!st.pr?'سجّل المبلغ الذي وفّرته في tajmi3.':st.rem>0&&st.pc>=90?'اقتربت كثيراً! بقي '+fmt(st.rem)+' '+S.cur+' فقط لتصل إلى «'+nm+'».':st.rem>0?'المتبقي '+fmt(st.rem)+' '+S.cur+' لتصل إلى «'+nm+'». حتى المبلغ الصغير يقرّبك.':'وصلت إلى هدف «'+nm+'»! ابدأ هدفاً جديداً أو أكمل التوفير.';
  return Object.assign({},REM,{on:REM.on&&S.pages.length>0,last:lastAdd(),title:day?'هل وفّرت شيئاً اليوم؟':'هل وفّرت شيئاً هذا الأسبوع؟',body,test:!!test})}
-function pushRem(test){try{const b=RB();if(b)b.setReminder(JSON.stringify(remPlan(test)))}catch(e){}}
+function pushRem(test){if(TEST)return;try{const b=RB();if(b)b.setReminder(JSON.stringify(remPlan(test)))}catch(e){}}
 function remSet(o,quiet){REM=remClean(Object.assign({},REM,o));try{localStorage.setItem('tajmi3_rem',JSON.stringify(REM))}catch(e){}pushRem();if(!quiet){render();hap(10)}}
 function remCard(){
  const A=window.TajmiAndroid,ok=!!RB();let nOk=true;try{if(A&&A.notifAllowed)nOk=!!A.notifAllowed()}catch(e){}
@@ -1941,6 +1999,168 @@ function remCard(){
   <span class="mute" style="display:block;font-size:12.5px;margin-top:8px;line-height:1.7">${A?'قد يتأخر التذكير بضع دقائق لأن الهاتف يوفّر البطارية.':window.TajmiExt?'يعمل ما دام متصفح كروم مفتوحاً.':'يعمل ما دام tajmi3 مفتوحاً أو بجانب الساعة في شريط المهام.'}</span></div>
  <div class="card">${sw(REM.skip,'remsk','لا تذكّرني إذا وفّرت',REM.freq==='day'?'لا يصلك تذكير في يوم سجّلت فيه مبلغاً':'لا يصلك تذكير في أسبوع سجّلت فيه مبلغاً')}
   <button class="btn g w" style="margin-top:10px" data-a="remtest">${svg('bell')}جرّب التذكير الآن</button></div>`:''}`}
+
+/* ---------- developer mode ----------
+   The server decides which accounts are developers (DEV_EMAILS in its .env) and says so in AC.dev. That only shows
+   the tools here, and they show nothing but this device's own data. The totals of the whole app come from GET /stats,
+   where the server checks the account again on every request. */
+let dv='',dLog='all',dPause=false,dTab='pages',dRaw=20,dStat=null,dSync=null,dTickT=0;
+const devOk=()=>!!(AC.token&&AC.user&&AC.dev);
+const devOn=()=>{try{return devOk()&&localStorage.getItem('tajmi3_dev')==='1'}catch(e){return false}};
+function devSet(v){v=v===true;if(!!AC.dev===v)return;AC.dev=v;if(!v){if(TEST)testEnd();try{localStorage.removeItem(CRK)}catch(e){}}saveAC();if(tab==='set'&&(!ss||ss==='dev')&&!$('sheet').classList.contains('on'))render()}
+const kb=n=>'\u2066'+(n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB')+'\u2069';
+const kvr=(k,v,c)=>`<div class="kv"><span>${k}</span><b${c?` class="${c}"`:''}>${v}</b></div>`;
+const DVT={log:'السجل المباشر',sync:'فحص المزامنة',db:'عارض البيانات',crash:'تقارير الأعطال',test:'وضع التجربة'};
+function devRow(){
+ if(!devOk())return'';const on=devOn();
+ return `<div class="sgh">المطور</div><div class="card grp"><div class="tg" style="padding:13px 0"><div><b>وضع المطور</b><span class="mute">يظهر لحسابك فقط</span></div><button class="sw2${on?' on':''}" data-a="devt" role="switch" aria-checked="${on}" aria-label="وضع المطور"></button></div>
+ ${on?`<button class="srow" style="border-top:1px solid var(--line)" data-a="ss" data-v="dev"><i class="sic" style="--c:#0ea5e9">${svg('set')}</i><span class="stx"><b>لوحة المطور</b><small>الأعداد والحالة والسجل والأعطال</small></span>${svg('chev','chev')}</button>`:''}</div>`}
+function devPage(){
+ const back=dv?`<button class="btn s g back" data-a="dv" data-v="">${svg('chev')}لوحة المطور</button>`:`<button class="btn s g back" data-a="ss" data-v="">${svg('chev')}الإعدادات</button>`;
+ return `<div class="top"><div class="logo">${DVT[dv]||'لوحة المطور'}</div>${back}</div>`+({log:devLog,sync:devSyncV,db:devDb,crash:devCrash,test:devTest}[dv]||devHome)()}
+
+/* the dashboard: totals of the whole app, then this device */
+function devHome(){
+ if(!dStat)setTimeout(()=>devStats(),0);
+ const cr=crashes().reduce((a,x)=>a+(+x.n||1),0),row=(k,ic,c,sub)=>`<button class="srow" data-a="dv" data-v="${k}"><i class="sic" style="--c:${c}">${svg(ic)}</i><span class="stx"><b>${DVT[k]}</b><small>${sub}</small></span>${svg('chev','chev')}</button>`;
+ return `${statsCard()}
+ <div class="card" id="dst"><h2>حالة التطبيق على هذا الجهاز</h2>${devState()}</div>
+ <div class="card grp">${row('test','plus','#b42318',TEST?'يعمل الآن':'جرّب إضافة مبالغ وهمية وحذفها')}
+ ${row('log','hist','#64748b','ما يفعله التطبيق الآن')}
+ ${row('sync','clock','#22c55e','هل بيانات هذا الجهاز مطابقة للخادم؟')}
+ ${row('db','doc','#3b82f6','البيانات المحفوظة على هذا الجهاز')}
+ ${row('crash','minus','#e5484d',cr?'عدد الأعطال المسجلة: '+cr:'لا توجد أعطال مسجلة')}</div>`}
+function devState(){
+ const nat=window.TajmiAndroid?'أندرويد':window.TajmiDesktop?'ويندوز':window.TajmiExt?'إضافة كروم':'متصفح',up=Math.round(performance.now()/6e4);
+ return kvr('أخطاء منذ فتح التطبيق',logErr,logErr?'bad':'ok')+kvr('الخادم',!AC.token?'لم تسجّل الدخول':srvDown||AC.local?'متوقف':AC.last?'يعمل':'لم يُفحص بعد',srvDown||AC.local?'bad':AC.last?'ok':'')
+  +kvr('آخر مزامنة',AC.last?dstr(new Date(AC.last))+' '+tstr(AC.last):'—')+kvr('النسخة',verLine())+kvr('الجهاز',nat+' · '+innerWidth+'×'+innerHeight)
+  +kvr('مفتوح منذ',up<1?'أقل من دقيقة':up+' د')+`<div id="dsz">${dSize}</div>`}
+let dSize='';
+function devSize(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=(k.length+localStorage.getItem(k).length)*2}}catch(e){}
+ const put=t=>{dSize=kvr('المساحة المستخدمة',t);const e=$('dsz');if(e)e.innerHTML=dSize};put(kb(n));
+ try{navigator.storage&&navigator.storage.estimate().then(x=>put(kb(Math.max(n,x.usage||0)))).catch(()=>{})}catch(e){}}
+async function devStats(manual){
+ devSize();if(dStat&&dStat.busy)return;const old=dStat&&dStat.d;dStat={busy:true,d:old};statsUp();
+ let er='',d=null;
+ if(AC.local)er='الخادم متوقف، لذلك لا يمكن جلب الأعداد الآن.';
+ else try{const g=await api('/stats');
+  if(g.ok&&g.j.users&&g.j.data)d=g.j;
+  else if(g.status===403){dStat=null;devSet(false);return toast('هذا الحساب ليس حساب مطور')}
+  else er=g.status===404?'الخادم يعمل بنسخة قديمة. حدّثه لتظهر الأعداد.':g.status===401?'انتهت الجلسة، سجّل الدخول من جديد.':g.status===429?'طلبات كثيرة، انتظر دقيقة.':'لم يرسل الخادم الأعداد ('+g.status+').'}
+ catch(e){er='تعذّر الوصول إلى الخادم، لذلك لا يمكن جلب الأعداد الآن.'}
+ dStat={d:d||old,er};statsUp();if(manual&&d)hap(8)}
+const statsUp=()=>{const e=$('dsc');if(!e)return;const o=e.dataset.o;e.outerHTML=statsCard();if(o!=null){$('dsc').dataset.o=o;masonry()}};
+function statsCard(){
+ const x=dStat||{busy:true},d=x.d,n=v=>fmt(+v||0),s=(t,v)=>`<div class="stat"><span>${t}</span><b class="num">${n(v)}</b></div>`;
+ const up=d?Math.floor((+d.up||0)/60):0;
+ return `<div class="card" id="dsc"><div class="row sp" style="margin-bottom:10px"><h2 style="margin:0">أعداد التطبيق كله</h2><button class="btn s g" data-a="dstat"${x.busy?' disabled':''}>${x.busy?'لحظة…':'تحديث'}</button></div>
+ ${x.er?`<div class="ver bad" style="margin:0 0 12px"><b>الأعداد غير متاحة</b><span>${x.er}${d?' الأعداد أدناه من آخر مرة.':''}</span></div>`:''}
+ ${d?`<div class="dg"><div class="stat big"><span>فتحوا التطبيق في آخر 15 دقيقة</span><b class="num">${n(d.users.now)}</b></div>${s('فتحوه في آخر 24 ساعة',d.users.day)}${s('كل الحسابات',d.users.total)}${s('حسابات جديدة هذا الأسبوع',d.users.new7)}${s('سجّلوا تعديلاً هذا الأسبوع',d.users.saved7)}</div>
+ <div class="dg" style="margin-top:8px"><div class="stat big"><span>كل الصفحات (المنتجات)</span><b class="num">${n(d.data.pages)}</b></div></div>
+ <div class="g3" style="margin-top:8px">${s('منتجات',d.data.item)}${s('سيارات',d.data.car)}${s('رحلات',d.data.trip)}</div>
+ <div class="dg" style="margin-top:8px">${s('كل العمليات',d.data.tx)}${s('أهداف مكتملة',d.data.done)}</div>
+ ${up<1440?`<span class="mute" style="display:block;margin-top:12px;line-height:1.8">أُعيد تشغيل الخادم قبل ${up<60?Math.max(1,up)+' د':Math.floor(up/60)+' س'}، ومن فتح التطبيق قبل ذلك لا يظهر في آخر 15 دقيقة ولا في آخر 24 ساعة.</span>`:''}`
+ :x.busy?'<span class="mute">جارٍ جلب الأعداد…</span>':''}
+ <span class="mute" style="display:block;margin-top:12px;line-height:1.8">أعداد فقط، بدون أسماء أو مبالغ. تشمل من سجّلوا الدخول بحساباتهم، ولا تشمل من يستخدم التطبيق بدون حساب.</span></div>`}
+const devInfo=()=>red([verLine().replace(/<[^>]*>/g,''),navigator.userAgent,innerWidth+'x'+innerHeight,'errors '+logErr].join(' | '));
+
+/* live log */
+const DLK=[['all','الكل'],['err','الأخطاء'],['sync','المزامنة'],['net','الشبكة'],['app','التطبيق']];
+const logPick=()=>LOG.filter(x=>dLog==='all'||x.k===dLog||dLog==='err'&&x.k==='warn');
+const logRows=()=>logPick().slice(-150).reverse().map(x=>`<div class="dl ${x.k}"><time>${tstr(x.t)}:${p2(new Date(x.t).getSeconds())}</time><span>${esc(x.m)}</span></div>`).join('')||'<div class="mute" style="padding:14px 0">لا توجد سجلات من هذا النوع.</div>';
+function devLog(){return `<div class="card"><div class="wopt dtabs">${DLK.map(([k,t])=>`<button data-a="dlf" data-v="${k}" class="${dLog===k?'on':''}">${t}</button>`).join('')}</div>
+ <div class="dlog" id="dlog">${logRows()}</div>
+ <div class="row" style="margin-top:12px"><button class="btn${dPause?'':' g'}" style="flex:1" data-a="dlp">${dPause?'متابعة':'إيقاف'}</button><button class="btn g" style="flex:1" data-a="dlcp">نسخ</button><button class="btn g" style="flex:1" data-a="dlc">مسح</button></div>
+ <span class="mute" style="display:block;margin-top:12px;line-height:1.8">الأحدث أولاً. يبقى السجل في ذاكرة هذا الجهاز ويُمسح عند إغلاق التطبيق.</span></div>`}
+/* called for every log line, also before the rest of the page is ready */
+function devTick(){try{if(dTickT||dPause||tab!=='set'||ss!=='dev')return;
+ dTickT=setTimeout(()=>{dTickT=0;const e=$('dlog');if(e&&!dPause)e.innerHTML=logRows();const s=$('dst');if(s)s.innerHTML='<h2>حالة التطبيق على هذا الجهاز</h2>'+devState()},250)}catch(e){}}
+
+/* sync inspector: compares this device's records with the server's copy, changes nothing */
+async function devSync(){
+ if(dSync&&dSync.busy)return;const R={busy:true};dSync=R;syncVUp();
+ const t0=performance.now();let up=false;
+ try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);const h=await fetch(srvUrl()+'/health',{signal:ac.signal,cache:'no-store'});clearTimeout(to);up=h.ok;R.ms=Math.round(performance.now()-t0)}catch(e){}
+ R.up=up;log(up?'net':'err','فحص الخادم: '+(up?R.ms+' ms':'لا يستجيب'));
+ const d=dump(),me=norm(JSON.parse(d)),cnt=o=>({p:o.pages.length,t:o.pages.reduce((a,g)=>a+g.tx.length,0)});
+ R.me=cnt(me);R.sz=new Blob([d]).size;R.rev=0;try{R.rev=+localStorage.getItem(KEY+'_r')||0}catch(e){}R.ts=localTs();
+ if(up&&AC.token&&!AC.local)try{const g=await api('/sync');
+  if(g.ok){R.srev=+g.j.rev||0;R.sts=+g.j.ts||0;
+   if(g.j.data){const sv=norm(JSON.parse(g.j.data)),ids=o=>{const m=new Map();o.pages.forEach(p=>{m.set('p'+p.id,JSON.stringify([p.p.name,p.p.price]));p.tx.forEach(t=>m.set(String(t.id),JSON.stringify([t.a,t.d,t.n||''])))});return m},a=ids(me),b=ids(sv);
+    R.sv=cnt(sv);R.here=[...a.keys()].filter(k=>!b.has(k)).length;R.there=[...b.keys()].filter(k=>!a.has(k)).length;R.diff=[...a].filter(([k,v])=>b.has(k)&&b.get(k)!==v).length}
+   else R.none=true}
+  else R.er=g.status}catch(e){R.er='net'}
+ R.busy=false;R.at=Date.now();syncVUp()}
+const syncVUp=()=>{const e=$('dsy');if(e)e.outerHTML=syncCard()};
+function syncCard(){
+ const R=dSync,w=t=>t?dstr(new Date(t))+' '+tstr(t):'—';
+ if(!R||R.busy)return '<div class="card" id="dsy"><span class="mute">جارٍ الفحص…</span></div>';
+ const same=R.sv&&!R.here&&!R.there&&!R.diff,V=!AC.token?['mid','لم تسجّل الدخول','المزامنة تعمل بعد تسجيل الدخول.']:!R.up?['bad','الخادم لا يستجيب','بياناتك على هذا الجهاز محفوظة، وتُرفع عند عودة الخادم.']
+  :AC.local?['mid','يلزم تسجيل الدخول مرة واحدة','سجّلت الدخول والخادم متوقف. افتح الحساب واضغط «زامن الآن».']:R.er?['bad','تعذّر قراءة نسخة الخادم','رمز الخطأ: '+esc(R.er)]
+  :R.none?['mid','لا توجد نسخة على الخادم','اضغط «زامن الآن» لرفع بيانات هذا الجهاز.']:same?['ok','البيانات متطابقة','صفحات هذا الجهاز وعملياته مطابقة لنسخة الخادم.']:['mid','توجد فروق','اضغط «زامن الآن» لدمج النسختين، ثم أعد الفحص.'];
+ return `<div class="card" id="dsy"><div class="ver ${V[0]}" style="margin:0 0 8px"><b>${V[1]}</b><span>${V[2]}</span></div>
+ ${kvr('سرعة رد الخادم',R.up?`<span dir="ltr">${R.ms} ms</span>`:'—')}
+ ${kvr('الصفحات: هنا / الخادم',R.me.p+' / '+(R.sv?R.sv.p:'—'))}${kvr('العمليات: هنا / الخادم',R.me.t+' / '+(R.sv?R.sv.t:'—'))}
+ ${R.sv?kvr('موجود هنا فقط',R.here,R.here?'bad':'ok')+kvr('موجود على الخادم فقط',R.there,R.there?'bad':'ok')+kvr('مختلف بينهما',R.diff,R.diff?'bad':'ok'):''}
+ ${kvr('رقم النسخة: هنا / الخادم',R.rev+' / '+(R.srev==null?'—':R.srev))}${kvr('آخر حفظ هنا',w(R.ts))}${kvr('آخر حفظ على الخادم',w(R.sts))}
+ ${kvr('حجم البيانات',kb(R.sz)+' من '+kb(15728640),R.sz>12*1048576?'bad':'')}</div>`}
+function devSyncV(){
+ if(!dSync)setTimeout(devSync,0);
+ return `${syncCard()}<div class="card"><div class="row"><button class="btn" style="flex:1" data-a="dsync">أعد الفحص</button><button class="btn g" style="flex:1" data-a="syncnow">زامن الآن</button></div></div>
+ <div class="card"><h2>المزامنة المباشرة بين الأجهزة</h2>${kvr('الحالة',srvDown?'تعمل لأن الخادم متوقف':'متوقفة، لأن الخادم يعمل')}${srvDown?kvr('أجهزة على نفس الشبكة',peerN)+kvr('الوسيط على الإنترنت',relayOk==null?'لم يُستخدم بعد':relayOk?'يعمل':'لا يستجيب',relayOk===false?'bad':relayOk?'ok':''):''}${kvr('آخر تحديث من جهاز آخر',peerAt?esc(peerFrom)+' · '+tstr(peerAt):'—')}
+ <span class="mute" style="display:block;margin-top:10px;line-height:1.8">لا يحفظ الخادم قائمة بأجهزتك. لفحص جهاز آخر افتح هذه الصفحة عليه.</span></div>`}
+
+/* local data viewer: read only. Secrets are replaced by name, and again by shape in red() */
+const D_SEC=/^(token|id_?token|idt|ps|peer|key|secret|pass(word)?|authorization)$/i;
+const djs=o=>{try{return JSON.stringify(o,(k,v)=>D_SEC.test(k)&&v?'[مخفي]':typeof v==='string'?(v.startsWith('data:')?'[صورة '+kb(Math.round(v.length*.75))+']':red(v)):v,1)||''}catch(e){return''}};
+const DDB=[['pages','الصفحات'],['tx','العمليات'],['ai','AI'],['more','أخرى'],['store','التخزين']];
+function ddbRows(){
+ flush();const cur=' '+S.cur;
+ if(dTab==='pages')return S.pages.map(g=>({h:g.p.name,s:'العمليات '+g.tx.length+' · السعر '+fmt(+g.p.price||0)+cur,o:Object.assign({},g,{tx:'['+g.tx.length+']'})}));
+ if(dTab==='tx')return S.pages.reduce((a,g)=>a.concat(g.tx.map(t=>({h:(t.a>0?'+':'−')+fmt(Math.abs(t.a))+cur,s:g.p.name+' · '+dstr(new Date(txT(t)))+' '+tstr(txT(t))+(t.n?' · '+t.n:''),o:t,t:txT(t)}))),[]).sort((a,b)=>b.t-a.t);
+ if(dTab==='ai')return (S.ai||[]).slice().reverse().map(c=>({h:c.t||'محادثة',s:'الرسائل '+c.m.length,o:c}));
+ if(dTab==='more')return (S.ch||[]).map(c=>({h:'تحدي '+c.n,s:c.z?'انتهى':'مستمر',o:c})).concat((S.old||[]).map(x=>({h:'سجل صفحة محذوفة',s:'العمليات '+x.tx.length,o:x})),Object.keys(S.gone||{}).map(k=>({h:'محذوف '+k,s:dstr(new Date(S.gone[k])),o:{id:k,time:S.gone[k]}})));
+ const L=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k)||'';let o=v;try{o=JSON.parse(v)}catch(e){}
+  L.push({h:k,s:kb(v.length*2),o:k===KEY?'كل البيانات محفوظة هنا، وتراها في الأقسام الأخرى.':o})}}catch(e){}
+ return L.sort((a,b)=>a.h<b.h?-1:1)}
+function devDb(){
+ const L=ddbRows();
+ return `<div class="card"><div class="wopt dtabs">${DDB.map(([k,t])=>`<button data-a="ddb" data-v="${k}" class="${dTab===k?'on':''}">${t}</button>`).join('')}</div>
+ <span class="mute" style="display:block;margin:12px 0 8px;line-height:1.8">${TEST&&dTab!=='store'?'هذه بيانات التجربة الوهمية. ':''}للعرض فقط، والمفاتيح ورموز الدخول مخفية. العدد: ${L.length}</span>
+ ${L.slice(0,dRaw).map(x=>`<details class="drow"><summary><span class="stx"><b dir="auto">${esc(x.h)}</b><small>${esc(x.s)}</small></span>${svg('chev','chev')}</summary><pre class="djs">${esc(djs(x.o))}</pre></details>`).join('')||'<div class="mute" style="padding:8px 0">لا توجد بيانات هنا.</div>'}
+ ${L.length>dRaw?`<button class="lnk" style="width:100%;padding-top:12px" data-a="dmore">عرض المزيد</button>`:''}</div>`}
+
+/* crash reports */
+const crText=x=>[new Date(+x.t||0).toISOString(),'x'+(+x.n||1),x.m,x.s,'tab: '+x.tab,'before: '+(Array.isArray(x.last)?x.last.join(' → '):'')].map(red).join('\n');
+function devCrash(){
+ const l=crashes();
+ return `<div class="card">${l.map((x,i)=>`<details class="drow"${i?'':' style="border:0"'}><summary><span class="stx"><b dir="auto">${esc(x.m)}</b><small>${dayLabel(+x.t||0)} ${tstr(+x.t||0)}${+x.n>1?' · تكرر '+(+x.n)+' مرات':''}${TL[x.tab]?' · '+TL[x.tab]:''}</small></span>${svg('chev','chev')}</summary><pre class="djs">${esc(crText(x))}</pre><button class="btn g s w" style="margin-bottom:12px" data-a="dcrcp" data-v="${i}">نسخ التقرير</button></details>`).join('')||'<b>لا توجد أعطال مسجلة</b>'}</div>
+ <div class="card"><div class="row"><button class="btn g" style="flex:1" data-a="dcrt">عطل تجريبي</button>${l.length?'<button class="btn d" style="flex:1" data-a="dcrc">مسح الكل</button>':''}</div>
+ <span class="mute" style="display:block;margin-top:12px;line-height:1.8">تُسجَّل أعطال صفحات التطبيق على هذا الجهاز فقط، ولا تُرسل إلى أي مكان. إذا أغلق النظام التطبيق كاملاً فلن يظهر ذلك هنا.</span></div>`}
+
+/* test mode (see TEST next to dump) */
+const T_NO='غير متاح في وضع التجربة',T_OFF=new Set(['imp','snr','snnow','signin','signout','syncnow','aigo','aiex','aiplgo','skin','logo','remon','remf','remd','remsk','remtest','updgo','fullupd']);
+function testStart(){
+ if(TEST)return;if(!devOn())return;if(syncBusy||aiBusy)return toast('انتظر حتى تنتهي المزامنة أو سؤال AI');
+ closeS();const real=dump();TEST={real};
+ const D=864e5,now=Date.now(),t=[[0,100],[1,50],[3,-30],[5,200]].map(([d,a],i)=>({id:i+1,a,d:now-d*D-6e4,n:'وهمي'}));
+ Object.assign(S,{pages:[{id:1,p:Object.assign(NP(),{name:'منتج تجريبي',price:1000}),tx:t,target:'',acc:S.acc,accHex:S.accHex,theme:S.theme,bg:NB(),r:0}],pid:1,ai:[],ch:[],old:[],gone:{},quick:S.quick.slice()});useP(1);
+ aiConv=0;aiPage=0;fxPending=null;testBar();log('app','بدأ وضع التجربة');resetPrev();setTab('home');toast('بدأ وضع التجربة، بياناتك الحقيقية لن تتغيّر')}
+function testEnd(){
+ if(!TEST)return;closeS();const real=TEST.real;TEST=null;
+ Object.assign(S,{pages:[],ai:[],ch:[],old:[],gone:{}},norm(JSON.parse(real)));useP(S.pid);
+ aiConv=0;aiPage=0;fxPending=null;adate='';aimgs=[];amt='';note='';testBar();log('app','انتهى وضع التجربة');resetPrev();theme();render();push();toast('انتهت التجربة وعادت بياناتك الحقيقية');
+ window.pullWatch();acSync(false)}
+function testBar(){document.body.classList.toggle('testing',!!TEST);$('tstb').hidden=!TEST}
+function testFill(n){
+ const now=Date.now(),b=[20,50,100,10,75];for(let i=0;i<n;i++)S.tx.unshift({id:now*1000+i,a:n===1?100:b[i%5]*(i%7===6?-1:1),d:now-(n===1?0:i*9e6),n:'وهمي'});
+ S.tx.sort((x,y)=>tm(y)-tm(x));render();toast(n===1?'أُضيف 100 '+S.cur+' وهمية':'أُضيفت '+n+' عملية وهمية')}
+function devTest(){
+ return TEST?`<div class="card"><h2>وضع التجربة يعمل</h2>${kvr('الرصيد الوهمي',fmt(saved())+' '+esc(S.cur))}${kvr('العمليات الوهمية',S.tx.length)}
+ <div class="pick2" style="margin-top:12px"><button class="btn" data-a="tsadd" data-v="1">أضف 100</button><button class="btn g" data-a="tsadd" data-v="50">أضف 50 عملية</button></div>
+ <button class="btn d w" style="margin-top:10px" data-a="tsdel">احذف كل المبالغ الوهمية</button><button class="btn g w" style="margin-top:10px" data-a="tsoff">أنهِ التجربة</button></div>
+ <div class="card"><span class="mute" style="line-height:1.8">يمكنك أيضاً استخدام كل صفحات التطبيق كالمعتاد: إضافة وسحب وحذف وتعديل.</span></div>`
+ :`<div class="card"><h2>مبالغ وهمية</h2><span class="mute" style="display:block;line-height:1.8;margin-bottom:14px">يفتح التطبيق بمنتج تجريبي لتضيف وتحذف كما تريد. بياناتك الحقيقية ومستواك والمزامنة والنسخ والإشعارات لا تتغيّر، وكل ما هو وهمي يختفي عند الإنهاء أو إغلاق التطبيق.</span><button class="btn w" data-a="tson">ابدأ التجربة</button></div>`}
 
 /* ---------- backup history ----------
    Copies of all the data kept on this device in their own database (tajmi3_bk), apart from the live data:
@@ -1960,6 +2180,7 @@ function snapOld(l){
 /* -> true when the copy is saved (or an identical one already is) */
 let snapQ=Promise.resolve();
 function snap(k,d){
+ if(TEST)return Promise.resolve(false);
  d=d||dump();let n;try{n=norm(JSON.parse(d))}catch(e){return Promise.resolve(false)}
  if(!n.pages.length)return Promise.resolve(true);
  const go=async()=>{
@@ -1981,7 +2202,7 @@ function snapDay(){let l='';try{l=localStorage.getItem('tajmi3_snapd')}catch(e){
  snapDayB=true;snap('auto').then(ok=>{snapDayB=false;if(ok)try{localStorage.setItem('tajmi3_snapd',k)}catch(e){}})}
 setInterval(()=>{if(ready)snapDay()},36e5);
 /* before deleting a lot: false = the copy failed and the person chose to stop */
-const snapFirst=(k,d)=>snap(k,d).then(ok=>ok||okAsk('تعذّر حفظ نسخة احتياطية','لم نتمكن من حفظ نسخة قبل هذه الخطوة. هل تريد المتابعة بدونها؟','متابعة',true));
+const snapFirst=(k,d)=>TEST?Promise.resolve(true):snap(k,d).then(ok=>ok||okAsk('تعذّر حفظ نسخة احتياطية','لم نتمكن من حفظ نسخة قبل هذه الخطوة. هل تريد المتابعة بدونها؟','متابعة',true));
 let snapL=null,snapAll=false;
 function snapLoad(){snapList().then(l=>l,()=>[]).then(l=>{const s=JSON.stringify(l);if(s!==JSON.stringify(snapL)){snapL=l;const e=$('snc');if(e)e.outerHTML=snapCard(true)}})}
 function snapCard(fresh){if(!fresh)setTimeout(snapLoad,0);
@@ -2210,6 +2431,7 @@ let lvT=0,nextDx=0,lastSw=0;
 
 /* ---------- toast ---------- */
 function toast(m,undo){
+ log('app','رسالة: '+m);
  const t=$('toast');t.innerHTML=`<span>${esc(m)}</span>`+(undo?'<button id="tu">تراجع</button>':'');
  t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),undo?4800:2400);
  if(undo)$('tu').onclick=()=>{undo();t.classList.remove('on')};
@@ -2310,6 +2532,7 @@ function askText(title,msg,ph,ok,ltr){const back=keepS();return ask(title,msg,[{
 window.onBack=()=>{
  if($('lb').classList.contains('on')){$('lb').classList.remove('on');return true}
  if($('sheet').classList.contains('on')){closeS();return true}
+ if(tab==='set'&&ss==='dev'&&dv){dv='';render(true);return true}
  if(tab==='set'&&ss){ss='';render(true);return true}
  if(tab==='acct'){setTab('set');return true}
  if(S.pages.length&&tab!=='home'){setTab('home');return true}
@@ -2655,6 +2878,7 @@ async function aiClaude(sys,turns){
  throw new Error('استغرق البحث وقتاً طويلاً. جرّب مرة أخرى.')}
 const aiTurn=r=>r.kind==='plan'?JSON.stringify({kind:'plan',name:r.name,summary:r.summary,per_month:r.month,steps:r.steps,tips:r.tips,warn:r.warn}):JSON.stringify({kind:r.kind,name:r.name,specs:r.specs,colors:r.colors,summary:r.summary,total:r.total,low:r.low,high:r.high,costs:r.costs,stores:r.stores,details:r.details,tips:r.tips});
 async function aiRun(){
+ if(TEST)return toast(T_NO);
  const qe=$('aiq'),we=$('aiw');if(qe)aiQ=qe.value;if(we)aiW=we.value;
  const q=aiQ.trim();if(!q){hap(30);return toast('اكتب ما تريد البحث عنه')}
  if(aiBusy||!aiAuthed())return;AI.where=aiW.trim();aiStore();
@@ -2707,6 +2931,23 @@ function tsheet(){
  <button class="btn d w" style="margin-top:10px" data-a="delt">${svg('trash')}حذف العملية</button>`);
 }
 const A={
+ devt:()=>{const on=!devOn();if(!on&&TEST)testEnd();try{if(on)localStorage.setItem('tajmi3_dev','1');else localStorage.removeItem('tajmi3_dev')}catch(e){}hap(10);const y=scrollY;render();window.scrollTo(0,y)},
+ dv:d=>{dv=d.v||'';dRaw=20;hap(6);render(true)},
+ dstat:()=>devStats(true),
+ dlf:d=>{dLog=d.v;hap(6);render()},
+ dlp:()=>{dPause=!dPause;hap(6);render()},
+ dlc:()=>{LOG.length=0;logErr=0;render()},
+ dlcp:()=>copyText(devInfo()+'\n\n'+logPick().map(x=>tstr(x.t)+':'+p2(new Date(x.t).getSeconds())+' ['+x.k+'] '+x.m).join('\n'),'تم نسخ السجل، والمفاتيح مخفية فيه'),
+ dsync:()=>devSync(),
+ ddb:d=>{dTab=d.v;dRaw=20;hap(6);render()},
+ dmore:()=>{dRaw+=40;const y=scrollY;render();window.scrollTo(0,y)},
+ dcrc:()=>okAsk('مسح تقارير الأعطال','هل تريد مسح كل التقارير المحفوظة على هذا الجهاز؟','مسح',true).then(y=>{if(!y)return;try{localStorage.removeItem(CRK)}catch(e){}render();toast('مُسحت التقارير')}),
+ dcrcp:d=>{const x=crashes()[+d.v];if(x)copyText(devInfo()+'\n\n'+crText(x),'تم نسخ التقرير')},
+ dcrt:()=>{setTimeout(()=>{throw new Error('عطل تجريبي من وضع المطور')},0);setTimeout(render,150)},
+ tson:()=>testStart(),
+ tsoff:()=>testEnd(),
+ tsadd:d=>{if(TEST)testFill(+d.v)},
+ tsdel:()=>{if(!TEST)return;if(!S.tx.length)return toast('لا توجد مبالغ وهمية');S.tx=[];render();toast('حُذفت كل المبالغ الوهمية')},
  tab:d=>setTab(d.v),
  skin:d=>{const K=SKINS[d.v];if(K&&skinK()!==d.v&&lvCalc().L<K.L){hap(30);return toast('يُفتح في المستوى '+K.L)}try{if(K)localStorage.setItem('tajmi3_skin',d.v);else localStorage.removeItem('tajmi3_skin')}catch(e){}hap(10);render()},
  chnew:d=>{chN={n:+d.v===100?100:30,m:'fix',a:''};chSheet()},
@@ -2741,7 +2982,7 @@ const A={
   const n=(($('note')||{}).value||'').trim();closeS();tx(v*km,n)},
  pages:()=>{const o=!document.body.classList.contains('pgo');document.body.classList.toggle('pgo',o);const b=document.querySelector('.hsw');if(b)b.setAttribute('aria-expanded',o);hap(8);if(o){const c=document.querySelector('.hpc.on');if(c)try{c.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}},
  pgo:d=>{document.body.classList.remove('pgo');closeS();A.page(d)},
- ss:d=>{ss=d.v||'';render(true)},
+ ss:d=>{ss=d.v||'';dv='';render(true)},
  logo:d=>{if(LOGO_L[d.v]&&logoK()!==d.v&&lvCalc().L<LOGO_L[d.v]){hap(30);return toast('يُفتح في المستوى '+LOGO_L[d.v])}try{localStorage.setItem('tajmi3_logo',d.v)}catch(e){}hap(10);logoVars();outIcon();render()},
  ui:(d,e)=>{if(d.v===(UI2()?'new':'classic')&&document.querySelector('[data-a="ui"].on'))return;
   const go=()=>{try{localStorage.setItem('tajmi3_ui',d.v)}catch(er){}theme();buildNav();render()};hap(10);
@@ -2815,7 +3056,7 @@ const A={
  theme:d=>{S.theme=d.v;save();theme();const g=$('tseg');if(g){g.style.setProperty('--m',d.v==='dark'?1:0);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',b.dataset.v===d.v))}},
  acc:d=>{S.acc=d.v;refresh()},
  signin:()=>{if(!srvUrl()){toast('أدخل عنوان الخادم أولاً');return}if(window.TajmiExt){TajmiExt.signIn(WEB_CID);return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('أكمل تسجيل الدخول في المتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر في أندرويد فقط')}},
- signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.peer='';AC.ps='';AC.local=false;AC.idt='';needRelogin=false;saveAC();srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
+ signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.peer='';AC.ps='';AC.dev=false;AC.local=false;AC.idt='';needRelogin=false;saveAC();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
  syncnow:()=>acSync(true),
  updchk:()=>updCheck(true),
  news:()=>newsSheet(NEWS.slice(0,3),false),
@@ -2873,13 +3114,13 @@ function tx(a,n,c){
 /* amounts added from the watch arrive through the phone's queue */
 window.pullWatch=()=>{
  try{
-  if(!ready||!window.TajmiAndroid||!S.pages.length)return;
+  if(TEST||!ready||!window.TajmiAndroid||!S.pages.length)return;
   JSON.parse(TajmiAndroid.pending()||'[]').forEach(x=>{x=+x;if(x>0)tx(x,'من الساعة')});
  }catch(e){}
 };
 
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset,e)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){if(TEST&&T_OFF.has(b.dataset.a)){hap(30);return toast(T_NO)}A[b.dataset.a](b.dataset,e)}});
 document.addEventListener('pointerdown',ripple);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){snapDay();window.pullWatch();acSync(false)}});
 window.onAppResume=()=>{if(!ready)return;push();if((tab==='acct'||tab==='set'&&/^(notif|rem)$/.test(ss))&&!$('sheet').classList.contains('on'))render()};
@@ -2927,7 +3168,7 @@ function health(){
  const d=document.createElement('div');d.className='ios-tip';
  d.innerHTML='<div style="flex:1"><b>'+(bad?'الحفظ لا يعمل':'مفتوح من ملف مباشرة')+'</b><p>'+(bad?'المتصفح يمنع تخزين البيانات، لذا قد تضيع الصور والمبالغ. افتحه من رابط (https) وثبّته على الشاشة الرئيسية.':'عند فتح الملف من واتساب أو تطبيق الملفات قد لا تعمل الصور والحفظ. ارفعه على رابط وافتحه في Safari.')+'</p></div><button aria-label="إغلاق">✕</button>';
  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
-function start(){buildNav();resetPrev();ready=true;snapDay();render(true);introOut();push();if(!window.TajmiAndroid)outIcon();try{health()}catch(e){}
+function start(){log('app','بدأ التطبيق في '+Math.round(performance.now())+' ms');buildNav();resetPrev();ready=true;snapDay();render(true);introOut();push();if(!window.TajmiAndroid)outIcon();try{health()}catch(e){}
  setTimeout(()=>window.pullWatch(),300);setTimeout(()=>acSync(false),1200);
  setTimeout(()=>updSoon(60e3),2500);
  if(S.pages.length)newsAfterUpdate();}

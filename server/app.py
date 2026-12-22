@@ -22,6 +22,9 @@ BASE = Path(__file__).resolve().parent
 DB_PATH = os.environ.get("TAJMI3_DB", str(BASE / "data" / "tajmi3.db"))
 CLIENT_IDS = [c.strip() for c in os.environ.get("GOOGLE_CLIENT_ID", "").split(",") if c.strip()]
 ALLOWED = {e.strip().lower() for e in os.environ.get("ALLOWED_EMAILS", "").split(",") if e.strip()}
+# Developer mode: which signed-in accounts see it and may read the totals (GET /stats). EMPTY = nobody.
+# The list lives only in .env on the server, never in the app or the repository.
+DEV_EMAILS = {e.strip().lower() for e in os.environ.get("DEV_EMAILS", "").split(",") if e.strip()}
 SESSION_DAYS = int(os.environ.get("SESSION_DAYS", "60"))
 MAX_BYTES = int(os.environ.get("MAX_BYTES", str(15 * 1024 * 1024)))  # per user data
 MAX_USERS = int(os.environ.get("MAX_USERS", "1000"))
@@ -146,6 +149,12 @@ def read_token(token: str) -> str:
         raise HTTPException(401, "invalid session")
 
 
+# When each account last talked to the server, for the "in the app lately" total. Kept in memory only: it is
+# never written to disk and is empty again after a restart.
+SEEN: dict[str, float] = {}
+STARTED = time.time()
+
+
 def current_user(authorization: str | None) -> sqlite3.Row:
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(401, "missing token")
@@ -156,7 +165,12 @@ def current_user(authorization: str | None) -> sqlite3.Row:
         raise HTTPException(401, "unknown user")
     if ALLOWED and (u["email"] or "").lower() not in ALLOWED:
         raise HTTPException(403, "email not allowed")
+    SEEN[sub] = time.time()
     return u
+
+
+def is_dev(email: str | None) -> bool:
+    return (email or "").lower() in DEV_EMAILS
 
 
 def peer_secret(sub: str) -> str:
@@ -191,6 +205,7 @@ class RateLimit:
 LOGIN_LIMIT = RateLimit(20, 300)   # per address
 SYNC_LIMIT = RateLimit(120, 60)    # per account
 AI_LIMIT = RateLimit(6, 60)        # per account
+STATS_LIMIT = RateLimit(30, 60)    # per account
 
 
 def client_ip(request: Request) -> str:
@@ -260,6 +275,7 @@ async def auth_google(request: Request):
         "token": make_token(info["sub"]),
         "peer": peer_secret(info["sub"]),
         "user": {"email": email, "name": info.get("name") or email, "picture": info.get("picture") or ""},
+        "dev": is_dev(email),
     }
 
 
@@ -268,7 +284,7 @@ def me(authorization: str | None = Header(default=None)):
     u = current_user(authorization)
     # sub: the Google account id; the app uses it for the backup sync between devices while the server is off
     return {"email": u["email"], "name": u["name"], "picture": u["picture"], "sub": u["sub"],
-            "peer": peer_secret(u["sub"])}
+            "peer": peer_secret(u["sub"]), "dev": is_dev(u["email"])}
 
 
 # Every saved copy has a revision number. A client sends back, as "base", the revision it started from; if
@@ -326,6 +342,78 @@ def save_blob(sub: str, data: str, ts: int, base: int | None):
         )
         con.commit()
     return {"ok": True, "ts": ts, "rev": have + 1}
+
+
+# ---------- totals for developer mode ----------
+# Numbers only: no names, emails, ids, page names or amounts of money leave this function. It counts what the
+# server already has, so people who use the app without signing in are not in it.
+KINDS = ("item", "car", "trip")
+COUNTS: dict[str, tuple[int, dict]] = {}  # account -> (revision, its counts), so only changed copies are read again
+COUNTS_LOCK = threading.Lock()
+
+
+def count_blob(data: str) -> dict:
+    n = {"pages": 0, "tx": 0, "done": 0, "item": 0, "car": 0, "trip": 0}
+    try:
+        pages = json.loads(data).get("pages")
+    except (ValueError, AttributeError):
+        return n
+    for g in pages if isinstance(pages, list) else []:
+        if not isinstance(g, dict):
+            continue
+        p = g.get("p") if isinstance(g.get("p"), dict) else {}
+        tx = [t for t in g["tx"] if isinstance(t, dict)] if isinstance(g.get("tx"), list) else []
+        kind = p.get("kind")
+        n["pages"] += 1
+        n["tx"] += len(tx)
+        n[kind if kind in KINDS else "item"] += 1
+        try:
+            price = float(p.get("price") or 0)
+            if price > 0 and sum(float(t.get("a") or 0) for t in tx) + 0.005 >= price:
+                n["done"] += 1
+        except (TypeError, ValueError):
+            pass
+    return n
+
+
+def totals() -> dict:
+    now = int(time.time())
+    out = {"pages": 0, "tx": 0, "done": 0, "item": 0, "car": 0, "trip": 0}
+    with COUNTS_LOCK, closing(db()) as con:
+        def one(sql, *a):
+            return con.execute(sql, a).fetchone()[0]
+
+        revs = {r["sub"]: r["rev"] for r in con.execute("SELECT sub, rev FROM blobs")}
+        for sub in [s for s in COUNTS if s not in revs]:
+            del COUNTS[sub]
+        for sub, rev in revs.items():
+            if sub not in COUNTS or COUNTS[sub][0] != rev:
+                r = con.execute("SELECT data, rev FROM blobs WHERE sub=?", (sub,)).fetchone()
+                if r:
+                    COUNTS[sub] = (r["rev"], count_blob(r["data"]))
+        for _, n in COUNTS.values():
+            for k in out:
+                out[k] += n[k]
+        users = {
+            "total": one("SELECT COUNT(*) FROM users"),
+            "new7": one("SELECT COUNT(*) FROM users WHERE created>=?", now - 7 * 86400),
+            "synced": len(revs),
+            "saved7": one("SELECT COUNT(*) FROM blobs WHERE updated>=?", now - 7 * 86400),
+            "saved30": one("SELECT COUNT(*) FROM blobs WHERE updated>=?", now - 30 * 86400),
+        }
+    seen = list(SEEN.values())
+    users["now"] = sum(t >= now - 15 * 60 for t in seen)
+    users["day"] = sum(t >= now - 86400 for t in seen)
+    return {"users": users, "data": out, "up": int(now - STARTED), "at": now}
+
+
+@app.get("/stats")
+def stats(authorization: str | None = Header(default=None)):
+    u = current_user(authorization)
+    if not is_dev(u["email"]):
+        raise HTTPException(403, "not a developer account")
+    STATS_LIMIT.check(u["sub"])
+    return totals()
 
 
 # ---------- tajmi3 AI ----------
