@@ -2013,7 +2013,7 @@ const kvr=(k,v,c)=>`<div class="kv"><span>${k}</span><b${c?` class="${c}"`:''}>$
 const DVT={log:'السجل المباشر',sync:'فحص المزامنة',db:'عارض البيانات',crash:'تقارير الأعطال',test:'وضع التجربة'};
 function devRow(){
  if(!devOk())return'';const on=devOn();
- return `<div class="sgh">المطور</div><div class="card grp"><div class="tg" style="padding:13px 0"><div><b>وضع المطور</b><span class="mute">يظهر لحسابك فقط</span></div><button class="sw2${on?' on':''}" data-a="devt" role="switch" aria-checked="${on}" aria-label="وضع المطور"></button></div>
+ return `<div class="sgh">المطور</div><div class="card grp"><div class="tg" style="padding:13px 0"><div><b>وضع المطور</b><span class="mute">يظهر للحسابات المسموح لها فقط</span></div><button class="sw2${on?' on':''}" data-a="devt" role="switch" aria-checked="${on}" aria-label="وضع المطور"></button></div>
  ${on?`<button class="srow" style="border-top:1px solid var(--line)" data-a="ss" data-v="dev"><i class="sic" style="--c:#0ea5e9">${svg('set')}</i><span class="stx"><b>لوحة المطور</b><small>الأعداد والحالة والسجل والأعطال</small></span>${svg('chev','chev')}</button>`:''}</div>`}
 function devPage(){
  const back=dv?`<button class="btn s g back" data-a="dv" data-v="">${svg('chev')}لوحة المطور</button>`:`<button class="btn s g back" data-a="ss" data-v="">${svg('chev')}الإعدادات</button>`;
