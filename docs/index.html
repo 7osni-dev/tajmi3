@@ -56,7 +56,7 @@ h3{font-size:20px;font-weight:700}
 .grad{background:linear-gradient(100deg,var(--gold2),var(--gold) 40%,var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* reveal */
-.rv{opacity:0;transform:translateY(28px) scale(.98);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .5s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 
 /* ---------- nav: floating pill ---------- */
@@ -435,7 +435,8 @@ footer .bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;ma
 html{scroll-behavior:smooth;scroll-padding-top:96px}
 .btn:active{transform:scale(.96)!important;transition-duration:.08s}
 .ic:active{transform:scale(.9)}
-nav .bar{transition:background .35s,height .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+nav .bar{transition:height .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+html.thx *,html.thx *::before,html.thx *::after{transition:none!important}
 nav.sc .bar{height:56px;background:color-mix(in srgb,var(--bg2) 88%,transparent);box-shadow:0 14px 40px -18px rgba(0,0,0,.7)}
 @media (hover:none){.b:hover{transform:none}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
@@ -457,11 +458,10 @@ nav.sc .bar{height:56px;background:color-mix(in srgb,var(--bg2) 88%,transparent)
 .game::before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cp,#22c55e) 28%,transparent),transparent);transition:background .8s;pointer-events:none}
 .gk{position:relative;border-radius:22px;background:var(--card2);border:1px solid var(--line);padding:16px}
 .lvtop{display:flex;align-items:center;gap:16px}
-.mate{width:78px;height:78px;flex:none;border-radius:24px;background:var(--cp,#22c55e);display:grid;place-items:center;position:relative;transition:background .6s,transform .5s cubic-bezier(.3,1.6,.5,1);box-shadow:0 14px 30px -14px var(--cp,#22c55e)}
-.mate svg{width:56px;height:56px}
-.mate .crown{position:absolute;top:-16px;left:50%;width:34px;height:22px;transform:translateX(-50%) scale(0);transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
-.game[data-r="2"] .mate .crown,.game[data-r="3"] .mate .crown{transform:translateX(-50%) scale(1)}
-.mate.pop{transform:scale(1.14) rotate(-6deg)}
+.mate{width:104px;height:104px;flex:none;position:relative;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.mate img{width:100%;height:100%;image-rendering:pixelated;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.mate::after{content:"";position:absolute;inset:auto 18% -2px;height:10px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(3px);z-index:-1}
 .lvn small{color:var(--mute);font-size:13px;font-weight:600}
 .lvn b{display:block;font:800 30px/1.1 var(--hd)}
 .lvn b em{font-style:normal;color:var(--cp,#22c55e);transition:color .6s;font-size:20px;margin-inline-start:6px}
@@ -514,7 +514,7 @@ nav.sc .bar{height:56px;background:color-mix(in srgb,var(--bg2) 88%,transparent)
 .aip{border-radius:16px 16px 16px 4px;background:color-mix(in srgb,var(--vio) 16%,transparent);border:1px solid color-mix(in srgb,var(--vio) 30%,transparent);padding:12px 14px;font-size:14px;line-height:1.7}
 .aip b{color:var(--vio)}
 @media (max-width:1000px){.lvw{grid-template-columns:1fr}}
-@media (max-width:760px){.game{padding:16px;border-radius:26px}.cgrid{gap:5px}.duo2{grid-template-columns:1fr 1fr;gap:10px}.mate{width:64px;height:64px}.mate svg{width:46px;height:46px}}
+@media (max-width:760px){.game{padding:16px;border-radius:26px}.cgrid{gap:5px}.duo2{grid-template-columns:1fr 1fr;gap:10px}.mate{width:84px;height:84px}}
 @media (max-width:400px){.duo2{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 </style>
@@ -627,16 +627,16 @@ nav.sc .bar{height:56px;background:color-mix(in srgb,var(--bg2) 88%,transparent)
   <div class="rv">
    <span class="lvtag"><svg class="i" style="width:16px;height:16px"><use href="#i-trophy"/></svg>جديد · tajmi3 Levels</span>
    <h2>التحويش صار لعبة.</h2>
-   <p class="sub">كل مبلغ بتحطه بيجيبلك نقاط. بتطلع مستويات، بتجمع شارات، وبتفتح ثيمات وأشكال شعار جديدة. وصاحبك الصغير بيتغيّر كل ما تكبر.</p>
+   <p class="sub">كل مبلغ بتحطه بيجيبلك نقاط. بتطلع مستويات، بتجمع شارات، وبتفتح ثيمات وأشكال شعار جديدة. وشخصية tajmi3 بتكبر معك: من مبتدئ صغير لأسطورة بتاج وجناحين.</p>
    <ul class="ck">
-    <li><span><svg class="i"><use href="#i-trophy"/></svg></span>مستويات ونقاط و14 شارة</li>
+    <li><span><svg class="i"><use href="#i-trophy"/></svg></span>مستويات ونقاط و14 شارة، وشخصية tajmi3 بتكبر وبتلبس كل ما تطلع</li>
     <li><span><svg class="i"><use href="#i-flame"/></svg></span>سلسلة أيام: حوّش كل يوم وما تقطعها</li>
     <li><span><svg class="i"><use href="#i-cal"/></svg></span>تحدي 30 يوم أو 100 يوم، بمبلغ ثابت أو بيزيد كل يوم، واللي بيفوتك بتعوّضه</li>
     <li><span><svg class="i"><use href="#i-palette"/></svg></span>6 ثيمات و5 أشكال شعار بتنفتح مع المستويات، وكل اللي كان مفتوح بضل مجاني</li>
    </ul>
   </div>
   <div class="game rv" id="game" data-r="0" aria-label="عرض حي لـ tajmi3 Levels">
-   <div class="gk"><div class="lvtop"><div class="mate" id="mate"><svg class="crown" viewBox="0 0 34 22"><path d="M3 20 1 5l9 7 7-11 7 11 9-7-2 15z" fill="#ffc542" stroke="#14110A" stroke-width="1.5" stroke-linejoin="round"/></svg><svg viewBox="0 0 100 100"><circle cx="34" cy="38" r="8" fill="#14110A"/><circle cx="66" cy="38" r="8" fill="#14110A"/><path d="M24 55a26 26 0 0 0 52 0" fill="none" stroke="#14110A" stroke-width="10" stroke-linecap="round"/></svg></div>
+   <div class="gk"><div class="lvtop"><div class="mate" id="mate"><img id="mimg" src="img/lv/lv-05.png" alt="شخصية tajmi3 بالمستوى 5" width="200" height="200"></div>
     <div class="lvn"><small>المستوى</small><b><span id="lvno">5</span><em id="lvname">منتظم</em></b></div></div>
     <div class="xp"><i id="xpb"></i></div><div class="xpl"><span id="xpt" dir="ltr">1,404 / 1,500</span><span id="xpl">بقيت 96 نقطة</span></div><span class="pts" id="pts">+20 نقطة</span></div>
    <div class="gk"><div class="gh"><b>تحدي 30 يوم</b><small id="cday">اليوم 12 من 30</small></div><div class="cgrid" id="cgrid"></div></div>
@@ -789,7 +789,7 @@ const TOUR=[
  ['ph-prod','صفحة لكل حلم','صور المنتج، المواصفات، روابط المحلات وزر لفحص السعر، كله بمكان واحد.','#ff7a1a'],
  ['ph-ai','اسأل tajmi3 AI','بيلاقيلك السعر ووين تشتري، وبينبهك لما ينزل السعر.','#8b6cff'],
  ['ph-hist','كل شيكل محسوب','سجل كامل، وإحصائيات باليوم والأسبوع والشهر، وتوقّع متى رح توصل.','#2dd4bf'],
- ['ph-lvl','tajmi3 Levels','نقاط ومستويات وشارات، وصاحب صغير بيكبر معك.','#22c55e'],
+ ['ph-lvl','tajmi3 Levels','نقاط ومستويات وشارات، وشخصية tajmi3 بتكبر معك.','#22c55e'],
  ['ph-chal','تحدي 30 يوم','كبسة وحدة كل يوم، والمبلغ بيكبر شوي شوي.','#f5a400'],
  ['ph-plan','خطة الوصول','موعد متوقع، وقديش لازمك باليوم والأسبوع والشهر، وحاسبة «شو لو».','#2dd4bf'],
  ['ph-remind','ولا مرة بتنسى','تذكير بالوقت اللي بتختاره عشان تحط مبلغك.','#ff7a1a'],
@@ -844,10 +844,11 @@ const stage=$('#stage'),dev=$('#dev');
 if(!reduce&&matchMedia('(pointer:fine)').matches){stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;dev.style.transform=`rotateY(${x*14}deg) rotateX(${-y*10}deg)`;$$('.fl').forEach((f,k)=>f.style.translate=`${x*(18+k*10)}px ${y*(18+k*10)}px`)});stage.addEventListener('pointerleave',()=>{dev.style.transform='';$$('.fl').forEach(f=>f.style.translate='')})}
 
 /* reveal + one-off section animations */
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('in');io.unobserve(t);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting&&e.boundingClientRect.top>0)return;const t=e.target;t.classList.add('in');io.unobserve(t);
  if(t.classList.contains('ring')){tween(0,72,1600,v=>{$('#barc').setAttribute('stroke-dasharray',v.toFixed(2)+' 100');$('#bpct').textContent=Math.round(v)+'%'})}
- if(t.id=='trip')t.classList.add('in')}),{threshold:.15});
-$$('.rv').forEach(el=>{const sib=[...el.parentNode.children].filter(x=>x.classList.contains('rv'));el.style.transitionDelay=Math.min(sib.indexOf(el),5)*70+'ms';io.observe(el)});
+ if(t.id=='trip')t.classList.add('in')}),{threshold:0,rootMargin:'0px 0px 12% 0px'});
+let fastT;addEventListener('scroll',()=>{clearTimeout(fastT);fastT=setTimeout(()=>$$('.rv:not(.in)').forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight*1.1){el.style.transitionDelay='0ms';el.classList.add('in')}}),120)},{passive:true});
+$$('.rv').forEach(el=>{const sib=[...el.parentNode.children].filter(x=>x.classList.contains('rv'));el.style.transitionDelay=Math.min(sib.indexOf(el),4)*50+'ms';io.observe(el)});
 
 /* AI chat plays once when seen */
 const cio=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;cio.disconnect();const ms=$$('#chat .msg');ms[0].classList.add('in');
@@ -879,27 +880,27 @@ const de=document.documentElement,tb=$('.thm'),tc=$('meta[name=theme-color]');
 function th(l){if(l)de.dataset.theme='light';else delete de.dataset.theme;tc.content=l?'#f3f1ea':'#09090a';
  tb.querySelector('use').setAttribute('href',l?'#i-moon':'#i-sun');const t=l?'الوضع الداكن':'الوضع الفاتح';tb.title=t;tb.setAttribute('aria-label',t)}
 th(de.dataset.theme==='light');
-tb.onclick=e=>{const l=de.dataset.theme!=='light',go=()=>th(l);try{localStorage.setItem('tajmi3-theme',l?'light':'dark')}catch(x){}
- if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){go();return}
+tb.onclick=e=>{const l=de.dataset.theme!=='light',go=()=>{de.classList.add('thx');th(l);void de.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>de.classList.remove('thx')))};try{localStorage.setItem('tajmi3-theme',l?'light':'dark')}catch(x){}
+ if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches||window.__vt){if(window.__vt)window.__vt.skipTransition();go();return}
  const r=tb.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
- document.startViewTransition(go).ready.then(()=>de.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:600,easing:'cubic-bezier(.2,.7,.2,1)',pseudoElement:'::view-transition-new(root)'}))};
+ const vt=window.__vt=document.startViewTransition(go);vt.finished.finally(()=>{if(window.__vt===vt)window.__vt=null});vt.ready.then(()=>de.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:600,easing:'cubic-bezier(.2,.7,.2,1)',pseudoElement:'::view-transition-new(root)'}))};
 
 /* tajmi3 Levels demo */
 (()=>{const g=q('game');if(!g)return;const cg=q('cgrid');cg.innerHTML=Array.from({length:30},(_,i)=>`<i>${i+1}</i>`).join('');
-const cells=[...cg.children],RK=[['منتظم','#22c55e',1500],['مثابر','#3b82f6',2200],['محترف','#ec4899',3000],['خبير','#8b5cf6',4000]],
- TH=['انفتح ثيم «غابة هادئة»','انفتح «الشعار الوردي»','انفتح ثيم «بنفسج ملكي»'],fmt=n=>n.toLocaleString('en-US');
+const cells=[...cg.children],RK=[['منتظم','#22c55e',1500,5,'05'],['مثابر','#3b82f6',2200,8,'08'],['محترف','#e11d48',3000,12,'12'],['خبير','#7c3aed',4000,16,'16'],['أسطورة','#f5a400',6000,20,'20']],
+ TH=['انفتح «الشعار الوردي»','انفتح ثيم «بنفسج ملكي»','انفتح ثيم «مجرّة»','انفتح ثيم «ذهب خالص»'],fmt=n=>n.toLocaleString('en-US');
 let day,xp,lv,rk,st,bd,run=false,tm;
 function reset(){day=11;xp=1404;lv=5;rk=0;st=10;bd=2;cells.forEach((c,i)=>{c.className=i<day&&i!==2&&i!==9?'d':''});cells[day].classList.add('now');paint()}
-function paint(){const r=RK[rk];g.style.setProperty('--cp',r[1]);g.dataset.r=rk;q('lvno').textContent=lv;q('lvname').textContent=r[0];
+function paint(){const r=RK[rk];g.style.setProperty('--cp',r[1]);g.dataset.r=rk;lv=r[3];const mi=q('mimg');if(!mi.src.endsWith('lv-'+r[4]+'.png')){mi.src='img/lv/lv-'+r[4]+'.png';mi.alt='شخصية tajmi3 بالمستوى '+lv}q('lvno').textContent=lv;q('lvname').textContent=r[0];
  q('xpb').style.width=Math.min(100,xp/r[2]*100)+'%';q('xpt').textContent=fmt(xp)+' / '+fmt(r[2]);q('xpl').textContent='بقيت '+fmt(Math.max(0,r[2]-xp))+' نقطة';
  q('stn').textContent=st;q('cday').textContent='اليوم '+Math.min(30,day+1)+' من 30';[...q('bdg').children].forEach((b,i)=>{if(i<bd&&!b.classList.contains('u')){b.classList.add('u');b.innerHTML='<svg class="i"><use href="#i-'+(i==2?'trophy':'target')+'"/></svg>'}})}
 function toast(t){q('gtt').textContent=t;const e=q('gtoast');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1900)}
 function step(){if(day>=30){reset();return}const c=cells[day];c.classList.remove('now');c.classList.add('d','hit');setTimeout(()=>c.classList.remove('hit'),350);
  day++;if(day<30)cells[day].classList.add('now');st++;const f=q('fl');f.classList.remove('bump');void f.offsetWidth;f.classList.add('bump');
- const p=q('pts'),add=20+day*4;p.textContent='+'+add+' نقطة';p.classList.remove('go');void p.offsetWidth;p.classList.add('go');xp+=add;
- if(xp>=RK[rk][2]&&rk<RK.length-1){xp-=RK[rk][2];rk++;lv+=rk==1?3:4;const m=q('mate');m.classList.add('pop');setTimeout(()=>m.classList.remove('pop'),500);toast(TH[rk-1]||'مستوى جديد!')}
+ const p=q('pts'),add=60+day*14;p.textContent='+'+add+' نقطة';p.classList.remove('go');void p.offsetWidth;p.classList.add('go');xp+=add;
+ if(xp>=RK[rk][2]&&rk<RK.length-1){xp-=RK[rk][2];rk++;const m=q('mate');m.classList.add('pop');setTimeout(()=>m.classList.remove('pop'),500);toast(TH[rk-1]||'مستوى جديد!')}
  if(st==14&&bd<3){bd=3;toast('شارة جديدة: أسبوعين ورا بعض')}paint()}
-reset();if(reduce)return;
+RK.forEach(r=>{const i=new Image();i.src='img/lv/lv-'+r[4]+'.png'});reset();if(reduce)return;
 new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!run){run=true;tm=setInterval(step,1500)}else if(!v&&run){run=false;clearInterval(tm)}}).observe(g)})();
 }
 </script>
