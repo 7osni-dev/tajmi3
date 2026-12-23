@@ -10,6 +10,7 @@ on:
       - '.github/workflows/widget.yml'
       - 'ios/**'
       - '.github/workflows/ios.yml'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
@@ -19,9 +20,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: 17
@@ -30,18 +33,19 @@ jobs:
       - name: Accept Android licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: 8.11.1
 
       - name: Restore signing key (if secrets are set)
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tajmi3.jks"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/tajmi3.jks" >> "$GITHUB_ENV"
-            echo "KEYSTORE_PASS=${{ secrets.KEYSTORE_PASS }}" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
           else
             echo "No signing secrets, using default debug key"
           fi
@@ -52,12 +56,6 @@ jobs:
           V=$(date +%s)  # build time, so a rebuild (e.g. after a new secret) is offered as an update too
           sed -i "s/const WEB_V=0;/const WEB_V=$V;/" app/src/main/assets/index.html
           grep -q "const WEB_V=$V;" app/src/main/assets/index.html
-
-      # tajmi3 AI: the key comes from the repo secret, never from the code
-      - name: Add the AI key
-        env:
-          TAJMI3_AI_KEY: ${{ secrets.TAJMI3_AI_KEY }}
-        run: python3 .github/ai-key.py app/src/main/assets/index.html
 
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
@@ -76,7 +74,7 @@ jobs:
           echo "{\"v\": $V, \"api\": $API, \"sha256\": \"$SUM\"}" > tajmi3-web.json
           cat tajmi3-web.json
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: tajmi3-apk
           path: |
@@ -89,10 +87,10 @@ jobs:
       # main: the fixed download link (Releases → latest)
       - name: Publish APK to Releases (main)
         if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: latest
-          name: "tajmi3 6.0"
+          name: "tajmi3 7.5"
           body_path: .github/release-notes.md
           files: |
             tajmi3.apk
@@ -118,7 +116,7 @@ jobs:
       # other branches: a separate "preview" pre-release, so testing never replaces the main download
       - name: Publish APK as preview (branches)
         if: github.ref != 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: preview
           target_commitish: ${{ github.sha }}
@@ -132,3 +130,37 @@ jobs:
             tajmi3-web.json
           prerelease: true
           make_latest: false
+
+      # A trial version: a branch that changes .github/trial.txt puts its page in the "trials" release. The home
+      # server fetches it from there and shows it to developer accounts inside the app (developer mode).
+      - name: Publish as a trial version (branches)
+        if: github.ref != 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [ -f .github/trial.txt ] || { echo "no trial.txt"; exit 0; }
+          if gh api -H 'Accept: application/vnd.github.raw' "repos/$GH_REPO/contents/.github/trial.txt?ref=main" > main-trial.txt 2>/dev/null \
+            && cmp -s main-trial.txt .github/trial.txt; then echo "trial.txt is the same as on main: nothing to try"; exit 0; fi
+          field() { sed -n "s/^$1: *//p" .github/trial.txt | head -1; }
+          ID=$(field id)
+          [[ "$ID" =~ ^[a-z0-9-]{1,40}$ ]] || { echo "trial.txt: bad id"; exit 1; }
+          cp tajmi3-web.html "trial-$ID.html"
+          jq --arg t "$(field title)" --arg n "$(field note)" '. + {title: $t, note: $n}' tajmi3-web.json > "trial-$ID.json"
+          cat "trial-$ID.json"
+          gh release view trials > /dev/null 2>&1 || gh release create trials --prerelease --latest=false --target main \
+            --title "tajmi3 (trial versions)" --notes "Trial pages for developer mode inside the app. Nothing to install here."
+          gh release upload trials "trial-$ID.html" "trial-$ID.json" --clobber
+
+      # merged = published for everyone, so it is no longer a trial
+      - name: Remove the merged trial version (main)
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [ -f .github/trial.txt ] || exit 0
+          ID=$(sed -n 's/^id: *//p' .github/trial.txt | head -1)
+          for f in "trial-$ID.json" "trial-$ID.html"; do gh release delete-asset trials "$f" -y 2>/dev/null || true; done

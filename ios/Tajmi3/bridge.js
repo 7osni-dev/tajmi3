@@ -43,7 +43,7 @@
 
   /* switch tab from the native bar: the same as tapping the page's own button */
   window.iosNav = function (t) {
-    var b = document.querySelector('#nav button[data-v="' + t + '"]');
+    var b = t === 'add' ? document.querySelector('#nav .nadd') : document.querySelector('#nav button[data-v="' + t + '"]');
     if (b) b.click();
   };
 
@@ -62,12 +62,17 @@
     var sh = document.getElementById('sheet'), lb = document.getElementById('lb'), on = nav.querySelector('button.on');
     var st = {
       tab: on ? on.getAttribute('data-v') : '',
-      tabs: Array.prototype.map.call(nav.querySelectorAll('button'), function (b) { return { v: b.getAttribute('data-v'), l: (b.textContent || '').trim() }; }),
+      /* 7.0 bar: the round add button in the middle has no tab of its own */
+      tabs: Array.prototype.map.call(nav.querySelectorAll('button'), function (b) {
+        var add = b.classList.contains('nadd');
+        return { v: add ? 'add' : b.getAttribute('data-v'), l: add ? (b.getAttribute('aria-label') || 'سجّل') : (b.textContent || '').trim() };
+      }),
       wide: document.body.classList.contains('wide'),
       hidden: nav.style.display === 'none' || kb || !!(sh && sh.classList.contains('on')) || !!(lb && lb.classList.contains('on')),
-      canBack: !!(sh && sh.classList.contains('on')) || !!(lb && lb.classList.contains('on')) || (nav.style.display !== 'none' && !!on && on.getAttribute('data-v') !== 'home'),
+      canBack: window.iosCanBack ? !!window.iosCanBack() : (!!(sh && sh.classList.contains('on')) || !!(lb && lb.classList.contains('on')) || (!!on && on.getAttribute('data-v') !== 'home')),
       compact: compact,
       acc: getComputedStyle(root).getPropertyValue('--acc').trim(),
+      onAcc: getComputedStyle(root).getPropertyValue('--ai').trim(),
       dark: root.getAttribute('data-t') === 'dark'
     };
     var s = JSON.stringify(st);
@@ -85,6 +90,8 @@
     var opt = { attributes: true, attributeFilter: ['class', 'style', 'data-t'] };
     mo.observe(root, opt);
     mo.observe(document.body, opt);
+    var app = document.getElementById('app');
+    if (app) mo.observe(app, { childList: true });   /* a new screen (settings section, account) was drawn */
     ['nav', 'sheet', 'lb'].forEach(function (id) {
       var n = document.getElementById(id);
       if (n) mo.observe(n, { attributes: true, attributeFilter: ['class', 'style'], subtree: true, childList: true });

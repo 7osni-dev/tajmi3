@@ -33,6 +33,7 @@ class Updater(private val act: Activity, private val js: (String) -> Unit) {
 
     /** Result goes to window.onUpdateInfo({ok, has, code, cur, web: {v, api, sha256}}). */
     fun check() {
+        if (BuildConfig.PLAY) return // Google Play build: Play does the updates
         thread(isDaemon = true) {
             val res = JSONObject().put("cur", myCode())
             try {
@@ -49,7 +50,7 @@ class Updater(private val act: Activity, private val js: (String) -> Unit) {
 
     /** Download the new APK (progress → window.onUpdateProgress(pct), -1 = failed) and open the installer. */
     fun install() {
-        if (busy) return
+        if (busy || BuildConfig.PLAY) return
         if (!act.packageManager.canRequestPackageInstalls()) {
             // Android asks once: "allow tajmi3 to install apps". The page tells the user to press update again.
             js("window.onUpdateProgress&&window.onUpdateProgress(-2)")
@@ -111,6 +112,7 @@ class Updater(private val act: Activity, private val js: (String) -> Unit) {
 
     /** Quick update: download the new page into files/web/. Calls window.onWebReady(v), 0 = failed. */
     fun webDownload() {
+        if (BuildConfig.PLAY) return
         thread(isDaemon = true) {
             var v = 0L
             try {
@@ -177,6 +179,7 @@ class Updater(private val act: Activity, private val js: (String) -> Unit) {
 
         /** Page to open: the downloaded one if it is newer than the one inside the APK and fits this app. */
         fun startPath(ctx: android.content.Context): String {
+            if (BuildConfig.PLAY) return "/assets/index.html" // Play build always runs its own page
             try {
                 val dir = webDir(ctx)
                 val f = File(dir, "index.html")

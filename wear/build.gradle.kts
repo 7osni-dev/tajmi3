@@ -15,7 +15,7 @@ android {
         // Every GitHub build gets a higher number, so a new APK always installs as an update
         val runNo = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = runNo
-        versionName = "3.0"
+        versionName = "7.5"
     }
 
     val ksFile = System.getenv("KEYSTORE_FILE")
@@ -32,7 +32,9 @@ android {
 
     buildTypes {
         release { isMinifyEnabled = false }
+        // this is the build people install: a debuggable app would let a computer read its data over USB
         debug {
+            isDebuggable = false
             signingConfigs.findByName("tajmi3")?.let { signingConfig = it }
         }
     }

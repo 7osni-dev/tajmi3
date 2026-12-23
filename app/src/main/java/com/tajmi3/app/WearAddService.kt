@@ -22,6 +22,7 @@ class WearAddService : WearableListenerService() {
             }
         }
         if (amounts.isEmpty()) return
+        Reminders.addedNow(applicationContext)
         val app = MainActivity.live
         if (app != null) {
             app.kick()

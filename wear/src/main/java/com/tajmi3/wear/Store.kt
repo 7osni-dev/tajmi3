@@ -9,7 +9,9 @@ object Store {
 
     data class Data(
         val saved: Double, val target: Double, val cur: String, val name: String,
-        val quick: List<Double> = emptyList()
+        val quick: List<Double> = emptyList(),
+        /** saved this week; 0 when nothing was, or when the week the phone reported is over */
+        val week: Double = 0.0
     )
 
     fun save(ctx: Context, m: DataMap) {
@@ -19,6 +21,8 @@ object Store {
             .putString("cur", m.getString("cur") ?: "₪")
             .putString("name", m.getString("name") ?: "")
             .putString("quick", m.getString("quick") ?: "")
+            .putString("week", m.getDouble("week").toString())
+            .putLong("weekStart", m.getLong("weekStart"))
             // the phone sends an empty page when every page was deleted
             .putBoolean("has", !((m.getString("name") ?: "").isBlank() && m.getDouble("target") <= 0))
             .apply()
@@ -27,12 +31,14 @@ object Store {
     fun load(ctx: Context): Data? {
         val p = ctx.getSharedPreferences(P, Context.MODE_PRIVATE)
         if (!p.getBoolean("has", false)) return null
+        val thisWeek = System.currentTimeMillis() < p.getLong("weekStart", 0) + 7 * 86_400_000L
         return Data(
             p.getString("saved", "0")!!.toDoubleOrNull() ?: 0.0,
             p.getString("target", "0")!!.toDoubleOrNull() ?: 0.0,
             p.getString("cur", "₪")!!,
             p.getString("name", "")!!,
-            (p.getString("quick", "") ?: "").split(",").mapNotNull { it.trim().toDoubleOrNull() }.filter { it > 0 }
+            (p.getString("quick", "") ?: "").split(",").mapNotNull { it.trim().toDoubleOrNull() }.filter { it > 0 },
+            if (thisWeek) p.getString("week", "0")!!.toDoubleOrNull() ?: 0.0 else 0.0
         )
     }
 
@@ -40,6 +46,7 @@ object Store {
     fun addLocal(ctx: Context, amount: Double) {
         val d = load(ctx) ?: return
         ctx.getSharedPreferences(P, Context.MODE_PRIVATE).edit()
-            .putString("saved", (d.saved + amount).toString()).apply()
+            .putString("saved", (d.saved + amount).toString())
+            .putString("week", (d.week + amount).toString()).apply()
     }
 }

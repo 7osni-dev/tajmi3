@@ -25,13 +25,14 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
+      # tajmi3 AI goes through the tajmi3 server since 7.5, so no key is put into the app
       - name: Copy the app page into the iPhone app
-        env:
-          TAJMI3_AI_KEY: ${{ secrets.TAJMI3_AI_KEY }}
         run: |
           rm -rf ios/web && mkdir -p ios/web
           cp -R app/src/main/assets/. ios/web/
-          python3 .github/ai-key.py ios/web/index.html
+          V=$(date +%s)
+          sed -i '' "s/const WEB_V=0;/const WEB_V=$V;/" ios/web/index.html
+          grep -q "const WEB_V=$V;" ios/web/index.html
 
       - name: Generate the Xcode project
         run: cd ios && xcodegen generate

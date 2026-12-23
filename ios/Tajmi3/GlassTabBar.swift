@@ -10,7 +10,7 @@ struct GlassTabBar: View {
 
     var body: some View {
         let c = model.chrome
-        let showBack = c.canBack && c.tab != "home"
+        let showBack = c.canBack
         GlassGroup {
             HStack(spacing: 10) {
                 bar(c)
@@ -42,6 +42,21 @@ struct GlassTabBar: View {
         return HStack(spacing: 2) {
             ForEach(c.tabs, id: \.self) { t in
                 let on = t.v == c.tab
+                if t.v == "add" {
+                    // 7.0: the round "add an amount" button in the middle of the bar
+                    Button { model.selectTab(t.v) } label: {
+                        Image(systemName: "plus")
+                            .font(.system(size: c.compact ? 18 : 21, weight: .bold))
+                            .foregroundStyle(Color(hex: c.onAcc) ?? .black)
+                            .frame(width: c.compact ? 40 : 50, height: c.compact ? 40 : 50)
+                            .background(Circle().fill(acc))
+                            .shadow(color: acc.opacity(0.45), radius: 10, y: 4)
+                            .frame(maxWidth: .infinity)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(t.l)
+                } else {
                 Button { model.selectTab(t.v) } label: {
                     VStack(spacing: 3) {
                         Image(systemName: Self.symbol(t.v))
@@ -70,6 +85,7 @@ struct GlassTabBar: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(t.l)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                }
             }
         }
         .padding(5)
@@ -85,6 +101,8 @@ struct GlassTabBar: View {
         case "hist": return "clock.arrow.circlepath"
         case "set": return "paintpalette.fill"
         case "acct": return "person.crop.circle.fill"
+        case "lvl": return "trophy.fill"
+        case "add": return "plus"
         default: return "circle.fill"
         }
     }

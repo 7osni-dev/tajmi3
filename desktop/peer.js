@@ -7,7 +7,11 @@ const net = require('net');
 const os = require('os');
 const crypto = require('crypto');
 
-const PORT = 47621, MAX = 60 * 1024 * 1024;
+const PORT = 47621, MAX = 32 * 1024 * 1024;
+// anyone on the Wi-Fi can send us packets: keep what a stranger can make us do small
+const MAX_PEERS = 16, MAX_CONNS = 8, MAX_WAITING = 4, DEADLINE = 60000;
+// only addresses of a local network, so a faked packet can't point us at a machine on the internet
+const local = ip => /^(10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
 
 module.exports = function createPeer(onPeers) {
   const id = crypto.randomBytes(4).toString('hex');
@@ -41,6 +45,8 @@ module.exports = function createPeer(onPeers) {
     tcp = net.createServer(s => {
       let line = '';
       s.setTimeout(5000, () => s.destroy());
+      const end = setTimeout(() => s.destroy(), DEADLINE);
+      s.on('close', () => clearTimeout(end));
       s.on('error', () => {});
       s.on('data', d => {
         line += d.toString('utf8');
@@ -50,6 +56,7 @@ module.exports = function createPeer(onPeers) {
       });
     });
     tcp.on('error', () => {});
+    tcp.maxConnections = MAX_CONNS;
     tcp.listen(0);
     udp = dgram.createSocket({ type: 'udp4', reuseAddr: true });
     udp.on('error', () => {});
@@ -57,7 +64,10 @@ module.exports = function createPeer(onPeers) {
       try {
         const j = JSON.parse(m.toString('utf8'));
         if (j.a !== 'tajmi3' || j.id === id || j.t !== tag) return;
-        peers.set(j.id, { ip: r.address, port: +j.p, name: String(j.n || '').slice(0, 40), hash: String(j.h || ''), seen: Date.now() });
+        const pid = String(j.id || '').slice(0, 16), port = +j.p;
+        if (!pid || !Number.isInteger(port) || port < 1024 || port > 65535 || !local(r.address)) return;
+        if (!peers.has(pid) && peers.size >= MAX_PEERS) return;
+        peers.set(pid, { ip: r.address, port, name: String(j.n || '').slice(0, 40), hash: String(j.h || '').slice(0, 64), seen: Date.now() });
       } catch (e) {}
     });
     udp.bind(PORT, () => { try { udp.setBroadcast(true); } catch (e) {} });
@@ -76,8 +86,9 @@ module.exports = function createPeer(onPeers) {
   function fetchOne(pid, p) {
     return new Promise(res => {
       const chunks = []; let size = 0, done = false;
-      const fin = ok => { if (done) return; done = true; if (ok && size) { fetched.set(pid, { n: p.name, b: Buffer.concat(chunks).toString('utf8') }); got.set(pid, p.hash); } res(); };
+      const fin = ok => { if (done) return; done = true; clearTimeout(end); if (ok && size) { fetched.set(pid, { n: p.name, b: Buffer.concat(chunks).toString('utf8') }); got.set(pid, p.hash); } res(); };
       const s = net.connect({ host: p.ip, port: p.port, timeout: 15000 }, () => s.write('GET ' + tag + '\n'));
+      const end = setTimeout(() => { s.destroy(); fin(false); }, DEADLINE);
       s.on('data', d => { size += d.length; if (size > MAX) { s.destroy(); fin(false); } else chunks.push(d); });
       s.on('end', () => fin(true));
       s.on('timeout', () => { s.destroy(); fin(false); });
@@ -90,7 +101,8 @@ module.exports = function createPeer(onPeers) {
     if (!running) return;
     const now = Date.now();
     for (const [k, p] of peers) if (now - p.seen > 20000) peers.delete(k);
-    await Promise.all([...peers].filter(([k, p]) => got.get(k) !== p.hash).map(([k, p]) => fetchOne(k, p)));
+    const want = [...peers].filter(([k, p]) => got.get(k) !== p.hash).slice(0, Math.max(0, MAX_WAITING - fetched.size));
+    await Promise.all(want.map(([k, p]) => fetchOne(k, p)));
     onPeers(peers.size);
   }
 

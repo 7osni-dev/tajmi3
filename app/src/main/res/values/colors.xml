@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#0F1115</color>
+    <!-- amber of the logo, behind the smile on the launcher icon -->
+    <color name="ic_launcher_background">#F5A400</color>
+    <!-- warm dark of the app, shown while the page loads -->
+    <color name="window_bg">#120D08</color>
+    <color name="ic_bg_dark">#1F1912</color>
+    <color name="ic_bg_light">#FBF4E6</color>
 </resources>

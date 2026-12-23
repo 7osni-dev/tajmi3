@@ -1,0 +1,80 @@
+name: Build for Google Play
+
+# Makes the .aab file to upload in Google Play Console.
+# Run it by hand: Actions → "Build for Google Play" → Run workflow.
+# The file appears on the "play" pre-release (Releases page) as tajmi3-play.aab.
+on:
+  workflow_dispatch:
+  # also runs when this file changes, so the first bundle is built right away
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/play.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    env:
+      PLAY_BUILD: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Accept Android licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: 8.11.1
+
+      # Play needs a signed bundle: the same fixed key as the GitHub builds (Play's "upload key")
+      - name: Restore signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::KEYSTORE_B64 secret is missing"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tajmi3.jks"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/tajmi3.jks" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      # Google Play does not allow apps to install updates themselves: drop that permission here only
+      - name: Remove self-install permission (Play build)
+        run: |
+          sed -i '/android.permission.REQUEST_INSTALL_PACKAGES/d' app/src/main/AndroidManifest.xml
+          ! grep -q REQUEST_INSTALL_PACKAGES app/src/main/AndroidManifest.xml
+
+      - name: Build release bundle
+        run: gradle :app:bundleRelease --no-daemon --stacktrace
+
+      - name: Check the bundle
+        run: |
+          cp app/build/outputs/bundle/release/app-release.aab tajmi3-play.aab
+          ls -l tajmi3-play.aab
+          jarsigner -verify tajmi3-play.aab | tail -1
+          keytool -printcert -jarfile tajmi3-play.aab | grep -E "SHA1|SHA256" | head -2
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tajmi3-play
+          path: tajmi3-play.aab
+
+      - name: Publish to the "play" pre-release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: play
+          target_commitish: ${{ github.sha }}
+          name: tajmi3 (Google Play bundle)
+          body: "ملف tajmi3-play.aab لرفعه في Google Play Console (بناء رقم ${{ github.run_number }}، الفرع ${{ github.ref_name }}). لا يُثبَّت على الهاتف مباشرة."
+          files: tajmi3-play.aab
+          prerelease: true
+          make_latest: false

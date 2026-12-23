@@ -11,6 +11,7 @@ struct Chrome: Equatable {
     var hidden = true       // no pages yet, a sheet, the keyboard or a full-screen picture is open
     var wide = false        // iPad layout: the page keeps its own side rail
     var acc = "#f5a300"
+    var onAcc = "#1a1200"   // text colour on the accent (the page's --ai)
     var dark = true
     var canBack = false     // a sheet, a picture or another tab is open: the edge swipe goes back
     var compact = false     // scrolling down: the bar gets smaller, like iOS 26 tab bars
@@ -47,6 +48,7 @@ final class AppModel: ObservableObject {
             c.hidden = (o["hidden"] as? Bool) ?? false
             c.wide = (o["wide"] as? Bool) ?? false
             if let a = o["acc"] as? String, !a.isEmpty { c.acc = a }
+            if let a = o["onAcc"] as? String, !a.isEmpty { c.onAcc = a }
             c.dark = (o["dark"] as? Bool) ?? c.dark
             c.canBack = (o["canBack"] as? Bool) ?? false
             c.compact = (o["compact"] as? Bool) ?? false

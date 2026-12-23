@@ -1,4 +1,5 @@
 import json, os, tempfile, time
+import pytest
 d = tempfile.mkdtemp()
 os.environ.update(TAJMI3_DB=d+"/t.db", TAJMI3_SECRET_FILE=d+"/k", GOOGLE_CLIENT_ID="cid.apps.googleusercontent.com", ALLOWED_EMAILS="a@gmail.com")
 import app as A
@@ -31,10 +32,10 @@ def test_flow():
     assert c.get("/me", headers=H).json()["sub"] == "s1"
     assert c.get("/sync").status_code == 401
     assert c.get("/sync", headers={"Authorization": "Bearer abc.def"}).status_code == 401
-    assert c.get("/sync", headers=H).json() == {"data": None, "ts": 0}
+    assert c.get("/sync", headers=H).json() == {"data": None, "ts": 0, "rev": 0}
     p = json.dumps({"pages": [1]})
     assert c.put("/sync", headers=H, json={"data": p, "ts": 100}).json()["ok"]
-    assert c.get("/sync", headers=H).json() == {"data": p, "ts": 100}
+    assert c.get("/sync", headers=H).json() == {"data": p, "ts": 100, "rev": 1}
     r = c.put("/sync", headers=H, json={"data": p, "ts": 50}); assert r.status_code == 409   # older write refused
     assert c.put("/sync", headers=H, json={"data": "not json", "ts": 200}).status_code == 400
     assert c.put("/sync", headers=H, json={"data": p, "ts": 300}).json()["ts"] == 300
@@ -61,3 +62,253 @@ def test_open_signup_and_limits():
     idt.verify_oauth2_token = lambda t, r, audience=None: fake("new@gmail.com", sub="n1")(t)
     assert c.post("/auth/google", json={"id_token": "x"}).status_code == 200   # existing user still fine
     idt.verify_oauth2_token = o
+
+
+# ---------- shared helper for the tests below ----------
+def signin(sub, email=None):
+    import google.oauth2.id_token as idt
+    o = idt.verify_oauth2_token
+    idt.verify_oauth2_token = lambda t, r, audience=None: fake(email or sub + "@gmail.com", sub=sub)(t)
+    try:
+        return c.post("/auth/google", json={"id_token": "x"})
+    finally:
+        idt.verify_oauth2_token = o
+
+
+@pytest.fixture
+def user(monkeypatch):
+    monkeypatch.setattr(A, "ALLOWED", set())
+    monkeypatch.setattr(A, "MAX_USERS", 1000)
+    for lim in (A.LOGIN_LIMIT, A.SYNC_LIMIT, A.AI_LIMIT):
+        lim.hits.clear()
+    r = signin("u-" + os.urandom(4).hex())
+    assert r.status_code == 200
+    return {"Authorization": "Bearer " + r.json()["token"]}
+
+
+def put(H, data, ts, base=None):
+    b = {"data": json.dumps(data), "ts": ts}
+    if base is not None:
+        b["base"] = base
+    return c.put("/sync", headers=H, json=b)
+
+
+def test_revision_refuses_unseen_overwrite(user):
+    assert put(user, [1], 100, base=0).json() == {"ok": True, "ts": 100, "rev": 1}
+    # two devices both start from revision 1; the second one to save must not win silently
+    assert put(user, [1, 2], 200, base=1).json()["rev"] == 2
+    r = put(user, [1, 3], 999, base=1)          # its clock is even ahead
+    assert r.status_code == 409 and r.json()["rev"] == 2
+    assert c.get("/sync", headers=user).json()["data"] == "[1, 2]"
+    # after merging it saves on top of revision 2
+    assert put(user, [1, 2, 3], 999, base=2).json()["rev"] == 3
+
+
+def test_slow_clock_and_retry(user):
+    put(user, [1], 5000, base=0)
+    r = put(user, [1, 2], 10, base=1).json()    # clock far behind: accepted, and still marked newer
+    assert r == {"ok": True, "ts": 5001, "rev": 2}
+    assert put(user, [1, 2], 10, base=1).json() == r   # same upload repeated after a lost answer
+
+
+def test_old_apps_equal_time_is_a_conflict(user):
+    assert put(user, [1], 100).status_code == 200
+    assert put(user, [2], 100).status_code == 409
+    assert put(user, [1], 100).status_code == 200
+    assert put(user, [2], 101).status_code == 200
+
+
+def test_old_database_gets_revisions(tmp_path, monkeypatch):
+    import sqlite3
+    p = str(tmp_path / "old.db")
+    con = sqlite3.connect(p)
+    con.execute("CREATE TABLE blobs(sub TEXT PRIMARY KEY, data TEXT, ts INTEGER, updated INTEGER)")
+    con.execute("INSERT INTO blobs VALUES('s','[1]',7,7)")
+    con.commit(); con.close()
+    monkeypatch.setattr(A, "DB_PATH", p)
+    A.init_db(); A.init_db()
+    assert A.save_blob("s", "[2]", 8, 1)["rev"] == 2
+
+
+def test_closed_signup(user, monkeypatch):
+    assert signin("before").status_code == 200
+    monkeypatch.setattr(A, "SIGNUP", "closed")
+    assert signin("newcomer").status_code == 403
+    assert signin("before").status_code == 200
+
+
+def test_cors_only_our_apps():
+    ok = ["https://appassets.androidplatform.net", "null", "chrome-extension://mpjgcngmgfnjngoihfcknbhaionkkcji"]
+    pre = {"Access-Control-Request-Method": "PUT", "Access-Control-Request-Headers": "authorization,content-type"}
+    for o in ok:
+        r = c.options("/sync", headers={"Origin": o, **pre})
+        assert r.status_code == 200 and r.headers["access-control-allow-origin"] == o
+    r = c.options("/sync", headers={"Origin": "https://evil.example", **pre})
+    assert "access-control-allow-origin" not in r.headers
+
+
+def test_login_rate_limit(user):
+    codes = [c.post("/auth/google", json={"id_token": "x"}).status_code for _ in range(25)]
+    assert codes[-1] == 429 and 401 in codes
+    A.LOGIN_LIMIT.hits.clear()
+
+
+def test_bad_and_huge_bodies(user):
+    assert c.post("/auth/google", content=b"[]").status_code == 400
+    assert c.post("/auth/google", content=b"x" * 20000).status_code == 413
+    big = (b"x" * 65536 for _ in range(A.MAX_BYTES // 65536 + 2))   # chunked: no content-length to check
+    assert c.put("/sync", headers=user, content=big).status_code == 413
+
+
+def test_peer_secret(user):
+    a = c.get("/me", headers=user).json()
+    assert a["peer"] == A.peer_secret(a["sub"]) and len(a["peer"]) == 43
+    assert A.peer_secret("someone-else") != a["peer"]
+
+
+class Reply:
+    def __init__(self, code, text=None):
+        self.status_code, self.text = code, text
+    def json(self):
+        return {"choices": [{"message": {"content": self.text}}]}
+
+
+def test_ai(user, monkeypatch):
+    ask = {"messages": [{"role": "user", "content": "hi"}]}
+    assert c.post("/ai", json=ask).status_code == 401
+    assert c.post("/ai", headers=user, json=ask).status_code == 503     # no key on the server
+    monkeypatch.setattr(A, "AI_KEY", "gsk_secret")
+    calls = []
+    def post(url, headers, json, timeout):
+        calls.append((url, headers["Authorization"], json["model"]))
+        return Reply(429) if len(calls) == 1 else Reply(200, "hello")
+    monkeypatch.setattr(A.requests, "post", post)
+    r = c.post("/ai", headers=user, json=ask)
+    assert r.json() == {"text": "hello"} and "gsk_" not in r.text       # busy model: the next one answers
+    assert len(calls) == 2 and calls[0][1] == "Bearer gsk_secret" and "groq.com" in calls[0][0]
+    for bad in ({}, {"messages": []}, {"messages": [{"role": "tool", "content": "x"}]}, {"messages": ["x"]}):
+        assert c.post("/ai", headers=user, json=bad).status_code == 400
+    assert c.post("/ai", headers=user, json={"messages": [{"role": "user", "content": "x" * 60001}]}).status_code == 413
+    A.AI_LIMIT.hits.clear()
+    monkeypatch.setattr(A, "AI_USER_DAILY", 1)
+    r = c.post("/ai", headers=user, json=ask)
+    assert r.status_code == 429 and r.json()["detail"] == "daily limit"
+    monkeypatch.setattr(A, "AI_USER_DAILY", 40)
+    monkeypatch.setattr(A.requests, "post", lambda *a, **k: Reply(401))
+    r = c.post("/ai", headers=user, json=ask)
+    assert r.status_code == 502 and "gsk_" not in r.text
+
+
+def test_stats_only_for_developers(user, monkeypatch):
+    A.COUNTS.clear(); A.SEEN.clear()
+    assert c.get("/stats").status_code == 401
+    # nobody is a developer until the server owner lists them
+    assert c.get("/me", headers=user).json()["dev"] is False
+    assert c.get("/stats", headers=user).status_code == 403
+    monkeypatch.setattr(A, "DEV_EMAILS", {"boss@gmail.com"})
+    assert c.get("/stats", headers=user).status_code == 403
+    r = signin("boss", "Boss@gmail.com").json()
+    assert r["dev"] is True
+    B = {"Authorization": "Bearer " + r["token"]}
+    assert c.get("/me", headers=B).json()["dev"] is True
+    before = c.get("/stats", headers=B).json()
+
+    put(user, {"pages": [
+        {"id": 1, "p": {"name": "secret camera", "price": 100, "kind": "item"}, "tx": [{"id": 1, "a": 60}, {"id": 2, "a": 40}]},
+        {"id": 2, "p": {"name": "secret trip", "price": 900, "kind": "trip"}, "tx": [{"id": 3, "a": 5}]},
+        "junk", {"p": None, "tx": {}}]}, 100, base=0)
+    r = c.get("/stats", headers=B)
+    after = r.json()
+    diff = {k: after["data"][k] - before["data"][k] for k in after["data"]}
+    assert diff == {"pages": 3, "tx": 3, "done": 1, "item": 2, "car": 0, "trip": 1}
+    assert after["users"]["synced"] == before["users"]["synced"] + 1
+    assert after["users"]["now"] == 2
+    # a changed copy is counted again, not added on top
+    put(user, {"pages": []}, 200, base=1)
+    assert c.get("/stats", headers=B).json()["data"] == before["data"]
+    # numbers only
+    def leaves(x):
+        return [y for v in x.values() for y in leaves(v)] if isinstance(x, dict) else [x]
+    assert all(type(v) is int for v in leaves(after))
+    # taken off the list: closed at once, even with a valid session
+    monkeypatch.setattr(A, "DEV_EMAILS", set())
+    assert c.get("/stats", headers=B).status_code == 403
+
+
+def test_count_blob_survives_odd_data():
+    zero = {"pages": 0, "tx": 0, "done": 0, "item": 0, "car": 0, "trip": 0}
+    for bad in ("[1]", "null", "nope", '{"pages": 5}'):
+        assert A.count_blob(bad) == zero
+    assert A.count_blob('{"pages":[{"p":{"price":"x","kind":["a"]},"tx":[{"a":1}]}]}')["pages"] == 1
+
+
+class FakeGitHub:
+    """Stands in for gh_get: a release with trial files that can change or go down."""
+    def __init__(self):
+        self.files, self.down, self.calls, self.n = {}, False, [], 0
+
+    def put(self, name, data):
+        self.n += 1
+        self.files[name] = (self.n, data)
+
+    def trial(self, tid, html, v=100, sha=None, title="T"):
+        import hashlib
+        self.put(f"trial-{tid}.html", html.encode())
+        self.put(f"trial-{tid}.json", json.dumps({"v": v, "api": 2, "title": title, "note": "n",
+                 "sha256": sha or hashlib.sha256(html.encode()).hexdigest()}).encode())
+
+    def __call__(self, url, accept, limit):
+        self.calls.append(url)
+        if self.down:
+            raise A.requests.ConnectionError("down")
+        if url.endswith("/releases/tags/trials"):
+            return json.dumps({"assets": [{"id": i, "name": n, "url": "asset:" + n}
+                                          for n, (i, _) in self.files.items()]}).encode()
+        return self.files[url[6:]][1]
+
+
+def test_trials(user, monkeypatch, tmp_path):
+    gh = FakeGitHub()
+    monkeypatch.setattr(A, "gh_get", gh)
+    monkeypatch.setattr(A, "TRIALS_DIR", tmp_path / "t")
+    monkeypatch.setattr(A, "TRIALS", {"at": 0.0, "stale": False})
+    gh.trial("new-look", "<b>أهلا</b>")
+    gh.trial("broken", "x", sha="0" * 64)          # half uploaded: must not be offered
+    gh.put("trial-../../evil.json", b"{}")
+    gh.put("trial-../../evil.html", b"x")
+
+    assert c.get("/trials").status_code == 401
+    monkeypatch.setattr(A, "DEV_EMAILS", set())
+    assert c.get("/trials", headers=user).status_code == 403
+    assert c.get("/trials/new-look/100", headers=user).status_code == 403
+    assert gh.calls == []                          # an ordinary account never makes the server fetch anything
+
+    monkeypatch.setattr(A, "DEV_EMAILS", {c.get("/me", headers=user).json()["email"]})
+    r = c.get("/trials", headers=user).json()
+    assert [t["id"] for t in r["trials"]] == ["new-look"] and r["stale"] is True
+    assert c.get("/trials/new-look/100", headers=user).json() == {"html": "<b>أهلا</b>"}
+    assert c.get("/trials/new-look/99", headers=user).status_code == 404
+    assert c.get("/trials/broken/100", headers=user).status_code == 404
+
+    # asked again right away: no new look at GitHub
+    n = len(gh.calls)
+    c.get("/trials", headers=user)
+    assert len(gh.calls) == n
+    # later: only what changed is downloaded
+    gh.trial("broken", "fixed", v=101)
+    A.TRIALS["at"] = 0
+    r = c.get("/trials", headers=user).json()
+    assert [t["id"] for t in r["trials"]] == ["broken", "new-look"] and r["stale"] is False
+    assert "asset:trial-new-look.html" not in gh.calls[n:]
+    # GitHub down: the saved ones still open
+    gh.down = True
+    A.TRIALS["at"] = 0
+    r = c.get("/trials", headers=user).json()
+    assert len(r["trials"]) == 2 and r["stale"] is True
+    assert c.get("/trials/broken/101", headers=user).json()["html"] == "fixed"
+    # merged: gone from the list and from the disk
+    gh.down = False
+    del gh.files["trial-broken.json"], gh.files["trial-broken.html"]
+    A.TRIALS["at"] = 0
+    assert [t["id"] for t in c.get("/trials", headers=user).json()["trials"]] == ["new-look"]
+    assert not (tmp_path / "t" / "broken.html").exists()
