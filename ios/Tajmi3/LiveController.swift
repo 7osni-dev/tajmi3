@@ -7,6 +7,9 @@ import Foundation
 final class LiveController {
     static let shared = LiveController()
     private var last: TajmiActivityAttributes.ContentState?
+    /// shown on the account page so a problem can be seen on the phone
+    private(set) var status = ""
+    private(set) var on = false
 
     var enabled: Bool { ActivityAuthorizationInfo().areActivitiesEnabled }
 
@@ -17,7 +20,12 @@ final class LiveController {
     /// canStart: ActivityKit only lets the app start an activity while it is in the foreground;
     /// from Siri in the background we only update one that is already running.
     func sync(_ snap: Snapshot?, canStart: Bool) async {
-        guard let snap, snap.notif, !snap.empty else { await endAll(); return }
+        guard let snap, snap.notif, !snap.empty else {
+            await endAll()
+            on = false
+            status = snap?.notif == false ? "متوقف من زر «النشاط المباشر»" : "لا توجد صفحة بعد"
+            return
+        }
         let state = snap.state
         let list = running
         if let a = list.first {
@@ -26,16 +34,23 @@ final class LiveController {
                 last = state
                 await a.update(ActivityContent(state: state, staleDate: nil))
             }
+            on = true
+            status = "يعمل. يظهر في الجزيرة الديناميكية عندما تخرج من التطبيق، وعلى شاشة القفل"
             return
         }
-        guard canStart, enabled else { return }
+        guard enabled else { on = false; status = "الأنشطة المباشرة مغلقة في إعدادات الآيفون"; return }
+        guard canStart else { return }
         do {
             _ = try Activity.request(
                 attributes: TajmiActivityAttributes(app: snap.app),
                 content: ActivityContent(state: state, staleDate: nil),
                 pushType: nil)
             last = state
+            on = true
+            status = "يعمل. يظهر في الجزيرة الديناميكية عندما تخرج من التطبيق، وعلى شاشة القفل"
         } catch {
+            on = false
+            status = "تعذّر التشغيل: \(error.localizedDescription)"
             print("tajmi3: could not start the Live Activity: \(error)")
         }
     }

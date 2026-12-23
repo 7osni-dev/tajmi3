@@ -40,7 +40,7 @@ final class AppModel: ObservableObject {
             Store.snapshot = snap
             if changed { WidgetCenter.shared.reloadAllTimelines() }
             let active = UIApplication.shared.applicationState == .active
-            Task { await LiveController.shared.sync(snap, canStart: active) }
+            Task { await LiveController.shared.sync(snap, canStart: active); self.reportLive() }
         case "chrome":
             guard let o = value as? [String: Any] else { return }
             var c = chrome
@@ -66,6 +66,8 @@ final class AppModel: ObservableObject {
         case "hap":
             let ms = (value as? NSNumber)?.doubleValue ?? 10
             UIImpactFeedbackGenerator(style: ms >= 25 ? .medium : .light).impactOccurred()
+        case "liveStart":
+            Task { await LiveController.shared.sync(Store.snapshot, canStart: true); self.reportLive() }
         case "settings":
             if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
         default:
@@ -74,6 +76,13 @@ final class AppModel: ObservableObject {
     }
 
     func pageReloading() { jsReady = false }
+
+    /// the Live Activity status, for the account page
+    func reportLive() {
+        let l = LiveController.shared
+        let json = "{\"on\":\(l.on),\"msg\":\(Self.lit(l.status))}"
+        js("if(window.TajmiIOS)TajmiIOS.live=\(json)")
+    }
 
     // MARK: calls into the page
 
@@ -132,7 +141,7 @@ final class AppModel: ObservableObject {
     }
 
     func becameActive() {
-        Task { await LiveController.shared.sync(Store.snapshot, canStart: true) }
+        Task { await LiveController.shared.sync(Store.snapshot, canStart: true); self.reportLive() }
         deliverPending()
         deliverAsk()
         js("window.onAppResume&&onAppResume()")

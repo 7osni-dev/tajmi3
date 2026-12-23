@@ -1955,21 +1955,21 @@ function bkInfo(){let t=0;try{t=+localStorage.getItem('tajmi3_bk')||0}catch(e){}
  if(!t)return 'لم تحفظ نسخة احتياطية بعد. إذا حُذف التطبيق ستضيع البيانات، لذا احفظ نسخة في ملف من وقت لآخر.';
  const days=Math.floor((Date.now()-t)/864e5);
  return 'آخر نسخة: '+dstr(new Date(t))+(days>=14?' · مضى عليها '+days+' يوم، احفظ نسخة جديدة':'')+' · لديك '+S.pages.length+' صفحة و'+n+' عملية'}
-const SSEC={look:'المظهر',notif:'الإشعارات و Now Bar',rec:'التسجيل والمبالغ',ai:'tajmi3 AI',data:'النسخ الاحتياطي',rem:'التذكيرات',upd:'التحديثات',dev:'وضع المطور'};
+const SSEC={look:'المظهر',notif:window.TajmiIOS?'النشاط المباشر و Siri':'الإشعارات و Now Bar',rec:'التسجيل والمبالغ',ai:'tajmi3 AI',data:'النسخ الاحتياطي',rem:'التذكيرات',upd:'التحديثات',dev:'وضع المطور'};
 function sets(){
  if(ss==='dev'&&!devOn())ss='';
  if(ss&&SSEC[ss]){try{return setSub()}catch(e){ss=''}}
  const A=!!window.TajmiAndroid,D=!!window.TajmiDesktop,X=!!window.TajmiExt,u=AC.token&&AC.user;
  let bk=0;try{bk=+localStorage.getItem('tajmi3_bk')||0}catch(e){}
  const row=(k,ic,c,t,sub)=>`<button class="srow" data-a="ss" data-v="${k}"><i class="sic" style="--c:${c}">${svg(ic)}</i><span class="stx"><b>${t}</b><small>${sub}</small></span>${svg('chev','chev')}</button>`;
- const nt=A?'notif':D?'notif':'';
+ const I=!!window.TajmiIOS,nt=A||D||I?'notif':'';
  return `<div class="top"><div class="logo">الإعدادات</div></div>
  <button class="card prof" data-a="tab" data-v="acct">${u&&u.picture?`<img src="${esc(u.picture)}" referrerpolicy="no-referrer" alt="">`:`<i class="pav">${svg('acct')}</i>`}
   <span class="stx"><b>${u?esc(u.name):'الحساب والمزامنة'}</b><small${u?' dir="ltr"':''}>${u?esc(u.email):'سجّل الدخول لحفظ بياناتك ومزامنتها بين أجهزتك'}</small></span>${svg('chev','chev')}</button>
  <div class="sgh">التطبيق</div>
  <div class="card grp">
   ${row('look','brush','#8b5cf6','المظهر',`${S.theme==='dark'?'داكن':'فاتح'} · الشعار ${LOGOS[logoK()][0]} · الألوان${DEV!=='pc'?' · وضع الوقوف':''}`)}
-  ${nt?row('notif',D?'set':'clock','#ef4444',D?'ويدجتات سطح المكتب':'الإشعارات و Now Bar',D?'تظهر على خلفية سطح المكتب':(S.notif!==false?'إشعار التقدّم يعمل':'إشعار التقدّم متوقف')+(A&&window.TajmiAndroid.pinWidget?' · ويدجتات':'')):''}
+  ${nt?row('notif',D?'set':'clock','#ef4444',D?'ويدجتات سطح المكتب':I?'النشاط المباشر':'الإشعارات و Now Bar',D?'تظهر على خلفية سطح المكتب':I?(S.notif!==false?'يعمل في الجزيرة الديناميكية وشاشة القفل':'متوقف'):(S.notif!==false?'إشعار التقدّم يعمل':'إشعار التقدّم متوقف')+(A&&window.TajmiAndroid.pinWidget?' · ويدجتات':'')):''}
   ${row('rem','bell','#f97316','التذكيرات',remLine())}
   ${row('rec','plus','#22c55e','التسجيل والمبالغ',`${esc(S.cur)} · ${S.quick.slice(0,4).join('، ')}`)}
   ${row('ai','spark','#d946ef','tajmi3 AI','المفتاح الخاص والنموذج')}
@@ -2348,7 +2348,7 @@ function verLine(){let ver='';try{if(window.TajmiAndroid&&TajmiAndroid.version)v
  return esc(S.app)+(ver?' · نسخة '+esc(ver):'')+(WEB_V?' · تحديث '+dstr(new Date(WEB_V*1000)):'')}
 /* settings → notifications, Now Bar and widgets (they used to sit on the account page) */
 function notifCards(){
- const A=!!window.TajmiAndroid,D=!!window.TajmiDesktop,X=!!window.TajmiExt;
+ const A=!!window.TajmiAndroid,D=!!window.TajmiDesktop,X=!!window.TajmiExt,I=!!window.TajmiIOS;
  let nOk=true,DO={};try{if(A&&TajmiAndroid.notifAllowed)nOk=!!TajmiAndroid.notifAllowed();if(D)DO=JSON.parse(TajmiDesktop.getOpts())}catch(e){}
  const dtg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${DO[k]?' on':''}" data-a="dtog" data-v="${k}" aria-label="${t}"></button></div>`;
  const tg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${S[k]!==false?' on':''}" data-a="tog" data-v="${k}" aria-label="${t}"></button></div>`;
@@ -2369,6 +2369,7 @@ function notifCards(){
      :I?tg('notif','النشاط المباشر','يعرض النسبة والمبلغ المتبقي في الجزيرة الديناميكية وعلى شاشة القفل')
      :'<span class="mute">إشعار التقدّم متوفر في تطبيق أندرويد فقط.</span>'}
   ${I&&!TajmiIOS.liveOK?`<div class="warn"><b>الأنشطة المباشرة مغلقة لتطبيق tajmi3</b><span class="mute">فعّلها من الإعدادات ← tajmi3 ← الأنشطة المباشرة.</span><button class="btn w s" style="margin-top:10px" data-a="iset">افتح الإعدادات</button></div>`:''}
+  ${I&&TajmiIOS.live&&S.notif!==false?`<div class="mute" style="margin-top:10px;line-height:1.7">${TajmiIOS.live.on?'':'⚠ '}${esc(TajmiIOS.live.msg)}</div>${TajmiIOS.live.on?'':'<button class="btn g w s" style="margin-top:8px" data-a="ilive">شغّل النشاط المباشر الآن</button>'}`:''}
   ${A&&!nOk?`<div class="warn"><b>الإشعارات مغلقة لتطبيق tajmi3</b><span class="mute">ليظهر التقدّم في شريط الإشعارات و Now Bar يجب السماح بالإشعارات.</span><button class="btn w s" style="margin-top:10px" data-a="nask">اسمح بالإشعارات</button></div>`:''}
   ${A?`<div class="pick2" style="margin-top:12px"><button class="btn g" data-a="nset">إعدادات الإشعارات</button><button class="btn g" data-a="nlive">الإشعارات الحية</button></div>`:''}</div>`}
  ${A&&window.TajmiAndroid.pinWidget?awCard():''}
@@ -3197,7 +3198,7 @@ const A={
  expc:()=>copyText(dump(),'تم نسخ البيانات، الصقها في مكان آمن'),
  imp:()=>{ask('استرجاع نسخة احتياطية','اختر ملف النسخة (tajmi3-backup…json) أو الصق النص الذي نسخته سابقاً. سيتم استبدال البيانات الحالية.',[{h:`<label class="btn w fpl" style="margin-top:10px">${svg('doc')}اختيار ملف<input type="file" data-pick="bkf"></label>`},{t:'لصق نص منسوخ',v:'paste',c:'g'}]).then(c=>{if(c==='paste')askText('لصق نسخة احتياطية','الصق النص الذي نسخته سابقاً ثم اضغط استرجاع.','','استرجاع',true).then(v=>{if(v)doImport(v)})})},
  askr:d=>{const c=askCb;let v=askVals[+d.v];if(typeof v==='function')v=v();askCb=null;closeS();if(c)c(v)},
- nask:()=>{try{TajmiAndroid.askNotif()}catch(e){}},  iset:()=>{try{TajmiIOS.settings()}catch(e){}},
+ nask:()=>{try{TajmiAndroid.askNotif()}catch(e){}},  iset:()=>{try{TajmiIOS.settings()}catch(e){}},  ilive:()=>{try{TajmiIOS.liveStart()}catch(e){}setTimeout(render,700)},
  tgtx:()=>{S.target='';save();render();toast('تمت إزالة التاريخ المستهدف')},
  reset:()=>okAsk('تصفير الرصيد','هل تريد تصفير الرصيد والسجل؟ (يبقى المنتج والإعدادات ومستواك) نحفظ نسخة من بياناتك قبل ذلك في سجل النسخ.','تصفير',true).then(y=>y&&snapFirst('reset')).then(y=>{if(!y)return;lvKeep('r');S.tx.forEach(t=>gone(t.id));S.tx=[];save();render();toast('تم تصفير الرصيد')})
 };

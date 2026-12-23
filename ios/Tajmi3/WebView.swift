@@ -31,9 +31,11 @@ struct WebView: UIViewRepresentable {
         }
 
         let web = WKWebView(frame: .zero, configuration: cfg)
-        web.isOpaque = false
-        web.backgroundColor = .clear
-        web.scrollView.backgroundColor = .clear
+        // opaque is much cheaper to draw than a see-through web view
+        let bg = UIColor(red: 18 / 255, green: 13 / 255, blue: 8 / 255, alpha: 1)
+        web.isOpaque = true
+        web.backgroundColor = bg
+        web.scrollView.backgroundColor = bg
         web.scrollView.contentInsetAdjustmentBehavior = .never   // the page handles safe areas itself (viewport-fit=cover)
         web.allowsBackForwardNavigationGestures = false
         web.navigationDelegate = context.coordinator
