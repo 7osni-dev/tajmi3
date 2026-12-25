@@ -330,6 +330,12 @@ def test_gift_levels(user, monkeypatch):
     assert c.post("/levels", headers=user, json={"email": me, "add": 99}).json()["n"] == A.GIFT_MAX
     assert c.post("/levels", headers=user, json={"email": me, "add": -100}).json() == {"email": me, "n": 0, "gifts": []}
     assert c.get("/sync", headers=user).json()["lv"] == 0
+    # taking away works the same way, below zero, with the same limit
+    r = c.post("/levels", headers=user, json={"email": me, "add": -4}).json()
+    assert r == {"email": me, "n": -4, "gifts": [{"email": me, "n": -4}]}
+    assert c.get("/sync", headers=user).json() == {**before, "lv": -4}
+    assert c.post("/levels", headers=user, json={"email": me, "add": -100}).json()["n"] == -A.GIFT_MAX
+    assert c.post("/levels", headers=user, json={"email": me, "add": 100}).json()["gifts"] == []
     r = c.post("/levels", headers=user, json={"email": "nobody@gmail.com", "add": 1})
     assert r.status_code == 404 and r.json()["detail"] == "no account with this email"
     for bad in ({"email": me}, {"email": me, "add": 0}, {"email": me, "add": 101}, {"email": me, "add": True},

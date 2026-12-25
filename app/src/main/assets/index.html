@@ -1738,9 +1738,10 @@ function lvCalc(){
  const done={30:0,100:0};(S.ch||[]).forEach(c=>{if(chState(c,G).done>=c.n)done[c.n]++});
  xp+=done[30]*LV_CH[30]+done[100]*LV_CH[100];
  let L=1;while(xp>=lvXp(L+1))L++;
- // gift levels sit on top: the points and the way to the next level stay the person's own
- const gift=Math.max(0,Math.min(100,Math.floor(+AC.lv)||0));
- const v={xp,L:L+gift,gift,from:lvXp(L),to:lvXp(L+1),days:D.length,has:days,today,streak,best,goals,half,n,pagesUsed,back,done};
+ // levels given or taken (below 0) in developer mode: the points stay the person's own, and level 1 is the lowest.
+ // under it, the bar shows the whole way to the points that bring level 2
+ const gift=Math.max(-100,Math.min(100,Math.trunc(+AC.lv)||0)),low=L+gift<1;
+ const v={xp,L:low?1:L+gift,gift,from:low?0:lvXp(L),to:lvXp(low?2-gift:L+1),days:D.length,has:days,today,streak,best,goals,half,n,pagesUsed,back,done};
  v.badges=BADGES.map(b=>{const c=Math.min(b[4],b[3](v));return{id:b[0],t:b[1],s:b[2],ic:b[5],c,need:b[4],on:c>=b[4]}});
  return v}
 const BADGES=[
@@ -1815,7 +1816,7 @@ function lvl(){
  <div class="card lvh">${masc(v.L)}<div class="lvt"><small>المستوى</small><b class="num">${v.L}</b><span>${lvName(v.L)}</span></div>
   <div class="lvb"><i style="width:${lvPc(v)}%"></i></div>
   <div class="row sp lvn"><span class="num">${fmt(v.xp)} / ${fmt(v.to)}</span><span>بقيت ${fmt(v.to-v.xp)} نقطة</span></div>
-  ${next?`<div class="lvnx">${svg('gift')}<span>في المستوى ${next.L} يُفتح: <b>${next.t}</b></span></div>`:''}${v.gift?`<div class="lvnx">${svg('spark')}<span>منها <b>${lvs(v.gift)}</b> هدية من tajmi3</span></div>`:''}</div>
+  ${next?`<div class="lvnx">${svg('gift')}<span>في المستوى ${next.L} يُفتح: <b>${next.t}</b></span></div>`:''}${v.gift?`<div class="lvnx">${svg(v.gift>0?'spark':'minus')}<span>${v.gift>0?`منها <b>${lvs(v.gift)}</b> هدية من tajmi3`:`خصمت إدارة tajmi3 من مستواك: <b>${lvs(-v.gift)}</b>`}</span></div>`:''}</div>
  ${chCard(v)}
  <div class="card"><div class="row sp"><h2 style="margin:0">سلسلة الادّخار</h2><span class="mute">الأطول: ${v.best?dys(v.best):'—'}</span></div>
   <div class="stk"><b class="num">${v.streak}</b><span>${v.streak?(v.has.has(v.today)?'أحسنت، ادّخرت اليوم':'سجّل مبلغاً اليوم كي لا تنقطع'):'سجّل مبلغاً اليوم لتبدأ سلسلة جديدة'}</span></div>
@@ -1834,15 +1835,20 @@ const skinPrev=k=>{const K=SKINS[k],c=K?(S.theme==='dark'?K.d:K.l):S.theme==='da
  return `<span class="gfp skp" style="background:${K?(K.star&&S.theme==='dark'?STARS+',':'')+K.g+',':''}${c[0]}"><i style="background:var(--acc)"></i><i style="background:${c[1]};border:1px solid ${c[2]}"></i></span>`};
 /* after something was saved: what is new compared with before */
 function lvNews(b,late){
- const a=lvCalc(),up=a.L>b.L,nb=a.badges.filter((x,i)=>x.on&&!b.badges[i].on);
+ const a=lvCalc(),top=+AC.top||0,nb=a.badges.filter((x,i)=>x.on&&!b.badges[i].on);
+ // climbing back after levels were taken: what this level brought was already shown, so only a short message
+ const again=a.L>b.L&&a.L<=top,up=a.L>b.L&&!again;
+ if(again)setTimeout(()=>toast('عدت إلى المستوى '+a.L),late||0);
+ if(top&&a.L>=top){delete AC.top;saveAC()}
  if(!up&&!nb.length)return;
  setTimeout(()=>{
   if(nb.length)badgePop(nb);
-  if(up)setTimeout(()=>lvUp(a.L,b.L),nb.length?700:0)},late||0)}
-/* levels given to this account in developer mode: the server sends the number with every sync */
+  if(up)setTimeout(()=>lvUp(a.L,Math.max(b.L,top)),nb.length?700:0)},late||0)}
+/* levels given to this account or taken from it in developer mode: the server sends the number with every sync.
+   AC.top remembers the level a person had before some were taken, until they are back there */
 function lvGift(n){
  if(typeof n!=='number'||n===(+AC.lv||0))return;
- const b=lvCalc();AC.lv=n;saveAC();if(!$('sheet').classList.contains('on')&&/^(home|lvl)$/.test(tab))render();lvNews(b,2200)}
+ const b=lvCalc();AC.lv=n;if(lvCalc().L<b.L)AC.top=Math.max(+AC.top||0,b.L);saveAC();if(!$('sheet').classList.contains('on')&&/^(home|lvl)$/.test(tab))render();lvNews(b,2200)}
 function badgePop(l){
  const o=document.createElement('div');o.className='bdp';o.setAttribute('role','status');
  o.innerHTML=`<i>${svg(l[0].ic)}</i><span><small>${l.length>1?'شارات جديدة':'شارة جديدة'}</small><b>${l.map(x=>x.t).join('، ')}</b></span>`;
@@ -2174,7 +2180,7 @@ async function devRe(){dv='';const k=await api('/me').catch(()=>null);if(k&&k.ok
 function devSet(v,role){v=v===true;role=v?String(role||''):'';if(!!AC.dev===v&&(AC.role||'')===role)return;AC.dev=v;AC.role=role;if(!v){if(TEST)testEnd();try{localStorage.removeItem(CRK)}catch(e){}}saveAC();if(!v&&window.__trial)return window.__trial.end();if(tab==='set'&&(!ss||ss==='dev')&&!$('sheet').classList.contains('on'))render()}
 const kb=n=>'\u2066'+(n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB')+'\u2069';
 const kvr=(k,v,c)=>`<div class="kv"><span>${k}</span><b${c?` class="${c}"`:''}>${v}</b></div>`;
-const DVT={log:'السجل المباشر',sync:'فحص المزامنة',db:'عارض البيانات',crash:'تقارير الأعطال',test:'وضع التجربة',trial:'النسخ التجريبية',gift:'إضافة مستويات',role:'المشرفون'};
+const DVT={log:'السجل المباشر',sync:'فحص المزامنة',db:'عارض البيانات',crash:'تقارير الأعطال',test:'وضع التجربة',trial:'النسخ التجريبية',gift:'مستويات الحسابات',role:'المشرفون'};
 function devRow(){
  if(!devOk())return'';const on=devOn();
  return `<div class="sgh">المطور</div><div class="card grp"><div class="tg" style="padding:13px 0"><div><b>وضع المطور</b><span class="mute">يظهر للحسابات المسموح لها فقط</span></div><button class="sw2${on?' on':''}" data-a="devt" role="switch" aria-checked="${on}" aria-label="وضع المطور"></button></div>
@@ -2193,7 +2199,7 @@ function devHome(){
  <div class="card" id="dst"><h2>حالة التطبيق على هذا الجهاز</h2>${devState()}</div>
  <div class="card grp">${row('trial','gift','#0369a1',window.__trial?'تعمل الآن: '+esc(window.__trial.title):trNew()?'توجد نسخة جديدة لتجربتها':'جرّب الميزات الجديدة قبل نشرها')}
  ${roleIs('owner')?row('role','acct','#7c3aed','أضف مشرفين واختر رتبة كل واحد'):''}
- ${adm?row('gift','trophy','#a16207','أضف مستويات لأي حساب عن طريق بريده'):''}
+ ${adm?row('gift','trophy','#a16207','أضف مستويات لأي حساب أو اسحبها منه'):''}
  ${row('test','plus','#b42318',TEST?'يعمل الآن':'جرّب إضافة مبالغ وهمية وحذفها')}
  ${row('log','hist','#64748b','ما يفعله التطبيق الآن')}
  ${row('sync','clock','#22c55e','هل بيانات هذا الجهاز مطابقة للخادم؟')}
@@ -2383,20 +2389,21 @@ async function trGo(id){
   log('app','بدء النسخة التجريبية '+t.id);setTimeout(()=>location.reload(),400)
  }catch(e){fail('تعذّر تنزيل النسخة، حاول بعد قليل')}}
 
-/* gift levels: added to an account by its email. The server keeps the number and checks the developer every time. */
-let LG={e:'',n:1,l:null,er:'',busy:false};
+/* levels given to an account, or taken from it, by its email. The server keeps the number and checks the developer every time. */
+let LG={e:'',n:1,m:1,l:null,er:'',busy:false};
 const lgErr=s=>s===404?'الخادم يعمل بنسخة قديمة. حدّثه لتتمكن من إضافة المستويات.':s===429?'طلبات كثيرة، انتظر دقيقة.':'لم ينجح الطلب ('+s+').';
 const lgUp=()=>{const e=$('lgl');if(e)e.outerHTML=lgList();const b=$('lgb');if(b)b.disabled=LG.busy};
 async function lgLoad(){
  LG.er='';try{const g=await api('/levels');if(g.ok&&Array.isArray(g.j.gifts))LG.l=g.j.gifts;else if(g.status===403)return devRe();else LG.er=lgErr(g.status)}
  catch(e){LG.er='تعذّر الوصول إلى الخادم.'}
  lgUp()}
-async function lgSend(email,add){
+const lgSum=n=>n>0?'أُضيف '+lvs(n):n<0?'سُحب '+lvs(-n):'بدون تعديل';
+async function lgSend(email,add,undo){
  if(LG.busy)return;LG.busy=true;lgUp();
  try{const g=await api('/levels',{method:'POST',body:JSON.stringify({email,add})});
   if(g.ok){LG.l=g.j.gifts;LG.er='';hap(14);
-   if(add>0){LG.e='';const i=$('lge');if(i)i.value=''}
-   toast(add>0?'تمت الإضافة. مجموع الهدية لهذا الحساب: '+lvs(+g.j.n):'أُزيلت المستويات المضافة');
+   if(!undo){LG.e='';const i=$('lge');if(i)i.value=''}
+   toast(undo?'أُعيد المستوى كما كان':(add>0?'تمت الإضافة':'تم السحب')+'. المجموع لهذا الحساب: '+lgSum(+g.j.n));
    if(AC.user&&String(AC.user.email||'').toLowerCase()===g.j.email)lvGift(+g.j.n)}
   else if(g.status===403)devRe();
   else if(g.status===404&&g.j.detail==='no account with this email'){hap(30);toast('لا يوجد حساب بهذا البريد. يجب أن يسجّل صاحبه الدخول في التطبيق أولاً')}
@@ -2404,14 +2411,14 @@ async function lgSend(email,add){
  catch(e){toast('انقطع الاتصال. راجع القائمة قبل أن تعيد المحاولة');lgLoad()}
  LG.busy=false;lgUp()}
 function lgList(){
- return `<div class="card" id="lgl"><h2>حسابات أضفت لها مستويات</h2>${LG.er?`<div class="ver bad" style="margin:0"><span>${LG.er}</span></div>`:!LG.l?'<span class="mute">جارٍ التحميل…</span>'
- :LG.l.map((x,i)=>`<div class="bkr"><span class="stx"><b dir="ltr" style="text-align:right">${esc(x.email)}</b><small>${lvs(+x.n||0)}</small></span><button class="btn s g" data-a="lgdel" data-v="${i}"${LG.busy?' disabled':''}>إزالة</button></div>`).join('')||'<span class="mute">لم تضف مستويات لأي حساب بعد.</span>'}</div>`}
+ return `<div class="card" id="lgl"><h2>حسابات عُدّلت مستوياتها</h2>${LG.er?`<div class="ver bad" style="margin:0"><span>${LG.er}</span></div>`:!LG.l?'<span class="mute">جارٍ التحميل…</span>'
+ :LG.l.map((x,i)=>`<div class="bkr"><span class="stx"><b dir="ltr" style="text-align:right">${esc(x.email)}</b><small>${lgSum(+x.n||0)}</small></span><button class="btn s g" data-a="lgdel" data-v="${i}"${LG.busy?' disabled':''}>إرجاع</button></div>`).join('')||'<span class="mute">لم تُعدّل مستويات أي حساب بعد.</span>'}</div>`}
 function devGift(){
  setTimeout(()=>lgLoad(),0);
- return `<div class="card"><label style="margin-top:0">بريد الحساب</label><input id="lge" type="email" dir="ltr" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="name@gmail.com" value="${esc(LG.e)}">
- <label>عدد المستويات</label><div class="wopt lgn">${[1,2,3,5,10].map(n=>`<button data-a="lgn" data-v="${n}" class="${LG.n===n?'on':''}" dir="ltr">+${n}</button>`).join('')}</div>
- <button class="btn w" id="lgb" style="margin-top:16px" data-a="lgadd">أضف المستويات</button>
- <span class="mute" style="display:block;margin-top:12px;line-height:1.8">تصل إلى صاحب الحساب عند فتح التطبيق أو في المزامنة التالية، وتبقى فوق مستواه مهما ادّخر. لا يتغيّر شيء في مبالغه.</span></div>${lgList()}`}
+ const t=LG.m<0;return `<div class="card"><div class="wopt lgm" style="margin-bottom:14px"><button data-a="lgm" data-v="1" class="${t?'':'on'}">إضافة</button><button data-a="lgm" data-v="-1" class="${t?'on':''}">سحب</button></div><label style="margin-top:0">بريد الحساب</label><input id="lge" type="email" dir="ltr" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="name@gmail.com" value="${esc(LG.e)}">
+ <label>عدد المستويات</label><div class="wopt lgn">${[1,2,3,5,10].map(n=>`<button data-a="lgn" data-v="${n}" class="${LG.n===n?'on':''}" dir="ltr">${t?'−':'+'}${n}</button>`).join('')}</div>
+ <button class="btn w" id="lgb" style="margin-top:16px" data-a="lgadd">${t?'اسحب المستويات':'أضف المستويات'}</button>
+ <span class="mute" style="display:block;margin-top:12px;line-height:1.8">${t?'ينزل مستوى صاحب الحساب عند فتح التطبيق أو في المزامنة التالية، حتى تحت المستوى الذي وصل إليه بادخاره، ولا ينزل عن المستوى 1.':'تصل إلى صاحب الحساب عند فتح التطبيق أو في المزامنة التالية، وتبقى فوق مستواه مهما ادّخر.'} لا يتغيّر شيء في مبالغه.</span></div>${lgList()}`}
 
 /* roles: only the owner sees this page, and the server refuses everyone else whatever the app shows */
 const RLT={owner:'المالك',admin:'مشرف',tester:'مجرّب'};
@@ -3227,8 +3234,9 @@ const A={
  rled:async d=>{const x=RL.l&&RL.l[+d.v];if(!x)return;const o=x.role==='admin'?'tester':'admin';
   const r=await ask('رتبة الحساب',x.email+' · '+RLT[x.role],[{t:'اجعله '+(o==='admin'?'مشرفاً':'مجرّباً'),v:o},{t:'أزِله من المشرفين',v:'',c:'d'},{t:'إلغاء',v:null,c:'g'}]);if(r===o||r==='')rlSend(x.email,r)},
  lgn:(d,e)=>{LG.n=+d.v;hap(6);document.querySelectorAll('.lgn button').forEach(b=>b.classList.toggle('on',+b.dataset.v===LG.n))},
- lgadd:()=>{const e=($('lge')||{}).value||'';LG.e=e.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(LG.e)){hap(30);return toast('اكتب البريد كاملاً')}lgSend(LG.e,LG.n)},
- lgdel:d=>{const x=LG.l&&LG.l[+d.v];if(x)okAsk('إزالة المستويات','هل تريد إزالة كل المستويات المضافة إلى '+x.email+'؟ يبقى المستوى الذي وصل إليه بادخاره.','إزالة',true).then(y=>y&&lgSend(x.email,-x.n))},
+ lgadd:()=>{const e=($('lge')||{}).value||'';LG.e=e.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(LG.e)){hap(30);return toast('اكتب البريد كاملاً')}lgSend(LG.e,LG.n*LG.m)},
+ lgm:d=>{LG.m=+d.v<0?-1:1;hap(6);render()},
+ lgdel:d=>{const x=LG.l&&LG.l[+d.v];if(x)okAsk('إرجاع المستوى',x.email+' · '+lgSum(+x.n)+'. هل تريد أن يعود إلى المستوى الذي وصل إليه بادخاره؟','أرجِع المستوى',true).then(y=>y&&lgSend(x.email,-x.n,true))},
  trref:()=>trLoad(),
  trgo:d=>trGo(d.v),
  trend:()=>{flush();save();setTimeout(()=>window.__trial&&window.__trial.end(),400)},
@@ -3352,7 +3360,7 @@ const A={
  theme:d=>{S.theme=d.v;save();theme();const g=$('tseg');if(g){g.style.setProperty('--m',d.v==='dark'?1:0);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',b.dataset.v===d.v))}},
  acc:d=>{S.acc=d.v;refresh()},
  signin:()=>{if(!srvUrl()){toast('أدخل عنوان الخادم أولاً');return}if(window.TajmiExt){TajmiExt.signIn(WEB_CID);return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('أكمل تسجيل الدخول في المتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر في أندرويد فقط')}},
- signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.lv=0;AC.peer='';AC.ps='';AC.dev=false;AC.role='';AC.local=false;AC.idt='';needRelogin=false;saveAC();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
+ signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.lv=0;AC.top=0;AC.peer='';AC.ps='';AC.dev=false;AC.role='';AC.local=false;AC.idt='';needRelogin=false;saveAC();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
  syncnow:()=>acSync(true),
  updchk:()=>updCheck(true),
  news:()=>newsSheet(NEWS.slice(0,3),false),
