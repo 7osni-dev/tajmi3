@@ -842,9 +842,49 @@ html[data-t=dark] .lvf.on{color:#ff8a3d}
 .bdp.out{opacity:0;transform:translate(-50%,-30px)}@keyframes bdp{from{opacity:0;transform:translate(-50%,-60px)}}
 .bdp i{width:40px;height:40px;border-radius:50%;background:var(--acc);color:var(--ai);display:grid;place-items:center;flex:none}.bdp small{display:block;font-size:11.5px;opacity:.75;font-weight:700}.bdp b{font-size:15px;font-weight:900}
 html.noanim .bdp{animation:none}html.noanim .masc i{animation:none!important}
-#cine.lvc .masc{width:180px;height:180px;margin:18px auto 6px;animation:focus .9s cubic-bezier(.34,1.4,.64,1) .15s both}
-#cine.lvc h3{font-size:36px}
-.lvg{display:flex;justify-content:center;gap:12px;margin-top:20px;animation:rise .8s var(--ease) 1.2s both}.lvg>span{width:112px;display:grid;gap:6px;font-size:13px;font-weight:800}.lvg em{font-style:normal}
+/* the reward screen: one big card for each thing a new level brought (lvUp) */
+@property --rc{syntax:'<color>';inherits:true;initial-value:#f5a400}
+#lvr{position:fixed;inset:0;z-index:75;display:flex;flex-direction:column;overflow:hidden;color:#fff;--rc:#f5a400;transition:--rc .5s,opacity .35s;
+ background:radial-gradient(90% 60% at 50% 46%,color-mix(in srgb,var(--rc) 62%,#0b0a10),color-mix(in srgb,var(--rc) 16%,#0b0a10) 78%);
+ padding:calc(14px + var(--tbh,0px) + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));animation:fade .35s both}
+#lvr{outline:0}#lvr.out{opacity:0;pointer-events:none}#lvr.away{display:none}
+#lvr>.ry{position:absolute;width:170vmax;height:170vmax;left:50%;top:46%;margin:-85vmax 0 0 -85vmax;pointer-events:none;background:repeating-conic-gradient(color-mix(in srgb,var(--rc) 55%,transparent) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000,transparent 62%);mask:radial-gradient(closest-side,#000,transparent 62%);opacity:.5;animation:rspin 60s linear infinite}
+#lvr>:not(.ry){position:relative}
+.lrh{display:flex;align-items:center;gap:14px;padding:0 20px}
+.lrh>b{font-size:clamp(52px,10vh,84px);font-weight:900;line-height:.9;animation:lrin .5s cubic-bezier(.2,1.5,.5,1) both}
+.lrh>span{flex:1;min-width:0;font-size:19px;font-weight:900;line-height:1.45}.lrh small{display:block;font-size:14px;font-weight:700;opacity:.8}
+@keyframes lrin{from{opacity:0;transform:scale(2)}}
+.lrx{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#0004;color:#fff;display:grid;place-items:center;cursor:pointer;align-self:flex-start}
+.lrc{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}.lrc::-webkit-scrollbar{display:none}
+.lrc>section{flex:none;width:min(100%,440px);scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 28px;gap:4px;transition:opacity .3s}
+.lrc::before,.lrc::after{content:"";flex:none;width:max(0px,calc((100% - 440px)/2))}
+.lrc>section:not(.cur){opacity:.35}
+.lra{flex:0 1 270px;min-height:90px;width:100%;display:grid;place-items:center;margin-bottom:8px}
+.lra>*{transition:filter .35s steps(4),transform .55s cubic-bezier(.2,1.6,.5,1)}
+.lrc>section:not(.seen) .lra>*{filter:brightness(0);transform:scale(.78)}
+.lra .masc{height:min(100%,34vh);aspect-ratio:1}.lra>span:has(>.masc){height:100%;display:grid;place-items:center}
+.lra .hop{animation:lrhop .9s steps(9)}
+@keyframes lrhop{0%,50%,100%{transform:none}25%{transform:translateY(-22%)}65%{transform:translateY(-10%)}80%{transform:none}}
+.lra .gfp{width:min(190px,28vh);height:auto;aspect-ratio:1}.lra .gfp .lg2{width:100%;height:100%}
+.lrm{height:100%;max-height:270px;aspect-ratio:.6;border-radius:26px;border:5px solid #0c0b10;padding:14px 10px;display:flex;flex-direction:column;gap:8px;text-align:start;overflow:hidden}
+.lrm>*{border-radius:9px;flex:1;min-height:0}.lrm .h{flex:0 0 12px;width:46%;border-radius:6px}.lrm .g{flex:2.4;background:var(--acc)}
+.lrt{font-size:14px;font-weight:800;background:#fff;color:#14110a;border-radius:99px;padding:4px 14px}
+.lrc h3{margin:6px 0 0;font-size:30px;font-weight:900;line-height:1.3}.lrc p{margin:0;font-size:15px;font-weight:700;line-height:1.7;opacity:.88;max-width:34ch}
+.lrs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px 20px 12px;flex:none}.lrs::before,.lrs::after{content:"";margin:auto}.lrs::-webkit-scrollbar{display:none}
+.lrs button{flex:none;width:58px;height:58px;border:0;border-radius:16px;background:#0004;padding:7px;cursor:pointer;display:grid;place-items:center;transition:transform .2s}
+.lrs button.cur{box-shadow:0 0 0 3px #fff;transform:scale(1.06)}.lrs .masc{width:42px;height:42px;animation:none}.lrs .gfp{width:44px;height:44px;padding:4px;gap:3px;overflow:hidden}.lrs .gfp .lg2{width:40px;height:40px}.lrs .gfp i,.lrs .gfp i:first-child{height:8px}
+.lrb{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,440px);margin:0 auto;padding:0 20px;flex:none}
+.lrb button{white-space:nowrap}.lrb button,#lvtry button{border:0;border-radius:18px;font:inherit;font-weight:900;font-size:16px;min-height:52px;padding:8px 12px;cursor:pointer;color:#fff;background:#0005}
+.lrb button:active,#lvtry button:active{transform:scale(.97)}.lrb .m{grid-column:1/-1;background:#fff;color:#14110a;font-size:18px}
+.lrb button:only-child,.lrb .f{grid-column:1/-1}
+#lvr button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.lvron #toast{z-index:85}
+#lvtry{position:fixed;z-index:58;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;background:#14110a;color:#fff;border-radius:24px;padding:10px;padding-inline-start:18px;box-shadow:0 12px 30px -8px #000a;animation:lrup .4s var(--ease) both}
+@keyframes lrup{from{opacity:0;translate:0 30px}}
+#lvtry span{flex:1;min-width:0;font-weight:900;font-size:15px;line-height:1.35}#lvtry small{display:block;font-size:12px;opacity:.75;font-weight:700}
+#lvtry button{min-height:44px;font-size:14px;border-radius:15px;background:#fff2}#lvtry .m{background:#fff;color:#14110a}
+body.wide #lvtry{bottom:26px}
+@media (max-height:560px){.lrc>section{flex-direction:row;flex-wrap:wrap;align-content:center;gap:4px 12px}.lra{flex:0 0 100%;height:34vh;min-height:0;margin:0}.lrc h3{font-size:22px;margin:0}.lrc p{flex-basis:100%;max-width:none;font-size:13.5px}.lrs{display:none}.lrb{grid-template-columns:repeat(3,1fr)}.lrb .m,.lrb .f{grid-column:auto}.lrb button{font-size:14px;min-height:46px}}
 /* developer mode */
 .kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;font-size:13.5px}.kv+.kv{border-top:1px solid var(--line)}
 .kv span{color:var(--mute);flex:none}.kv b{font-weight:800;text-align:end;min-width:0;overflow-wrap:anywhere;unicode-bidi:isolate}
@@ -1304,6 +1344,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:16,d:'25/12/2026',t:'مكافآت المستويات',new:['عندما تصل إلى مستوى جديد تظهر شاشة بكل ما حصلت عليه: شخصيتك الجديدة والثيمات وأشكال الشعار، تمرّر بينها واحدة واحدة','جرّب الثيم أو الشعار على التطبيق مباشرة قبل أن تختاره، أو اذهب إلى صفحته']},
  {n:15,d:'25/12/2026',t:'شخصية tajmi3 تتحرّك',new:['صار لشخصية tajmi3 يدان ورجلان تتحرّك كل واحدة منها وحدها: تمشي وتلوّح وتقفز','لكل مرتبة حركتها الخاصة: رمي العملة، والركض، ورفع العملة الكبيرة، وضربة السيف، والطيران','في صفحة tajmi3 Levels تتحرّك كل الشخصيات التي فتحتها'],fix:[]},
  {n:14,d:'22/12/2026',t:'شخصية tajmi3',new:['شخصية tajmi3 أصبحت مرسومة بالبكسل، ولها شكل جديد مع كل مرتبة','سبعة أشكال تراها كلها في صفحة tajmi3 Levels، من المبتدئ إلى الأسطورة']},
  {n:13,d:'22/12/2026',t:'tajmi3 Levels',new:['نقاط ومستويات من سجلك: كل يوم تدّخر فيه يرفع مستواك، ومعك شخصية تتطوّر مع كل مرتبة','14 شارة، وسلسلة الأيام المتتالية في الرئيسية','6 ثيمات و5 أشكال للشعار تُفتح كلما ارتفع مستواك، وكل ما كان متاحاً من قبل يبقى متاحاً','تحدي 30 يوماً وتحدي 100 يوم، بمبلغ ثابت أو متزايد، ويمكنك تعويض ما فاتك','خطة الوصول في السجل: موعد متوقع من معدلك الحقيقي، وكم تحتاج يومياً وأسبوعياً وشهرياً، وحاسبة «ماذا لو»','إذا كان تاريخك غير واقعي نقترح عليك تواريخ أنسب، ونخبرك عندما تقترب من الهدف','تقسيم الراتب على أهدافك من الرئيسية','خطة ادّخار من tajmi3 AI'],fix:['موعد الوصول يُحسب من آخر 60 يوماً، فلا يبالغ بعد أول مبلغ تسجّله']},
@@ -1425,10 +1466,11 @@ const IC={
 const svg=(n,c)=>`<svg class="i ${c||''}" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const LOGO='<svg class="lg2" width="32" height="32" viewBox="0 0 64 64" fill="none"><rect x="2" y="2" width="60" height="60" rx="19" style="fill:var(--lgt);stroke:var(--lgs);stroke-width:1.5"/><path d="M15 31c0 10 7.6 17 17 17s17-7 17-17" style="stroke:var(--lgi)" stroke-width="6.5" stroke-linecap="round"/><circle cx="25.5" cy="22" r="5" style="fill:var(--lgi)"/><circle cx="39.5" cy="16" r="5" style="fill:var(--lgc)"/></svg>';
 /* logo styles (Settings → المظهر → شعار التطبيق), kept per device */
+let lvTry=null;/* a theme or logo style being tried from the reward screen, never saved */
 const LOGOS={gold:['الذهبي','#f5a400','#14110a','#7d5304','transparent'],dark:['الغامق','#1f1912','#f5a400','#a07a30','#3a2e20'],light:['الفاتح','#fbf4e6','#14110a','#b98a2e','#e6d8bd'],page:['بلون الصفحة','var(--acc)','var(--ai)','color-mix(in srgb,var(--ai) 45%,var(--acc))','transparent'],
  /* new styles that open with the levels (LOGO_L) */
  emerald:['الزمردي','#0f9d63','#eafff4','#8fe8c0','transparent'],ocean:['الأزرق','#1769d2','#f0f7ff','#9cc8ff','transparent'],rose:['الوردي','#e2466f','#fff2f5','#ffb6c8','transparent'],royal:['الملكي','#5b32b4','#ffd564','#b79bf0','transparent'],diamond:['الماسي','#e9f6fb','#14506b','#58b6d6','#a9d9ea']};
-const logoK=()=>{let k='gold';try{k=localStorage.getItem('tajmi3_logo')||'gold'}catch(e){}return LOGOS[k]?k:'gold'};
+const logoK=()=>{if(lvTry&&lvTry.logo)return lvTry.k;let k='gold';try{k=localStorage.getItem('tajmi3_logo')||'gold'}catch(e){}return LOGOS[k]?k:'gold'};
 /* the app's own icon outside (launcher, taskbar, Chrome toolbar) follows the logo style where the app can change it */
 function outIcon(){const k=logoK(),v=/^(gold|dark|light)$/.test(k)?k:k==='diamond'?'light':'gold';/* the outside icon exists in three styles only */try{if(window.TajmiAndroid&&TajmiAndroid.setIcon)TajmiAndroid.setIcon(v);else if(window.TajmiDesktop&&TajmiDesktop.setIcon)TajmiDesktop.setIcon(v);else if(window.TajmiExt&&TajmiExt.setIcon)TajmiExt.setIcon(v)}catch(e){}}
 function logoVars(){const L=LOGOS[logoK()],r=document.documentElement.style;r.setProperty('--lgt',L[1]);r.setProperty('--lgi',L[2]);r.setProperty('--lgc',L[3]);r.setProperty('--lgs',L[4])}
@@ -1730,7 +1772,7 @@ const SKINS={
  space:{t:'مجرّة',L:16,d:['#05060f','#0f1120','#23263d','#949ab8','#f0f2ff'],l:['#e7e9f5','#fafbff','#ced3e8','#565d7d','#12152a'],star:1,g:'radial-gradient(60% 34% at 80% 4%,#6b5bff4d,transparent 70%),radial-gradient(60% 36% at 8% 92%,#ff4fa638,transparent 70%)'},
  gold:{t:'ذهب خالص',L:20,d:['#0d0a02','#1c1607','#4a3a10','#c2ab70','#fff6dc'],l:['#f8eecb','#fffbee','#e3cd8c','#75602a','#2b2006'],g:'radial-gradient(85% 44% at 50% -10%,#ffcf3f52,transparent 70%),repeating-linear-gradient(115deg,transparent 0 46px,#ffcf3f0d 46px 48px)'}};
 const LOGO_L={emerald:2,ocean:4,rose:6,royal:10,diamond:14};
-const skinK=()=>{let k='';try{k=localStorage.getItem('tajmi3_skin')||''}catch(e){}return SKINS[k]?k:''};
+const skinK=()=>{if(lvTry&&!lvTry.logo)return lvTry.k;let k='';try{k=localStorage.getItem('tajmi3_skin')||''}catch(e){}return SKINS[k]?k:''};
 function skinVars(){
  const K=SKINS[skinK()],r=document.documentElement,c=K&&(S.theme==='dark'?K.d:K.l),V=c&&{'--bg':c[0],'--card':c[1],'--card-r':hx(c[1]).join(','),'--line':c[2],'--mute':c[3],'--ink':c[4],'--ink-r':hx(c[4]).join(','),
   '--sglow':(K.star&&S.theme==='dark'?STARS+',':'')+K.g};
@@ -1778,9 +1820,9 @@ function lvl(){
  <div class="card"><div class="row sp"><h2 style="margin:0">سلسلة الادّخار</h2><span class="mute">الأطول: ${v.best?dys(v.best):'—'}</span></div>
   <div class="stk"><b class="num">${v.streak}</b><span>${v.streak?(v.has.has(v.today)?'أحسنت، ادّخرت اليوم':'سجّل مبلغاً اليوم كي لا تنقطع'):'سجّل مبلغاً اليوم لتبدأ سلسلة جديدة'}</span></div>
   <div class="wkd">${wk.map(d=>`<span class="${v.has.has(d)?'on':''}${d===v.today?' td':''}"><i>${v.has.has(d)?svg('check'):''}</i>${WD[(d+4)%7].replace(/^ال/,'')}</span>`).join('')}</div></div>
- <div class="card"><div class="row sp"><h2 style="margin:0">أشكال شخصيتك</h2><span class="mute num">${mascN(v.L)+1} / ${LVN.length}</span></div>
+ <div class="card" id="lvmc"><div class="row sp"><h2 style="margin:0">أشكال شخصيتك</h2><span class="mute num">${mascN(v.L)+1} / ${LVN.length}</span></div>
   <div class="mcl">${LVN.slice().reverse().map(([l,t],i)=>`<div class="${v.L<l?'no':mascN(v.L)===i?'on':''}">${masc(l,v.L<l)}<b>${t}</b><small>المستوى ${l}</small></div>`).join('')}</div></div>
- <div class="card"><div class="row sp"><h2 style="margin:0">ما تفتحه المستويات</h2><span class="mute num">${gifts.filter(g=>g.L<=v.L).length} / ${gifts.length}</span></div>
+ <div class="card" id="lvgf"><div class="row sp"><h2 style="margin:0">ما تفتحه المستويات</h2><span class="mute num">${gifts.filter(g=>g.L<=v.L).length} / ${gifts.length}</span></div>
   <div class="gfl">${gifts.map(g=>{const ok=v.L>=g.L,on=g.logo?logoK()===g.k:skinK()===g.k;return `<button data-a="${g.logo?'logo':'skin'}" data-v="${g.k}" class="${ok?'':'lk0'}${on?' on':''}">${g.logo?logoPrev(g.k):skinPrev(g.k)}<b>${g.t}</b><small>${on?'مستخدم':ok?'اضغط لاستخدامه':'المستوى '+g.L}</small></button>`}).join('')}</div>
   ${skinK()?'<button class="btn g s w" style="margin-top:12px" data-a="skin" data-v="">الرجوع إلى الثيم الأصلي</button>':''}</div>
  <div class="card"><div class="row sp"><h2 style="margin:0">الشارات</h2><span class="mute num">${got} / ${v.badges.length}</span></div>
@@ -1805,14 +1847,75 @@ function badgePop(l){
  const o=document.createElement('div');o.className='bdp';o.setAttribute('role','status');
  o.innerHTML=`<i>${svg(l[0].ic)}</i><span><small>${l.length>1?'شارات جديدة':'شارة جديدة'}</small><b>${l.map(x=>x.t).join('، ')}</b></span>`;
  document.querySelectorAll('.bdp').forEach(e=>e.remove());document.body.appendChild(o);o.onclick=()=>o.remove();setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),500)},4200)}
+/* the reward screen. It waits while a sheet, a photo, another full-screen moment or typing is in the way,
+   and levels that arrive meanwhile join the same screen */
+const LVC={sea:'#2f8fff',forest:'#2fb866',sunset:'#ff6f4a',royal:'#8b5cf6',space:'#5b4be0',gold:'#e0a800'},LVLC={emerald:'#0f9d63',ocean:'#1769d2',rose:'#e2466f',royal:'#5b32b4',diamond:'#3b9dbf'};
+let lvQ=null,lvQT=0,lvR=null;
+const lvBusy=()=>!!($('cine')||$('intro')||$('lvr')||lvTry||$('sheet').classList.contains('on')||$('lb').classList.contains('on')||document.body.classList.contains('typing')||document.hidden);
 function lvUp(L,from){
- const g=lvGifts().filter(x=>x.L>from&&x.L<=L);
- if(!fx()||$('cine')){toast('وصلت إلى المستوى '+L+(g.length?'، وفُتح لك: '+g.map(x=>x.t).join('، '):''));return}
- const o=document.createElement('div');o.id='cine';o.className='lvc';
- o.innerHTML=`<i class="rays"></i><div class="cc"><small>TAJMI3 LEVELS</small>${masc(L)}<h3>المستوى ${L}</h3><p>${lvName(L)}</p>${g.length?`<div class="lvg">${g.map(x=>`<span>${x.logo?logoPrev(x.k):skinPrev(x.k)}<em>${x.t}</em></span>`).join('')}</div>`:''}</div>`;
- document.body.appendChild(o);void o.offsetWidth;o.classList.add('on');hap([30,50,80]);setTimeout(()=>confetti(140),350);
- let end=false;const x=()=>{if(end)return;end=true;o.classList.add('out');setTimeout(()=>o.remove(),650)};
- o.addEventListener('click',x);setTimeout(x,4600)}
+ lvQ={L:Math.max(L,lvQ?lvQ.L:0),from:Math.min(from,lvQ?lvQ.from:from)};
+ clearTimeout(lvQT);const go=()=>{if(lvBusy()){lvQT=setTimeout(go,800);return}const q=lvQ;lvQ=null;lvShow(q.L,q.from)};go()}
+const lvItems=(L,from)=>{
+ const g=lvGifts().filter(x=>x.L>from&&x.L<=L).map(x=>Object.assign({c:(x.logo?LVLC:LVC)[x.k]},x)),up=mascN(L)>mascN(from);
+ if(up||!g.length)g.unshift({me:1,up,L,c:'var(--acc)'});return g};
+const lvMock=k=>{const K=SKINS[k],c=S.theme==='dark'?K.d:K.l;return `<div class="lrm" style="background:${K.star&&S.theme==='dark'?STARS+',':''}${K.g},${c[0]}"><i class="h" style="background:${c[4]}"></i><i class="g"></i><i style="background:${c[1]};border:1px solid ${c[2]}"></i><i style="background:${c[1]};border:1px solid ${c[2]}"></i></div>`};
+function lvCardR(x){
+ const next=lvGifts().find(g=>g.L>x.L),nr=LVN.slice().reverse().find(r=>r[0]>x.L);
+ const [tag,name,txt,art]=x.me?x.up?['شخصية جديدة',lvName(x.L),`تطوّرت شخصيتك من «${lvName(lvR.from)}» إلى «${lvName(x.L)}»، وسترافقك في الرئيسية.`,`<span>${masc(x.L)}</span>`]
+   :['مستوى جديد',lvName(x.L),next||nr?`القادم: ${[next&&next.t+' في المستوى '+next.L,nr&&'شخصية «'+nr[1]+'» في المستوى '+nr[0]].filter(Boolean).join('، و')}.`:'وصلت إلى أعلى مرتبة، وكل المكافآت مفتوحة لك.',`<span>${masc(x.L)}</span>`]
+  :x.logo?['شعار جديد',x.t,'شكل جديد لشعار tajmi3 داخل التطبيق.',logoPrev(x.k)]
+  :['ثيم جديد',x.t,'ألوان وخلفية جديدة لكل صفحات التطبيق.',lvMock(x.k)];
+ return `<section aria-label="${tag}: ${name}"><div class="lra">${art}</div><span class="lrt">${tag}</span><h3>${name}</h3><p>${txt}</p></section>`}
+function lvShow(L,from){
+ const l=lvItems(L,from),n=l.filter(x=>!x.me||x.up).length,o=document.createElement('div');
+ lvR={o,l,i:-1,from,seen:new Set(),back:document.activeElement};
+ o.id='lvr';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','وصلت إلى المستوى '+L);
+ o.innerHTML=`<i class="ry"></i><div class="lrh"><b class="num">${L}</b><span>وصلت إلى المستوى ${L}<small>${n?'حصلت على '+(n===1?'مكافأة جديدة':n===2?'مكافأتين':n<11?n+' مكافآت':n+' مكافأة'):'أحسنت، استمر'}</small></span><button class="lrx" data-a="lvx" aria-label="إغلاق">${svg('x')}</button></div>
+ <div class="lrc">${l.map(lvCardR).join('')}</div>${l.length>1?`<div class="lrs">${l.map((x,i)=>`<button data-a="lvi" data-v="${i}" aria-label="${x.me?lvName(x.L):x.t}">${x.me?masc(x.L,1):x.logo?logoPrev(x.k):skinPrev(x.k)}</button>`).join('')}</div>`:''}<div class="lrb"></div>`;
+ document.body.appendChild(o);document.body.classList.add('lvron');$('app').inert=$('nav').inert=true;
+ let f=0;const c=o.querySelector('.lrc');c.addEventListener('scroll',()=>{if(!f)f=requestAnimationFrame(()=>{f=0;lvAt()})},{passive:true});
+ hap([30,50,80]);lvAt();o.tabIndex=-1;o.focus({preventScroll:true})}
+/* which card is in the middle now: colours, buttons, and its reveal the first time */
+function lvAt(){
+ const R=lvR;if(!R||R.o.classList.contains('away'))return;
+ const c=R.o.querySelector('.lrc'),b=c.getBoundingClientRect(),mid=b.left+b.width/2,s=[...c.children];let i=0,d=1e9;
+ s.forEach((e,k)=>{const r=e.getBoundingClientRect(),x=Math.abs(r.left+r.width/2-mid);if(x<d-1){d=x;i=k}});
+ if(i===R.i)return;const first=R.i<0;R.i=i;R.o.style.setProperty('--rc',/^var/.test(R.l[i].c)?getComputedStyle(document.documentElement).getPropertyValue('--acc').trim():R.l[i].c);
+ s.forEach((e,k)=>e.classList.toggle('cur',k===i));
+ R.o.querySelectorAll('.lrs button').forEach((e,k)=>{const on=k===i;e.classList.toggle('cur',on);if(on){const p=e.parentNode,q=e.getBoundingClientRect(),w=p.getBoundingClientRect();p.scrollBy({left:q.left+q.width/2-w.left-w.width/2,behavior:fx()?'smooth':'auto'})}});
+ if(!R.seen.has(i)){R.seen.add(i);setTimeout(()=>{if(lvR!==R)return;s[i].classList.add('seen');if(!first)hap(18);if(first&&fx())confetti(140)},fx()?(first?650:260):0)}
+ lvBtns()}
+function lvBtns(){
+ const R=lvR,x=R.l[R.i],on=!x.me&&(x.logo?logoK():skinK())===x.k,last=R.i===R.l.length-1,B=R.o.querySelector('.lrb'),had=B.contains(document.activeElement);
+ B.innerHTML=(x.me?x.up?'<button data-a="lvtry">جرّب حركتها</button>':'':on?'<button data-a="lvtry" disabled style="opacity:.6">مستخدم الآن</button>':'<button data-a="lvtry">جرّبه</button>')
+  +`<button data-a="lvgo"${x.me&&!x.up?' class="f"':''}>${x.me?x.up?'اذهب إلى صفحتها':'صفحة المستويات':'اذهب إلى صفحته'}</button><button class="m" data-a="lvok">${last?'رائع':'رائع، التالي'}</button>`;
+ if(had)B.querySelector('.m').focus({preventScroll:true})}
+function lvGo(i){
+ const R=lvR;if(!R)return;const c=R.o.querySelector('.lrc'),e=c.children[Math.max(0,Math.min(R.l.length-1,i))],b=c.getBoundingClientRect(),r=e.getBoundingClientRect();
+ c.scrollBy({left:r.left+r.width/2-b.left-b.width/2,behavior:fx()?'smooth':'auto'})}
+function lvClose(){
+ const R=lvR;if(!R)return;lvR=null;lvTryEnd();R.o.classList.add('out');document.body.classList.remove('lvron');$('app').inert=$('nav').inert=false;
+ if(R.back&&R.back.isConnected)R.back.focus({preventScroll:true});setTimeout(()=>R.o.remove(),fx()?380:0)}
+/* trying: the app itself wears the item, with a bar to keep it or go back to the rewards. Nothing is saved until it is kept */
+function lvTryOn(){
+ const R=lvR,x=R&&R.l[R.i];if(!x)return;hap(12);
+ if(x.me){const m=R.o.querySelector('.cur .lra>span');m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop');return}
+ lvTry=x;R.o.classList.add('away');document.body.classList.remove('lvron');$('app').inert=$('nav').inert=false;
+ const b=document.createElement('div');b.id='lvtry';b.setAttribute('role','status');
+ b.innerHTML=`<span>${x.t}<small>أنت تجرّبه الآن</small></span><button data-a="lvback">رجوع</button><button class="m" data-a="lvuse">استخدمه</button>`;document.body.appendChild(b);
+ theme();if(tab!=='home')setTab('home');else render();window.scrollTo(0,0)}
+function lvTryEnd(){
+ const b=$('lvtry');if(b)b.remove();if(!lvTry)return;lvTry=null;theme();render()}
+function lvBack(){
+ lvTryEnd();const R=lvR;if(!R)return;const i=R.i;R.o.classList.remove('away');document.body.classList.add('lvron');$('app').inert=$('nav').inert=true;
+ const c=R.o.querySelector('.lrc'),b=c.getBoundingClientRect(),r=c.children[i].getBoundingClientRect();c.scrollLeft+=r.left+r.width/2-b.left-b.width/2;lvBtns();R.o.querySelector('.lrb .m').focus({preventScroll:true})}
+function lvPage(){
+ const x=lvR&&lvR.l[lvR.i];if(!x)return;lvClose();if(tab!=='lvl')setTab('lvl');
+ // the page appears after its transition, later on a slow phone: wait for it, then scroll
+ let n=0;const go=()=>{const e=$(x.me?'lvmc':'lvgf');if(tab!=='lvl')return;if(!e){if(n++<40)setTimeout(go,60);return}
+  requestAnimationFrame(()=>e.scrollIntoView({block:'center'}))};go()}
+addEventListener('keydown',e=>{if(!lvR)return;const away=lvR.o.classList.contains('away');
+ if(e.key==='Escape'){away?lvBack():lvClose()}else if(!away&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();lvGo(lvR.i+(e.key==='ArrowLeft'?1:-1))}});
 
 /* ---------- saving challenges: 30 or 100 days, the same amount every day or a growing one ---------- */
 const chAmt=(c,i)=>r2(c.m==='up'?c.a*(i+1):c.a);
@@ -2223,11 +2326,12 @@ function testFill(n){
  const now=Date.now(),b=[20,50,100,10,75];for(let i=0;i<n;i++)S.tx.unshift({id:now*1000+i,a:n===1?100:b[i%5]*(i%7===6?-1:1),d:now-(n===1?0:i*9e6),n:'وهمي'});
  S.tx.sort((x,y)=>tm(y)-tm(x));render();toast(n===1?'أُضيف 100 '+S.cur+' وهمية':'أُضيفت '+n+' عملية وهمية')}
 function devTest(){
- return TEST?`<div class="card"><h2>وضع التجربة يعمل</h2>${kvr('الرصيد الوهمي',fmt(saved())+' '+esc(S.cur))}${kvr('العمليات الوهمية',S.tx.length)}
+ return (TEST?`<div class="card"><h2>وضع التجربة يعمل</h2>${kvr('الرصيد الوهمي',fmt(saved())+' '+esc(S.cur))}${kvr('العمليات الوهمية',S.tx.length)}
  <div class="pick2" style="margin-top:12px"><button class="btn" data-a="tsadd" data-v="1">أضف 100</button><button class="btn g" data-a="tsadd" data-v="50">أضف 50 عملية</button></div>
  <button class="btn d w" style="margin-top:10px" data-a="tsdel">احذف كل المبالغ الوهمية</button><button class="btn g w" style="margin-top:10px" data-a="tsoff">أنهِ التجربة</button></div>
  <div class="card"><span class="mute" style="line-height:1.8">يمكنك أيضاً استخدام كل صفحات التطبيق كالمعتاد: إضافة وسحب وحذف وتعديل.</span></div>`
- :`<div class="card"><h2>مبالغ وهمية</h2><span class="mute" style="display:block;line-height:1.8;margin-bottom:14px">يفتح التطبيق بمنتج تجريبي لتضيف وتحذف كما تريد. بياناتك الحقيقية ومستواك والمزامنة والنسخ والإشعارات لا تتغيّر، وكل ما هو وهمي يختفي عند الإنهاء أو إغلاق التطبيق.</span><button class="btn w" data-a="tson">ابدأ التجربة</button></div>`}
+ :`<div class="card"><h2>مبالغ وهمية</h2><span class="mute" style="display:block;line-height:1.8;margin-bottom:14px">يفتح التطبيق بمنتج تجريبي لتضيف وتحذف كما تريد. بياناتك الحقيقية ومستواك والمزامنة والنسخ والإشعارات لا تتغيّر، وكل ما هو وهمي يختفي عند الإنهاء أو إغلاق التطبيق.</span><button class="btn w" data-a="tson">ابدأ التجربة</button></div>`)
+ +`<div class="card"><h2>شاشة مكافآت المستويات</h2><span class="mute" style="display:block;line-height:1.8;margin-bottom:14px">تعرض الشاشة كما تظهر عند الوصول إلى مستوى جديد، بدون تغيير مستواك.</span><div class="pick2">${[[5,4,'المستوى 5'],[7,6,'المستوى 7'],[12,7,'من 7 إلى 12'],[20,1,'كل المكافآت']].map(x=>`<button class="btn g" data-a="lvdemo" data-v="${x[0]}" data-f="${x[1]}">${x[2]}</button>`).join('')}</div></div>`}
 
 /* trial versions: pages built from work that is not published yet. The home server fetches them and gives them to
    developer accounts only (GET /trials). Starting one saves the page on this device and restarts; the small script
@@ -2703,6 +2807,7 @@ function okAsk(title,msg,yes,danger){const back=keepS();return ask(title,msg,[{t
 function askText(title,msg,ph,ok,ltr){const back=keepS();return ask(title,msg,[{h:`<textarea id="askin" rows="${ltr?2:5}" placeholder="${esc(ph||'')}" style="width:100%;margin-top:6px${ltr?';direction:ltr':''}"></textarea>`},{t:ok||'تم',v:()=>{const e=$('askin');return e?e.value:''}},{t:'إلغاء',v:null,c:'g'}]).then(v=>{back();return String(v||'').trim()})}
 /* Android back button: close what is open first */
 window.onBack=()=>{
+ if(lvR){if(lvTry)lvBack();else lvClose();return true}
  if($('lb').classList.contains('on')){$('lb').classList.remove('on');return true}
  if($('sheet').classList.contains('on')){closeS();return true}
  if(tab==='set'&&ss==='dev'&&dv){dv='';render(true);return true}
@@ -3132,6 +3237,14 @@ const A={
  tsadd:d=>{if(TEST)testFill(+d.v)},
  tsdel:()=>{if(!TEST)return;if(!S.tx.length)return toast('لا توجد مبالغ وهمية');S.tx=[];render();toast('حُذفت كل المبالغ الوهمية')},
  tab:d=>setTab(d.v),
+ lvx:()=>lvClose(),
+ lvi:d=>lvGo(+d.v),
+ lvok:()=>{hap(8);if(lvR&&lvR.i<lvR.l.length-1)lvGo(lvR.i+1);else lvClose()},
+ lvgo:()=>lvPage(),
+ lvtry:()=>lvTryOn(),
+ lvback:()=>lvBack(),
+ lvuse:()=>{const x=lvTry;if(!x)return;if(TEST){hap(30);return toast(T_NO)}lvTryEnd();A[x.logo?'logo':'skin']({v:x.k});theme();lvBack()},
+ lvdemo:d=>lvUp(+d.v,+d.f),
  skin:d=>{const K=SKINS[d.v];if(K&&skinK()!==d.v&&lvCalc().L<K.L){hap(30);return toast('يُفتح في المستوى '+K.L)}try{if(K)localStorage.setItem('tajmi3_skin',d.v);else localStorage.removeItem('tajmi3_skin')}catch(e){}hap(10);render()},
  chnew:d=>{chN={n:+d.v===100?100:30,m:'fix',a:''};chSheet()},
  chset:d=>{if(d.v[0]==='=')chN.a=d.v.slice(1);else if(+d.v)chN.n=+d.v;else{chN.m=d.v;chN.a=''}hap(6);chSheet()},
