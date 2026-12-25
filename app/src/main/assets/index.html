@@ -858,6 +858,7 @@ html.noanim .bdp{animation:none}html.noanim .masc,html.noanim .masc .mey{animati
 .drow summary .stx small{white-space:normal}.drow summary .chev{margin-inline-start:auto;color:var(--mute);transform:rotate(-90deg);transition:transform .2s;flex:none}.drow[open] summary .chev{transform:rotate(90deg)}
 .djs{direction:ltr;text-align:left;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:14px;padding:12px;margin:0 0 12px;max-height:46vh;overflow:auto}
 
+html #app .lgn button{min-width:0}#lgb:disabled{opacity:.45}
 .trr .btn:disabled{opacity:.45;cursor:default}.trr{padding:14px 0;border-top:1px solid var(--line)}.trr:first-of-type{border-top:0}.trr p{margin:4px 0 0;line-height:1.8;font-size:14px}.trr small{display:block;color:var(--mute);margin:6px 0 12px}
 #tstb{position:fixed;z-index:34;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;background:#b42318;color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:6px 14px 6px 6px;box-shadow:0 10px 28px -10px #000a}
 #tstb[hidden]{display:none}#tstb button{border:0;border-radius:99px;background:#fff;color:#b42318;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
@@ -1109,7 +1110,7 @@ async function acSync(manual){
   if(AC.local){const ok=await localSync(manual);if(!ok)return}
   const g=await api('/sync');
   if(!g.ok){syncMsg='تعذّر الاتصال بالخادم';if(g.status!==401&&g.status!==403)srvMark(false);if(manual)toast(syncMsg);return}
-  const lt=localTs(),has=S.pages.length>0,sv=g.j.data,st=g.j.ts||0;setRev(g.j.rev);
+  const lt=localTs(),has=S.pages.length>0,sv=g.j.data,st=g.j.ts||0;setRev(g.j.rev);lvGift(g.j.lv);
   if(sv&&!AC.last&&has&&lt){
    // first sync on this device and both sides have data: ask which copy to keep
    if(!manual&&syncSkip){syncMsg='المزامنة بانتظار اختيارك، اضغط «زامن الآن»';return}
@@ -1675,6 +1676,7 @@ const txT=t=>{const x=tm(t);return x>1e14?x/1000:x};
 const LV_DAY=20,LV_PC=3,LV_GOAL=200,LV_CH={30:300,100:1000};
 const lvXp=L=>50*L*(L-1);/* points needed to be at level L */
 const LVN=[[20,'أسطورة'],[16,'خبير'],[12,'محترف'],[8,'مثابر'],[5,'منتظم'],[3,'مدّخر'],[1,'مبتدئ']];
+const lvs=n=>n===1?'مستوى واحد':n===2?'مستويان':n%100>2&&n%100<11?n+' مستويات':n+' مستوى';
 const lvName=L=>LVN.find(x=>L>=x[0])[1];
 function lvGroups(){
  const live=new Set(),pids=new Set(),L=S.pages.map(g=>{const cur=g.id===S.pid,tx=(cur?S.tx:g.tx);pids.add(g.id);tx.forEach(t=>live.add(t.id));
@@ -1694,7 +1696,9 @@ function lvCalc(){
  const done={30:0,100:0};(S.ch||[]).forEach(c=>{if(chState(c,G).done>=c.n)done[c.n]++});
  xp+=done[30]*LV_CH[30]+done[100]*LV_CH[100];
  let L=1;while(xp>=lvXp(L+1))L++;
- const v={xp,L,from:lvXp(L),to:lvXp(L+1),days:D.length,has:days,today,streak,best,goals,half,n,pagesUsed,back,done};
+ // gift levels sit on top: the points and the way to the next level stay the person's own
+ const gift=Math.max(0,Math.min(100,Math.floor(+AC.lv)||0));
+ const v={xp,L:L+gift,gift,from:lvXp(L),to:lvXp(L+1),days:D.length,has:days,today,streak,best,goals,half,n,pagesUsed,back,done};
  v.badges=BADGES.map(b=>{const c=Math.min(b[4],b[3](v));return{id:b[0],t:b[1],s:b[2],ic:b[5],c,need:b[4],on:c>=b[4]}});
  return v}
 const BADGES=[
@@ -1761,7 +1765,7 @@ function lvl(){
  <div class="card lvh">${masc(v.L)}<div class="lvt"><small>المستوى</small><b class="num">${v.L}</b><span>${lvName(v.L)}</span></div>
   <div class="lvb"><i style="width:${lvPc(v)}%"></i></div>
   <div class="row sp lvn"><span class="num">${fmt(v.xp)} / ${fmt(v.to)}</span><span>بقيت ${fmt(v.to-v.xp)} نقطة</span></div>
-  ${next?`<div class="lvnx">${svg('gift')}<span>في المستوى ${next.L} يُفتح: <b>${next.t}</b></span></div>`:''}</div>
+  ${next?`<div class="lvnx">${svg('gift')}<span>في المستوى ${next.L} يُفتح: <b>${next.t}</b></span></div>`:''}${v.gift?`<div class="lvnx">${svg('spark')}<span>منها <b>${lvs(v.gift)}</b> هدية من tajmi3</span></div>`:''}</div>
  ${chCard(v)}
  <div class="card"><div class="row sp"><h2 style="margin:0">سلسلة الادّخار</h2><span class="mute">الأطول: ${v.best?dys(v.best):'—'}</span></div>
   <div class="stk"><b class="num">${v.streak}</b><span>${v.streak?(v.has.has(v.today)?'أحسنت، ادّخرت اليوم':'سجّل مبلغاً اليوم كي لا تنقطع'):'سجّل مبلغاً اليوم لتبدأ سلسلة جديدة'}</span></div>
@@ -1785,6 +1789,10 @@ function lvNews(b,late){
  setTimeout(()=>{
   if(nb.length)badgePop(nb);
   if(up)setTimeout(()=>lvUp(a.L,b.L),nb.length?700:0)},late||0)}
+/* levels given to this account in developer mode: the server sends the number with every sync */
+function lvGift(n){
+ if(typeof n!=='number'||n===(+AC.lv||0))return;
+ const b=lvCalc();AC.lv=n;saveAC();if(!$('sheet').classList.contains('on')&&/^(home|lvl)$/.test(tab))render();lvNews(b,2200)}
 function badgePop(l){
  const o=document.createElement('div');o.className='bdp';o.setAttribute('role','status');
  o.innerHTML=`<i>${svg(l[0].ic)}</i><span><small>${l.length>1?'شارات جديدة':'شارة جديدة'}</small><b>${l.map(x=>x.t).join('، ')}</b></span>`;
@@ -2051,14 +2059,14 @@ const devOn=()=>{try{return devOk()&&localStorage.getItem('tajmi3_dev')==='1'}ca
 function devSet(v){v=v===true;if(!!AC.dev===v)return;AC.dev=v;if(!v){if(TEST)testEnd();try{localStorage.removeItem(CRK)}catch(e){}}saveAC();if(!v&&window.__trial)return window.__trial.end();if(tab==='set'&&(!ss||ss==='dev')&&!$('sheet').classList.contains('on'))render()}
 const kb=n=>'\u2066'+(n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB')+'\u2069';
 const kvr=(k,v,c)=>`<div class="kv"><span>${k}</span><b${c?` class="${c}"`:''}>${v}</b></div>`;
-const DVT={log:'السجل المباشر',sync:'فحص المزامنة',db:'عارض البيانات',crash:'تقارير الأعطال',test:'وضع التجربة',trial:'النسخ التجريبية'};
+const DVT={log:'السجل المباشر',sync:'فحص المزامنة',db:'عارض البيانات',crash:'تقارير الأعطال',test:'وضع التجربة',trial:'النسخ التجريبية',gift:'إضافة مستويات'};
 function devRow(){
  if(!devOk())return'';const on=devOn();
  return `<div class="sgh">المطور</div><div class="card grp"><div class="tg" style="padding:13px 0"><div><b>وضع المطور</b><span class="mute">يظهر للحسابات المسموح لها فقط</span></div><button class="sw2${on?' on':''}" data-a="devt" role="switch" aria-checked="${on}" aria-label="وضع المطور"></button></div>
  ${on?`<button class="srow" style="border-top:1px solid var(--line)" data-a="ss" data-v="dev"><i class="sic" style="--c:#0ea5e9">${svg('set')}</i><span class="stx"><b>لوحة المطور</b><small>${trNew()?'وصلت نسخة تجريبية جديدة':'النسخ التجريبية والأعداد والسجل والأعطال'}</small></span>${svg('chev','chev')}</button>`:''}</div>`}
 function devPage(){
  const back=dv?`<button class="btn s g back" data-a="dv" data-v="">${svg('chev')}لوحة المطور</button>`:`<button class="btn s g back" data-a="ss" data-v="">${svg('chev')}الإعدادات</button>`;
- return `<div class="top"><div class="logo">${DVT[dv]||'لوحة المطور'}</div>${back}</div>`+({log:devLog,sync:devSyncV,db:devDb,crash:devCrash,test:devTest,trial:devTrial}[dv]||devHome)()}
+ return `<div class="top"><div class="logo">${DVT[dv]||'لوحة المطور'}</div>${back}</div>`+({log:devLog,sync:devSyncV,db:devDb,crash:devCrash,test:devTest,trial:devTrial,gift:devGift}[dv]||devHome)()}
 
 /* the design pictures: a private page that only its owner's Claude account can open, so the link itself is no secret */
 const GALLERY='https://claude.ai/artifact/6ynsdcRHsvaWhfyDkYnS3r';
@@ -2069,6 +2077,7 @@ function devHome(){
  return `${statsCard()}
  <div class="card" id="dst"><h2>حالة التطبيق على هذا الجهاز</h2>${devState()}</div>
  <div class="card grp">${row('trial','gift','#0369a1',window.__trial?'تعمل الآن: '+esc(window.__trial.title):trNew()?'توجد نسخة جديدة لتجربتها':'جرّب الميزات الجديدة قبل نشرها')}
+ ${row('gift','trophy','#a16207','أضف مستويات لأي حساب عن طريق بريده')}
  ${row('test','plus','#b42318',TEST?'يعمل الآن':'جرّب إضافة مبالغ وهمية وحذفها')}
  ${row('log','hist','#64748b','ما يفعله التطبيق الآن')}
  ${row('sync','clock','#22c55e','هل بيانات هذا الجهاز مطابقة للخادم؟')}
@@ -2184,7 +2193,7 @@ function devCrash(){
  <span class="mute" style="display:block;margin-top:12px;line-height:1.8">تُسجَّل أعطال صفحات التطبيق على هذا الجهاز فقط، ولا تُرسل إلى أي مكان. إذا أغلق النظام التطبيق كاملاً فلن يظهر ذلك هنا.</span></div>`}
 
 /* test mode (see TEST next to dump) */
-const T_NO='غير متاح في وضع التجربة',T_OFF=new Set(['imp','snr','snnow','signin','signout','syncnow','aigo','aiex','aiplgo','skin','logo','remon','remf','remd','remsk','remtest','updgo','fullupd']);
+const T_NO='غير متاح في وضع التجربة',T_OFF=new Set(['lgadd','lgdel','imp','snr','snnow','signin','signout','syncnow','aigo','aiex','aiplgo','skin','logo','remon','remf','remd','remsk','remtest','updgo','fullupd']);
 function testStart(){
  if(TEST)return;if(!devOn())return;if(syncBusy||aiBusy)return toast('انتظر حتى تنتهي المزامنة أو سؤال AI');
  closeS();const real=dump();TEST={real};
@@ -2256,6 +2265,36 @@ async function trGo(id){
   localStorage.setItem(TRK,JSON.stringify({id:t.id,v:t.v,title:t.title,n:0}));
   log('app','بدء النسخة التجريبية '+t.id);setTimeout(()=>location.reload(),400)
  }catch(e){fail('تعذّر تنزيل النسخة، حاول بعد قليل')}}
+
+/* gift levels: added to an account by its email. The server keeps the number and checks the developer every time. */
+let LG={e:'',n:1,l:null,er:'',busy:false};
+const lgErr=s=>s===404?'الخادم يعمل بنسخة قديمة. حدّثه لتتمكن من إضافة المستويات.':s===429?'طلبات كثيرة، انتظر دقيقة.':'لم ينجح الطلب ('+s+').';
+const lgUp=()=>{const e=$('lgl');if(e)e.outerHTML=lgList();const b=$('lgb');if(b)b.disabled=LG.busy};
+async function lgLoad(){
+ LG.er='';try{const g=await api('/levels');if(g.ok&&Array.isArray(g.j.gifts))LG.l=g.j.gifts;else if(g.status===403)return devSet(false);else LG.er=lgErr(g.status)}
+ catch(e){LG.er='تعذّر الوصول إلى الخادم.'}
+ lgUp()}
+async function lgSend(email,add){
+ if(LG.busy)return;LG.busy=true;lgUp();
+ try{const g=await api('/levels',{method:'POST',body:JSON.stringify({email,add})});
+  if(g.ok){LG.l=g.j.gifts;LG.er='';hap(14);
+   if(add>0){LG.e='';const i=$('lge');if(i)i.value=''}
+   toast(add>0?'تمت الإضافة. مجموع الهدية لهذا الحساب: '+lvs(+g.j.n):'أُزيلت المستويات المضافة');
+   if(AC.user&&String(AC.user.email||'').toLowerCase()===g.j.email)lvGift(+g.j.n)}
+  else if(g.status===403)devSet(false);
+  else if(g.status===404&&g.j.detail==='no account with this email'){hap(30);toast('لا يوجد حساب بهذا البريد. يجب أن يسجّل صاحبه الدخول في التطبيق أولاً')}
+  else toast(lgErr(g.status))}
+ catch(e){toast('انقطع الاتصال. راجع القائمة قبل أن تعيد المحاولة');lgLoad()}
+ LG.busy=false;lgUp()}
+function lgList(){
+ return `<div class="card" id="lgl"><h2>حسابات أضفت لها مستويات</h2>${LG.er?`<div class="ver bad" style="margin:0"><span>${LG.er}</span></div>`:!LG.l?'<span class="mute">جارٍ التحميل…</span>'
+ :LG.l.map((x,i)=>`<div class="bkr"><span class="stx"><b dir="ltr" style="text-align:right">${esc(x.email)}</b><small>${lvs(+x.n||0)}</small></span><button class="btn s g" data-a="lgdel" data-v="${i}"${LG.busy?' disabled':''}>إزالة</button></div>`).join('')||'<span class="mute">لم تضف مستويات لأي حساب بعد.</span>'}</div>`}
+function devGift(){
+ setTimeout(()=>lgLoad(),0);
+ return `<div class="card"><label style="margin-top:0">بريد الحساب</label><input id="lge" type="email" dir="ltr" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="name@gmail.com" value="${esc(LG.e)}">
+ <label>عدد المستويات</label><div class="wopt lgn">${[1,2,3,5,10].map(n=>`<button data-a="lgn" data-v="${n}" class="${LG.n===n?'on':''}" dir="ltr">+${n}</button>`).join('')}</div>
+ <button class="btn w" id="lgb" style="margin-top:16px" data-a="lgadd">أضف المستويات</button>
+ <span class="mute" style="display:block;margin-top:12px;line-height:1.8">تصل إلى صاحب الحساب عند فتح التطبيق أو في المزامنة التالية، وتبقى فوق مستواه مهما ادّخر. لا يتغيّر شيء في مبالغه.</span></div>${lgList()}`}
 
 /* ---------- backup history ----------
    Copies of all the data kept on this device in their own database (tajmi3_bk), apart from the live data:
@@ -3039,6 +3078,9 @@ const A={
  dcrc:()=>okAsk('مسح تقارير الأعطال','هل تريد مسح كل التقارير المحفوظة على هذا الجهاز؟','مسح',true).then(y=>{if(!y)return;try{localStorage.removeItem(CRK)}catch(e){}render();toast('مُسحت التقارير')}),
  dcrcp:d=>{const x=crashes()[+d.v];if(x)copyText(devInfo()+'\n\n'+crText(x),'تم نسخ التقرير')},
  dcrt:()=>{setTimeout(()=>{throw new Error('عطل تجريبي من وضع المطور')},0);setTimeout(render,150)},
+ lgn:(d,e)=>{LG.n=+d.v;hap(6);document.querySelectorAll('.lgn button').forEach(b=>b.classList.toggle('on',+b.dataset.v===LG.n))},
+ lgadd:()=>{const e=($('lge')||{}).value||'';LG.e=e.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(LG.e)){hap(30);return toast('اكتب البريد كاملاً')}lgSend(LG.e,LG.n)},
+ lgdel:d=>{const x=LG.l&&LG.l[+d.v];if(x)okAsk('إزالة المستويات','هل تريد إزالة كل المستويات المضافة إلى '+x.email+'؟ يبقى المستوى الذي وصل إليه بادخاره.','إزالة',true).then(y=>y&&lgSend(x.email,-x.n))},
  trref:()=>trLoad(),
  trgo:d=>trGo(d.v),
  trend:()=>{flush();save();setTimeout(()=>window.__trial&&window.__trial.end(),400)},
@@ -3154,7 +3196,7 @@ const A={
  theme:d=>{S.theme=d.v;save();theme();const g=$('tseg');if(g){g.style.setProperty('--m',d.v==='dark'?1:0);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',b.dataset.v===d.v))}},
  acc:d=>{S.acc=d.v;refresh()},
  signin:()=>{if(!srvUrl()){toast('أدخل عنوان الخادم أولاً');return}if(window.TajmiExt){TajmiExt.signIn(WEB_CID);return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('أكمل تسجيل الدخول في المتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر في أندرويد فقط')}},
- signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.peer='';AC.ps='';AC.dev=false;AC.local=false;AC.idt='';needRelogin=false;saveAC();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
+ signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.lv=0;AC.peer='';AC.ps='';AC.dev=false;AC.local=false;AC.idt='';needRelogin=false;saveAC();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
  syncnow:()=>acSync(true),
  updchk:()=>updCheck(true),
  news:()=>newsSheet(NEWS.slice(0,3),false),
@@ -3224,7 +3266,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){sn
 window.onAppResume=()=>{if(!ready)return;push();if((tab==='acct'||tab==='set'&&/^(notif|rem)$/.test(ss))&&!$('sheet').classList.contains('on'))render()};
 document.addEventListener('input',e=>{
  const id=e.target.id;
- if(id==='cha'){chN.a=e.target.value;$('chp').innerHTML=chPrev()}
+ if(id==='lge')LG.e=e.target.value.trim();
+ else if(id==='cha'){chN.a=e.target.value;$('chp').innerHTML=chPrev()}
  else if(id==='wia'){wi.a=e.target.value;$('wio').innerHTML=wiOut(stats())}
  else if(id==='sala'){sal.amt=e.target.value;salUp(true)}
  else if(id==='salp'){sal.pc=+e.target.value;salUp(true)}
