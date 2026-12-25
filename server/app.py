@@ -93,6 +93,8 @@ def init_db():
               rev INTEGER NOT NULL DEFAULT 1);
             CREATE TABLE IF NOT EXISTS ai_use(
               day TEXT, sub TEXT, n INTEGER, PRIMARY KEY(day, sub));
+            CREATE TABLE IF NOT EXISTS gift_levels(
+              sub TEXT PRIMARY KEY, n INTEGER NOT NULL, updated INTEGER);
             """
         )
         # databases made before rev existed
@@ -212,6 +214,7 @@ SYNC_LIMIT = RateLimit(120, 60)    # per account
 AI_LIMIT = RateLimit(6, 60)        # per account
 STATS_LIMIT = RateLimit(30, 60)    # per account
 TRIAL_LIMIT = RateLimit(30, 60)    # per account
+LEVEL_LIMIT = RateLimit(30, 60)    # per account
 
 
 def client_ip(request: Request) -> str:
@@ -302,9 +305,11 @@ def get_sync(authorization: str | None = Header(default=None)):
     SYNC_LIMIT.check(u["sub"])
     with closing(db()) as con:
         r = con.execute("SELECT data, ts, rev FROM blobs WHERE sub=?", (u["sub"],)).fetchone()
+        g = con.execute("SELECT n FROM gift_levels WHERE sub=?", (u["sub"],)).fetchone()
+    lv = g["n"] if g else 0  # levels given in developer mode, on top of the ones the app works out itself
     if not r:
-        return {"data": None, "ts": 0, "rev": 0}
-    return {"data": r["data"], "ts": r["ts"], "rev": r["rev"]}
+        return {"data": None, "ts": 0, "rev": 0, "lv": lv}
+    return {"data": r["data"], "ts": r["ts"], "rev": r["rev"], "lv": lv}
 
 
 @app.put("/sync")
@@ -422,6 +427,60 @@ def stats(authorization: str | None = Header(default=None)):
     return totals()
 
 
+# ---------- gift levels for developer mode ----------
+# A developer account can add levels to any account by its email. The number is kept here, apart from the person's
+# own data: the app adds it to the level it works out from their savings, so nothing they saved is touched and
+# taking the gift back never lowers a level they earned.
+GIFT_MAX = 100  # per account, all gifts together
+
+
+def gift_list(con) -> list[dict]:
+    return [{"email": r["email"], "n": r["n"]} for r in con.execute(
+        "SELECT u.email, g.n FROM gift_levels g JOIN users u ON u.sub=g.sub WHERE g.n>0 ORDER BY g.updated DESC")]
+
+
+def dev_user(authorization: str | None, limit: RateLimit):
+    u = current_user(authorization)
+    if not is_dev(u["email"]):
+        raise HTTPException(403, "not a developer account")
+    limit.check(u["sub"])
+
+
+@app.get("/levels")
+def levels(authorization: str | None = Header(default=None)):
+    dev_user(authorization, LEVEL_LIMIT)
+    with closing(db()) as con:
+        return {"gifts": gift_list(con)}
+
+
+@app.post("/levels")
+async def add_levels(request: Request, authorization: str | None = Header(default=None)):
+    dev_user(authorization, LEVEL_LIMIT)
+    body = await read_json(request, 4 * 1024)
+    email, add = body.get("email"), body.get("add")
+    if not isinstance(email, str) or type(add) is not int or not add or abs(add) > GIFT_MAX:
+        raise HTTPException(400, "bad body")
+    return await run_in_threadpool(give_levels, email.strip().lower(), add)
+
+
+def give_levels(email: str, add: int) -> dict:
+    with closing(db()) as con:
+        con.execute("BEGIN IMMEDIATE")
+        # the same email twice only when someone made their Google account anew: the one in use counts
+        u = con.execute("SELECT sub FROM users WHERE email=? ORDER BY last_login DESC", (email,)).fetchone()
+        if not u:
+            raise HTTPException(404, "no account with this email")
+        r = con.execute("SELECT n FROM gift_levels WHERE sub=?", (u["sub"],)).fetchone()
+        n = max(0, min(GIFT_MAX, (r["n"] if r else 0) + add))
+        con.execute(
+            """INSERT INTO gift_levels(sub,n,updated) VALUES(?,?,?)
+               ON CONFLICT(sub) DO UPDATE SET n=excluded.n,updated=excluded.updated""",
+            (u["sub"], n, int(time.time())),
+        )
+        con.commit()
+        return {"email": email, "n": n, "gifts": gift_list(con)}
+
+
 # ---------- trial versions for developer mode ----------
 # Every branch with something to try publishes trial-<id>.json and trial-<id>.html (see build.yml). This server
 # picks them up by itself when a developer account asks, checks them and keeps a copy, so the last ones still
@@ -519,23 +578,16 @@ def trials_refresh() -> dict:
         return new
 
 
-def trial_user(authorization: str | None):
-    u = current_user(authorization)
-    if not is_dev(u["email"]):
-        raise HTTPException(403, "not a developer account")
-    TRIAL_LIMIT.check(u["sub"])
-
-
 @app.get("/trials")
 def trials(authorization: str | None = Header(default=None)):
-    trial_user(authorization)
+    dev_user(authorization, TRIAL_LIMIT)
     l = sorted((x["t"] for x in trials_refresh().values()), key=lambda t: -t["v"])
     return {"trials": l, "stale": TRIALS["stale"]}
 
 
 @app.get("/trials/{tid}/{v}")
 def trial_page(tid: str, v: int, authorization: str | None = Header(default=None)):
-    trial_user(authorization)
+    dev_user(authorization, TRIAL_LIMIT)
     with TRIALS_LOCK:
         x = trial_index().get(tid)  # only ids from our own list reach the file name
         if not x or x["t"]["v"] != v:

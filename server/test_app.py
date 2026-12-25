@@ -32,10 +32,10 @@ def test_flow():
     assert c.get("/me", headers=H).json()["sub"] == "s1"
     assert c.get("/sync").status_code == 401
     assert c.get("/sync", headers={"Authorization": "Bearer abc.def"}).status_code == 401
-    assert c.get("/sync", headers=H).json() == {"data": None, "ts": 0, "rev": 0}
+    assert c.get("/sync", headers=H).json() == {"data": None, "ts": 0, "rev": 0, "lv": 0}
     p = json.dumps({"pages": [1]})
     assert c.put("/sync", headers=H, json={"data": p, "ts": 100}).json()["ok"]
-    assert c.get("/sync", headers=H).json() == {"data": p, "ts": 100, "rev": 1}
+    assert c.get("/sync", headers=H).json() == {"data": p, "ts": 100, "rev": 1, "lv": 0}
     r = c.put("/sync", headers=H, json={"data": p, "ts": 50}); assert r.status_code == 409   # older write refused
     assert c.put("/sync", headers=H, json={"data": "not json", "ts": 200}).status_code == 400
     assert c.put("/sync", headers=H, json={"data": p, "ts": 300}).json()["ts"] == 300
@@ -312,3 +312,26 @@ def test_trials(user, monkeypatch, tmp_path):
     A.TRIALS["at"] = 0
     assert [t["id"] for t in c.get("/trials", headers=user).json()["trials"]] == ["new-look"]
     assert not (tmp_path / "t" / "broken.html").exists()
+
+
+def test_gift_levels(user, monkeypatch):
+    me = c.get("/me", headers=user).json()["email"]
+    monkeypatch.setattr(A, "DEV_EMAILS", set())
+    assert c.get("/levels").status_code == 401
+    assert c.get("/levels", headers=user).status_code == 403
+    assert c.post("/levels", headers=user, json={"email": me, "add": 5}).status_code == 403
+    assert c.get("/sync", headers=user).json()["lv"] == 0      # an ordinary account cannot give itself levels
+
+    monkeypatch.setattr(A, "DEV_EMAILS", {me})
+    before = c.get("/sync", headers=user).json()
+    r = c.post("/levels", headers=user, json={"email": f"  {me.upper()} ", "add": 3}).json()
+    assert r["n"] == 3 and r["gifts"] == [{"email": me, "n": 3}]
+    assert c.get("/sync", headers=user).json() == {**before, "lv": 3}   # the saved data itself is untouched
+    assert c.post("/levels", headers=user, json={"email": me, "add": 99}).json()["n"] == A.GIFT_MAX
+    assert c.post("/levels", headers=user, json={"email": me, "add": -100}).json() == {"email": me, "n": 0, "gifts": []}
+    assert c.get("/sync", headers=user).json()["lv"] == 0
+    r = c.post("/levels", headers=user, json={"email": "nobody@gmail.com", "add": 1})
+    assert r.status_code == 404 and r.json()["detail"] == "no account with this email"
+    for bad in ({"email": me}, {"email": me, "add": 0}, {"email": me, "add": 101}, {"email": me, "add": True},
+                {"email": me, "add": "2"}, {"email": 5, "add": 1}):
+        assert c.post("/levels", headers=user, json=bad).status_code == 400
