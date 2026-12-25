@@ -324,7 +324,7 @@ def get_sync(authorization: str | None = Header(default=None)):
     with closing(db()) as con:
         r = con.execute("SELECT data, ts, rev FROM blobs WHERE sub=?", (u["sub"],)).fetchone()
         g = con.execute("SELECT n FROM gift_levels WHERE sub=?", (u["sub"],)).fetchone()
-    lv = g["n"] if g else 0  # levels given in developer mode, on top of the ones the app works out itself
+    lv = g["n"] if g else 0  # levels given (or taken, below 0) in developer mode, on top of the ones the app works out itself
     if not r:
         return {"data": None, "ts": 0, "rev": 0, "lv": lv}
     return {"data": r["data"], "ts": r["ts"], "rev": r["rev"], "lv": lv}
@@ -504,15 +504,15 @@ def stats(authorization: str | None = Header(default=None)):
 
 
 # ---------- gift levels for developer mode ----------
-# An admin or the owner can add levels to any account by its email. The number is kept here, apart from the person's
-# own data: the app adds it to the level it works out from their savings, so nothing they saved is touched and
-# taking the gift back never lowers a level they earned.
-GIFT_MAX = 100  # per account, all gifts together
+# An admin or the owner can give levels to any account by its email, or take some away. The difference is kept here
+# (above or below zero), apart from the person's own data: the app adds it to the level it works out from their
+# savings, never going under level 1, so nothing they saved is touched.
+GIFT_MAX = 100  # per account, all changes together, up or down
 
 
 def gift_list(con) -> list[dict]:
     return [{"email": r["email"], "n": r["n"]} for r in con.execute(
-        "SELECT u.email, g.n FROM gift_levels g JOIN users u ON u.sub=g.sub WHERE g.n>0 ORDER BY g.updated DESC")]
+        "SELECT u.email, g.n FROM gift_levels g JOIN users u ON u.sub=g.sub WHERE g.n<>0 ORDER BY g.updated DESC")]
 
 
 @app.get("/levels")
@@ -540,7 +540,7 @@ def give_levels(email: str, add: int) -> dict:
         if not u:
             raise HTTPException(404, "no account with this email")
         r = con.execute("SELECT n FROM gift_levels WHERE sub=?", (u["sub"],)).fetchone()
-        n = max(0, min(GIFT_MAX, (r["n"] if r else 0) + add))
+        n = max(-GIFT_MAX, min(GIFT_MAX, (r["n"] if r else 0) + add))
         con.execute(
             """INSERT INTO gift_levels(sub,n,updated) VALUES(?,?,?)
                ON CONFLICT(sub) DO UPDATE SET n=excluded.n,updated=excluded.updated""",
