@@ -23,8 +23,9 @@ BASE = Path(__file__).resolve().parent
 DB_PATH = os.environ.get("TAJMI3_DB", str(BASE / "data" / "tajmi3.db"))
 CLIENT_IDS = [c.strip() for c in os.environ.get("GOOGLE_CLIENT_ID", "").split(",") if c.strip()]
 ALLOWED = {e.strip().lower() for e in os.environ.get("ALLOWED_EMAILS", "").split(",") if e.strip()}
-# Developer mode: which signed-in accounts see it and may read the totals (GET /stats). EMPTY = nobody.
-# The list lives only in .env on the server, never in the app or the repository.
+# Owners of the app: they have all of developer mode and are the only ones who give other accounts a role in it
+# (see "roles" below). EMPTY = nobody. The list lives only in .env on the server, never in the app or the
+# repository, so no request can add, change or remove an owner.
 DEV_EMAILS = {e.strip().lower() for e in os.environ.get("DEV_EMAILS", "").split(",") if e.strip()}
 # Trial versions of the app for those accounts: files of the GitHub release "trials" in this repository. The token
 # (fine-grained, this repository only, Contents: read) is needed only once the repository is private.
@@ -95,6 +96,8 @@ def init_db():
               day TEXT, sub TEXT, n INTEGER, PRIMARY KEY(day, sub));
             CREATE TABLE IF NOT EXISTS gift_levels(
               sub TEXT PRIMARY KEY, n INTEGER NOT NULL, updated INTEGER);
+            CREATE TABLE IF NOT EXISTS roles(
+              email TEXT PRIMARY KEY, role TEXT NOT NULL, updated INTEGER);
             """
         )
         # databases made before rev existed
@@ -176,8 +179,23 @@ def current_user(authorization: str | None) -> sqlite3.Row:
     return u
 
 
-def is_dev(email: str | None) -> bool:
-    return (email or "").lower() in DEV_EMAILS
+# What each role may do. tester: trial versions and the tools that show only their own device. admin: also the
+# totals of the whole app and gift levels. owner: also the roles themselves.
+RANK = {"": 0, "tester": 1, "admin": 2, "owner": 3}
+
+
+def role_of(email: str | None) -> str:
+    email = (email or "").lower()
+    if email in DEV_EMAILS:
+        return "owner"
+    with closing(db()) as con:
+        r = con.execute("SELECT role FROM roles WHERE email=?", (email,)).fetchone()
+    return r["role"] if r and r["role"] in ("tester", "admin") else ""
+
+
+def role_info(email: str | None) -> dict:
+    role = role_of(email)
+    return {"dev": bool(role), "role": role}
 
 
 def peer_secret(sub: str) -> str:
@@ -284,7 +302,7 @@ async def auth_google(request: Request):
         "token": make_token(info["sub"]),
         "peer": peer_secret(info["sub"]),
         "user": {"email": email, "name": info.get("name") or email, "picture": info.get("picture") or ""},
-        "dev": is_dev(email),
+        **role_info(email),
     }
 
 
@@ -293,7 +311,7 @@ def me(authorization: str | None = Header(default=None)):
     u = current_user(authorization)
     # sub: the Google account id; the app uses it for the backup sync between devices while the server is off
     return {"email": u["email"], "name": u["name"], "picture": u["picture"], "sub": u["sub"],
-            "peer": peer_secret(u["sub"]), "dev": is_dev(u["email"])}
+            "peer": peer_secret(u["sub"]), **role_info(u["email"])}
 
 
 # Every saved copy has a revision number. A client sends back, as "base", the revision it started from; if
@@ -353,6 +371,67 @@ def save_blob(sub: str, data: str, ts: int, base: int | None):
         )
         con.commit()
     return {"ok": True, "ts": ts, "rev": have + 1}
+
+
+# ---------- roles ----------
+ROLE_LIMIT = RateLimit(30, 60)  # per account
+ROLES_MAX = 50
+
+
+def need_role(authorization: str | None, role: str, limit: RateLimit):
+    """The account's role is read again on every request, so taking it away works at once."""
+    u = current_user(authorization)
+    if RANK[role_of(u["email"])] < RANK[role]:
+        raise HTTPException(403, "not allowed for this account")
+    limit.check(u["sub"])
+
+
+def role_list(con) -> list[dict]:
+    known = {r["email"] for r in con.execute("SELECT email FROM users")}
+    rows = [(e, "owner") for e in sorted(DEV_EMAILS)]
+    rows += [(r["email"], r["role"]) for r in con.execute("SELECT email, role FROM roles ORDER BY updated DESC")
+             if r["email"] not in DEV_EMAILS]
+    return [{"email": e, "role": r, "joined": e in known} for e, r in rows]
+
+
+@app.get("/roles")
+def roles(authorization: str | None = Header(default=None)):
+    need_role(authorization, "owner", ROLE_LIMIT)
+    with closing(db()) as con:
+        return {"roles": role_list(con)}
+
+
+@app.post("/roles")
+async def set_role(request: Request, authorization: str | None = Header(default=None)):
+    """Give an email a role, or take it away with role "". The person may sign in later."""
+    need_role(authorization, "owner", ROLE_LIMIT)
+    body = await read_json(request, 4 * 1024)
+    email, role = body.get("email"), body.get("role")
+    if not isinstance(email, str) or role not in ("", "tester", "admin"):
+        raise HTTPException(400, "bad body")
+    email = email.strip().lower()
+    if len(email) > 254 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+        raise HTTPException(400, "bad email")
+    if email in DEV_EMAILS:
+        raise HTTPException(409, "the owner cannot be changed")
+    return await run_in_threadpool(save_role, email, role)
+
+
+def save_role(email: str, role: str) -> dict:
+    with closing(db()) as con:
+        con.execute("BEGIN IMMEDIATE")
+        if not role:
+            con.execute("DELETE FROM roles WHERE email=?", (email,))
+        else:
+            if con.execute("SELECT COUNT(*) FROM roles WHERE email<>?", (email,)).fetchone()[0] >= ROLES_MAX:
+                raise HTTPException(409, "too many roles")
+            con.execute(
+                """INSERT INTO roles(email,role,updated) VALUES(?,?,?)
+                   ON CONFLICT(email) DO UPDATE SET role=excluded.role,updated=excluded.updated""",
+                (email, role, int(time.time())),
+            )
+        con.commit()
+        return {"roles": role_list(con)}
 
 
 # ---------- totals for developer mode ----------
@@ -420,15 +499,12 @@ def totals() -> dict:
 
 @app.get("/stats")
 def stats(authorization: str | None = Header(default=None)):
-    u = current_user(authorization)
-    if not is_dev(u["email"]):
-        raise HTTPException(403, "not a developer account")
-    STATS_LIMIT.check(u["sub"])
+    need_role(authorization, "admin", STATS_LIMIT)
     return totals()
 
 
 # ---------- gift levels for developer mode ----------
-# A developer account can add levels to any account by its email. The number is kept here, apart from the person's
+# An admin or the owner can add levels to any account by its email. The number is kept here, apart from the person's
 # own data: the app adds it to the level it works out from their savings, so nothing they saved is touched and
 # taking the gift back never lowers a level they earned.
 GIFT_MAX = 100  # per account, all gifts together
@@ -439,23 +515,16 @@ def gift_list(con) -> list[dict]:
         "SELECT u.email, g.n FROM gift_levels g JOIN users u ON u.sub=g.sub WHERE g.n>0 ORDER BY g.updated DESC")]
 
 
-def dev_user(authorization: str | None, limit: RateLimit):
-    u = current_user(authorization)
-    if not is_dev(u["email"]):
-        raise HTTPException(403, "not a developer account")
-    limit.check(u["sub"])
-
-
 @app.get("/levels")
 def levels(authorization: str | None = Header(default=None)):
-    dev_user(authorization, LEVEL_LIMIT)
+    need_role(authorization, "admin", LEVEL_LIMIT)
     with closing(db()) as con:
         return {"gifts": gift_list(con)}
 
 
 @app.post("/levels")
 async def add_levels(request: Request, authorization: str | None = Header(default=None)):
-    dev_user(authorization, LEVEL_LIMIT)
+    need_role(authorization, "admin", LEVEL_LIMIT)
     body = await read_json(request, 4 * 1024)
     email, add = body.get("email"), body.get("add")
     if not isinstance(email, str) or type(add) is not int or not add or abs(add) > GIFT_MAX:
@@ -580,14 +649,14 @@ def trials_refresh() -> dict:
 
 @app.get("/trials")
 def trials(authorization: str | None = Header(default=None)):
-    dev_user(authorization, TRIAL_LIMIT)
+    need_role(authorization, "tester", TRIAL_LIMIT)
     l = sorted((x["t"] for x in trials_refresh().values()), key=lambda t: -t["v"])
     return {"trials": l, "stale": TRIALS["stale"]}
 
 
 @app.get("/trials/{tid}/{v}")
 def trial_page(tid: str, v: int, authorization: str | None = Header(default=None)):
-    dev_user(authorization, TRIAL_LIMIT)
+    need_role(authorization, "tester", TRIAL_LIMIT)
     with TRIALS_LOCK:
         x = trial_index().get(tid)  # only ids from our own list reach the file name
         if not x or x["t"]["v"] != v:
