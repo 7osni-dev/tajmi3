@@ -335,3 +335,36 @@ def test_gift_levels(user, monkeypatch):
     for bad in ({"email": me}, {"email": me, "add": 0}, {"email": me, "add": 101}, {"email": me, "add": True},
                 {"email": me, "add": "2"}, {"email": 5, "add": 1}):
         assert c.post("/levels", headers=user, json=bad).status_code == 400
+
+
+def test_roles(user, monkeypatch):
+    boss = c.get("/me", headers=user).json()["email"]
+    monkeypatch.setattr(A, "DEV_EMAILS", {boss})
+    B = {"Authorization": "Bearer " + signin("roles-b", email="helper@gmail.com").json()["token"]}
+    give = lambda H, email, role: c.post("/roles", headers=H, json={"email": email, "role": role})
+    can = lambda: [c.get(p, headers=B).status_code for p in ("/trials", "/stats", "/levels", "/roles")]
+    monkeypatch.setattr(A, "trials_refresh", lambda: {})
+    assert c.get("/me", headers=user).json()["role"] == "owner"
+    assert can() == [403] * 4 and c.get("/roles").status_code == 401
+
+    assert give(user, " Helper@Gmail.com ", "tester").status_code == 200
+    assert can() == [200, 403, 403, 403]
+    r = give(user, "helper@gmail.com", "admin").json()["roles"]
+    assert r == [{"email": boss, "role": "owner", "joined": True}, {"email": "helper@gmail.com", "role": "admin", "joined": True}]
+    assert can() == [200, 200, 200, 403]
+    me = c.get("/me", headers=B).json()
+    assert me["dev"] is True and me["role"] == "admin"
+
+    # an admin cannot give roles, not even to themselves, and nobody can touch the owner
+    assert give(B, "helper@gmail.com", "owner").status_code == 403
+    assert give(B, boss, "").status_code == 403
+    assert give(user, boss, "tester").status_code == 409
+    assert give(user, "helper@gmail.com", "owner").status_code == 400
+    assert give(user, "not an email", "admin").status_code == 400
+
+    # an email that has not signed in yet can be prepared; taking a role away works at once
+    assert {"email": "later@gmail.com", "role": "tester", "joined": False} in give(user, "later@gmail.com", "tester").json()["roles"]
+    give(user, "later@gmail.com", "")
+    assert len(give(user, "helper@gmail.com", "").json()["roles"]) == 1
+    assert can() == [403] * 4
+    assert c.get("/me", headers=B).json()["dev"] is False

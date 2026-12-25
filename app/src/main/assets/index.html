@@ -1100,7 +1100,7 @@ async function localSync(manual){
  if(AC.idt&&(AC.idtExp||0)*1000>Date.now()+60000){
   try{const r=await fetch(srvUrl()+'/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id_token:AC.idt})});
    const j=await r.json().catch(()=>({}));
-   if(r.ok&&j.token){AC.token=j.token;AC.ps=j.peer||'';AC.dev=j.dev===true;AC.local=false;AC.idt='';saveAC();needRelogin=false;await setPeerKey();return true}}catch(e){}
+   if(r.ok&&j.token){AC.token=j.token;AC.ps=j.peer||'';AC.dev=j.dev===true;AC.role=String(j.role||'');AC.local=false;AC.idt='';saveAC();needRelogin=false;await setPeerKey();return true}}catch(e){}
  }
  needRelogin=true;syncMsg='عاد الخادم للعمل! اضغط «تسجيل الدخول» مرة واحدة للمتابعة';srvUI();if(manual)toast(syncMsg);return false}
 async function acSync(manual){
@@ -1127,7 +1127,7 @@ async function acSync(manual){
   }
   AC.last=Date.now();saveAC();srvMark(true);
   // once per launch: the account id, the device sync secret, and whether the server lists this account as a developer
-  if(!AC.user||!AC.user.sub||!meAsked){meAsked=true;const k=await api('/me').catch(()=>null);if(k&&k.ok&&k.j.sub){devSet(k.j.dev);AC.user=Object.assign({},AC.user,{sub:k.j.sub});AC.ps=k.j.peer||'';saveAC();await setPeerKey();if(devOn())trLoad(true)}}
+  if(!AC.user||!AC.user.sub||!meAsked){meAsked=true;const k=await api('/me').catch(()=>null);if(k&&k.ok&&k.j.sub){devSet(k.j.dev,k.j.role);AC.user=Object.assign({},AC.user,{sub:k.j.sub});AC.ps=k.j.peer||'';saveAC();await setPeerKey();if(devOn())trLoad(true)}}
   const d=new Date();syncMsg='آخر مزامنة '+p2(d.getHours())+':'+p2(d.getMinutes());
   if(manual)toast('تمت المزامنة');
  }catch(e){syncMsg='الخادم غير متاح حالياً';srvMark(false);if(manual)toast(syncMsg)}
@@ -1153,11 +1153,11 @@ window.onGoogleToken=async t=>{
  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
   r=await fetch(srvUrl()+'/auth/google',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({id_token:t})});clearTimeout(to);
   try{j=await r.json()}catch(e){}}catch(e){r=null}
- if(r&&r.ok&&j.token){AC.token=j.token;AC.user=Object.assign({},j.user,{sub:info.sub});AC.ps=j.peer||'';AC.dev=j.dev===true;AC.local=false;AC.idt='';AC.last=0;saveAC();needRelogin=false;await setPeerKey();toast('أهلاً '+AC.user.name);render();acSync(true);return}
+ if(r&&r.ok&&j.token){AC.token=j.token;AC.user=Object.assign({},j.user,{sub:info.sub});AC.ps=j.peer||'';AC.dev=j.dev===true;AC.role=String(j.role||'');AC.local=false;AC.idt='';AC.last=0;saveAC();needRelogin=false;await setPeerKey();toast('أهلاً '+AC.user.name);render();acSync(true);return}
  if(r&&(r.status===403||r.status===401)){toast(r.status===403?'هذا البريد غير مسموح له بالدخول':'رفض الخادم تسجيل الدخول');return}
  // server off or unreachable: sign in on this device anyway
  const same=AC.user&&AC.user.sub===info.sub;
- AC.token='local';AC.local=true;AC.idt=t;AC.idtExp=+info.exp||0;AC.user=user;if(!same){AC.last=0;AC.ps='';AC.dev=false}saveAC();needRelogin=false;
+ AC.token='local';AC.local=true;AC.idt=t;AC.idtExp=+info.exp||0;AC.user=user;if(!same){AC.last=0;AC.ps='';AC.dev=false;AC.role=''}saveAC();needRelogin=false;
  await setPeerKey();
  toast('أهلاً '+user.name+'. الخادم متوقف حالياً، لذلك ستتزامن أجهزتك مع بعضها مباشرة');
  syncMsg='الخادم متوقف، وأجهزتك تتزامن مع بعضها مباشرة';srvMark(false);render()};
@@ -2056,34 +2056,39 @@ function remCard(){
 let dv='',dLog='all',dPause=false,dTab='pages',dRaw=20,dStat=null,dSync=null,dTickT=0;
 const devOk=()=>!!(AC.token&&AC.user&&AC.dev);
 const devOn=()=>{try{return devOk()&&localStorage.getItem('tajmi3_dev')==='1'}catch(e){return false}};
-function devSet(v){v=v===true;if(!!AC.dev===v)return;AC.dev=v;if(!v){if(TEST)testEnd();try{localStorage.removeItem(CRK)}catch(e){}}saveAC();if(!v&&window.__trial)return window.__trial.end();if(tab==='set'&&(!ss||ss==='dev')&&!$('sheet').classList.contains('on'))render()}
+/* owner, admin or tester; a server from before roles sends none, and there every developer account was an admin */
+const roleIs=r=>{const k=['tester','admin','owner'],me=AC.role||'admin';return devOk()&&k.indexOf(me)>=k.indexOf(r)};
+/* the server refused something: ask it again what this account may do */
+async function devRe(){dv='';const k=await api('/me').catch(()=>null);if(k&&k.ok)devSet(k.j.dev,k.j.role);if(tab==='set'&&ss==='dev')render(true);toast('تغيّرت صلاحيات هذا الحساب')}
+function devSet(v,role){v=v===true;role=v?String(role||''):'';if(!!AC.dev===v&&(AC.role||'')===role)return;AC.dev=v;AC.role=role;if(!v){if(TEST)testEnd();try{localStorage.removeItem(CRK)}catch(e){}}saveAC();if(!v&&window.__trial)return window.__trial.end();if(tab==='set'&&(!ss||ss==='dev')&&!$('sheet').classList.contains('on'))render()}
 const kb=n=>'\u2066'+(n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB')+'\u2069';
 const kvr=(k,v,c)=>`<div class="kv"><span>${k}</span><b${c?` class="${c}"`:''}>${v}</b></div>`;
-const DVT={log:'السجل المباشر',sync:'فحص المزامنة',db:'عارض البيانات',crash:'تقارير الأعطال',test:'وضع التجربة',trial:'النسخ التجريبية',gift:'إضافة مستويات'};
+const DVT={log:'السجل المباشر',sync:'فحص المزامنة',db:'عارض البيانات',crash:'تقارير الأعطال',test:'وضع التجربة',trial:'النسخ التجريبية',gift:'إضافة مستويات',role:'المشرفون'};
 function devRow(){
  if(!devOk())return'';const on=devOn();
  return `<div class="sgh">المطور</div><div class="card grp"><div class="tg" style="padding:13px 0"><div><b>وضع المطور</b><span class="mute">يظهر للحسابات المسموح لها فقط</span></div><button class="sw2${on?' on':''}" data-a="devt" role="switch" aria-checked="${on}" aria-label="وضع المطور"></button></div>
  ${on?`<button class="srow" style="border-top:1px solid var(--line)" data-a="ss" data-v="dev"><i class="sic" style="--c:#0ea5e9">${svg('set')}</i><span class="stx"><b>لوحة المطور</b><small>${trNew()?'وصلت نسخة تجريبية جديدة':'النسخ التجريبية والأعداد والسجل والأعطال'}</small></span>${svg('chev','chev')}</button>`:''}</div>`}
 function devPage(){
  const back=dv?`<button class="btn s g back" data-a="dv" data-v="">${svg('chev')}لوحة المطور</button>`:`<button class="btn s g back" data-a="ss" data-v="">${svg('chev')}الإعدادات</button>`;
- return `<div class="top"><div class="logo">${DVT[dv]||'لوحة المطور'}</div>${back}</div>`+({log:devLog,sync:devSyncV,db:devDb,crash:devCrash,test:devTest,trial:devTrial,gift:devGift}[dv]||devHome)()}
+ return `<div class="top"><div class="logo">${DVT[dv]||'لوحة المطور'}</div>${back}</div>`+({log:devLog,sync:devSyncV,db:devDb,crash:devCrash,test:devTest,trial:devTrial,gift:devGift,role:devRole}[dv]||devHome)()}
 
 /* the design pictures: a private page that only its owner's Claude account can open, so the link itself is no secret */
 const GALLERY='https://claude.ai/artifact/6ynsdcRHsvaWhfyDkYnS3r';
 /* the dashboard: totals of the whole app, then this device */
 function devHome(){
- if(!dStat)setTimeout(()=>devStats(),0);
+ const adm=roleIs('admin');if(!adm)setTimeout(devSize,0);else if(!dStat)setTimeout(()=>devStats(),0);
  const cr=crashes().reduce((a,x)=>a+(+x.n||1),0),row=(k,ic,c,sub)=>`<button class="srow" data-a="dv" data-v="${k}"><i class="sic" style="--c:${c}">${svg(ic)}</i><span class="stx"><b>${DVT[k]}</b><small>${sub}</small></span>${svg('chev','chev')}</button>`;
- return `${statsCard()}
+ return `${adm?statsCard():''}
  <div class="card" id="dst"><h2>حالة التطبيق على هذا الجهاز</h2>${devState()}</div>
  <div class="card grp">${row('trial','gift','#0369a1',window.__trial?'تعمل الآن: '+esc(window.__trial.title):trNew()?'توجد نسخة جديدة لتجربتها':'جرّب الميزات الجديدة قبل نشرها')}
- ${row('gift','trophy','#a16207','أضف مستويات لأي حساب عن طريق بريده')}
+ ${roleIs('owner')?row('role','acct','#7c3aed','أضف مشرفين واختر رتبة كل واحد'):''}
+ ${adm?row('gift','trophy','#a16207','أضف مستويات لأي حساب عن طريق بريده'):''}
  ${row('test','plus','#b42318',TEST?'يعمل الآن':'جرّب إضافة مبالغ وهمية وحذفها')}
  ${row('log','hist','#64748b','ما يفعله التطبيق الآن')}
  ${row('sync','clock','#22c55e','هل بيانات هذا الجهاز مطابقة للخادم؟')}
  ${row('db','doc','#3b82f6','البيانات المحفوظة على هذا الجهاز')}
  ${row('crash','minus','#e5484d',cr?'عدد الأعطال المسجلة: '+cr:'لا توجد أعطال مسجلة')}
- <a class="srow" style="text-decoration:none" target="_blank" rel="noopener" href="${GALLERY}"><i class="sic" style="--c:#c2410c">${svg('img')}</i><span class="stx"><b>صور التطبيق</b><small>كل صور التصميم، تفتح في المتصفح</small></span>${svg('ext','chev')}</a></div>`}
+ ${roleIs('owner')?`<a class="srow" style="text-decoration:none" target="_blank" rel="noopener" href="${GALLERY}"><i class="sic" style="--c:#c2410c">${svg('img')}</i><span class="stx"><b>صور التطبيق</b><small>كل صور التصميم، تفتح في المتصفح</small></span>${svg('ext','chev')}</a>`:''}</div>`}
 function devState(){
  const nat=window.TajmiAndroid?'أندرويد':window.TajmiDesktop?'ويندوز':window.TajmiExt?'إضافة كروم':'متصفح',up=Math.round(performance.now()/6e4);
  return kvr('أخطاء منذ فتح التطبيق',logErr,logErr?'bad':'ok')+kvr('الخادم',!AC.token?'لم تسجّل الدخول':srvDown||AC.local?'متوقف':AC.last?'يعمل':'لم يُفحص بعد',srvDown||AC.local?'bad':AC.last?'ok':'')
@@ -2099,7 +2104,7 @@ async function devStats(manual){
  if(AC.local)er='الخادم متوقف، لذلك لا يمكن جلب الأعداد الآن.';
  else try{const g=await api('/stats');
   if(g.ok&&g.j.users&&g.j.data)d=g.j;
-  else if(g.status===403){dStat=null;devSet(false);return toast('هذا الحساب ليس حساب مطور')}
+  else if(g.status===403){dStat=null;return devRe()}
   else er=g.status===404?'الخادم يعمل بنسخة قديمة. حدّثه لتظهر الأعداد.':g.status===401?'انتهت الجلسة، سجّل الدخول من جديد.':g.status===429?'طلبات كثيرة، انتظر دقيقة.':'لم يرسل الخادم الأعداد ('+g.status+').'}
  catch(e){er='تعذّر الوصول إلى الخادم، لذلك لا يمكن جلب الأعداد الآن.'}
  dStat={d:d||old,er};statsUp();if(manual&&d)hap(8)}
@@ -2193,7 +2198,7 @@ function devCrash(){
  <span class="mute" style="display:block;margin-top:12px;line-height:1.8">تُسجَّل أعطال صفحات التطبيق على هذا الجهاز فقط، ولا تُرسل إلى أي مكان. إذا أغلق النظام التطبيق كاملاً فلن يظهر ذلك هنا.</span></div>`}
 
 /* test mode (see TEST next to dump) */
-const T_NO='غير متاح في وضع التجربة',T_OFF=new Set(['lgadd','lgdel','imp','snr','snnow','signin','signout','syncnow','aigo','aiex','aiplgo','skin','logo','remon','remf','remd','remsk','remtest','updgo','fullupd']);
+const T_NO='غير متاح في وضع التجربة',T_OFF=new Set(['rladd','rled','lgadd','lgdel','imp','snr','snnow','signin','signout','syncnow','aigo','aiex','aiplgo','skin','logo','remon','remf','remd','remsk','remtest','updgo','fullupd']);
 function testStart(){
  if(TEST)return;if(!devOn())return;if(syncBusy||aiBusy)return toast('انتظر حتى تنتهي المزامنة أو سؤال AI');
  closeS();const real=dump();TEST={real};
@@ -2231,7 +2236,7 @@ async function trLoad(quiet){
  if(AC.local)er='الخادم متوقف. تصل النسخ التجريبية عندما يعود للعمل.';
  else try{const g=await api('/trials');
   if(g.ok&&Array.isArray(g.j.trials)){l=g.j.trials.filter(x=>x&&/^[a-z0-9-]{1,40}$/.test(x.id)&&+x.v>0).map(x=>({id:x.id,v:+x.v,api:+x.api||0,title:String(x.title||x.id),note:String(x.note||''),sha:String(x.sha256||'')}));if(g.j.stale)er='تعذّر على الخادم فحص النسخ الجديدة الآن، وهذه آخر نسخ وصلته.'}
-  else if(g.status===403){TRS=null;return devSet(false)}
+  else if(g.status===403){TRS=null;return quiet?null:devRe()}
   else er=g.status===404?'الخادم يعمل بنسخة قديمة. حدّثه لتصل النسخ التجريبية.':g.status===429?'طلبات كثيرة، انتظر دقيقة.':'لم يرسل الخادم النسخ ('+g.status+').'}
  catch(e){er='تعذّر الوصول إلى الخادم. تصل النسخ التجريبية عندما يعود الاتصال.'}
  TRS={l:l||old,er};
@@ -2271,7 +2276,7 @@ let LG={e:'',n:1,l:null,er:'',busy:false};
 const lgErr=s=>s===404?'الخادم يعمل بنسخة قديمة. حدّثه لتتمكن من إضافة المستويات.':s===429?'طلبات كثيرة، انتظر دقيقة.':'لم ينجح الطلب ('+s+').';
 const lgUp=()=>{const e=$('lgl');if(e)e.outerHTML=lgList();const b=$('lgb');if(b)b.disabled=LG.busy};
 async function lgLoad(){
- LG.er='';try{const g=await api('/levels');if(g.ok&&Array.isArray(g.j.gifts))LG.l=g.j.gifts;else if(g.status===403)return devSet(false);else LG.er=lgErr(g.status)}
+ LG.er='';try{const g=await api('/levels');if(g.ok&&Array.isArray(g.j.gifts))LG.l=g.j.gifts;else if(g.status===403)return devRe();else LG.er=lgErr(g.status)}
  catch(e){LG.er='تعذّر الوصول إلى الخادم.'}
  lgUp()}
 async function lgSend(email,add){
@@ -2281,7 +2286,7 @@ async function lgSend(email,add){
    if(add>0){LG.e='';const i=$('lge');if(i)i.value=''}
    toast(add>0?'تمت الإضافة. مجموع الهدية لهذا الحساب: '+lvs(+g.j.n):'أُزيلت المستويات المضافة');
    if(AC.user&&String(AC.user.email||'').toLowerCase()===g.j.email)lvGift(+g.j.n)}
-  else if(g.status===403)devSet(false);
+  else if(g.status===403)devRe();
   else if(g.status===404&&g.j.detail==='no account with this email'){hap(30);toast('لا يوجد حساب بهذا البريد. يجب أن يسجّل صاحبه الدخول في التطبيق أولاً')}
   else toast(lgErr(g.status))}
  catch(e){toast('انقطع الاتصال. راجع القائمة قبل أن تعيد المحاولة');lgLoad()}
@@ -2295,6 +2300,32 @@ function devGift(){
  <label>عدد المستويات</label><div class="wopt lgn">${[1,2,3,5,10].map(n=>`<button data-a="lgn" data-v="${n}" class="${LG.n===n?'on':''}" dir="ltr">+${n}</button>`).join('')}</div>
  <button class="btn w" id="lgb" style="margin-top:16px" data-a="lgadd">أضف المستويات</button>
  <span class="mute" style="display:block;margin-top:12px;line-height:1.8">تصل إلى صاحب الحساب عند فتح التطبيق أو في المزامنة التالية، وتبقى فوق مستواه مهما ادّخر. لا يتغيّر شيء في مبالغه.</span></div>${lgList()}`}
+
+/* roles: only the owner sees this page, and the server refuses everyone else whatever the app shows */
+const RLT={owner:'المالك',admin:'مشرف',tester:'مجرّب'};
+let RL={e:'',r:'admin',l:null,er:'',busy:false};
+const rlUp=()=>{const e=$('rll');if(e)e.outerHTML=rlList();const b=$('rlb');if(b)b.disabled=RL.busy};
+async function rlLoad(){
+ RL.er='';try{const g=await api('/roles');if(g.ok&&Array.isArray(g.j.roles))RL.l=g.j.roles;else if(g.status===403)return devRe();else RL.er=lgErr(g.status)}
+ catch(e){RL.er='تعذّر الوصول إلى الخادم.'}
+ rlUp()}
+async function rlSend(email,role){
+ if(RL.busy)return;RL.busy=true;rlUp();
+ try{const g=await api('/roles',{method:'POST',body:JSON.stringify({email,role})});
+  if(g.ok){RL.l=g.j.roles;RL.er='';hap(14);toast(role?'أصبحت رتبة الحساب: '+RLT[role]:'أُزيل الحساب من المشرفين');if(role){RL.e='';const i=$('rle');if(i)i.value=''}}
+  else if(g.status===403)devRe();
+  else toast(g.status===409?(g.j.detail==='too many roles'?'وصلت إلى أكبر عدد من المشرفين':'لا يمكن تغيير رتبة المالك'):g.status===400?'هذا البريد غير صحيح':lgErr(g.status))}
+ catch(e){toast('انقطع الاتصال. راجع القائمة قبل أن تعيد المحاولة');rlLoad()}
+ RL.busy=false;rlUp()}
+function rlList(){
+ return `<div class="card" id="rll"><h2>الحسابات ورتبها</h2>${RL.er?`<div class="ver bad" style="margin:0"><span>${RL.er}</span></div>`:!RL.l?'<span class="mute">جارٍ التحميل…</span>'
+ :RL.l.map((x,i)=>`<div class="bkr"><span class="stx"><b dir="ltr" style="text-align:right">${esc(x.email)}</b><small>${RLT[x.role]||''}${x.joined?'':' · لم يسجّل الدخول بعد'}</small></span>${x.role==='owner'?'':`<button class="btn s g" data-a="rled" data-v="${i}"${RL.busy?' disabled':''}>تغيير</button>`}</div>`).join('')}</div>`}
+function devRole(){
+ setTimeout(()=>rlLoad(),0);
+ return `<div class="card"><label style="margin-top:0">بريد الحساب</label><input id="rle" type="email" dir="ltr" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="name@gmail.com" value="${esc(RL.e)}">
+ <label>الرتبة</label><div class="wopt rln">${['admin','tester'].map(r=>`<button data-a="rln" data-v="${r}" class="${RL.r===r?'on':''}">${RLT[r]}</button>`).join('')}</div>
+ <button class="btn w" id="rlb" style="margin-top:16px" data-a="rladd">أضف الحساب</button>
+ <span class="mute" style="display:block;margin-top:12px;line-height:1.9"><b>مشرف:</b> كل لوحة المطور، ومنها أعداد التطبيق وإضافة المستويات.<br><b>مجرّب:</b> النسخ التجريبية وأدوات جهازه فقط.<br>أنت وحدك من يضيف الحسابات ويغيّر رتبها.</span></div>${rlList()}`}
 
 /* ---------- backup history ----------
    Copies of all the data kept on this device in their own database (tajmi3_bk), apart from the live data:
@@ -3078,6 +3109,10 @@ const A={
  dcrc:()=>okAsk('مسح تقارير الأعطال','هل تريد مسح كل التقارير المحفوظة على هذا الجهاز؟','مسح',true).then(y=>{if(!y)return;try{localStorage.removeItem(CRK)}catch(e){}render();toast('مُسحت التقارير')}),
  dcrcp:d=>{const x=crashes()[+d.v];if(x)copyText(devInfo()+'\n\n'+crText(x),'تم نسخ التقرير')},
  dcrt:()=>{setTimeout(()=>{throw new Error('عطل تجريبي من وضع المطور')},0);setTimeout(render,150)},
+ rln:d=>{RL.r=d.v;hap(6);document.querySelectorAll('.rln button').forEach(b=>b.classList.toggle('on',b.dataset.v===RL.r))},
+ rladd:()=>{RL.e=(($('rle')||{}).value||'').trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(RL.e)){hap(30);return toast('اكتب البريد كاملاً')}rlSend(RL.e,RL.r)},
+ rled:async d=>{const x=RL.l&&RL.l[+d.v];if(!x)return;const o=x.role==='admin'?'tester':'admin';
+  const r=await ask('رتبة الحساب',x.email+' · '+RLT[x.role],[{t:'اجعله '+(o==='admin'?'مشرفاً':'مجرّباً'),v:o},{t:'أزِله من المشرفين',v:'',c:'d'},{t:'إلغاء',v:null,c:'g'}]);if(r===o||r==='')rlSend(x.email,r)},
  lgn:(d,e)=>{LG.n=+d.v;hap(6);document.querySelectorAll('.lgn button').forEach(b=>b.classList.toggle('on',+b.dataset.v===LG.n))},
  lgadd:()=>{const e=($('lge')||{}).value||'';LG.e=e.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(LG.e)){hap(30);return toast('اكتب البريد كاملاً')}lgSend(LG.e,LG.n)},
  lgdel:d=>{const x=LG.l&&LG.l[+d.v];if(x)okAsk('إزالة المستويات','هل تريد إزالة كل المستويات المضافة إلى '+x.email+'؟ يبقى المستوى الذي وصل إليه بادخاره.','إزالة',true).then(y=>y&&lgSend(x.email,-x.n))},
@@ -3196,7 +3231,7 @@ const A={
  theme:d=>{S.theme=d.v;save();theme();const g=$('tseg');if(g){g.style.setProperty('--m',d.v==='dark'?1:0);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',b.dataset.v===d.v))}},
  acc:d=>{S.acc=d.v;refresh()},
  signin:()=>{if(!srvUrl()){toast('أدخل عنوان الخادم أولاً');return}if(window.TajmiExt){TajmiExt.signIn(WEB_CID);return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('أكمل تسجيل الدخول في المتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر في أندرويد فقط')}},
- signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.lv=0;AC.peer='';AC.ps='';AC.dev=false;AC.local=false;AC.idt='';needRelogin=false;saveAC();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
+ signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.lv=0;AC.peer='';AC.ps='';AC.dev=false;AC.role='';AC.local=false;AC.idt='';needRelogin=false;saveAC();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
  syncnow:()=>acSync(true),
  updchk:()=>updCheck(true),
  news:()=>newsSheet(NEWS.slice(0,3),false),
@@ -3266,7 +3301,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){sn
 window.onAppResume=()=>{if(!ready)return;push();if((tab==='acct'||tab==='set'&&/^(notif|rem)$/.test(ss))&&!$('sheet').classList.contains('on'))render()};
 document.addEventListener('input',e=>{
  const id=e.target.id;
- if(id==='lge')LG.e=e.target.value.trim();
+ if(id==='rle')RL.e=e.target.value.trim();
+ else if(id==='lge')LG.e=e.target.value.trim();
  else if(id==='cha'){chN.a=e.target.value;$('chp').innerHTML=chPrev()}
  else if(id==='wia'){wi.a=e.target.value;$('wio').innerHTML=wiOut(stats())}
  else if(id==='sala'){sal.amt=e.target.value;salUp(true)}
