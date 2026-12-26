@@ -56,7 +56,7 @@ h3{font-size:20px;font-weight:700}
 .grad{background:linear-gradient(100deg,var(--gold2),var(--gold) 40%,var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* reveal */
-.rv{opacity:0;transform:translateY(28px) scale(.98);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .5s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 
 /* ---------- nav: floating pill ---------- */
@@ -71,8 +71,8 @@ nav .bar{pointer-events:auto;max-width:1120px;margin:0 auto;width:calc(100% - 28
 .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);background:none;cursor:pointer;transition:transform .2s}
 .ic:hover{transform:rotate(-12deg)}
 .menu{display:none}
-.mnav{pointer-events:auto;display:none;max-width:1120px;width:calc(100% - 28px);margin:8px auto 0;border-radius:24px;padding:10px;background:var(--bg2);border:1px solid var(--line2)}
-.mnav a{display:block;padding:12px 16px;border-radius:14px;font-weight:600}
+.mnav{pointer-events:none;display:none;position:relative;z-index:61;transform-origin:top center;max-width:1120px;width:calc(100% - 28px);margin:8px auto 0;border-radius:24px;padding:10px;background:var(--bg2);border:1px solid var(--line2)}
+.mnav a{display:block;padding:12px 16px;border-radius:14px;font-weight:600;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .35s cubic-bezier(.2,.7,.2,1),background .2s}
 .mnav a:active{background:var(--line)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 26px;border-radius:999px;font:700 17px var(--tx);border:0;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.5,.6,1),box-shadow .2s,background .2s;position:relative;white-space:nowrap}
 .btn.p{background:var(--gold);color:#1c1200;box-shadow:0 12px 34px -12px color-mix(in srgb,var(--gold) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.45)}
@@ -414,7 +414,9 @@ footer .bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;ma
 @media (max-width:760px){
  .nl,.navdl{display:none}.menu{display:grid}
  nav .end{margin-inline-start:auto;display:flex;gap:8px}
- .mnav.open{display:block}
+ .mnav{display:block;visibility:hidden;opacity:0;transform:translateY(-10px) scale(.96);clip-path:inset(0 0 100% 0 round 24px);transition:opacity .25s,transform .45s cubic-bezier(.2,.8,.2,1),clip-path .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
+ .mnav.open{visibility:visible;pointer-events:auto;opacity:1;transform:none;clip-path:inset(0 0 0 0 round 24px);transition:opacity .2s,transform .5s cubic-bezier(.2,.9,.25,1.1),clip-path .5s cubic-bezier(.2,.8,.2,1)}
+ .mnav.open a{opacity:1;transform:none;transition-delay:calc(var(--i)*40ms + 80ms)}
  .hero{padding-top:120px}
  .stage{height:560px;transform:scale(.9);margin:-20px 0}
  .f1{inset-inline-start:0}.f2{inset-inline-start:-6px}.f3{inset-inline-end:-6px}
@@ -428,6 +430,92 @@ footer .bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;ma
  .final{margin:0 12px 20px;border-radius:32px}
 }
 @media (max-width:400px){.stage{transform:scale(.82);margin:-50px 0}}
+
+/* ---------- smoother global motion ---------- */
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+.btn:active{transform:scale(.96)!important;transition-duration:.08s}
+.ic:active{transform:scale(.9)}
+nav .bar{transition:height .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+html.thx *,html.thx *::before,html.thx *::after{transition:none!important}
+nav.sc .bar{height:56px;background:color-mix(in srgb,var(--bg2) 88%,transparent);box-shadow:0 14px 40px -18px rgba(0,0,0,.7)}
+@media (hover:none){.b:hover{transform:none}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* burger that turns into an X */
+.burg{position:relative;width:18px;height:14px;display:block}
+.burg i{position:absolute;inset-inline:0;height:2px;border-radius:2px;background:currentColor;transition:transform .38s cubic-bezier(.6,-0.3,.3,1.4),opacity .2s,top .38s cubic-bezier(.6,-0.3,.3,1.4)}
+.burg i:nth-child(1){top:0}.burg i:nth-child(2){top:6px}.burg i:nth-child(3){top:12px}
+.menu[aria-expanded="true"] .burg i:nth-child(1){top:6px;transform:rotate(45deg)}
+.menu[aria-expanded="true"] .burg i:nth-child(2){opacity:0;transform:scaleX(.2)}
+.menu[aria-expanded="true"] .burg i:nth-child(3){top:6px;transform:rotate(-45deg)}
+.scrim{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.scrim.on{opacity:1;visibility:visible;transition:opacity .35s}
+
+/* ---------- levels ---------- */
+#levels .ck li span{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}
+.lvw{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+.lvtag{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);font-weight:700;font-size:14px;margin-bottom:16px}
+.game{position:relative;border-radius:32px;background:var(--card);border:1px solid var(--line2);padding:22px;display:grid;gap:14px;box-shadow:0 40px 90px -50px rgba(0,0,0,.8);overflow:hidden}
+.game::before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cp,#22c55e) 28%,transparent),transparent);transition:background .8s;pointer-events:none}
+.gk{position:relative;border-radius:22px;background:var(--card2);border:1px solid var(--line);padding:16px}
+.lvtop{display:flex;align-items:center;gap:16px}
+.mate{width:104px;height:104px;flex:none;position:relative;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.mate img{width:100%;height:100%;image-rendering:pixelated;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.mate::after{content:"";position:absolute;inset:auto 18% -2px;height:10px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(3px);z-index:-1}
+.lvn small{color:var(--mute);font-size:13px;font-weight:600}
+.lvn b{display:block;font:800 30px/1.1 var(--hd)}
+.lvn b em{font-style:normal;color:var(--cp,#22c55e);transition:color .6s;font-size:20px;margin-inline-start:6px}
+.xp{margin-top:14px;height:12px;border-radius:999px;background:var(--line2);overflow:hidden}
+.xp i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .7s cubic-bezier(.2,.7,.2,1)}
+.xpl{display:flex;justify-content:space-between;color:var(--mute);font-size:12.5px;margin-top:7px;font-variant-numeric:tabular-nums}
+.pts{position:absolute;top:14px;inset-inline-end:16px;font:800 15px var(--hd);color:var(--gold);opacity:0;pointer-events:none}
+.pts.go{animation:ptsup 1.1s cubic-bezier(.2,.7,.2,1)}
+@keyframes ptsup{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.gh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.gh b{font:700 16px var(--hd)}.gh small{color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+.cgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.cgrid i{aspect-ratio:1;border-radius:50%;background:var(--line);display:grid;place-items:center;font:600 10px var(--tx);font-style:normal;color:var(--mute);transition:background .35s,color .35s,transform .35s cubic-bezier(.3,1.7,.5,1)}
+.cgrid i.d{background:var(--gold);color:#1c1200;transform:scale(1)}
+.cgrid i.now{box-shadow:0 0 0 2px var(--gold) inset;color:var(--ink)}
+.cgrid i.hit{transform:scale(1.25)}
+.duo2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stk{display:flex;align-items:center;gap:10px}
+.stk .flm{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,#ff7a1a 18%,transparent);color:#ff7a1a}
+.stk .flm.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25) rotate(-8deg)}}
+.stk b{font:800 26px var(--hd);font-variant-numeric:tabular-nums}
+.stk small{display:block;color:var(--mute);font-size:12.5px}
+.bdg{display:flex;gap:8px;justify-content:space-between}
+.bdg span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--mute);transition:background .4s,color .4s}
+.bdg span .i{width:18px;height:18px}
+.bdg span.u{background:var(--gold);color:#1c1200;animation:unl .6s cubic-bezier(.3,1.7,.5,1)}
+@keyframes unl{0%{transform:scale(.4)}100%{transform:none}}
+.gtoast{position:absolute;left:50%;bottom:18px;z-index:3;transform:translate(-50%,30px);opacity:0;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 20px 40px -16px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .3s;pointer-events:none}
+.gtoast.on{transform:translate(-50%,0);opacity:1}
+.gtoast .i{width:18px;height:18px;color:var(--gold)}
+.lvgrid{margin-top:22px}
+.lvgrid .b{min-height:0}
+.arr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.arr div{border-radius:14px;background:var(--card2);border:1px solid var(--line);padding:9px 4px}
+.arr small{display:block;color:var(--mute);font-size:12px}.arr b{font:800 18px var(--hd)}
+.arrd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 13%,transparent)}
+.arrd small{color:var(--mute);font-size:12.5px}.arrd b{font:800 22px var(--hd);color:var(--gold)}
+.split{display:flex;height:16px;border-radius:999px;overflow:hidden;gap:3px;background:var(--line)}
+.split i{height:100%;width:0;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.b.in .split i{width:var(--w)}
+.split i:nth-child(1){background:var(--gold);transition-delay:.2s}.split i:nth-child(2){background:var(--teal);transition-delay:.35s}.split i:nth-child(3){background:var(--rose);transition-delay:.5s}.split i:nth-child(4){background:var(--line2)}
+.sleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--mute)}
+.sleg span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-inline-end:6px}
+.thm6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.thm6 i{aspect-ratio:1;border-radius:14px;background:var(--c);position:relative;display:grid;place-items:center;transition:transform .4s cubic-bezier(.3,1.7,.5,1)}
+.thm6 i svg{width:16px;height:16px;color:rgba(255,255,255,.85);transition:opacity .3s}
+.b.in .thm6 i.o svg{opacity:0}
+.b.in .thm6 i.o{animation:unl .6s cubic-bezier(.3,1.7,.5,1) both;animation-delay:var(--d)}
+.aip{border-radius:16px 16px 16px 4px;background:color-mix(in srgb,var(--vio) 16%,transparent);border:1px solid color-mix(in srgb,var(--vio) 30%,transparent);padding:12px 14px;font-size:14px;line-height:1.7}
+.aip b{color:var(--vio)}
+@media (max-width:1000px){.lvw{grid-template-columns:1fr}}
+@media (max-width:760px){.game{padding:16px;border-radius:26px}.cgrid{gap:5px}.duo2{grid-template-columns:1fr 1fr;gap:10px}.mate{width:84px;height:84px}}
+@media (max-width:400px){.duo2{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
@@ -465,20 +553,21 @@ footer .bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;ma
 <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
 <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4M12 8v4.5l3 2"/></symbol>
-</defs></svg>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21c-4 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.4 3.6-8.3.6 1.9 1.6 3 2.7 3.4.2-2.6 1.4-5 3.3-6.4-.1 2.6 1.6 4.6 2.7 6.3.9 1.4 1.2 2.8 1.2 4.6C19 18.3 16.2 21 12 21z"/><path d="M12 21c-1.7 0-3-1.2-3-3 0-1.9 1.6-2.8 2.3-4.3.9 1 2 1.6 2.7 2.7.6.9 1 1.6 1 2.3 0 1.4-1.3 2.3-3 2.3z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="7.5" width="17" height="12" rx="3"/><path d="M16 13.5h1.5"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="4" rx="1.5"/><path d="M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6M12 8.5v12M12 8.5c-1.5-3-5-4-5.5-2s2.5 2 5.5 2zm0 0c1.5-3 5-4 5.5-2s-2.5 2-5.5 2z"/></symbol></defs></svg>
 <div id="prog"></div>
+<div class="scrim" aria-hidden="true"></div>
 
 <nav>
  <div class="bar">
   <a class="brand" href="#"><img src="logo.svg" alt="شعار tajmi3" width="36" height="36">tajmi3</a>
-  <div class="nl"><a href="#tour">جولة</a><a href="#features">المميزات</a><a href="#ai">AI</a><a href="#devices">الأجهزة</a><a href="#faq">أسئلة</a></div>
+  <div class="nl"><a href="#tour">جولة</a><a href="#levels">Levels</a><a href="#features">المميزات</a><a href="#ai">AI</a><a href="#devices">الأجهزة</a><a href="#faq">أسئلة</a></div>
   <div class="end">
    <button class="ic thm" type="button"><svg class="i"><use href="#i-sun"/></svg></button>
-   <button class="ic menu" type="button" aria-label="القائمة" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
+   <button class="ic menu" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="mnav"><span class="burg" aria-hidden="true"><i></i><i></i><i></i></span></button>
   </div>
   <a class="btn p sm navdl" href="#download">حمّل مجانًا</a>
  </div>
- <div class="mnav"><a href="#tour">جولة بالتطبيق</a><a href="#features">المميزات</a><a href="#ai">tajmi3 AI</a><a href="#car">حاسبة السيارة</a><a href="#devices">الأجهزة</a><a href="#download">التحميل</a><a href="#faq">أسئلة</a></div>
+ <div class="mnav" id="mnav"><a href="#tour">جولة بالتطبيق</a><a href="#levels">tajmi3 Levels</a><a href="#features">المميزات</a><a href="#ai">tajmi3 AI</a><a href="#car">حاسبة السيارة</a><a href="#devices">الأجهزة</a><a href="#download">التحميل</a><a href="#faq">أسئلة</a></div>
 </nav>
 
 <header class="hero">
@@ -486,7 +575,7 @@ footer .bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;ma
  <div class="gridbg" aria-hidden="true"></div>
  <div class="wrap">
   <div>
-   <span class="pill"><b>7.5</b>رسوم أسبوعية وشهرية، وتذكير بالتحويش</span>
+   <a class="pill" href="#levels"><b>جديد</b>tajmi3 Levels وتحديات التوفير</a>
    <h1><span class="ln"><span>حلمك،</span></span><span class="ln"><span class="grad">عم يكبر كل يوم.</span></span></h1>
    <p class="sub">tajmi3 بيخليك تحوّش للشي اللي نفسك فيه: حط هدف، سجّل كل مبلغ بكبسة، وشوف الدائرة تتعبى لحد ما توصل.</p>
    <div class="cta">
@@ -530,6 +619,43 @@ footer .bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;ma
  <div class="tour">
   <div class="steps" id="steps"></div>
   <div class="pin"><div class="tglow" id="tglow"></div><div class="tphone"><div class="sc" id="tsc"></div></div></div>
+ </div>
+</div></section>
+
+<section class="sec" id="levels" style="padding-top:20px"><div class="wrap">
+ <div class="lvw">
+  <div class="rv">
+   <span class="lvtag"><svg class="i" style="width:16px;height:16px"><use href="#i-trophy"/></svg>جديد · tajmi3 Levels</span>
+   <h2>التحويش صار لعبة.</h2>
+   <p class="sub">كل مبلغ بتحطه بيجيبلك نقاط. بتطلع مستويات، بتجمع شارات، وبتفتح ثيمات وأشكال شعار جديدة. وشخصية tajmi3 بتكبر معك: من مبتدئ صغير لأسطورة بتاج وجناحين.</p>
+   <ul class="ck">
+    <li><span><svg class="i"><use href="#i-trophy"/></svg></span>مستويات ونقاط و14 شارة، وشخصية tajmi3 بتكبر وبتلبس كل ما تطلع</li>
+    <li><span><svg class="i"><use href="#i-flame"/></svg></span>سلسلة أيام: حوّش كل يوم وما تقطعها</li>
+    <li><span><svg class="i"><use href="#i-cal"/></svg></span>تحدي 30 يوم أو 100 يوم، بمبلغ ثابت أو بيزيد كل يوم، واللي بيفوتك بتعوّضه</li>
+    <li><span><svg class="i"><use href="#i-palette"/></svg></span>6 ثيمات و5 أشكال شعار بتنفتح مع المستويات، وكل اللي كان مفتوح بضل مجاني</li>
+   </ul>
+  </div>
+  <div class="game rv" id="game" data-r="0" aria-label="عرض حي لـ tajmi3 Levels">
+   <div class="gk"><div class="lvtop"><div class="mate" id="mate"><img id="mimg" src="img/lv/lv-05.png" alt="شخصية tajmi3 بالمستوى 5" width="200" height="200"></div>
+    <div class="lvn"><small>المستوى</small><b><span id="lvno">5</span><em id="lvname">منتظم</em></b></div></div>
+    <div class="xp"><i id="xpb"></i></div><div class="xpl"><span id="xpt" dir="ltr">1,404 / 1,500</span><span id="xpl">بقيت 96 نقطة</span></div><span class="pts" id="pts">+20 نقطة</span></div>
+   <div class="gk"><div class="gh"><b>تحدي 30 يوم</b><small id="cday">اليوم 12 من 30</small></div><div class="cgrid" id="cgrid"></div></div>
+   <div class="duo2">
+    <div class="gk stk"><span class="flm" id="fl"><svg class="i"><use href="#i-flame"/></svg></span><div><b id="stn">10</b><small>أيام ورا بعض</small></div></div>
+    <div class="gk"><div class="bdg" id="bdg"><span class="u"><svg class="i"><use href="#i-plus"/></svg></span><span class="u"><svg class="i"><use href="#i-flame"/></svg></span><span><svg class="i"><use href="#i-lock"/></svg></span><span><svg class="i"><use href="#i-lock"/></svg></span></div></div>
+   </div>
+   <div class="gtoast" id="gtoast"><svg class="i"><use href="#i-gift"/></svg><span id="gtt">انفتح ثيم جديد!</span></div>
+  </div>
+ </div>
+ <div class="bento lvgrid">
+  <div class="b c3 rv"><span class="ib t"><svg class="i"><use href="#i-cal"/></svg></span><h3>متى رح توصل؟</h3><p>موعد متوقع من معدّلك الحقيقي، وقديش لازمك باليوم والأسبوع والشهر. وإذا موعدك مش واقعي، بيقترح عليك تواريخ أحسن.</p>
+   <div class="viz"><div class="arrd"><small>إذا ضليت هيك بتوصل في</small><b>13/2/2027</b></div><div class="arr"><div><small>يوميًا</small><b>78</b></div><div><small>أسبوعيًا</small><b>544</b></div><div><small>شهريًا</small><b>1,940</b></div></div></div></div>
+  <div class="b c3 rv"><span class="ib"><svg class="i"><use href="#i-wallet"/></svg></span><h3>قسّم راتبك</h3><p>حط راتبك ونسبة التحويش، وهو بيوزّعها على أهدافك. بيسجّل المبالغ بس، وما بيلمس حسابك بالبنك.</p>
+   <div class="viz"><div class="split"><i style="--w:6%"></i><i style="--w:10%"></i><i style="--w:4%"></i><i style="--w:80%"></i></div><div class="sleg"><span style="--c:var(--gold)">DJI 377 ₪</span><span style="--c:var(--teal)">رحلة 730 ₪</span><span style="--c:var(--rose)">سماعات 93 ₪</span><span style="--c:var(--line2)">إلك 4,800 ₪</span></div></div></div>
+  <div class="b c3 rv"><span class="ib v"><svg class="i"><use href="#i-spark"/></svg></span><h3>خطة من tajmi3 AI</h3><p>اطلب خطة تحويش، والتطبيق بيحسب المواعيد بنفسه.</p>
+   <div class="viz"><div class="aip">حط <b>60 ₪</b> كل يوم، و<b>200 ₪</b> من كل راتب، وبتوصل لـ DJI قبل <b>نهاية كانون الثاني</b>.</div></div></div>
+  <div class="b c3 rv"><span class="ib r"><svg class="i"><use href="#i-palette"/></svg></span><h3>ثيمات بتنفتح</h3><p>كل ما تطلع مستوى بتنفتحلك ثيمات وأشكال شعار جديدة.</p>
+   <div class="viz"><div class="thm6"><i class="o" style="--c:#16a34a;--d:.1s"><svg class="i"><use href="#i-lock"/></svg></i><i class="o" style="--c:#2563eb;--d:.25s"><svg class="i"><use href="#i-lock"/></svg></i><i class="o" style="--c:#0f2a4a;--d:.4s"><svg class="i"><use href="#i-lock"/></svg></i><i style="--c:#be5b7b"><svg class="i"><use href="#i-lock"/></svg></i><i style="--c:#6d4bd8"><svg class="i"><use href="#i-lock"/></svg></i><i style="--c:#a3a3a3"><svg class="i"><use href="#i-lock"/></svg></i></div></div></div>
  </div>
 </div></section>
 
@@ -654,7 +780,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const ico=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 
 /* marquee */
-const MQ=[['phone','أندرويد وتابلت'],['laptop','ويندوز مع ويدجتات'],['watch','ساعة Wear OS'],['browser','إضافة كروم'],['spark','tajmi3 AI'],['offline','بدون إنترنت'],['noads','بدون إعلانات'],['cloud','مزامنة'],['bell','Now Bar'],['cal','تذكير بالتحويش'],['chart','رسوم أسبوعية وشهرية'],['shield','بياناتك إلك']];
+const MQ=[['trophy','tajmi3 Levels'],['flame','تحدي 30 و100 يوم'],['wallet','تقسيم الراتب'],['cal','موعد الوصول'],['phone','أندرويد وتابلت'],['laptop','ويندوز مع ويدجتات'],['watch','ساعة Wear OS'],['browser','إضافة كروم'],['spark','tajmi3 AI'],['offline','بدون إنترنت'],['noads','بدون إعلانات'],['cloud','مزامنة'],['bell','Now Bar'],['cal','تذكير بالتحويش'],['chart','رسوم أسبوعية وشهرية'],['shield','بياناتك إلك']];
 const mrow=MQ.map(([i,t])=>`<span>${ico(i)}${t}</span>`).join('');$('#mq').innerHTML=mrow+mrow;
 
 /* tour */
@@ -663,6 +789,9 @@ const TOUR=[
  ['ph-prod','صفحة لكل حلم','صور المنتج، المواصفات، روابط المحلات وزر لفحص السعر، كله بمكان واحد.','#ff7a1a'],
  ['ph-ai','اسأل tajmi3 AI','بيلاقيلك السعر ووين تشتري، وبينبهك لما ينزل السعر.','#8b6cff'],
  ['ph-hist','كل شيكل محسوب','سجل كامل، وإحصائيات باليوم والأسبوع والشهر، وتوقّع متى رح توصل.','#2dd4bf'],
+ ['ph-lvl','tajmi3 Levels','نقاط ومستويات وشارات، وشخصية tajmi3 بتكبر معك.','#22c55e'],
+ ['ph-chal','تحدي 30 يوم','كبسة وحدة كل يوم، والمبلغ بيكبر شوي شوي.','#f5a400'],
+ ['ph-plan','خطة الوصول','موعد متوقع، وقديش لازمك باليوم والأسبوع والشهر، وحاسبة «شو لو».','#2dd4bf'],
  ['ph-remind','ولا مرة بتنسى','تذكير بالوقت اللي بتختاره عشان تحط مبلغك.','#ff7a1a'],
  ['ph-car','سيارة؟ محسوبة','كل تكاليف السيارة مع حاسبة القرض والقسط الشهري.','#f5a400'],
  ['ph-light','على ذوقك','فاتح أو غامق، وألوان وخلفيات لكل صفحة.','#ff7a1a'],
@@ -688,7 +817,7 @@ function tab(k,focus){tbs.forEach((b,j)=>{b.setAttribute('aria-selected',j==k);b
 tbs.forEach((b,k)=>{b.onclick=()=>tab(k);b.onkeydown=e=>{if(e.key=='ArrowLeft'||e.key=='ArrowRight'){e.preventDefault();const d=(e.key=='ArrowLeft')?1:-1;tab((k+d+tbs.length)%tbs.length,true)}}});
 
 /* faq */
-const FAQ=[['شو الجديد بالنسخة 7.5؟','رسوم بيانية باليوم والأسبوع والشهر بالسجل، تذكير بالتحويش بالوقت اللي بتختاره، وسجل لكل نسخة احتياطية عملتها.'],['بكم التطبيق؟','مجاني بالكامل، بدون إعلانات وبدون اشتراكات.'],['وين بتنحفظ بياناتي؟','على جهازك. وإذا سجلت دخول بحساب جوجل، بتتزامن بين أجهزتك.'],['لازم يكون في إنترنت؟','لا، بيشتغل أوفلاين بالكامل، والمزامنة بتصير لما يرجع النت.'],['بيشتغل على آيفون؟','هلأ النسخ الأساسية للأندرويد والساعة والويندوز وكروم.'],['كيف بحدّث لنسخة جديدة؟','التطبيق بيدوّر على تحديثات لحاله وبيتحدّث، وبعدها بيفرجيك شو الجديد. وإذا بدك، نزّل الملف من جديد وثبّته فوق القديم، وبياناتك بتضل زي ما هي.'],['شو هو tajmi3 AI؟','مساعد جوا التطبيق بيدوّر لك على سعر الشي ووين بتشتريه، مع المواصفات والألوان وأرقام المحلات. بدّه إنترنت وتسجيل دخول بحساب جوجل، والأسعار تقريبية، فتأكد منها قبل ما تشتري.']];
+const FAQ=[['شو الجديد؟','tajmi3 Levels: نقاط ومستويات وشارات وسلسلة أيام، وثيمات وأشكال شعار بتنفتح. تحديات 30 و100 يوم، خطة الوصول مع موعد متوقع، تقسيم الراتب على أهدافك، وخطة تحويش من tajmi3 AI. وقبلها بـ 7.5: رسوم بيانية باليوم والأسبوع والشهر بالسجل، تذكير بالتحويش بالوقت اللي بتختاره، وسجل لكل نسخة احتياطية عملتها.'],['بكم التطبيق؟','مجاني بالكامل، بدون إعلانات وبدون اشتراكات.'],['وين بتنحفظ بياناتي؟','على جهازك. وإذا سجلت دخول بحساب جوجل، بتتزامن بين أجهزتك.'],['لازم يكون في إنترنت؟','لا، بيشتغل أوفلاين بالكامل، والمزامنة بتصير لما يرجع النت.'],['بيشتغل على آيفون؟','هلأ النسخ الأساسية للأندرويد والساعة والويندوز وكروم.'],['كيف بحدّث لنسخة جديدة؟','التطبيق بيدوّر على تحديثات لحاله وبيتحدّث، وبعدها بيفرجيك شو الجديد. وإذا بدك، نزّل الملف من جديد وثبّته فوق القديم، وبياناتك بتضل زي ما هي.'],['شو هو tajmi3 AI؟','مساعد جوا التطبيق بيدوّر لك على سعر الشي ووين بتشتريه، مع المواصفات والألوان وأرقام المحلات. بدّه إنترنت وتسجيل دخول بحساب جوجل، والأسعار تقريبية، فتأكد منها قبل ما تشتري.']];
 $('#faqs').innerHTML=FAQ.map(([q,a],k)=>`<div class="qa rv${k?'':' open'}"><button type="button" aria-expanded="${!k}" aria-controls="fa${k}">${q}<span class="pl">${'<svg class="i" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg>'}</span></button><div class="a" id="fa${k}"><div><p>${a}</p></div></div></div>`).join('');
 $$('.qa button').forEach(b=>b.onclick=()=>{const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 
@@ -715,10 +844,11 @@ const stage=$('#stage'),dev=$('#dev');
 if(!reduce&&matchMedia('(pointer:fine)').matches){stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;dev.style.transform=`rotateY(${x*14}deg) rotateX(${-y*10}deg)`;$$('.fl').forEach((f,k)=>f.style.translate=`${x*(18+k*10)}px ${y*(18+k*10)}px`)});stage.addEventListener('pointerleave',()=>{dev.style.transform='';$$('.fl').forEach(f=>f.style.translate='')})}
 
 /* reveal + one-off section animations */
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('in');io.unobserve(t);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting&&e.boundingClientRect.top>0)return;const t=e.target;t.classList.add('in');io.unobserve(t);
  if(t.classList.contains('ring')){tween(0,72,1600,v=>{$('#barc').setAttribute('stroke-dasharray',v.toFixed(2)+' 100');$('#bpct').textContent=Math.round(v)+'%'})}
- if(t.id=='trip')t.classList.add('in')}),{threshold:.15});
-$$('.rv').forEach(el=>{const sib=[...el.parentNode.children].filter(x=>x.classList.contains('rv'));el.style.transitionDelay=Math.min(sib.indexOf(el),5)*70+'ms';io.observe(el)});
+ if(t.id=='trip')t.classList.add('in')}),{threshold:0,rootMargin:'0px 0px 12% 0px'});
+let fastT;addEventListener('scroll',()=>{clearTimeout(fastT);fastT=setTimeout(()=>$$('.rv:not(.in)').forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight*1.1){el.style.transitionDelay='0ms';el.classList.add('in')}}),120)},{passive:true});
+$$('.rv').forEach(el=>{const sib=[...el.parentNode.children].filter(x=>x.classList.contains('rv'));el.style.transitionDelay=Math.min(sib.indexOf(el),4)*50+'ms';io.observe(el)});
 
 /* AI chat plays once when seen */
 const cio=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;cio.disconnect();const ms=$$('#chat .msg');ms[0].classList.add('in');
@@ -736,17 +866,42 @@ function calc(){const P=+q('cp').value,dp=+q('cd').value,n=+q('cm').value,ar=+q(
 const prog=$('#prog'),links=$$('.nl a');
 addEventListener('scroll',()=>{const h=document.documentElement;prog.style.transform=`scaleX(${h.scrollTop/(h.scrollHeight-h.clientHeight)})`},{passive:true});
 const nio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+e.target.id))}),{rootMargin:'-50% 0px -50% 0px'});
-['tour','features','ai','devices','faq'].forEach(id=>nio.observe(q(id)));
+['tour','levels','features','ai','devices','faq'].forEach(id=>nio.observe(q(id)));
 
 /* nav: menu + theme */
 const mb=$('.menu'),mn=$('.mnav');
-mb.onclick=()=>{const o=mn.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
-mn.querySelectorAll('a').forEach(a=>a.onclick=()=>{mn.classList.remove('open');mb.setAttribute('aria-expanded',false)});
+const scrm=$('.scrim');mn.querySelectorAll('a').forEach((a,i)=>a.style.setProperty('--i',i));
+function menu(o){mn.classList.toggle('open',o);scrm.classList.toggle('on',o);mb.setAttribute('aria-expanded',o)}
+mb.onclick=()=>menu(!mn.classList.contains('open'));scrm.onclick=()=>menu(false);
+mn.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+const navEl=$('nav');let sy=0;addEventListener('scroll',()=>{const y=scrollY;navEl.classList.toggle('sc',y>40);if(Math.abs(y-sy)>60&&mn.classList.contains('open'))menu(false);if(!mn.classList.contains('open'))sy=y},{passive:true});
 const de=document.documentElement,tb=$('.thm'),tc=$('meta[name=theme-color]');
 function th(l){if(l)de.dataset.theme='light';else delete de.dataset.theme;tc.content=l?'#f3f1ea':'#09090a';
  tb.querySelector('use').setAttribute('href',l?'#i-moon':'#i-sun');const t=l?'الوضع الداكن':'الوضع الفاتح';tb.title=t;tb.setAttribute('aria-label',t)}
 th(de.dataset.theme==='light');
-tb.onclick=()=>{const l=de.dataset.theme!=='light';th(l);try{localStorage.setItem('tajmi3-theme',l?'light':'dark')}catch(e){}};
+tb.onclick=e=>{const l=de.dataset.theme!=='light',go=()=>{de.classList.add('thx');th(l);void de.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>de.classList.remove('thx')))};try{localStorage.setItem('tajmi3-theme',l?'light':'dark')}catch(x){}
+ if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches||window.__vt){if(window.__vt)window.__vt.skipTransition();go();return}
+ const r=tb.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+ const vt=window.__vt=document.startViewTransition(go);vt.finished.finally(()=>{if(window.__vt===vt)window.__vt=null});vt.ready.then(()=>de.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:600,easing:'cubic-bezier(.2,.7,.2,1)',pseudoElement:'::view-transition-new(root)'}))};
+
+/* tajmi3 Levels demo */
+(()=>{const g=q('game');if(!g)return;const cg=q('cgrid');cg.innerHTML=Array.from({length:30},(_,i)=>`<i>${i+1}</i>`).join('');
+const cells=[...cg.children],RK=[['منتظم','#22c55e',1500,5,'05'],['مثابر','#3b82f6',2200,8,'08'],['محترف','#e11d48',3000,12,'12'],['خبير','#7c3aed',4000,16,'16'],['أسطورة','#f5a400',6000,20,'20']],
+ TH=['انفتح «الشعار الوردي»','انفتح ثيم «بنفسج ملكي»','انفتح ثيم «مجرّة»','انفتح ثيم «ذهب خالص»'],fmt=n=>n.toLocaleString('en-US');
+let day,xp,lv,rk,st,bd,run=false,tm;
+function reset(){day=11;xp=1404;lv=5;rk=0;st=10;bd=2;cells.forEach((c,i)=>{c.className=i<day&&i!==2&&i!==9?'d':''});cells[day].classList.add('now');paint()}
+function paint(){const r=RK[rk];g.style.setProperty('--cp',r[1]);g.dataset.r=rk;lv=r[3];const mi=q('mimg');if(!mi.src.endsWith('lv-'+r[4]+'.png')){mi.src='img/lv/lv-'+r[4]+'.png';mi.alt='شخصية tajmi3 بالمستوى '+lv}q('lvno').textContent=lv;q('lvname').textContent=r[0];
+ q('xpb').style.width=Math.min(100,xp/r[2]*100)+'%';q('xpt').textContent=fmt(xp)+' / '+fmt(r[2]);q('xpl').textContent='بقيت '+fmt(Math.max(0,r[2]-xp))+' نقطة';
+ q('stn').textContent=st;q('cday').textContent='اليوم '+Math.min(30,day+1)+' من 30';[...q('bdg').children].forEach((b,i)=>{if(i<bd&&!b.classList.contains('u')){b.classList.add('u');b.innerHTML='<svg class="i"><use href="#i-'+(i==2?'trophy':'target')+'"/></svg>'}})}
+function toast(t){q('gtt').textContent=t;const e=q('gtoast');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1900)}
+function step(){if(day>=30){reset();return}const c=cells[day];c.classList.remove('now');c.classList.add('d','hit');setTimeout(()=>c.classList.remove('hit'),350);
+ day++;if(day<30)cells[day].classList.add('now');st++;const f=q('fl');f.classList.remove('bump');void f.offsetWidth;f.classList.add('bump');
+ const p=q('pts'),add=60+day*14;p.textContent='+'+add+' نقطة';p.classList.remove('go');void p.offsetWidth;p.classList.add('go');xp+=add;
+ if(xp>=RK[rk][2]&&rk<RK.length-1){xp-=RK[rk][2];rk++;const m=q('mate');m.classList.add('pop');setTimeout(()=>m.classList.remove('pop'),500);toast(TH[rk-1]||'مستوى جديد!')}
+ if(st==14&&bd<3){bd=3;toast('شارة جديدة: أسبوعين ورا بعض')}paint()}
+RK.forEach(r=>{const i=new Image();i.src='img/lv/lv-'+r[4]+'.png'});reset();if(reduce)return;
+new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!run){run=true;tm=setInterval(step,1500)}else if(!v&&run){run=false;clearInterval(tm)}}).observe(g)})();
 }
 </script>
 </body>
