@@ -1835,20 +1835,16 @@ const skinPrev=k=>{const K=SKINS[k],c=K?(S.theme==='dark'?K.d:K.l):S.theme==='da
  return `<span class="gfp skp" style="background:${K?(K.star&&S.theme==='dark'?STARS+',':'')+K.g+',':''}${c[0]}"><i style="background:var(--acc)"></i><i style="background:${c[1]};border:1px solid ${c[2]}"></i></span>`};
 /* after something was saved: what is new compared with before */
 function lvNews(b,late){
- const a=lvCalc(),top=+AC.top||0,nb=a.badges.filter((x,i)=>x.on&&!b.badges[i].on);
- // climbing back after levels were taken: what this level brought was already shown, so only a short message
- const again=a.L>b.L&&a.L<=top,up=a.L>b.L&&!again;
- if(again)setTimeout(()=>toast('عدت إلى المستوى '+a.L),late||0);
- if(top&&a.L>=top){delete AC.top;saveAC()}
+ const a=lvCalc(),up=a.L>b.L,nb=a.badges.filter((x,i)=>x.on&&!b.badges[i].on);
  if(!up&&!nb.length)return;
  setTimeout(()=>{
   if(nb.length)badgePop(nb);
-  if(up)setTimeout(()=>lvUp(a.L,Math.max(b.L,top)),nb.length?700:0)},late||0)}
+  if(up)setTimeout(()=>lvUp(a.L,b.L),nb.length?700:0)},late||0)}
 /* levels given to this account or taken from it in developer mode: the server sends the number with every sync.
-   AC.top remembers the level a person had before some were taken, until they are back there */
+   Levels that were taken and reached again bring the reward screen again, as if for the first time */
 function lvGift(n){
  if(typeof n!=='number'||n===(+AC.lv||0))return;
- const b=lvCalc();AC.lv=n;if(lvCalc().L<b.L)AC.top=Math.max(+AC.top||0,b.L);saveAC();if(!$('sheet').classList.contains('on')&&/^(home|lvl)$/.test(tab))render();lvNews(b,2200)}
+ const b=lvCalc();AC.lv=n;saveAC();if(!$('sheet').classList.contains('on')&&/^(home|lvl)$/.test(tab))render();lvNews(b,2200)}
 function badgePop(l){
  const o=document.createElement('div');o.className='bdp';o.setAttribute('role','status');
  o.innerHTML=`<i>${svg(l[0].ic)}</i><span><small>${l.length>1?'شارات جديدة':'شارة جديدة'}</small><b>${l.map(x=>x.t).join('، ')}</b></span>`;
@@ -3360,7 +3356,7 @@ const A={
  theme:d=>{S.theme=d.v;save();theme();const g=$('tseg');if(g){g.style.setProperty('--m',d.v==='dark'?1:0);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',b.dataset.v===d.v))}},
  acc:d=>{S.acc=d.v;refresh()},
  signin:()=>{if(!srvUrl()){toast('أدخل عنوان الخادم أولاً');return}if(window.TajmiExt){TajmiExt.signIn(WEB_CID);return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('أكمل تسجيل الدخول في المتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر في أندرويد فقط')}},
- signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.lv=0;AC.top=0;AC.peer='';AC.ps='';AC.dev=false;AC.role='';AC.local=false;AC.idt='';needRelogin=false;saveAC();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
+ signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.lv=0;AC.peer='';AC.ps='';AC.dev=false;AC.role='';AC.local=false;AC.idt='';needRelogin=false;saveAC();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
  syncnow:()=>acSync(true),
  updchk:()=>updCheck(true),
  news:()=>newsSheet(NEWS.slice(0,3),false),
