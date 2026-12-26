@@ -6,7 +6,11 @@ import json
 import os
 import re
 import secrets
+import signal
 import sqlite3
+import subprocess
+import sys
+import tempfile
 import threading
 import time
 from collections import deque
@@ -709,6 +713,121 @@ def ai_ask(messages: list[dict]) -> str:
             status = 0
     print(f"tajmi3 AI: no answer, last provider status {status}", flush=True)  # never the key or the question
     raise HTTPException(503 if status == 429 else 502, "ai is not available")
+
+
+# ---------- updating this server ----------
+# The owner can bring the server to the newest published version from the app: the same steps as by hand (git pull,
+# the libraries if their list changed, restart). The steps are fixed: a request only starts them, and nothing it
+# contains reaches a command. If the new version does not load, the old one is put back and keeps running.
+UPDATE_LIMIT = RateLimit(6, 600)   # per account
+SERVER_LIMIT = RateLimit(60, 60)   # per account
+REPO = BASE.parent
+STARTED = int(time.time() * 1000)
+UPDATE = {"busy": False, "error": ""}
+UPDATE_LOCK = threading.Lock()
+
+
+class UpdateError(Exception):
+    """The text is a short code the app explains to the owner."""
+
+
+def run_cmd(args: list[str], timeout: int, code: str, cwd: Path = REPO, env: dict | None = None) -> str:
+    base = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "USER", "HTTPS_PROXY", "SSL_CERT_FILE")}
+    try:
+        r = subprocess.run(args, cwd=cwd, env={**base, "GIT_TERMINAL_PROMPT": "0", **(env or {})}, timeout=timeout,
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace")
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f"update: {args[0]} did not finish: {type(e).__name__}", flush=True)
+        raise UpdateError(code) from None
+    if r.returncode:
+        print(f"update: {' '.join(args[:3])} failed: {r.stderr[-1500:]}", flush=True)  # details stay in the server's log
+        raise UpdateError(code)
+    return r.stdout.strip()
+
+
+def version() -> dict:
+    try:
+        h, at = run_cmd(["git", "log", "-1", "--format=%h %ct"], 10, "git").split()
+        return {"id": h, "at": int(at) * 1000}
+    except (UpdateError, ValueError):
+        return {"id": "", "at": 0}
+
+
+RUNNING = version()  # what this process was started with
+
+
+def can_restart() -> bool:
+    """Only as the tajmi3 service, which systemd starts again whenever it stops."""
+    if not os.environ.get("INVOCATION_ID"):
+        return False
+    try:
+        return run_cmd(["systemctl", "show", "tajmi3", "-p", "Restart", "--value"], 10, "service") == "always"
+    except UpdateError:
+        return False
+
+
+def install_libraries():
+    run_cmd([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"], 600, "libraries", cwd=BASE)
+
+
+def update_code():
+    if run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"], 10, "git") != "main":
+        raise UpdateError("branch")
+    old = run_cmd(["git", "rev-parse", "HEAD"], 10, "git")
+    run_cmd(["git", "pull", "--ff-only", "-q", "origin", "main"], 120, "pull")
+    # compared with the running version: an earlier pull by hand may have skipped the libraries
+    since = RUNNING["id"] or old
+    libs = bool(run_cmd(["git", "diff", "--name-only", since, "HEAD", "--", "server/requirements.txt"], 10, "git"))
+    try:
+        if libs:
+            install_libraries()
+        with tempfile.TemporaryDirectory() as d:  # load the new code once, away from the real data
+            run_cmd([sys.executable, "-c", "import app"], 60, "broken", cwd=BASE,
+                    env={**os.environ, "TAJMI3_DB": d + "/t.db", "TAJMI3_SECRET_FILE": d + "/k"})
+    except UpdateError:
+        run_cmd(["git", "reset", "--keep", old], 30, "rollback")
+        if libs:
+            install_libraries()
+        raise
+
+
+def restart():
+    # the service manager starts the server again by itself, so no administrator password is needed
+    late = threading.Timer(20, os._exit, (0,))  # in case an open request holds the normal stop back
+    late.daemon = True
+    late.start()
+    os.kill(os.getpid(), signal.SIGTERM)
+
+
+def update_job():
+    try:
+        update_code()
+        time.sleep(1)  # let the answer to the request go out
+        restart()
+    except UpdateError as e:
+        UPDATE.update(busy=False, error=str(e))
+    except Exception as e:  # never leave the page waiting
+        print(f"update: {type(e).__name__}: {e}", flush=True)
+        UPDATE.update(busy=False, error="unknown")
+
+
+@app.get("/server")
+def server_info(authorization: str | None = Header(default=None)):
+    need_role(authorization, "owner", SERVER_LIMIT)
+    return {"started": STARTED, "version": RUNNING, **UPDATE}
+
+
+@app.post("/server/update")
+def server_update(authorization: str | None = Header(default=None)):
+    need_role(authorization, "owner", UPDATE_LIMIT)
+    if not can_restart():
+        raise HTTPException(409, "service")
+    with UPDATE_LOCK:
+        if UPDATE["busy"]:
+            raise HTTPException(409, "busy")
+        UPDATE.update(busy=True, error="")
+    threading.Thread(target=update_job, daemon=True).start()
+    return {"started": STARTED}
 
 
 @app.post("/ai")

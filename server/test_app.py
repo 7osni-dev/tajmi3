@@ -374,3 +374,97 @@ def test_roles(user, monkeypatch):
     assert len(give(user, "helper@gmail.com", "").json()["roles"]) == 1
     assert can() == [403] * 4
     assert c.get("/me", headers=B).json()["dev"] is False
+
+
+def test_server_update_only_for_the_owner(user, monkeypatch):
+    boss = c.get("/me", headers=user).json()["email"]
+    ran = []
+    monkeypatch.setattr(A, "update_job", lambda: ran.append(1))
+    monkeypatch.setattr(A, "UPDATE", {"busy": False, "error": ""})
+    monkeypatch.setattr(A, "can_restart", lambda: True)
+    A.UPDATE_LIMIT.hits.clear()
+    go = lambda H: c.post("/server/update", headers=H).status_code
+    monkeypatch.setattr(A, "DEV_EMAILS", {"someone@gmail.com"})
+    assert go(user) == 403 and c.get("/server", headers=user).status_code == 403
+    assert c.post("/server/update").status_code == 401
+    with A.closing(A.db()) as con:  # an admin is not enough
+        con.execute("INSERT INTO roles(email,role,updated) VALUES(?,?,?)", (boss, "admin", 1))
+        con.commit()
+    assert c.get("/levels", headers=user).status_code == 200 and go(user) == 403
+    assert not ran
+    monkeypatch.setattr(A, "DEV_EMAILS", {boss})
+    r = c.get("/server", headers=user).json()
+    assert r["started"] == A.STARTED and r["busy"] is False
+    assert go(user) == 200
+    assert go(user) == 409  # one at a time
+    A.UPDATE["busy"] = False
+    monkeypatch.setattr(A, "can_restart", lambda: False)
+    assert c.post("/server/update", headers=user).json() == {"detail": "service"}
+    time.sleep(.1)
+    assert ran == [1]
+
+
+@pytest.fixture
+def checkout(tmp_path, monkeypatch):
+    """A published repository and this server's own copy of it, both real."""
+    import subprocess
+    env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+    pub, mine = tmp_path / "pub", tmp_path / "mine"
+    git = lambda d, *a: subprocess.run(["git", *a], cwd=d, env={**os.environ, **env}, check=True, capture_output=True, text=True).stdout.strip()
+
+    def publish(code, libs="a"):
+        (pub / "server" / "app.py").write_text(code)
+        (pub / "server" / "requirements.txt").write_text(libs)
+        git(pub, "add", "-A")
+        git(pub, "commit", "-qm", "x")
+        return git(pub, "rev-parse", "HEAD")
+
+    (pub / "server").mkdir(parents=True)
+    git(pub, "init", "-q", "-b", "main")
+    first = publish("x = 1")
+    git(tmp_path, "clone", "-q", str(pub), str(mine))
+    monkeypatch.setattr(A, "REPO", mine)
+    monkeypatch.setattr(A, "BASE", mine / "server")
+    monkeypatch.setattr(A, "RUNNING", {"id": first, "at": 0})
+    monkeypatch.setattr(A.run_cmd, "__defaults__", (mine, None))
+    libs = []
+    monkeypatch.setattr(A, "install_libraries", lambda: libs.append(1))
+    return publish, lambda: git(mine, "rev-parse", "HEAD"), libs, mine, git
+
+
+def test_update_code(checkout):
+    publish, head, libs, mine, git = checkout
+    second = publish("x = 2")
+    A.update_code()
+    assert head() == second and not libs
+    A.update_code()  # nothing new is fine: the owner may only want a restart
+    third = publish("x = 3", "b")
+    A.update_code()
+    assert head() == third and libs == [1]
+
+
+def test_update_code_puts_a_broken_version_back(checkout):
+    publish, head, libs, mine, git = checkout
+    old = head()
+    publish("raise RuntimeError('broken')", "b")
+    with pytest.raises(A.UpdateError, match="broken"):
+        A.update_code()
+    assert head() == old and (mine / "server" / "app.py").read_text() == "x = 1"
+    assert libs == [1, 1]  # the old libraries too
+
+
+def test_update_code_needs_main(checkout):
+    publish, head, libs, mine, git = checkout
+    git(mine, "checkout", "-q", "--detach")
+    with pytest.raises(A.UpdateError, match="branch"):
+        A.update_code()
+
+
+def test_failed_update_is_reported_and_does_not_restart(monkeypatch):
+    def bad():
+        raise A.UpdateError("pull")
+    monkeypatch.setattr(A, "UPDATE", {"busy": True, "error": ""})
+    monkeypatch.setattr(A, "update_code", bad)
+    monkeypatch.setattr(A, "restart", lambda: pytest.fail("restarted"))
+    A.update_job()
+    assert A.UPDATE == {"busy": False, "error": "pull"}
