@@ -15,7 +15,8 @@
 الإيميلات المسموحة:  nano .env  ثم  sudo systemctl restart tajmi3
 حالة السيرفر:       sudo systemctl status tajmi3
 السجل:              journalctl -u tajmi3 -f
-تحديث السيرفر:      git pull && .venv/bin/pip install -r requirements.txt && sudo systemctl restart tajmi3
+تحديث السيرفر:      من التطبيق (المالك بس): لوحة المطور ← الخادم ← تحديث وإعادة تشغيل. أو باليد:
+                    git pull && .venv/bin/pip install -r requirements.txt && sudo systemctl restart tajmi3
 النسخ الاحتياطي:     يومياً الساعة 3:30 بمجلد backups (آخر 14 نسخة)
 
 إعدادات ملف .env (بعد أي تعديل: sudo systemctl restart tajmi3):

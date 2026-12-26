@@ -1835,20 +1835,16 @@ const skinPrev=k=>{const K=SKINS[k],c=K?(S.theme==='dark'?K.d:K.l):S.theme==='da
  return `<span class="gfp skp" style="background:${K?(K.star&&S.theme==='dark'?STARS+',':'')+K.g+',':''}${c[0]}"><i style="background:var(--acc)"></i><i style="background:${c[1]};border:1px solid ${c[2]}"></i></span>`};
 /* after something was saved: what is new compared with before */
 function lvNews(b,late){
- const a=lvCalc(),top=+AC.top||0,nb=a.badges.filter((x,i)=>x.on&&!b.badges[i].on);
- // climbing back after levels were taken: what this level brought was already shown, so only a short message
- const again=a.L>b.L&&a.L<=top,up=a.L>b.L&&!again;
- if(again)setTimeout(()=>toast('عدت إلى المستوى '+a.L),late||0);
- if(top&&a.L>=top){delete AC.top;saveAC()}
+ const a=lvCalc(),up=a.L>b.L,nb=a.badges.filter((x,i)=>x.on&&!b.badges[i].on);
  if(!up&&!nb.length)return;
  setTimeout(()=>{
   if(nb.length)badgePop(nb);
-  if(up)setTimeout(()=>lvUp(a.L,Math.max(b.L,top)),nb.length?700:0)},late||0)}
+  if(up)setTimeout(()=>lvUp(a.L,b.L),nb.length?700:0)},late||0)}
 /* levels given to this account or taken from it in developer mode: the server sends the number with every sync.
-   AC.top remembers the level a person had before some were taken, until they are back there */
+   Levels that were taken and reached again bring the reward screen again, as if for the first time */
 function lvGift(n){
  if(typeof n!=='number'||n===(+AC.lv||0))return;
- const b=lvCalc();AC.lv=n;if(lvCalc().L<b.L)AC.top=Math.max(+AC.top||0,b.L);saveAC();if(!$('sheet').classList.contains('on')&&/^(home|lvl)$/.test(tab))render();lvNews(b,2200)}
+ const b=lvCalc();AC.lv=n;saveAC();if(!$('sheet').classList.contains('on')&&/^(home|lvl)$/.test(tab))render();lvNews(b,2200)}
 function badgePop(l){
  const o=document.createElement('div');o.className='bdp';o.setAttribute('role','status');
  o.innerHTML=`<i>${svg(l[0].ic)}</i><span><small>${l.length>1?'شارات جديدة':'شارة جديدة'}</small><b>${l.map(x=>x.t).join('، ')}</b></span>`;
@@ -2180,14 +2176,14 @@ async function devRe(){dv='';const k=await api('/me').catch(()=>null);if(k&&k.ok
 function devSet(v,role){v=v===true;role=v?String(role||''):'';if(!!AC.dev===v&&(AC.role||'')===role)return;AC.dev=v;AC.role=role;if(!v){if(TEST)testEnd();try{localStorage.removeItem(CRK)}catch(e){}}saveAC();if(!v&&window.__trial)return window.__trial.end();if(tab==='set'&&(!ss||ss==='dev')&&!$('sheet').classList.contains('on'))render()}
 const kb=n=>'\u2066'+(n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB')+'\u2069';
 const kvr=(k,v,c)=>`<div class="kv"><span>${k}</span><b${c?` class="${c}"`:''}>${v}</b></div>`;
-const DVT={log:'السجل المباشر',sync:'فحص المزامنة',db:'عارض البيانات',crash:'تقارير الأعطال',test:'وضع التجربة',trial:'النسخ التجريبية',gift:'مستويات الحسابات',role:'المشرفون'};
+const DVT={log:'السجل المباشر',sync:'فحص المزامنة',db:'عارض البيانات',crash:'تقارير الأعطال',test:'وضع التجربة',trial:'النسخ التجريبية',gift:'مستويات الحسابات',role:'المشرفون',srv:'الخادم'};
 function devRow(){
  if(!devOk())return'';const on=devOn();
  return `<div class="sgh">المطور</div><div class="card grp"><div class="tg" style="padding:13px 0"><div><b>وضع المطور</b><span class="mute">يظهر للحسابات المسموح لها فقط</span></div><button class="sw2${on?' on':''}" data-a="devt" role="switch" aria-checked="${on}" aria-label="وضع المطور"></button></div>
  ${on?`<button class="srow" style="border-top:1px solid var(--line)" data-a="ss" data-v="dev"><i class="sic" style="--c:#0ea5e9">${svg('set')}</i><span class="stx"><b>لوحة المطور</b><small>${trNew()?'وصلت نسخة تجريبية جديدة':'النسخ التجريبية والأعداد والسجل والأعطال'}</small></span>${svg('chev','chev')}</button>`:''}</div>`}
 function devPage(){
  const back=dv?`<button class="btn s g back" data-a="dv" data-v="">${svg('chev')}لوحة المطور</button>`:`<button class="btn s g back" data-a="ss" data-v="">${svg('chev')}الإعدادات</button>`;
- return `<div class="top"><div class="logo">${DVT[dv]||'لوحة المطور'}</div>${back}</div>`+({log:devLog,sync:devSyncV,db:devDb,crash:devCrash,test:devTest,trial:devTrial,gift:devGift,role:devRole}[dv]||devHome)()}
+ return `<div class="top"><div class="logo">${DVT[dv]||'لوحة المطور'}</div>${back}</div>`+({log:devLog,sync:devSyncV,db:devDb,crash:devCrash,test:devTest,trial:devTrial,gift:devGift,role:devRole,srv:devSrv}[dv]||devHome)()}
 
 /* the design pictures: a private page that only its owner's Claude account can open, so the link itself is no secret */
 const GALLERY='https://claude.ai/artifact/6ynsdcRHsvaWhfyDkYnS3r';
@@ -2199,6 +2195,7 @@ function devHome(){
  <div class="card" id="dst"><h2>حالة التطبيق على هذا الجهاز</h2>${devState()}</div>
  <div class="card grp">${row('trial','gift','#0369a1',window.__trial?'تعمل الآن: '+esc(window.__trial.title):trNew()?'توجد نسخة جديدة لتجربتها':'جرّب الميزات الجديدة قبل نشرها')}
  ${roleIs('owner')?row('role','acct','#7c3aed','أضف مشرفين واختر رتبة كل واحد'):''}
+ ${roleIs('owner')?row('srv','clock','#0f766e','حدّث الخادم وأعد تشغيله بضغطة'):''}
  ${adm?row('gift','trophy','#a16207','أضف مستويات لأي حساب أو اسحبها منه'):''}
  ${row('test','plus','#b42318',TEST?'يعمل الآن':'جرّب إضافة مبالغ وهمية وحذفها')}
  ${row('log','hist','#64748b','ما يفعله التطبيق الآن')}
@@ -2315,7 +2312,7 @@ function devCrash(){
  <span class="mute" style="display:block;margin-top:12px;line-height:1.8">تُسجَّل أعطال صفحات التطبيق على هذا الجهاز فقط، ولا تُرسل إلى أي مكان. إذا أغلق النظام التطبيق كاملاً فلن يظهر ذلك هنا.</span></div>`}
 
 /* test mode (see TEST next to dump) */
-const T_NO='غير متاح في وضع التجربة',T_OFF=new Set(['rladd','rled','lgadd','lgdel','imp','snr','snnow','signin','signout','syncnow','aigo','aiex','aiplgo','skin','logo','remon','remf','remd','remsk','remtest','updgo','fullupd']);
+const T_NO='غير متاح في وضع التجربة',T_OFF=new Set(['svup','rladd','rled','lgadd','lgdel','imp','snr','snnow','signin','signout','syncnow','aigo','aiex','aiplgo','skin','logo','remon','remf','remd','remsk','remtest','updgo','fullupd']);
 function testStart(){
  if(TEST)return;if(!devOn())return;if(syncBusy||aiBusy)return toast('انتظر حتى تنتهي المزامنة أو سؤال AI');
  closeS();const real=dump();TEST={real};
@@ -2445,6 +2442,39 @@ function devRole(){
  <label>الرتبة</label><div class="wopt rln">${['admin','tester'].map(r=>`<button data-a="rln" data-v="${r}" class="${RL.r===r?'on':''}">${RLT[r]}</button>`).join('')}</div>
  <button class="btn w" id="rlb" style="margin-top:16px" data-a="rladd">أضف الحساب</button>
  <span class="mute" style="display:block;margin-top:12px;line-height:1.9"><b>مشرف:</b> كل لوحة المطور، ومنها أعداد التطبيق وإضافة المستويات.<br><b>مجرّب:</b> النسخ التجريبية وأدوات جهازه فقط.<br>أنت وحدك من يضيف الحسابات ويغيّر رتبها.</span></div>${rlList()}`}
+
+/* the server's own page, for the owner: which version runs, and one button that updates and restarts it.
+   The request carries nothing but the account; the steps are fixed on the server */
+let SV={i:null,er:'',run:'',ok:''};
+const SVE={service:'لا يعمل الخادم كخدمة تعيد تشغيل نفسها، لذا يلزم تحديثه يدوياً.',busy:'يوجد تحديث يعمل الآن.',branch:'نسخة الخادم ليست على الفرع الرئيسي، لذا يلزم تحديثه يدوياً هذه المرة.',pull:'تعذّر جلب النسخة الجديدة من GitHub. بقي الخادم على نسخته.',libraries:'تعذّر تثبيت مكتبات النسخة الجديدة. بقي الخادم على نسخته.',broken:'النسخة الجديدة لا تعمل على الخادم، فعاد إلى نسخته السابقة.',rollback:'فشل التحديث وتعذّرت العودة إلى النسخة السابقة. راجع الخادم قبل إعادة تشغيله.'};
+const svErr=g=>g.status===404?'الخادم يعمل بنسخة قديمة لا تعرف هذا الزر. حدّثه يدوياً مرة أخيرة.':g.status===409&&SVE[g.j.detail]||(g.status===429?'طلبات كثيرة، انتظر بضع دقائق.':'لم ينجح الطلب ('+g.status+').');
+const svUp=()=>{const e=$('svc');if(e)e.outerHTML=svCard()};
+async function svLoad(){
+ if(SV.run)return;SV.er='';
+ try{const g=await api('/server');if(g.ok)SV.i=g.j;else if(g.status===403)return devRe();else SV.er=svErr(g)}catch(e){SV.er='تعذّر الوصول إلى الخادم.'}
+ if(SV.i&&SV.i.error&&!SV.er)SV.er=SVE[SV.i.error]||'لم ينجح آخر تحديث.';svUp()}
+async function svGo(){
+ if(SV.run)return;SV.er=SV.ok='';SV.run='جارٍ جلب النسخة الجديدة…';svUp();
+ const end=(er,ok)=>{SV.run='';SV.er=er||'';SV.ok=ok||'';svUp();hap(er?30:14);if(ok)toast(ok)};
+ let was=0;try{const g=await api('/server/update',{method:'POST'});if(g.status===403){SV.run='';return devRe()}if(!g.ok)return end(svErr(g));was=g.j.started}
+ catch(e){return end('تعذّر الوصول إلى الخادم.')}
+ // it answers while it works, goes quiet while it restarts, then answers with a new start time
+ for(const t0=Date.now();Date.now()-t0<12*6e4;){
+  await new Promise(r=>setTimeout(r,2500));let g=null;try{g=await api('/server')}catch(e){}
+  if(g&&(g.status===401||g.status===403)){SV.run='';return devRe()}
+  if(!g||g.status>=500){SV.run='يعيد الخادم تشغيل نفسه…';svUp();continue}
+  if(!g.ok)continue;
+  const old=SV.i&&SV.i.version.id;SV.i=g.j;
+  if(g.j.started!==was)return end('',g.j.version.id===old?'أُعيد تشغيل الخادم، وهو على آخر نسخة':'تم تحديث الخادم وإعادة تشغيله');
+  if(!g.j.busy&&g.j.error)return end(SVE[g.j.error]||'لم ينجح التحديث.')}
+ end('طال التحديث أكثر من المتوقع. افتح هذه الصفحة بعد قليل لترى النتيجة.')}
+function svCard(){
+ const i=SV.i,at=t=>dstr(new Date(t))+' '+tstr(t);
+ return `<div class="card" id="svc"><h2>حالة الخادم</h2>${i?kvr('نسخة الخادم',i.version.at?at(i.version.at):'غير معروفة')+kvr('يعمل منذ',at(i.started)):SV.er?'':'<span class="mute">جارٍ التحميل…</span>'}
+ ${SV.er?`<div class="ver bad"><span>${SV.er}</span></div>`:SV.ok?`<div class="ver ok"><span>${SV.ok}</span></div>`:''}
+ <button class="btn w" style="margin-top:16px" data-a="svup"${SV.run||!i?' disabled':''}>${SV.run||'تحديث وإعادة تشغيل'}</button>
+ <span class="mute" style="display:block;margin-top:12px;line-height:1.8">يجلب آخر نسخة منشورة ويعيد تشغيل الخادم. تبقى كل البيانات كما هي. أنت وحدك من يرى هذه الصفحة.</span></div>`}
+function devSrv(){setTimeout(()=>svLoad(),0);return svCard()}
 
 /* ---------- backup history ----------
    Copies of all the data kept on this device in their own database (tajmi3_bk), apart from the live data:
@@ -3230,6 +3260,7 @@ const A={
  dcrcp:d=>{const x=crashes()[+d.v];if(x)copyText(devInfo()+'\n\n'+crText(x),'تم نسخ التقرير')},
  dcrt:()=>{setTimeout(()=>{throw new Error('عطل تجريبي من وضع المطور')},0);setTimeout(render,150)},
  rln:d=>{RL.r=d.v;hap(6);document.querySelectorAll('.rln button').forEach(b=>b.classList.toggle('on',b.dataset.v===RL.r))},
+ svup:()=>okAsk('تحديث الخادم','يجلب الخادم آخر نسخة منشورة ثم يعيد تشغيل نفسه. تتوقف المزامنة نحو نصف دقيقة، ولا يُحذف شيء من البيانات.','حدّث الآن').then(y=>y&&svGo()),
  rladd:()=>{RL.e=(($('rle')||{}).value||'').trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(RL.e)){hap(30);return toast('اكتب البريد كاملاً')}rlSend(RL.e,RL.r)},
  rled:async d=>{const x=RL.l&&RL.l[+d.v];if(!x)return;const o=x.role==='admin'?'tester':'admin';
   const r=await ask('رتبة الحساب',x.email+' · '+RLT[x.role],[{t:'اجعله '+(o==='admin'?'مشرفاً':'مجرّباً'),v:o},{t:'أزِله من المشرفين',v:'',c:'d'},{t:'إلغاء',v:null,c:'g'}]);if(r===o||r==='')rlSend(x.email,r)},
@@ -3360,7 +3391,7 @@ const A={
  theme:d=>{S.theme=d.v;save();theme();const g=$('tseg');if(g){g.style.setProperty('--m',d.v==='dark'?1:0);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',b.dataset.v===d.v))}},
  acc:d=>{S.acc=d.v;refresh()},
  signin:()=>{if(!srvUrl()){toast('أدخل عنوان الخادم أولاً');return}if(window.TajmiExt){TajmiExt.signIn(WEB_CID);return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('أكمل تسجيل الدخول في المتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر في أندرويد فقط')}},
- signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.lv=0;AC.top=0;AC.peer='';AC.ps='';AC.dev=false;AC.role='';AC.local=false;AC.idt='';needRelogin=false;saveAC();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
+ signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.lv=0;AC.peer='';AC.ps='';AC.dev=false;AC.role='';AC.local=false;AC.idt='';needRelogin=false;saveAC();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
  syncnow:()=>acSync(true),
  updchk:()=>updCheck(true),
  news:()=>newsSheet(NEWS.slice(0,3),false),
