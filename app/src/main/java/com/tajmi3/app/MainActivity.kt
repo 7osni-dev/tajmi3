@@ -353,6 +353,10 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun pending(): String = PendingAdds.take(applicationContext)
 
+        /** The same queue with the time each amount was saved on the watch. */
+        @JavascriptInterface
+        fun pendingT(): String = PendingAdds.takeTimed(applicationContext)
+
         @JavascriptInterface
         fun signIn(webClientId: String) {
             runOnUiThread { googleSignIn(webClientId) }

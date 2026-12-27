@@ -116,7 +116,7 @@ object WidgetArt {
         val th = theme(look, g?.dark ?: d.appDark, acc)
         val t = g?.target ?: 0.0
         val v = max(0.0, g?.saved ?: 0.0)
-        val pc = if (t > 0) min(100, floor(v / t * 100).toInt()) else 0
+        val pc = if (t > 0) min(100, floor(v / t * 100 + 1e-9).toInt()) else 0
         val rem = max(0.0, t - v)
         val done = t > 0 && rem <= 0
         val name = g?.name?.takeIf { it.isNotBlank() } ?: d.app.ifBlank { "tajmi3" }
