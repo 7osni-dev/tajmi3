@@ -102,6 +102,14 @@ def init_db():
               sub TEXT PRIMARY KEY, n INTEGER NOT NULL, updated INTEGER);
             CREATE TABLE IF NOT EXISTS roles(
               email TEXT PRIMARY KEY, role TEXT NOT NULL, updated INTEGER);
+            CREATE TABLE IF NOT EXISTS friend_groups(
+              id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, title TEXT NOT NULL,
+              n INTEGER NOT NULL, d0 INTEGER NOT NULL, created INTEGER);
+            CREATE TABLE IF NOT EXISTS friend_members(
+              gid TEXT NOT NULL, mid TEXT NOT NULL, sub TEXT NOT NULL, name TEXT NOT NULL,
+              cid INTEGER NOT NULL, done INTEGER NOT NULL, last INTEGER NOT NULL,
+              owner INTEGER NOT NULL, joined INTEGER, PRIMARY KEY(gid, sub));
+            CREATE INDEX IF NOT EXISTS friend_members_sub ON friend_members(sub);
             """
         )
         # databases made before rev existed
@@ -552,6 +560,220 @@ def give_levels(email: str, add: int) -> dict:
         )
         con.commit()
         return {"email": email, "n": n, "gifts": gift_list(con)}
+
+# ---------- saving challenges with friends ----------
+# Amounts never reach this part: the app works out on the device which days are done and sends only how many.
+# There is no field for an amount, a currency, a page name or a goal, and none may be added. A member sees of the
+# others only a chosen name, the number of days done and the last day done; never an email, a photo or an account id.
+FRIEND_LIMIT = RateLimit(60, 60)   # per account
+CODE_LIMIT = RateLimit(15, 600)    # per account: trying invite codes
+FRIEND_GROUPS = 8                  # challenges one account can be in
+FRIEND_MEMBERS = 10                # people in one challenge
+FRIEND_KEEP = 90                   # days a challenge stays after its last day
+CODE_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # no 0 O 1 I L
+
+
+def day_now() -> int:
+    """Today's number. The app counts days in the phone's own time zone, so it can be one more or one less."""
+    return int(time.time() // 86400)
+
+
+def clean_text(v, limit: int) -> str:
+    """One line of visible text: no control characters and no marks that turn the text direction around."""
+    if not isinstance(v, str):
+        raise HTTPException(400, "bad body")
+    v = "".join(ch if ch.isprintable() else " " for ch in v)
+    v = " ".join(v.split())[:limit].strip()
+    if not v:
+        raise HTTPException(400, "empty text")
+    return v
+
+
+def as_int(v, low: int, high: int) -> int:
+    if isinstance(v, bool) or not isinstance(v, int) or not low <= v <= high:
+        raise HTTPException(400, "bad body")
+    return v
+
+
+def clean_code(v) -> str:
+    code = re.sub(r"[\s-]", "", v).upper() if isinstance(v, str) else ""
+    if len(code) != 8 or any(ch not in CODE_CHARS for ch in code):
+        raise HTTPException(404, "no such code")
+    return code
+
+
+def new_code(con) -> str:
+    while True:
+        code = "".join(secrets.choice(CODE_CHARS) for _ in range(8))
+        if not con.execute("SELECT 1 FROM friend_groups WHERE code=?", (code,)).fetchone():
+            return code
+
+
+def friend_list(con, sub: str) -> dict:
+    out = []
+    for g in con.execute(
+        """SELECT g.*, m.cid, m.owner FROM friend_groups g JOIN friend_members m ON m.gid=g.id
+           WHERE m.sub=? ORDER BY g.created, g.id""", (sub,)).fetchall():
+        members = [
+            {"id": m["mid"], "name": m["name"], "done": m["done"], "last": m["last"],
+             "owner": bool(m["owner"]), "me": m["sub"] == sub}
+            for m in con.execute("SELECT * FROM friend_members WHERE gid=? ORDER BY joined, mid", (g["id"],))
+        ]
+        item = {"id": g["id"], "title": g["title"], "n": g["n"], "d0": g["d0"], "cid": g["cid"],
+                "owner": bool(g["owner"]), "members": members}
+        if g["owner"]:  # only the person who made the challenge can invite
+            item["code"] = g["code"]
+        out.append(item)
+    return {"groups": out}
+
+
+def friend_begin(con):
+    con.execute("BEGIN IMMEDIATE")
+    con.execute("DELETE FROM friend_groups WHERE d0+n+? < ?", (FRIEND_KEEP, day_now()))
+    con.execute("DELETE FROM friend_members WHERE gid NOT IN (SELECT id FROM friend_groups)")
+
+
+def friend_room(con, sub: str):
+    if con.execute("SELECT COUNT(*) FROM friend_members WHERE sub=?", (sub,)).fetchone()[0] >= FRIEND_GROUPS:
+        raise HTTPException(409, "too many challenges")
+
+
+def friend_add(con, gid: str, sub: str, name: str, cid: int, owner: int):
+    con.execute(
+        "INSERT INTO friend_members(gid,mid,sub,name,cid,done,last,owner,joined) VALUES(?,?,?,?,?,0,-1,?,?)",
+        (gid, secrets.token_hex(6), sub, name, cid, owner, time.time_ns()),
+    )
+
+
+def friend_owner(con, gid, sub: str):
+    if not con.execute("SELECT 1 FROM friend_members WHERE gid=? AND sub=? AND owner=1", (gid, sub)).fetchone():
+        raise HTTPException(403, "only the owner")
+
+
+def friend_by_code(con, code: str):
+    g = con.execute("SELECT * FROM friend_groups WHERE code=?", (code,)).fetchone()
+    if not g or g["d0"] + g["n"] < day_now():
+        raise HTTPException(404, "no such code")
+    return g
+
+
+def friend_new(con, sub: str, b: dict):
+    title, name = clean_text(b.get("title"), 40), clean_text(b.get("name"), 24)
+    if b.get("n") not in (30, 100):
+        raise HTTPException(400, "bad body")
+    n, cid = int(b["n"]), as_int(b.get("cid"), 1, 2**53)
+    d0 = as_int(b.get("d0"), day_now() - n, day_now() + 1)
+    if con.execute("SELECT 1 FROM friend_members WHERE sub=? AND cid=?", (sub, cid)).fetchone():
+        return  # the same request again: the first answer got lost
+    friend_room(con, sub)
+    gid = secrets.token_hex(8)
+    con.execute("INSERT INTO friend_groups(id,code,title,n,d0,created) VALUES(?,?,?,?,?,?)",
+                (gid, new_code(con), title, n, d0, int(time.time())))
+    friend_add(con, gid, sub, name, cid, 1)
+
+
+def friend_peek(con, sub: str, b: dict) -> dict:
+    """What an invited person sees before deciding: nobody is added yet."""
+    g = friend_by_code(con, clean_code(b.get("code")))
+    rows = con.execute("SELECT name, sub, owner FROM friend_members WHERE gid=?", (g["id"],)).fetchall()
+    return {"title": g["title"], "n": g["n"], "d0": g["d0"], "count": len(rows),
+            "by": next((r["name"] for r in rows if r["owner"]), ""),
+            "in": any(r["sub"] == sub for r in rows), "full": len(rows) >= FRIEND_MEMBERS}
+
+
+def friend_join(con, sub: str, b: dict):
+    g = friend_by_code(con, clean_code(b.get("code")))
+    name, cid = clean_text(b.get("name"), 24), as_int(b.get("cid"), 1, 2**53)
+    if con.execute("SELECT 1 FROM friend_members WHERE gid=? AND sub=?", (g["id"], sub)).fetchone():
+        return
+    friend_room(con, sub)
+    if con.execute("SELECT COUNT(*) FROM friend_members WHERE gid=?", (g["id"],)).fetchone()[0] >= FRIEND_MEMBERS:
+        raise HTTPException(409, "challenge is full")
+    friend_add(con, g["id"], sub, name, cid, 0)
+
+
+def friend_progress(con, sub: str, b: dict):
+    items = b.get("items")
+    if not isinstance(items, list) or len(items) > FRIEND_GROUPS:
+        raise HTTPException(400, "bad body")
+    for it in items:
+        if not isinstance(it, dict) or not isinstance(it.get("id"), str):
+            raise HTTPException(400, "bad body")
+        g = con.execute("SELECT n, d0 FROM friend_groups WHERE id=?", (it["id"],)).fetchone()
+        if not g:
+            continue  # it ended, or was removed meanwhile
+        passed = max(0, min(g["n"], day_now() - g["d0"] + 2))  # no more days than have come
+        done, last = as_int(it.get("done"), 0, g["n"]), as_int(it.get("last"), -1, g["n"] - 1)
+        con.execute("UPDATE friend_members SET done=?, last=? WHERE gid=? AND sub=?",
+                    (min(done, passed), min(last, passed - 1), it["id"], sub))
+        if it.get("cid") is not None:  # the person chose another page for it
+            con.execute("UPDATE friend_members SET cid=? WHERE gid=? AND sub=?",
+                        (as_int(it["cid"], 1, 2**53), it["id"], sub))
+
+
+def friend_leave(con, sub: str, b: dict):
+    gid = b.get("id")
+    if not isinstance(gid, str):
+        raise HTTPException(400, "bad body")
+    me = con.execute("SELECT owner FROM friend_members WHERE gid=? AND sub=?", (gid, sub)).fetchone()
+    if not me:
+        return
+    con.execute("DELETE FROM friend_members WHERE gid=? AND sub=?", (gid, sub))
+    nxt = con.execute("SELECT mid FROM friend_members WHERE gid=? ORDER BY joined, mid LIMIT 1", (gid,)).fetchone()
+    if not nxt:
+        con.execute("DELETE FROM friend_groups WHERE id=?", (gid,))
+    elif me["owner"]:  # the one who joined first takes over
+        con.execute("UPDATE friend_members SET owner=1 WHERE gid=? AND mid=?", (gid, nxt["mid"]))
+        con.execute("UPDATE friend_groups SET code=? WHERE id=?", (new_code(con), gid))
+
+
+def friend_code(con, sub: str, b: dict):
+    """A new invite code; the old one stops working at once."""
+    gid = b.get("id") if isinstance(b.get("id"), str) else ""
+    friend_owner(con, gid, sub)
+    con.execute("UPDATE friend_groups SET code=? WHERE id=?", (new_code(con), gid))
+
+
+def friend_remove(con, sub: str, b: dict):
+    gid = b.get("id") if isinstance(b.get("id"), str) else ""
+    friend_owner(con, gid, sub)
+    if not isinstance(b.get("member"), str):
+        raise HTTPException(400, "bad body")
+    con.execute("DELETE FROM friend_members WHERE gid=? AND mid=? AND sub<>?", (gid, b["member"], sub))
+    con.execute("UPDATE friend_groups SET code=? WHERE id=?", (new_code(con), gid))  # they still have the old code
+
+
+FRIEND_ACTIONS = {"new": friend_new, "peek": friend_peek, "join": friend_join, "progress": friend_progress,
+                  "leave": friend_leave, "code": friend_code, "remove": friend_remove}
+
+
+def friend_do(sub: str, action: str, body: dict) -> dict:
+    with closing(db()) as con:
+        friend_begin(con)
+        out = FRIEND_ACTIONS[action](con, sub, body)
+        con.commit()
+        return out or friend_list(con, sub)
+
+
+@app.get("/friends")
+def friends(authorization: str | None = Header(default=None)):
+    u = current_user(authorization)
+    FRIEND_LIMIT.check(u["sub"])
+    with closing(db()) as con:
+        return friend_list(con, u["sub"])
+
+
+@app.post("/friends/{action}")
+async def friends_do(action: str, request: Request, authorization: str | None = Header(default=None)):
+    """Every action answers with the account's challenges as they are now (peek: with the invitation)."""
+    u = current_user(authorization)
+    if action not in FRIEND_ACTIONS:
+        raise HTTPException(404, "unknown action")
+    FRIEND_LIMIT.check(u["sub"])
+    if action in ("peek", "join"):
+        CODE_LIMIT.check(u["sub"])
+    body = await read_json(request, 8 * 1024)
+    return await run_in_threadpool(friend_do, u["sub"], action, body)
 
 
 # ---------- trial versions for developer mode ----------
