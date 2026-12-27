@@ -468,3 +468,111 @@ def test_failed_update_is_reported_and_does_not_restart(monkeypatch):
     monkeypatch.setattr(A, "restart", lambda: pytest.fail("restarted"))
     A.update_job()
     assert A.UPDATE == {"busy": False, "error": "pull"}
+
+
+# ---------- saving challenges with friends ----------
+@pytest.fixture
+def people(monkeypatch):
+    monkeypatch.setattr(A, "ALLOWED", set())
+    monkeypatch.setattr(A, "MAX_USERS", 1000)
+    for lim in (A.LOGIN_LIMIT, A.FRIEND_LIMIT, A.CODE_LIMIT):
+        lim.hits.clear()
+
+    def make():
+        r = signin("f-" + os.urandom(4).hex())
+        return {"Authorization": "Bearer " + r.json()["token"]}
+    return make
+
+
+def fr(H, action, **body):
+    return c.post("/friends/" + action, headers=H, json=body)
+
+
+def new_group(H, cid=11, n=30, back=0, name="Omar"):
+    return fr(H, "new", title="Trip", name=name, n=n, d0=A.day_now() - back, cid=cid).json()["groups"][-1]
+
+
+def test_friends_invite_join_and_progress(people):
+    a, b, x = people(), people(), people()
+    g = new_group(a, back=5)
+    assert g["owner"] and len(g["code"]) == 8 and g["cid"] == 11
+    assert len(fr(a, "new", title="Trip", name="Omar", n=30, d0=A.day_now(), cid=11).json()["groups"]) == 1  # a retry
+    code = g["code"][:4].lower() + "-" + g["code"][4:] + " "
+    p = fr(b, "peek", code=code).json()
+    assert p == {"title": "Trip", "n": 30, "d0": g["d0"], "count": 1, "by": "Omar", "in": False, "full": False}
+    assert c.get("/friends", headers=b).json() == {"groups": []}          # looking is not joining
+    h = fr(b, "join", code=code, name="Sara", cid=22).json()["groups"][0]
+    assert "code" not in h and h["cid"] == 22 and not h["owner"]
+    assert len(fr(b, "join", code=code, name="Sara", cid=23).json()["groups"][0]["members"]) == 2
+    fr(b, "progress", items=[{"id": g["id"], "done": 4, "last": 5}])
+    sara = c.get("/friends", headers=a).json()["groups"][0]["members"][1]
+    assert set(sara) == {"id", "name", "done", "last", "owner", "me"}     # no email, photo, account id or amount
+    assert (sara["name"], sara["done"], sara["last"], sara["me"]) == ("Sara", 4, 5, False)
+    # an outsider sees and changes nothing
+    assert c.get("/friends", headers=x).json() == {"groups": []}
+    fr(x, "progress", items=[{"id": g["id"], "done": 1, "last": 1}])
+    assert fr(x, "remove", id=g["id"], member=sara["id"]).status_code == 403
+    assert fr(x, "code", id=g["id"]).status_code == 403
+    assert c.get("/friends", headers=a).json()["groups"][0]["members"][1]["done"] == 4
+    assert c.get("/friends").status_code == 401 and c.post("/friends/new", json={}).status_code == 401
+    assert fr(a, "nope").status_code == 404
+
+
+def test_friends_never_store_an_amount(people):
+    a = people()
+    g = fr(a, "new", title="T", name="O", n=30, d0=A.day_now(), cid=5, a=987654, amount=987654, page="Secret").json()
+    fr(a, "progress", items=[{"id": g["groups"][0]["id"], "done": 1, "last": 0, "a": 987654}])
+    with A.closing(A.db()) as con:
+        rows = [tuple(r) for t in ("friend_groups", "friend_members") for r in con.execute(f"SELECT * FROM {t}")]
+    assert "987654" not in str(rows) and "Secret" not in str(rows)
+
+
+def test_friends_leaving_and_removing(people):
+    a, b, d = people(), people(), people()
+    g = new_group(a)
+    fr(b, "join", code=g["code"], name="Sara", cid=1)
+    fr(d, "join", code=g["code"], name="Ali", cid=1)
+    sara = c.get("/friends", headers=a).json()["groups"][0]["members"][1]["id"]
+    left = fr(a, "remove", id=g["id"], member=sara).json()["groups"][0]
+    assert len(left["members"]) == 2 and left["code"] != g["code"]
+    assert fr(b, "join", code=g["code"], name="Sara", cid=1).status_code == 404   # the old code is dead
+    assert fr(b, "remove", id=g["id"], member=sara).status_code == 403
+    assert fr(a, "leave", id=g["id"]).json() == {"groups": []}
+    h = c.get("/friends", headers=d).json()["groups"][0]
+    assert h["owner"] and h["code"] != left["code"]                               # Ali took over
+    fr(d, "leave", id=g["id"])
+    with A.closing(A.db()) as con:
+        assert not con.execute("SELECT 1 FROM friend_groups WHERE id=?", (g["id"],)).fetchone()
+    assert fr(d, "leave", id=g["id"]).status_code == 200                          # leaving twice is fine
+
+
+def test_friends_limits_and_odd_input(people, monkeypatch):
+    a, b = people(), people()
+    g = new_group(a, back=2)
+    fr(a, "progress", items=[{"id": g["id"], "done": 30, "last": 29, "cid": 77}])
+    me = c.get("/friends", headers=a).json()["groups"][0]
+    assert me["members"][0]["done"] == 4 and me["members"][0]["last"] == 3 and me["cid"] == 77  # days yet to come
+    for bad in ({"n": 31}, {"d0": 1}, {"cid": "x"}, {"name": " \u202e\n"}, {"title": 5}, {"n": True}, {"n": [30]}):
+        body = dict({"title": "T", "name": "O", "n": 30, "d0": A.day_now(), "cid": 9}, **bad)
+        assert fr(a, "new", **body).status_code == 400, bad
+    for bad in (None, 5, [3], [{"id": g["id"], "done": -1, "last": 0}], [{"id": g["id"], "done": 1.5, "last": 0}]):
+        assert fr(a, "progress", items=bad).status_code == 400, bad
+    assert fr(b, "peek", code="abc").status_code == 404 and fr(b, "peek", code=None).status_code == 404
+    monkeypatch.setattr(A, "FRIEND_MEMBERS", 1)
+    assert fr(b, "peek", code=g["code"]).json()["full"] is True
+    assert fr(b, "join", code=g["code"], name="S", cid=1).status_code == 409
+    monkeypatch.setattr(A, "FRIEND_GROUPS", 1)
+    assert fr(a, "new", title="T", name="O", n=30, d0=A.day_now(), cid=10).status_code == 409
+    A.CODE_LIMIT.hits.clear()
+    assert [fr(b, "peek", code="22222222").status_code for _ in range(16)][-1] == 429
+
+
+def test_friends_old_challenges_are_deleted(people, monkeypatch):
+    a = people()
+    g = new_group(a)
+    real = A.day_now()
+    monkeypatch.setattr(A, "day_now", lambda: real + 40)
+    assert fr(people(), "peek", code=g["code"]).status_code == 404          # over: nobody joins any more
+    assert len(c.get("/friends", headers=a).json()["groups"]) == 1
+    monkeypatch.setattr(A, "day_now", lambda: real + 30 + A.FRIEND_KEEP + 1)
+    assert fr(a, "progress", items=[]).json() == {"groups": []}
