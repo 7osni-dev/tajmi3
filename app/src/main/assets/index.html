@@ -823,6 +823,17 @@ html[data-t=dark] .lvf.on{color:#ff8a3d}
 .chm{display:grid;gap:12px}.chh{border:0;background:none;font:inherit;color:var(--ink);padding:0;text-align:start;cursor:pointer;width:100%}.chh b{display:block;font-size:15px;font-weight:900}.chh small{color:var(--mute);font-weight:700;font-size:12.5px}
 .chp{font-weight:900;font-size:14px;padding:5px 11px;border-radius:99px;background:rgba(var(--acc-r),.16);color:var(--acc-t)}
 .chok{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;color:var(--mute);line-height:1.7}.chok svg{color:var(--ok)}.chok b{color:var(--ink)}
+.frp{display:block;font-size:13px;line-height:1.8;margin-top:8px}.frg{padding:4px 0 14px}.frg+.frg{border-top:1px solid var(--line);padding-top:14px}
+.frh{min-width:0}.frh b{display:block;font-size:15.5px;font-weight:900;overflow-wrap:anywhere}.frh small{color:var(--mute);font-weight:700;font-size:12.5px}.frg .btn.s{flex:none}
+.frr{display:flex;align-items:center;gap:11px;margin-top:12px}.frr>i,.frs i{flex:none;display:grid;place-items:center;border-radius:50%;font-style:normal;font-weight:900;background:rgba(var(--ink-r),.09);color:var(--ink)}
+.frr>i{width:38px;height:38px;font-size:16px}.frr>i svg{width:20px;height:20px}.frr.me>i,.frs .me{background:var(--acc);color:var(--ai)}
+.frx{flex:1;min-width:0;display:grid;gap:6px}.frx b{font-size:14px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frx em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--acc-t)}.frr:not(.me) .lvb i{background:rgba(var(--ink-r),.42)}
+.frn{display:flex;align-items:center;gap:9px;flex:none;font-size:13px;font-weight:800}.frk{display:inline-flex;align-items:center;gap:3px;color:var(--ok);font-size:11.5px}.frk svg{width:14px;height:14px}
+.frm{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--mute);text-align:start;cursor:pointer}.frm bdi{color:var(--ink)}
+.frs{display:flex;flex:none}.frs i{width:26px;height:26px;font-size:12px;border:2px solid var(--card);background:var(--line)}.frs i+i{margin-inline-start:-8px}
+.frv{display:grid;gap:8px;margin-top:14px;font-size:13px;line-height:1.7;color:var(--mute);font-weight:700}.frv span{display:flex;gap:8px}.frv svg{flex:none;width:17px;height:17px;margin-top:3px;color:var(--ok)}
+#frpg{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;outline:none}#frpg:focus{border-color:var(--acc)}#frpg option{background:var(--card);color:var(--ink)}
+.frcode{text-align:center;font-size:22px!important;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.frbig{text-align:center;font-size:34px;font-weight:900;letter-spacing:.1em;padding:20px 8px;margin:14px 0;border-radius:18px;background:rgba(var(--acc-r),.13)}
 .chc0 .mute{font-size:13.5px;line-height:1.8}
 .chg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.chg.n100{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 .chg button{aspect-ratio:1;min-width:0;border:0;border-radius:50%;padding:0;font:inherit;font-weight:800;font-size:14px;background:rgba(var(--ink-r),.06);color:var(--mute);cursor:pointer;transition:transform .15s}
@@ -1188,7 +1199,7 @@ async function acSync(manual){
    const added=sv?mergeIn(sv):false;
    if((!sv||lt>st||added)&&!await putData(g.j.rev)){syncMsg='فشل رفع البيانات';return}
   }
-  AC.last=Date.now();saveAC();srvMark(true);
+  AC.last=Date.now();saveAC();srvMark(true);frSync();
   // once per launch: the account id, the device sync secret, and whether the server lists this account as a developer
   if(!AC.user||!AC.user.sub||!meAsked){meAsked=true;const k=await api('/me').catch(()=>null);if(k&&k.ok&&k.j.sub){devSet(k.j.dev,k.j.role);AC.user=Object.assign({},AC.user,{sub:k.j.sub});AC.ps=k.j.peer||'';saveAC();await setPeerKey();if(devOn())trLoad(true)}}
   const d=new Date();syncMsg='آخر مزامنة '+p2(d.getHours())+':'+p2(d.getMinutes());
@@ -1368,7 +1379,8 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
- {n:17,d:'27/12/2026',t:'مصاريفي',new:['سجّل مصروفك من الرئيسية: اكتب المبلغ واضغط على نوعه، وما تكرّره كثيراً يصبح زراً بضغطة واحدة','الإيجار والاشتراكات والأقساط تسجّلها مرة واحدة وتُحسب كل شهر','صورة واضحة للشهر: أين ذهب الراتب، وكم صرفت وادّخرت وبقي','اقتراح لما يمكنك أن توفّره هذا الشهر من أرقامك أنت، ويعمل بدون إنترنت','المصاريف منفصلة عن ادّخارك ولا تغيّر مبالغك أو مستواك']},
+ {n:18,d:'28/12/2026',t:'مصاريفي',new:['سجّل مصروفك من الرئيسية: اكتب المبلغ واضغط على نوعه، وما تكرّره كثيراً يصبح زراً بضغطة واحدة','الإيجار والاشتراكات والأقساط تسجّلها مرة واحدة وتُحسب كل شهر','صورة واضحة للشهر: أين ذهب الراتب، وكم صرفت وادّخرت وبقي','اقتراح لما يمكنك أن توفّره هذا الشهر من أرقامك أنت، ويعمل بدون إنترنت','المصاريف منفصلة عن ادّخارك ولا تغيّر مبالغك أو مستواك']},
+ {n:17,d:'27/12/2026',t:'تحديات مع الأصحاب',new:['ابدأ تحدي ادّخار مع أصحابك من صفحة tajmi3 Levels: ترسل لهم رمز دعوة، ويختار كل واحد المبلغ الذي يناسبه','ترون من أنجز يومه ومن في المقدمة، أما المبالغ والأهداف فلا تظهر لأحد','يحتاج إلى تسجيل الدخول بحساب Google']},
  {n:16,d:'25/12/2026',t:'مكافآت المستويات',new:['عندما تصل إلى مستوى جديد تظهر شاشة بكل ما حصلت عليه: شخصيتك الجديدة والثيمات وأشكال الشعار، تمرّر بينها واحدة واحدة','جرّب الثيم أو الشعار على التطبيق مباشرة قبل أن تختاره، أو اذهب إلى صفحته']},
  {n:15,d:'25/12/2026',t:'شخصية tajmi3 تتحرّك',new:['صار لشخصية tajmi3 يدان ورجلان تتحرّك كل واحدة منها وحدها: تمشي وتلوّح وتقفز','لكل مرتبة حركتها الخاصة: رمي العملة، والركض، ورفع العملة الكبيرة، وضربة السيف، والطيران','في صفحة tajmi3 Levels تتحرّك كل الشخصيات التي فتحتها'],fix:[]},
  {n:14,d:'22/12/2026',t:'شخصية tajmi3',new:['شخصية tajmi3 أصبحت مرسومة بالبكسل، ولها شكل جديد مع كل مرتبة','سبعة أشكال تراها كلها في صفحة tajmi3 Levels، من المبتدئ إلى الأسطورة']},
@@ -1853,6 +1865,7 @@ function lvl(){
   <div class="row sp lvn"><span class="num">${fmt(v.xp)} / ${fmt(v.to)}</span><span>بقيت ${fmt(v.to-v.xp)} نقطة</span></div>
   ${next?`<div class="lvnx">${svg('gift')}<span>في المستوى ${next.L} يُفتح: <b>${next.t}</b></span></div>`:''}${v.gift?`<div class="lvnx">${svg(v.gift>0?'spark':'minus')}<span>${v.gift>0?`منها <b>${lvs(v.gift)}</b> هدية من tajmi3`:`خصمت إدارة tajmi3 من مستواك: <b>${lvs(-v.gift)}</b>`}</span></div>`:''}</div>
  ${chCard(v)}
+ ${frCard()}
  <div class="card"><div class="row sp"><h2 style="margin:0">سلسلة الادّخار</h2><span class="mute">الأطول: ${v.best?dys(v.best):'—'}</span></div>
   <div class="stk"><b class="num">${v.streak}</b><span>${v.streak?(v.has.has(v.today)?'أحسنت، ادّخرت اليوم':'سجّل مبلغاً اليوم كي لا تنقطع'):'سجّل مبلغاً اليوم لتبدأ سلسلة جديدة'}</span></div>
   <div class="wkd">${wk.map(d=>`<span class="${v.has.has(d)?'on':''}${d===v.today?' td':''}"><i>${v.has.has(d)?svg('check'):''}</i>${WD[(d+4)%7].replace(/^ال/,'')}</span>`).join('')}</div></div>
@@ -1976,7 +1989,7 @@ function chCard(v,mini){
  const go=fin?`<button class="btn w" data-a="chend">${svg('trophy')}رائع، أنهِ التحدي</button>`
   :i>=0?`<button class="btn w" data-a="chd" data-v="${i}">${svg('plus')}${cur?'سجّل اليوم':'عوّض اليوم'} ${i+1} · <span class="num">${fmt(chLeft(c,s,i))}${cu}</span></button>`
   :`<div class="chok">${svg('check')}<span>أنجزت يومك. موعدنا غداً مع <b class="num">${fmt(chAmt(c,Math.min(c.n-1,t+1)))}${cu}</b></span></div>`;
- if(mini)return `<div class="card chm"><button class="row sp chh" data-a="tab" data-v="lvl"><span><b>${nm}</b><small>${fin?'اكتمل التحدي!':`اليوم ${Math.min(c.n,t+1)} من ${c.n}${s.miss?' · فاتك '+dys(s.miss):''}`}</small></span><span class="chp num">${s.done}/${c.n}</span></button><div class="lvb"><i style="width:${s.done/c.n*100}%"></i></div>${go}</div>`;
+ if(mini)return `<div class="card chm"><button class="row sp chh" data-a="tab" data-v="lvl"><span><b>${nm}</b><small>${fin?'اكتمل التحدي!':`اليوم ${Math.min(c.n,t+1)} من ${c.n}${s.miss?' · فاتك '+dys(s.miss):''}`}</small></span><span class="chp num">${s.done}/${c.n}</span></button><div class="lvb"><i style="width:${s.done/c.n*100}%"></i></div>${(g=>g?frMini(g):'')(frOf(c))}${go}</div>`;
  return `<div class="card"><div class="row sp"><h2 style="margin:0">${nm}</h2><span class="mute num">${s.done} / ${c.n}</span></div>
   <span class="mute" style="display:block;line-height:1.7;margin:4px 0 12px">${c.m==='up'?`يبدأ بـ ${fmt(c.a)}${cu} ويزيد ${fmt(c.a)}${cu} كل يوم`:`${fmt(c.a)}${cu} كل يوم`} · المجموع ${fmt(chTot(c))}${cu}</span>
   <div class="chg n${c.n}">${s.on.map((x,k)=>`<button data-a="chd" data-v="${k}" class="${x?'on':k===t?'td':k<t?'msd':''}" aria-label="اليوم ${k+1}${x?'، تم':''}">${k+1}</button>`).join('')}</div>
@@ -1997,6 +2010,162 @@ function chSheet(){
  <div class="kq">${(chN.m==='fix'?[5,10,20,50]:[.5,1,2,5]).map(a=>`<button data-a="chset" data-v="=${a}">${a}</button>`).join('')}</div>
  <div class="csum" id="chp">${chPrev()}</div>
  <button class="btn w" style="margin-top:16px" data-a="chgo">ابدأ اليوم</button>`)}
+
+/* ---------- saving challenges with friends ----------
+   Everyone saves their own private amount. The amount, the page and the goal stay in S.ch and never go into a request
+   of this section: friends (and the server's list of challenges) get a chosen name, how many days are done and the last
+   day done. A shared challenge is an ordinary challenge of S.ch; the server only remembers its id (cid), so the saved
+   data has no new field and a device with an older version of the app loses nothing.
+   FR is this device's copy of the last answer, so the card also shows while the server is off; `out` = challenges left
+   while it was off. In test mode everything goes to frMock and stays in memory. */
+const FRK='tajmi3_fr',FR0=()=>({u:'',t:0,g:[],out:[],old:false});
+const frMe=()=>AC.token&&AC.user?String(AC.user.email||'').toLowerCase():'';
+const frTxt=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const frClean=L=>cObj(L).map(g=>({id:frTxt(g.id,40),title:frTxt(g.title,40),n:+g.n===100?100:30,d0:Math.floor(+g.d0)||0,cid:+g.cid||0,owner:g.owner===true,code:/^[A-Z0-9]{8}$/.test(g.code)?g.code:'',
+ m:cObj(g.members||g.m).map(m=>({id:frTxt(m.id,40),name:frTxt(m.name,24),done:Math.max(0,Math.floor(+m.done)||0),last:Number.isFinite(+m.last)?Math.floor(+m.last):-1,owner:m.owner===true,me:m.me===true}))})).filter(g=>/^\w+$/.test(g.id)&&g.d0);
+let FR=(()=>{try{const f=JSON.parse(localStorage.getItem(FRK));if(f&&typeof f==='object')return Object.assign(FR0(),{u:frTxt(f.u,254),t:+f.t||0,g:frClean(f.g),out:cStr(f.out)})}catch(e){}return FR0()})();
+/* the list to show: made up in test mode, otherwise the signed-in account's own */
+const frD=()=>{if(TEST)return TEST.fr||(TEST.fr=FR0());if(FR.u!==frMe())FR=Object.assign(FR0(),{u:frMe()});return FR};
+const frSave=()=>{if(!TEST)try{if(FR.u)localStorage.setItem(FRK,JSON.stringify(FR));else localStorage.removeItem(FRK)}catch(e){}};
+const frGet=id=>frD().g.find(g=>g.id===id);
+const frC=g=>(S.ch||[]).find(c=>c.id===g.cid);/* my private side of it */
+const frOf=c=>c&&frD().g.find(g=>g.cid===c.id);
+const frMine=c=>{const s=chState(c);let last=-1;s.on.forEach((x,i)=>{if(x&&i<=s.today)last=i});return{done:s.done,last}};
+/* my own row comes from the log on this device, so it is right at once and also offline */
+const frRows=g=>{const c=frC(g);return g.m.map(m=>m.me&&c?Object.assign({},m,frMine(c)):m).sort((a,b)=>b.done-a.done||b.last-a.last)};
+const frName=n=>`<bdi>${esc(n)}</bdi>`,frDef=()=>frTxt(((AC.user&&AC.user.name)||'').trim().split(/\s+/)[0]||'',24);
+const frUp=()=>{const e=$('frc');if(e)e.outerHTML=frCard();const m=$('frm');if(m){const g=frGet(m.dataset.g);if(g)m.outerHTML=frMini(g);else m.remove()}};
+async function frApi(act,body){
+ const T=TEST,me=frMe();if(T)return frMock(act,body);
+ if(!me||AC.local)return{ok:false,status:0,j:{}};
+ let r;try{r=await api('/friends'+(act?'/'+act:''),act?{method:'POST',body:JSON.stringify(body)}:undefined)}catch(e){r={ok:false,status:0,j:{}}}
+ if(TEST!==T||frMe()!==me)return{ok:false,status:-1,j:{}};/* test mode or another account meanwhile: not for this list */
+ const old=r.status===404&&r.j.detail==='Not Found';if(old||r.ok){frD().old=old}
+ if(r.ok&&Array.isArray(r.j.groups))frTake(r.j.groups);
+ return r}
+function frTake(L){const D=frD();D.g=frClean(L).filter(g=>!D.out.includes(g.id));D.t=Date.now();frSave()}
+const frErr=r=>r.status===404?(r.j.detail==='Not Found'?'الخادم يعمل بنسخة قديمة لا تدعم التحديات مع الأصحاب بعد.':'الرمز غير صحيح، أو تغيّر، أو انتهى التحدي.')
+ :r.status===409?(r.j.detail==='challenge is full'?'اكتمل عدد المشاركين في هذا التحدي.':'وصلت إلى أكبر عدد من التحديات المشتركة. غادر تحدياً قديماً أولاً.')
+ :r.status===429?'محاولات كثيرة، انتظر بضع دقائق.':r.status===403?'هذا الخيار لصاحب التحدي فقط.':r.status>0?'لم ينجح الطلب ('+r.status+').':'تعذّر الوصول إلى الخادم. حاول بعد قليل.';
+let frBusy=false,frTry=0;
+/* sends my number of days when it changed, otherwise asks for the friends' news (at most once a minute unless forced) */
+async function frSync(force){
+ if(TEST||frBusy||!frMe()||AC.local)return;
+ const D=frD(),items=D.g.map(g=>{const c=frC(g);if(!c)return null;const x=frMine(c),m=g.m.find(m=>m.me);return m&&(m.done!==x.done||m.last!==x.last)?{id:g.id,done:x.done,last:x.last}:null}).filter(Boolean);
+ if(!force&&!D.out.length&&!items.length&&Date.now()-frTry<60e3)return;
+ frBusy=true;frTry=Date.now();
+ try{
+  for(const id of D.out.slice()){const r=await frApi('leave',{id});if(!r.ok)return;const F=frD();F.out=F.out.filter(x=>x!==id);frSave()}
+  await (items.length?frApi('progress',{items}):frApi(''));
+ }finally{frBusy=false;frUp()}}
+/* test mode: a small made-up server, so the whole feature can be tried alone, without a friend or a server */
+function frMock(act,b){
+ const D=frD(),t=dn(Date.now()),me=n=>({id:'me',name:n,done:0,last:-1,owner:false,me:true}),
+  sara=k=>({id:'s1',name:'سارة',done:k,last:t-b.d0,owner:false,me:false}),yus=k=>({id:'y1',name:'يوسف',done:k,last:t-b.d0-1,owner:false,me:false}),
+  code=()=>Array.from({length:8},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join(''),ok=j=>({ok:true,status:200,j:j||{}}),g=D.g.find(x=>x.id===(b||{}).id);
+ if(act==='new'){const id='t'+b.cid,past=t-b.d0;D.g.push({id,title:b.title,n:b.n,d0:b.d0,cid:b.cid,owner:true,code:code(),m:[Object.assign(me(b.name),{owner:true})]});
+  const T=TEST;setTimeout(()=>{const x=TEST===T&&frGet(id);if(!x)return;x.m.push(sara(past+1),yus(Math.max(0,past-1)));toast('انضمّ صديقان وهميان إلى تحديك');frUp()},4000);return ok()}
+ if(act==='peek')return b.code.replace(/[\s-]/g,'').length===8?ok({title:'نوفّر معاً',n:30,d0:t-6,count:2,by:'سارة',in:D.g.some(x=>x.id==='tj'),full:false}):{ok:false,status:404,j:{detail:'no such code'}};
+ if(act==='join'){b.d0=t-6;D.g.push({id:'tj',title:'نوفّر معاً',n:30,d0:b.d0,cid:b.cid,owner:false,code:'',m:[Object.assign(sara(6),{owner:true}),yus(4),me(b.name)]});return ok()}
+ if(act==='leave')D.g=D.g.filter(x=>x!==g);
+ if(act==='code'&&g)g.code=code();
+ if(act==='remove'&&g){g.m=g.m.filter(m=>m.id!==b.member);g.code=code()}
+ if(act==='progress')b.items.forEach(i=>{const x=frGet(i.id);if(x&&i.cid)x.cid=i.cid});
+ return ok()}
+function frCard(){
+ const D=frD(),on=!!TEST||!!frMe(),box=h=>`<div class="card" id="frc"><h2>تحديات مع الأصحاب</h2>${h}</div>`,p=t=>`<span class="mute frp">${t}</span>`;
+ if(on&&!TEST)setTimeout(()=>frSync(),0);
+ if(D.old)return devOk()?box(p('الخادم يعمل بنسخة قديمة. حدّثه من لوحة المطور ← الخادم، ثم تظهر هنا التحديات مع الأصحاب.')):box(p('ستعمل هذه الميزة قريباً، بعد تحديث خادم tajmi3.'));
+ const about=p('تدّخرون معاً، كل واحد بالمبلغ الذي يناسبه، ويرى كل منكم كم يوماً أنجز الآخر. المبالغ لا تظهر لأحد.');
+ if(!on)return box(about+'<button class="btn g w" style="margin-top:12px" data-a="signin">سجّل الدخول بحساب Google لتبدأ</button>');
+ const off=!TEST&&(AC.local||srvDown);
+ return box((D.g.length?'':about)+D.g.map(frGroup).join('')+(off?p('الخادم متوقف الآن.'+(D.g.length?' هذا آخر ما وصل من أصحابك، وسيصلهم تقدّمك عندما يعود.':'')):'')
+  +`<div class="pick2" style="margin-top:14px"><button class="btn${D.g.length?' g':''}" data-a="frnew">تحدٍ جديد</button><button class="btn g" data-a="frjoin">لديّ رمز دعوة</button></div>`)}
+function frGroup(g){
+ const R=frRows(g),t=dn(Date.now())-g.d0,c=frC(g),fin=t>=g.n;
+ return `<div class="frg"><div class="row sp"><span class="frh"><b>${frName(g.title)}</b><small>${fin?'انتهت أيام التحدي':t<0?'يبدأ غداً':`اليوم ${t+1} من ${g.n}`}</small></span><button class="btn g s" data-a="frmenu" data-v="${g.id}">خيارات</button></div>
+ ${R.map((m,i)=>`<div class="frr${m.me?' me':''}"><i>${m.done>=g.n?svg('trophy'):esc([...m.name][0]||'')}</i><span class="frx"><span class="row sp"><b>${frName(m.name)}${m.me?' <em>أنت</em>':''}</b><span class="frn">${t>=0&&t<g.n&&m.last>=t?`<span class="frk">${svg('check')}اليوم</span>`:''}<span class="num">${m.done} / ${g.n}</span></span></span><span class="lvb"><i style="width:${Math.min(100,m.done/g.n*100)}%"></i></span></span></div>`).join('')}
+ ${c?'':`<div class="ver"><b>اختر صفحة لهذا التحدي</b><span>لا توجد على هذا الجهاز صفحة مرتبطة به، لذلك لا يتغيّر تقدّمك.</span><button class="btn s" style="margin-top:8px;justify-self:start" data-a="frlink" data-v="${g.id}">اختر الصفحة والمبلغ</button></div>`}
+ ${g.owner&&R.length<2?`<button class="btn w" style="margin-top:12px" data-a="frinv" data-v="${g.id}">${svg('plus')}ادعُ أصحابك</button>`:''}</div>`}
+/* one line under the challenge on Home */
+function frMini(g){
+ const R=frRows(g),me=R.find(m=>m.me);if(!me)return '';
+ const top=R[0],k=top.done-me.done;
+ return `<button class="frm" id="frm" data-g="${g.id}" data-a="tab" data-v="lvl"><span class="frs">${R.slice(0,4).map(m=>`<i class="${m.me?'me':''}">${esc([...m.name][0]||'')}</i>`).join('')}</span><span>${R.length<2?'لم ينضمّ أحد بعد':k>0?`${frName(top.name)} في المقدمة بفارق ${dys(k)}`:R[1].done===me.done?'تعادل في المقدمة':'أنت في المقدمة'}</span></button>`}
+/* the sheet for a new challenge, for joining one, and for choosing a page again. FN holds what was typed */
+let FN=null;
+const frAct=g=>(S.ch||[]).find(c=>c.pid===g.id&&!c.z);
+/* a page can hold one challenge at a time; a new shared one may also be made from the page's own running challenge */
+const frPages=()=>{flush();return S.pages.filter(g=>{const c=frAct(g);return !c||FN.k==='new'&&!frOf(c)&&dn(Date.now())-c.d0<c.n})};
+function frOpen(k,o){
+ FN=Object.assign({k,n:30,m:'fix',a:'',title:'',name:frDef()||(TEST?'أنا':''),code:'',g:null,pid:0,cid:Date.now(),er:'',busy:false},o||{});
+ const L=frPages();FN.pid=(L.find(g=>g.id===S.pid)||L[0]||{id:0}).id;frSheet()}
+const frBase=()=>FN.k==='new'?(S.pages.filter(g=>g.id===FN.pid).map(frAct)[0]||null):null;
+const frSum=()=>{const a=parseFloat(FN.a),c={n:FN.g?FN.g.n:FN.n,m:FN.m,a};return a>0?`ستجمع <b class="num">${fmt(chTot(c))} ${esc(S.cur)}</b> في ${dys(c.n)}. هذا المبلغ لك وحدك.`:'اكتب المبلغ الذي يناسبك. لا يراه أحد غيرك.'};
+function frSheet(){
+ const F=FN,L=frPages(),base=frBase(),step1=F.k==='join'&&!F.g,g=F.g,dis=F.busy?' disabled':'';
+ const T={new:'تحدٍ جديد مع الأصحاب',join:'الانضمام إلى تحدٍ',link:'صفحة التحدي'}[F.k];
+ const er=F.er?`<div class="ver bad"><span>${esc(F.er)}</span></div>`:'';
+ const head=`<div class="row sp" style="margin-bottom:10px"><b style="font-size:19px;font-weight:900">${T}</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>`;
+ if(step1)return sheet(head+`<label for="frk">رمز الدعوة</label><input id="frk" data-fr="code" class="frcode" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="ABCD-2345" value="${esc(F.code)}">
+  <span class="mute frp">${TEST?'في وضع التجربة ينفع أي رمز من 8 أحرف.':'يرسله إليك صاحب التحدي. سترى تفاصيل التحدي قبل أن تنضمّ.'}</span>${er}<button class="btn w" style="margin-top:16px" data-a="frpeek"${dis}>${F.busy?'لحظة…':'متابعة'}</button>`);
+ const late=g?dn(Date.now())-g.d0:0;
+ const info=F.k==='join'?`<div class="ver"><b>${frName(g.title)}</b><span>${g.by?'الدعوة من '+frName(g.by)+' · ':''}${dys(g.n)} · المشاركون الآن: ${g.count}</span>${late>0?`<span>بدأ قبل ${dys(late)}، ويمكنك تعويض الأيام التي فاتت.</span>`:''}</div>`:'';
+ if(!L.length)return sheet(head+info+`<div class="ver bad"><span>في كل صفحاتك تحدٍ جارٍ. أنهِ أحدها أو أضف صفحة جديدة، ثم عُد إلى هنا.</span></div><button class="btn g w" style="margin-top:16px" data-a="close">حسناً</button>`);
+ sheet(head+info
+ +(F.k==='new'?`<label for="frt">اسم التحدي (يراه أصحابك)</label><input id="frt" data-fr="title" maxlength="40" placeholder="مثلاً: نوفّر للسفر" value="${esc(F.title)}">`:'')
+ +(F.k==='link'?'':`<label for="frn">اسمك في التحدي (يراه أصحابك)</label><input id="frn" data-fr="name" maxlength="24" value="${esc(F.name)}">`)
+ +`<label for="frpg">الصفحة التي تدّخر لها</label><select id="frpg" data-fr="pid">${L.map(p=>`<option value="${p.id}"${p.id===F.pid?' selected':''}>${esc(p.p.name)}</option>`).join('')}</select>`
+ +(base?`<div class="csum">تحدي ${dys(base.n)} الجاري في هذه الصفحة سيصبح مشتركاً، وتبقى أيامك التي أنجزتها.</div>`
+ :(F.k==='new'?`<div class="seg" style="margin-top:14px;--m:${F.n===30?0:1}"><i class="thumb"></i><button data-a="frset" data-v="30" class="${F.n===30?'on':''}">30 يوماً</button><button data-a="frset" data-v="100" class="${F.n===100?'on':''}">100 يوم</button></div>`:'<div style="height:14px"></div>')
+ +`<div class="seg" style="--m:${F.m==='fix'?0:1}"><i class="thumb"></i><button data-a="frset" data-v="fix" class="${F.m==='fix'?'on':''}">مبلغ ثابت</button><button data-a="frset" data-v="up" class="${F.m==='up'?'on':''}">مبلغ متزايد</button></div>
+ <label for="fra">${F.m==='fix'?'مبلغك كل يوم':'مبلغ أول يوم، ويزيد بمقداره كل يوم'}</label><div class="amtbox"><span class="cu">${esc(S.cur)}</span><input id="fra" data-fr="a" type="number" inputmode="decimal" min="0" placeholder="0" value="${esc(F.a)}"></div>
+ <div class="csum" id="frs">${frSum()}</div>`)
+ +(F.k==='link'?'':`<div class="frv"><span>${svg('check')}يرى المشاركون: اسمك هنا، وعدد الأيام التي أنجزتها، وآخر يوم أنجزته.</span><span>${svg('lock')}لا يرون: مبالغك، وهدفك، واسم صفحتك، وبريدك.</span></div>`)
+ +er+`<button class="btn w" style="margin-top:16px" data-a="frgo"${dis}>${F.busy?'لحظة…':F.k==='new'?'ابدأ التحدي':F.k==='join'?'انضمّ إلى التحدي':'حفظ'}</button>`)}
+const frOpenYet=F=>FN===F&&$('sheet').classList.contains('on');
+async function frPeek(){
+ const F=FN;if(F.busy)return;F.er='';if(F.code.replace(/[\s-]/g,'').length!==8){F.er='الرمز 8 أحرف وأرقام.';hap(30);return frSheet()}
+ F.busy=true;frSheet();const r=await frApi('peek',{code:F.code});F.busy=false;if(!frOpenYet(F))return;
+ if(!r.ok)F.er=frErr(r);else if(r.j.in)F.er='أنت مشارك في هذا التحدي.';else if(r.j.full)F.er='اكتمل عدد المشاركين في هذا التحدي.';
+ else F.g={title:frTxt(r.j.title,40),by:frTxt(r.j.by,24),n:+r.j.n===100?100:30,d0:Math.floor(+r.j.d0)||0,count:+r.j.count||0};
+ frSheet()}
+async function frGo(){
+ const F=FN,base=frBase(),a=r2(parseFloat(F.a)),no=t=>{F.er=t;hap(30);frSheet()};if(F.busy)return;F.er='';
+ if(F.k==='new'&&!F.title.trim())return no('اكتب اسم التحدي.');if(F.k!=='link'&&!F.name.trim())return no('اكتب اسمك في التحدي.');
+ if(!base&&!(a>0))return no('اكتب مبلغك اليومي.');
+ const cid=base?base.id:F.cid,pid=F.pid,mk=(n,d0)=>{if(!base&&S.pages.some(g=>g.id===pid)&&!(S.ch||[]).some(c=>c.id===cid)){(S.ch||(S.ch=[])).push({id:cid,pid,n,m:F.m,a,d0,z:0,r:0});save()}};
+ F.busy=true;frSheet();let r;
+ if(F.k==='new'){const n=base?base.n:F.n,d0=base?base.d0:dn(Date.now());r=await frApi('new',{title:F.title,name:F.name,n,d0,cid});if(r.ok)mk(n,d0)}
+ else if(F.k==='join'){r=await frApi('join',{code:F.code,name:F.name,cid});if(r.ok)mk(F.g.n,F.g.d0)}
+ else{r=await frApi('progress',{items:[{id:F.g.id,cid,done:0,last:-1}]});if(r.ok)mk(F.g.n,F.g.d0)}
+ F.busy=false;if(!r.ok){if(r.status>=0){if(frOpenYet(F))no(frErr(r));else toast(frErr(r))}return}
+ const open=frOpenYet(F);if(open)closeS();render();hap(14);
+ const g=frD().g.find(g=>g.cid===cid);if(open&&F.k==='new'&&g)frInv(g.id);else toast(F.k==='join'?'انضممت إلى التحدي':F.k==='new'?'بدأ التحدي':'تم الحفظ');
+ frSync()}
+const frFmt=c=>c.slice(0,4)+'-'+c.slice(4);
+function frInv(id){
+ const g=frGet(id);if(!g||!g.code)return;
+ sheet(`<div class="row sp" style="margin-bottom:6px"><b style="font-size:19px;font-weight:900">ادعُ أصحابك</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
+ <span class="mute frp">أرسل هذه الدعوة إلى من تريد. لا ينضمّ أحد إلا بعد أن يكتب الرمز ويوافق بنفسه.</span>
+ <div class="frbig num" dir="ltr">${frFmt(g.code)}</div>
+ <button class="btn w" data-a="frcopy" data-v="${g.id}">${svg('copy')}انسخ الدعوة</button>
+ <button class="btn g w" style="margin-top:10px" data-a="frcode" data-v="${g.id}">غيّر الرمز</button>
+ <span class="mute frp">كل من يصله الرمز يستطيع الانضمام ورؤية أسماء المشاركين، لذلك لا تنشره. إذا غيّرته يتوقف الرمز القديم.</span>`)}
+function frMenu(id){
+ const g=frGet(id);if(!g)return;
+ sheet(`<div class="row sp" style="margin-bottom:10px"><b style="font-size:19px;font-weight:900">${frName(g.title)}</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
+ ${g.owner?`<button class="btn w" data-a="frinv" data-v="${g.id}">${svg('plus')}ادعُ أصحابك</button>`:''}
+ ${g.m.map(m=>`<div class="kv" style="align-items:center"><span style="color:var(--ink);font-weight:800;min-width:0;flex:1">${frName(m.name)}${m.owner?' <span class="mute">صاحب التحدي</span>':''}</span>${g.owner&&!m.me?`<button class="btn d s" data-a="frdel" data-v="${g.id}" data-m="${esc(m.id)}">إزالة</button>`:''}</div>`).join('')}
+ <button class="btn d w" style="margin-top:14px" data-a="frleave" data-v="${g.id}">غادر التحدي</button>`)}
+async function frLeave(id){
+ const g=frGet(id);if(!g)return;const c=frC(g),run=c&&!c.z&&frMine(c).done<c.n;
+ const v=await ask('مغادرة التحدي','لن يرى المشاركون اسمك ولا تقدّمك بعد الآن. تبقى المبالغ التي سجّلتها في صفحتك.',[{t:run?'غادر وأكمل وحدي':'غادر التحدي',v:1,c:run?'':'d'}].concat(run?[{t:'غادر وألغِ التحدي',v:2,c:'d'}]:[],[{t:'إلغاء',v:0,c:'g'}]));
+ if(!v)return;const D=frD();
+ if(v===2){S.ch=S.ch.filter(x=>x!==c);gone('h'+c.id);save()}
+ D.g=D.g.filter(x=>x.id!==id);if(TEST)frMock('leave',{id});else{D.out.push(id);frSave();frSync(true)}
+ render();toast('غادرت التحدي')}
+async function frOwner(act,b,msg){const r=await frApi(act,b);if(r.status===-1)return;if(r.ok){hap(10);toast(msg)}else toast(frErr(r));frUp();return r.ok}
 
 /* ---------- when will I get there: the real pace, the target date, a small calculator ---------- */
 /* net savings per day over the last 60 days (or since the first record; at least a week, so one big first day does not promise too much) */
@@ -2485,7 +2654,7 @@ function devTest(){
  return (TEST?`<div class="card"><h2>وضع التجربة يعمل</h2>${kvr('الرصيد الوهمي',fmt(saved())+' '+esc(S.cur))}${kvr('العمليات الوهمية',S.tx.length)}
  <div class="pick2" style="margin-top:12px"><button class="btn" data-a="tsadd" data-v="1">أضف 100</button><button class="btn g" data-a="tsadd" data-v="50">أضف 50 عملية</button></div>
  <button class="btn d w" style="margin-top:10px" data-a="tsdel">احذف كل المبالغ الوهمية</button><button class="btn g w" style="margin-top:10px" data-a="tsoff">أنهِ التجربة</button></div>
- <div class="card"><span class="mute" style="line-height:1.8">يمكنك أيضاً استخدام كل صفحات التطبيق كالمعتاد: إضافة وسحب وحذف وتعديل.</span></div>`
+ <div class="card"><span class="mute" style="line-height:1.8">يمكنك أيضاً استخدام كل صفحات التطبيق كالمعتاد: إضافة وسحب وحذف وتعديل. ولتجربة التحديات مع الأصحاب افتح tajmi3 Levels: ينضمّ إليك أصدقاء وهميون.</span></div>`
  :`<div class="card"><h2>مبالغ وهمية</h2><span class="mute" style="display:block;line-height:1.8;margin-bottom:14px">يفتح التطبيق بمنتج تجريبي لتضيف وتحذف كما تريد. بياناتك الحقيقية ومستواك والمزامنة والنسخ والإشعارات لا تتغيّر، وكل ما هو وهمي يختفي عند الإنهاء أو إغلاق التطبيق.</span><button class="btn w" data-a="tson">ابدأ التجربة</button></div>`)
  +`<div class="card"><h2>شاشة مكافآت المستويات</h2><span class="mute" style="display:block;line-height:1.8;margin-bottom:14px">تعرض الشاشة كما تظهر عند الوصول إلى مستوى جديد، بدون تغيير مستواك.</span><div class="pick2">${[[5,4,'المستوى 5'],[7,6,'المستوى 7'],[12,7,'من 7 إلى 12'],[20,1,'كل المكافآت']].map(x=>`<button class="btn g" data-a="lvdemo" data-v="${x[0]}" data-f="${x[1]}">${x[2]}</button>`).join('')}</div></div>`}
 
@@ -3446,7 +3615,20 @@ const A={
   const go=()=>{adate='';aimgs=[];tx(chLeft(c,s,i),(c.n===30?'تحدي 30 يوماً':'تحدي 100 يوم')+' · اليوم '+(i+1),c.id+':'+i)};
   if(i===s.today)go();else okAsk('تعويض اليوم '+(i+1),'سيُسجَّل '+fmt(chAmt(c,i))+' '+S.cur+' بتاريخ اليوم.','سجّل').then(y=>y&&go())},
  chend:()=>{const c=chNow();if(!c)return;c.z=1;save();render();if(tab!=='lvl')setTab('lvl')},
- chx:()=>okAsk('إلغاء التحدي','هل تريد إلغاء التحدي؟ تبقى المبالغ التي سجّلتها في صفحتك.','إلغاء التحدي',true).then(y=>{const c=chNow();if(!y||!c)return;S.ch=S.ch.filter(x=>x!==c);gone('h'+c.id);save();render();toast('أُلغي التحدي')}),
+ chx:()=>{const g=frOf(chNow());if(g)frLeave(g.id);else A.chdrop()},
+ chdrop:()=>okAsk('إلغاء التحدي','هل تريد إلغاء التحدي؟ تبقى المبالغ التي سجّلتها في صفحتك.','إلغاء التحدي',true).then(y=>{const c=chNow();if(!y||!c)return;S.ch=S.ch.filter(x=>x!==c);gone('h'+c.id);save();render();toast('أُلغي التحدي')}),
+ frnew:()=>frOpen('new'),
+ frjoin:()=>frOpen('join'),
+ frlink:d=>{const g=frGet(d.v);if(g)frOpen('link',{g})},
+ frset:d=>{if(+d.v)FN.n=+d.v;else{FN.m=d.v;FN.a=''}hap(6);frSheet()},
+ frpeek:()=>frPeek(),
+ frgo:()=>frGo(),
+ frinv:d=>frInv(d.v),
+ frmenu:d=>frMenu(d.v),
+ frcopy:d=>{const g=frGet(d.v);if(g)copyText('انضمّ إلى تحدي الادّخار «'+g.title+'» في تطبيق tajmi3.\nافتح التطبيق ← المستويات ← تحديات مع الأصحاب ← لديّ رمز دعوة، واكتب:\n'+frFmt(g.code)+'\nالتطبيق: https://7osni-dev.github.io/tajmi3/','نُسخت الدعوة، الصقها في محادثة صديقك')},
+ frcode:d=>okAsk('تغيير الرمز','يتوقف الرمز الحالي عن العمل، ويبقى المشاركون الحاليون.','غيّر الرمز').then(async y=>{if(y&&await frOwner('code',{id:d.v},'تغيّر الرمز'))frInv(d.v)}),
+ frdel:d=>{const g=frGet(d.v),m=g&&g.m.find(x=>x.id===d.m);if(m)okAsk('إزالة مشارك','هل تريد إزالة '+m.name+' من التحدي؟ يتغيّر رمز الدعوة أيضاً.','إزالة',true).then(async y=>{if(y&&await frOwner('remove',{id:d.v,member:d.m},'أُزيل من التحدي')){frMenu(d.v)}})},
+ frleave:d=>frLeave(d.v),
  plan:()=>{setTab('hist');setTimeout(()=>{const e=$('plan');if(e)e.scrollIntoView({block:'start',behavior:fx()?'smooth':'auto'})},420)},
  setT:d=>{S.target=d.v;save();hap(10);const y=scrollY;render();window.scrollTo(0,y);toast('أصبح موعدك '+dstr(new Date(d.v+'T12:00:00')))},
  wik:d=>{wi.k=d.v;hap(6);document.querySelectorAll('[data-a=wik]').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));const o=$('wio');if(o)o.innerHTML=wiOut(stats())},
@@ -3569,7 +3751,7 @@ const A={
  theme:d=>{S.theme=d.v;save();theme();const g=$('tseg');if(g){g.style.setProperty('--m',d.v==='dark'?1:0);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',b.dataset.v===d.v))}},
  acc:d=>{S.acc=d.v;refresh()},
  signin:()=>{if(!srvUrl()){toast('أدخل عنوان الخادم أولاً');return}if(window.TajmiExt){TajmiExt.signIn(WEB_CID);return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('أكمل تسجيل الدخول في المتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر في أندرويد فقط')}},
- signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.lv=0;AC.peer='';AC.ps='';AC.dev=false;AC.role='';AC.local=false;AC.idt='';needRelogin=false;saveAC();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
+ signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.lv=0;AC.peer='';AC.ps='';AC.dev=false;AC.role='';AC.local=false;AC.idt='';needRelogin=false;saveAC();FR=FR0();frSave();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
  syncnow:()=>acSync(true),
  updchk:()=>updCheck(true),
  news:()=>newsSheet(NEWS.slice(0,3),false),
@@ -3642,6 +3824,7 @@ document.addEventListener('input',e=>{
  if(id==='rle')RL.e=e.target.value.trim();
  else if(id==='lge')LG.e=e.target.value.trim();
  else if(id==='cha'){chN.a=e.target.value;$('chp').innerHTML=chPrev()}
+ else if(e.target.dataset.fr&&FN){const k=e.target.dataset.fr;FN[k]=k==='pid'?+e.target.value:e.target.value;if(k==='pid')frSheet();else if(k==='a')$('frs').innerHTML=frSum()}
  else if(id==='wia'){wi.a=e.target.value;$('wio').innerHTML=wiOut(stats())}
  else if(id==='sala'){sal.amt=e.target.value;salUp(true)}
  else if(id==='salp'){sal.pc=+e.target.value;salUp(true)}
