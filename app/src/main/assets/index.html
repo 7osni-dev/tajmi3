@@ -2040,7 +2040,7 @@ function frMock(act,b){
 function frCard(){
  const D=frD(),on=!!TEST||!!frMe(),box=h=>`<div class="card" id="frc"><h2>تحديات مع الأصحاب</h2>${h}</div>`,p=t=>`<span class="mute frp">${t}</span>`;
  if(on&&!TEST)setTimeout(()=>frSync(),0);
- if(D.old)return devOk()?box(p('الخادم يعمل بنسخة قديمة. حدّثه من لوحة المطور ← الخادم، ثم تظهر هنا التحديات مع الأصحاب.')):'<div id="frc" hidden></div>';
+ if(D.old)return devOk()?box(p('الخادم يعمل بنسخة قديمة. حدّثه من لوحة المطور ← الخادم، ثم تظهر هنا التحديات مع الأصحاب.')):box(p('ستعمل هذه الميزة قريباً، بعد تحديث خادم tajmi3.'));
  const about=p('تدّخرون معاً، كل واحد بالمبلغ الذي يناسبه، ويرى كل منكم كم يوماً أنجز الآخر. المبالغ لا تظهر لأحد.');
  if(!on)return box(about+'<button class="btn g w" style="margin-top:12px" data-a="signin">سجّل الدخول بحساب Google لتبدأ</button>');
  const off=!TEST&&(AC.local||srvDown);
