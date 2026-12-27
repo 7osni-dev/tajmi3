@@ -21,7 +21,8 @@ class MainActivity : Activity() {
         super.onCreate(b)
         // (no keep-screen-on here: it drained the watch battery)
         ring = RingView(this)
-        ring.setOnClickListener { startActivity(Intent(this, AmountActivity::class.java)) }
+        // nothing to add to until the phone has sent a page (the screen says so)
+        ring.setOnClickListener { if (Store.load(this) != null) startActivity(Intent(this, AmountActivity::class.java)) }
         setContentView(ring)
     }
 

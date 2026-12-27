@@ -13,8 +13,8 @@ import android.os.Build
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
+import kotlin.math.floor
 import kotlin.math.min
-import kotlin.math.roundToInt
 
 /**
  * Shows the savings progress as an ongoing notification.
@@ -126,7 +126,8 @@ object LiveNotifier {
         nm.createNotificationChannel(channel)
 
         val remaining = (target - saved).coerceAtLeast(0.0)
-        val pct = if (target > 0) min(100, (saved / target * 100).roundToInt()) else 0
+        // rounded down like the app and the widgets: 100% only when the goal is reached
+        val pct = if (target > 0) min(100, floor(saved / target * 100 + 1e-9).toInt()) else 0
         val done = target > 0 && remaining <= 0.0
 
         val tap = PendingIntent.getActivity(
@@ -216,6 +217,9 @@ object LiveNotifier {
             NotificationManager::class.java.getMethod("canPostPromotedNotifications").invoke(nm) as Boolean
         } catch (_: Throwable) { true }
         if (allowed) return
+        // Galaxy phones answer "not allowed" and have no such page: sending people there only confuses them.
+        // The page explains what a Galaxy needs (Settings → الإشعارات).
+        if (Build.MANUFACTURER.equals("samsung", true)) return
 
         val prefs = ctx.getSharedPreferences("tajmi3_live", Context.MODE_PRIVATE)
         if (prefs.getBoolean("asked", false)) return

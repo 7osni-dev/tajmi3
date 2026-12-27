@@ -10,8 +10,8 @@ import androidx.wear.watchface.complications.data.RangedValueComplicationData
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
+import kotlin.math.floor
 import kotlin.math.min
-import kotlin.math.roundToInt
 
 /**
  * Watch-face complication: product name + percentage. Tapping it opens the watch app.
@@ -28,7 +28,7 @@ class ProgressComplicationService : SuspendingComplicationDataSourceService() {
     private fun build(type: ComplicationType, d: Store.Data?): ComplicationData? {
         val pct = if (d != null && d.target > 0) min(100.0, d.saved / d.target * 100) else 0.0
         val name = (d?.name?.takeIf { it.isNotBlank() }) ?: "tajmi3"
-        val percent = if (d == null || d.target <= 0) "--" else "${pct.roundToInt()}%"
+        val percent = if (d == null || d.target <= 0) "--" else "${floor(pct + 1e-9).toInt()}%"
 
         val tap = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),

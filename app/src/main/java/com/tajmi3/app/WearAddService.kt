@@ -10,19 +10,25 @@ import com.google.android.gms.wearable.WearableListenerService
 class WearAddService : WearableListenerService() {
     override fun onDataChanged(events: DataEventBuffer) {
         val amounts = ArrayList<Double>()
+        var newest = 0L
         for (e in events) {
             val path = e.dataItem.uri.path ?: continue
             if (e.type == DataEvent.TYPE_CHANGED && path.startsWith("/add/")) {
-                val amount = DataMapItem.fromDataItem(e.dataItem).dataMap.getDouble("amount")
+                val m = DataMapItem.fromDataItem(e.dataItem).dataMap
+                val amount = m.getDouble("amount")
                 if (amount > 0) {
-                    PendingAdds.add(this, amount)
+                    // it may arrive much later than it was saved, if the phone was out of reach
+                    val now = System.currentTimeMillis()
+                    val t = m.getLong("t").let { if (it in 1..now) it else now }
+                    PendingAdds.add(this, amount, t)
+                    newest = maxOf(newest, t)
                     amounts += amount
                 }
                 Wearable.getDataClient(this).deleteDataItems(e.dataItem.uri)
             }
         }
         if (amounts.isEmpty()) return
-        Reminders.addedNow(applicationContext)
+        Reminders.added(applicationContext, newest)
         val app = MainActivity.live
         if (app != null) {
             app.kick()

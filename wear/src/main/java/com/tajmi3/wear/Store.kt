@@ -15,7 +15,13 @@ object Store {
     )
 
     fun save(ctx: Context, m: DataMap) {
-        ctx.getSharedPreferences(P, Context.MODE_PRIVATE).edit()
+        val p = ctx.getSharedPreferences(P, Context.MODE_PRIVATE)
+        // The watch reads the phone's last message again every time it opens. If it was already saved, saving it again
+        // would hide an amount just added here that the phone has not answered yet.
+        val t = m.getLong("t")
+        if (t != 0L && t == p.getLong("t", 0)) return
+        p.edit()
+            .putLong("t", t)
             .putString("saved", m.getDouble("saved").toString())
             .putString("target", m.getDouble("target").toString())
             .putString("cur", m.getString("cur") ?: "₪")

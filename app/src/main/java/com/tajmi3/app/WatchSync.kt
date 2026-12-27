@@ -3,6 +3,7 @@ package com.tajmi3.app
 import android.content.Context
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
+import java.util.Calendar
 
 /** Sends the current progress to the paired watch app (same package id). */
 object WatchSync {
@@ -41,12 +42,26 @@ object WatchSync {
         }
     }
 
+    /** Sunday 00:00 of this week, like perStats('w') in index.html. */
+    private fun weekStart(): Long = Calendar.getInstance().run {
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+        add(Calendar.DAY_OF_YEAR, 1 - get(Calendar.DAY_OF_WEEK))
+        timeInMillis
+    }
+
     /** The phone app is closed: add the watch amount to the last known total and send it back. */
     fun addLocal(ctx: Context, amount: Double) {
         val p = ctx.getSharedPreferences(P, Context.MODE_PRIVATE)
         if (!p.getBoolean("has", false)) return
         val saved = (p.getString("saved", "0")?.toDoubleOrNull() ?: 0.0) + amount
-        setWeek(ctx, (p.getString("week", "0")?.toDoubleOrNull() ?: 0.0) + amount, p.getLong("weekStart", 0))
+        // the app may not have been opened since a new week began: that week starts from zero
+        val start = p.getLong("weekStart", 0)
+        val now = weekStart()
+        val week = if (start < now) 0.0 else p.getString("week", "0")?.toDoubleOrNull() ?: 0.0
+        setWeek(ctx, week + amount, maxOf(start, now))
         send(
             ctx, saved,
             p.getString("target", "0")?.toDoubleOrNull() ?: 0.0,

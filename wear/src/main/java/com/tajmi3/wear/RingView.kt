@@ -12,9 +12,9 @@ import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
@@ -96,7 +96,7 @@ class RingView(ctx: Context) : View(ctx) {
                 rows += Row("المتبقي", side * 0.05f, muted, false)
                 rows += Row("${fmt(remaining)} ${d.cur}", side * 0.155f, cream, true)
                 val week = if (d.week > 0) " · هذا الأسبوع ${fmt(d.week)}" else ""
-                rows += Row("${pct.roundToInt()}%$week", side * 0.058f, ink, true, 2, amber)
+                rows += Row("${floor(pct + 1e-9).toInt()}%$week", side * 0.058f, ink, true, 2, amber)
             }
             rows += Row("+", side * 0.15f, ink, true, 3, amber)
         }

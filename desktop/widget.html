@@ -136,7 +136,7 @@ function draw(m){
   ds.setProperty('--acc',acc);ds.setProperty('--acc2',mix(acc,.45));ds.setProperty('--accl',mix(acc,.35));ds.setProperty('--accd',mix(acc,-.35));
   const empty=!g;
   const t=g?+g.target||0:0,v=g?Math.max(0,+g.saved||0):0;
-  const pc=t>0?Math.min(100,Math.floor(v/t*100)):0,rem=Math.max(0,t-v),done=t>0&&rem<=0;
+  const pc=t>0?Math.min(100,Math.floor(v/t*100+1e-9)):0,rem=Math.max(0,t-v),done=t>0&&rem<=0;
   const name=empty?esc(s.app||'tajmi3'):esc(g.name);
   const sub=empty?'افتح التطبيق وأنشئ أول صفحة':(t>0?`ادّخرت <span>${fmt(v)}</span> من <span>${fmt(t)} ${cur}</span>`:`ادّخرت <span>${fmt(v)} ${cur}</span>`);
   const remT=empty?'':(t>0?(rem>0?`المتبقي <b>${fmt(rem)} ${cur}</b>`:'وصلت إلى الهدف ✓'):'');

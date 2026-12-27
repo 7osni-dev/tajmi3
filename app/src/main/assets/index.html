@@ -1379,6 +1379,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:19,d:'28/12/2026',t:'إصلاحات',new:[],fix:['المبلغ الذي يصل من الساعة وأنت تسجّل مبلغاً آخر لم يعد يأخذ التاريخ أو الصور التي اخترتها','النسبة لا تصل إلى 100% إلا عندما تصل إلى هدفك فعلاً، وهي الآن نفسها في التطبيق والويدجتات','في الإعدادات ← الإشعارات شرح لما تفعله إذا لم يظهر التقدّم في Now Bar على أجهزة Galaxy']},
  {n:18,d:'28/12/2026',t:'مصاريفي',new:['سجّل مصروفك من الرئيسية: اكتب المبلغ واضغط على نوعه، وما تكرّره كثيراً يصبح زراً بضغطة واحدة','الإيجار والاشتراكات والأقساط تسجّلها مرة واحدة وتُحسب كل شهر','صورة واضحة للشهر: أين ذهب الراتب، وكم صرفت وادّخرت وبقي','اقتراح لما يمكنك أن توفّره هذا الشهر من أرقامك أنت، ويعمل بدون إنترنت','المصاريف منفصلة عن ادّخارك ولا تغيّر مبالغك أو مستواك']},
  {n:17,d:'27/12/2026',t:'تحديات مع الأصحاب',new:['ابدأ تحدي ادّخار مع أصحابك من صفحة tajmi3 Levels: ترسل لهم رمز دعوة، ويختار كل واحد المبلغ الذي يناسبه','ترون من أنجز يومه ومن في المقدمة، أما المبالغ والأهداف فلا تظهر لأحد','يحتاج إلى تسجيل الدخول بحساب Google']},
  {n:16,d:'25/12/2026',t:'مكافآت المستويات',new:['عندما تصل إلى مستوى جديد تظهر شاشة بكل ما حصلت عليه: شخصيتك الجديدة والثيمات وأشكال الشعار، تمرّر بينها واحدة واحدة','جرّب الثيم أو الشعار على التطبيق مباشرة قبل أن تختاره، أو اذهب إلى صفحته']},
@@ -1439,6 +1440,8 @@ function pckCard(P){if(P.kind==='trip'||P.kind==='car'||!(P.name||'').trim())ret
  <div class="pck">${PCK.map(([n,u,w])=>`<a class="btn g${w?' w2':''}" target="_blank" rel="noopener" href="${esc(u+q)}"><span>${esc(n)}<small>${esc(host(u))}</small></span>${svg('ext')}</a>`).join('')}</div>
  <p class="mute" style="margin:10px 0 0;font-size:12px">وجدت سعراً أفضل؟ اضغط تعديل وغيّر السعر.</p></div>`}
 const r2=n=>Math.round((+n||0)*100)/100;
+/* percent as shown: rounded down like the widgets, so 100% appears only when the goal is really reached */
+const pcI=v=>Math.floor((+v||0)+1e-9);
 const saved=()=>Math.max(0,r2(S.tx.reduce((s,t)=>s+t.a,0)));
 const p2=n=>('0'+n).slice(-2);
 const APP_REL='7.5';
@@ -1457,7 +1460,7 @@ function save(){if(TEST)return;const d=dump(),ts=Math.max(Date.now(),localTs()+1
  log('app','حُفظت البيانات ('+kb(d.length)+')');
  idbPut({ts,d}).catch(()=>{if(!ok)toast('تعذّر الحفظ، المساحة ممتلئة')});push();schedSync();peerPub()}
 const lastAdd=()=>{const now=Date.now();let m=0;S.pages.forEach(g=>(g.id===S.pid?S.tx:g.tx).forEach(x=>{const d=tm(x)>1e14?tm(x)/1000:tm(x);if(x.a>0&&d<=now&&d>m)m=d}));return Math.floor(m)};
-function dState(){const n=S.pages.length;const accNow=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||S.accHex||'#f5a300',av=a=>{a=String(a||'');return a.length<400000?a:''};return n?{name:String(S.p.name||''),avatar:av(S.p.avatar),saved:saved(),target:+S.p.price||0,cur:String(S.cur),acc:accNow,dark:S.theme==='dark',app:String(S.app||''),last:lastAdd(),pid:S.pid,pages:S.pages.map(g=>({id:g.id,name:String(g.p.name||''),avatar:av(g.p.avatar),saved:Math.max(0,g.tx.reduce((a,t)=>a+t.a,0)),target:+g.p.price||0,acc:g.id===S.pid?accNow:(g.acc==='custom'?g.accHex:(ACC[g.acc]||ACC.amber)[0])||'#f5a300',dark:(g.theme||S.theme)==='dark'}))}:{empty:true,app:String(S.app||''),dark:S.theme==='dark',pages:[]}}
+function dState(){const n=S.pages.length;const accNow=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||S.accHex||'#f5a300',av=a=>{a=String(a||'');return a.length<400000?a:''};return n?{name:String(S.p.name||''),avatar:av(S.p.avatar),saved:saved(),target:+S.p.price||0,cur:String(S.cur),acc:accNow,dark:S.theme==='dark',app:String(S.app||''),last:lastAdd(),pid:S.pid,pages:S.pages.map(g=>({id:g.id,name:String(g.p.name||''),avatar:av(g.p.avatar),saved:Math.max(0,r2(g.tx.reduce((a,t)=>a+t.a,0))),target:+g.p.price||0,acc:g.id===S.pid?accNow:(g.acc==='custom'?g.accHex:(ACC[g.acc]||ACC.amber)[0])||'#f5a300',dark:(g.theme||S.theme)==='dark'}))}:{empty:true,app:String(S.app||''),dark:S.theme==='dark',pages:[]}}
 function pushD(){if(TEST)return;try{const B=window.TajmiDesktop||window.TajmiExt;if(B){flush();B.update(JSON.stringify(dState()));if(window.TajmiDesktop)wprev()}}catch(e){}}
 function pushW(){if(TEST)return;try{if(window.TajmiAndroid&&TajmiAndroid.widgetState)TajmiAndroid.widgetState(JSON.stringify(dState()))}catch(e){}}
 function push(){if(TEST)return;pushD();pushW();pushRem();if(!S.pages.length){try{if(window.TajmiAndroid){TajmiAndroid.notif(false);TajmiAndroid.watch(0,0,String(S.cur),'',S.quick.join(','))}}catch(e){}return}try{if(window.TajmiAndroid){try{if(TajmiAndroid.week)TajmiAndroid.week(perStats('w',S.tx,1)[0].net,perStats('w',S.tx,1)[0].t0);TajmiAndroid.watch(saved(),+S.p.price||0,String(S.cur),String(S.p.name),S.quick.join(','))}catch(e){}if(S.notif===false){TajmiAndroid.notif(false);return}TajmiAndroid.notif(true);TajmiAndroid.update(saved(),+S.p.price||0,String(S.cur),String(S.p.name))}}catch(e){}}
@@ -1612,7 +1615,7 @@ function flyUp(r,txt){const ring=document.querySelector('.ringw');if(!ring||!fx(
  const a=e.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${dx*.45}px),calc(-50% + ${dy*.6-30}px)) scale(1.4)`,opacity:1,offset:.5},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.3)`,opacity:0}],{duration:720,easing:'cubic-bezier(.3,.7,.4,1)'});
  a.onfinish=()=>e.remove()}
 /* new look: one header on every tab: logo, the page you are on (tap to switch), light/dark, your account */
-const pgPc=g=>{const sv=Math.max(0,g.tx.reduce((a,t)=>a+t.a,0)),pr=+g.p.price||0;return{sv,pr,pc:pr?Math.min(100,sv/pr*100):0}};
+const pgPc=g=>{const sv=Math.max(0,r2(g.tx.reduce((a,t)=>a+t.a,0))),pr=+g.p.price||0;return{sv,pr,pc:pr?Math.min(100,sv/pr*100):0}};
 const pgCol=g=>g.acc==='custom'?g.accHex:(ACC[g.acc]||ACC.amber)[0];
 const hav=g=>{const im=g.p.avatar||g.p.imgs[0];return `<i class="hav" style="--p:${pgPc(g).pc}%">${im?`<img src="${esc(im)}" alt="">`:`<i style="background:${pgCol(g)}"></i>`}</i>`};
 function hdr(){const g=S.pages.find(x=>x.id===S.pid)||S.pages[0],u=AC.token&&AC.user;
@@ -1620,11 +1623,11 @@ function hdr(){const g=S.pages.find(x=>x.id===S.pid)||S.pages[0],u=AC.token&&AC.
  <button class="ib" data-a="tt" aria-label="الوضع">${svg(S.theme==='dark'?'sun':'moon')}</button><button class="hpf" data-a="tab" data-v="acct" aria-label="الحساب">${u&&u.picture?`<img src="${esc(u.picture)}" referrerpolicy="no-referrer" alt="">`:svg('acct')}</button>
  <div class="hpn" role="dialog" aria-label="صفحاتك"><div class="hpr">${S.pages.map(x=>{const k=pgPc(x),on=x.id===S.pid,im=x.p.avatar||x.p.imgs[0];
   return `<button class="hpc${on?' on':''}" data-a="pgo" data-v="${x.id}" style="--c:${pgCol(x)}"><span class="hpi">${im?`<img src="${esc(im)}" alt="">`:svg(x.p.kind==='car'?'car':x.p.kind==='trip'?'plane':'prod')}</span>
-  <b>${esc(x.p.name)}</b><small class="num">${fmt(Math.max(0,k.pr-k.sv))} ${esc(S.cur)} متبقٍ</small><span class="hpb"><i style="width:${k.pc}%"></i></span><em class="num">${Math.round(k.pc)}%</em></button>`}).join('')}
+  <b>${esc(x.p.name)}</b><small class="num">${fmt(Math.max(0,k.pr-k.sv))} ${esc(S.cur)} متبقٍ</small><span class="hpb"><i style="width:${k.pc}%"></i></span><em class="num">${pcI(k.pc)}%</em></button>`}).join('')}
   <button class="hpc add" data-a="addpage"><span class="hpi">${svg('plus')}</span><b>صفحة جديدة</b><small>ابدأ هدفاً جديداً</small></button></div>
   <div class="hpf2"><button class="btn s g" data-a="cust">${svg('brush')}تخصيص «${esc(S.p.name)}»</button></div></div></header><i class="hpk" data-a="pages"></i>`}
 function pagesSheet(){sheet(`<div class="row sp" style="margin-bottom:10px"><b style="font-size:19px;font-weight:900">صفحاتك</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
- <div class="pgl">${S.pages.map(g=>{const k=pgPc(g),on=g.id===S.pid;return `<button class="pgr${on?' on':''}" data-a="pgo" data-v="${g.id}">${hav(g)}<span class="stx"><b>${esc(g.p.name)}</b><small class="num">${Math.round(k.pc)}% · ${fmt(Math.max(0,k.pr-k.sv))} ${esc(S.cur)} متبقٍ</small></span>${on?svg('check','ok'):''}</button>`}).join('')}</div>
+ <div class="pgl">${S.pages.map(g=>{const k=pgPc(g),on=g.id===S.pid;return `<button class="pgr${on?' on':''}" data-a="pgo" data-v="${g.id}">${hav(g)}<span class="stx"><b>${esc(g.p.name)}</b><small class="num">${pcI(k.pc)}% · ${fmt(Math.max(0,k.pr-k.sv))} ${esc(S.cur)} متبقٍ</small></span>${on?svg('check','ok'):''}</button>`}).join('')}</div>
  <div class="pick2" style="margin-top:14px"><button class="btn" data-a="addpage">${svg('plus')}صفحة جديدة</button><button class="btn g" data-a="cust">${svg('brush')}تخصيص هذه الصفحة</button></div>`)}
 function homeNew(st){
  const rec=S.tx.slice(0,3);
@@ -1658,12 +1661,12 @@ function home(){
    <circle class="rt" cx="122" cy="122" r="104"/><circle class="rg" id="rg" cx="122" cy="122" r="104" style="stroke-dasharray:${C};stroke-dashoffset:${off(prev.pc)}"/>${fx()?`<circle class="rs" id="rs" cx="122" cy="122" r="104" style="${rsSt(prev.pc)}"/>`:''}</svg>
    <div class="ringc"><i class="fxph">${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:svg(P.kind==='car'?'car':P.kind==='trip'?'plane':'prod')}</i><div class="lbl">${done?'وصلت إلى الهدف':'المتبقي'}</div>
     <div class="big num"><span class="cnt" data-k="rem">${fmt(prev.rem)}</span><small>${esc(S.cur)}</small></div>
-    <div class="pct num"><span class="cnt" data-k="pc">${Math.round(prev.pc)}</span>% مُنجز</div></div></div>
+    <div class="pct num"><span class="cnt" data-k="pc">${pcI(prev.pc)}</span>% مُنجز</div></div></div>
   <div class="pair"><div class="stat"><span>جمعت</span><b><span class="cnt" data-k="s">${fmt(prev.s)}</span> ${esc(S.cur)}</b></div>
    <div class="stat"><span>الهدف</span><b>${fmt(st.pr)} ${esc(S.cur)}</b></div></div>
   <div class="ms">${[25,50,75,100].map((m,k)=>`<span style="--k:${k}" class="${st.pc>=m?'on':''}">${m===100?'الهدف':m+'%'}</span>`).join('')}</div>
   <div class="h2v">
-   <div class="h2t"><button class="h2d" data-a="tab" data-v="prod">${svg(P.kind==='car'?'car':P.kind==='trip'?'plane':'prod')}<span>التفاصيل</span></button>${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:''}<span class="h2n">${esc(P.name)}</span><span class="h2p num"><span class="cnt" data-k="pc">${Math.round(prev.pc)}</span>%</span></div>
+   <div class="h2t"><button class="h2d" data-a="tab" data-v="prod">${svg(P.kind==='car'?'car':P.kind==='trip'?'plane':'prod')}<span>التفاصيل</span></button>${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:''}<span class="h2n">${esc(P.name)}</span><span class="h2p num"><span class="cnt" data-k="pc">${pcI(prev.pc)}</span>%</span></div>
    <div class="h2m"><div class="h2mt"><div class="h2l">${done?'وصلت إلى الهدف 🎉':'المتبقي لتصل'}</div>
    <div class="h2b num" style="--fs:${(n=>n>8?34:n>6?42:50)(fmt(st.rem).length)}px"><span class="cnt" data-k="rem">${fmt(prev.rem)}</span><small>${esc(S.cur)}</small></div></div>
    <div class="h2r" style="--hp:${prev.pc}%"><i>${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:svg(P.kind==='car'?'car':P.kind==='trip'?'plane':'prod')}</i></div></div>
@@ -1698,7 +1701,7 @@ function prod(){
   ${P.store?`<h2 style="margin:0">${esc(P.store)}</h2>`:''}<div style="font-size:21px;font-weight:900;line-height:1.4">${esc(P.name)}</div>
   <div class="price num">${fmt(P.price)} ${esc(S.cur)}</div>
   ${P.url?`<div class="lk" style="margin-top:12px"><a class="btn" target="_blank" rel="noopener" href="${esc(url(P.url))}"><span>${P.kind==='trip'?'فتح رابط الحجز':'فتح صفحة المنتج'}<small>${esc(host(P.url))}</small></span>${svg('ext')}</a><button class="ib" data-a="copyu" aria-label="نسخ">${svg('copy')}</button></div>`:''}
-  <div style="margin-top:14px"><div class="bar"><i style="--w:${st.pc}%"></i></div><div class="row sp mute" style="margin-top:7px"><span>جمعت ${Math.round(st.pc)}%</span><span class="num">${fmt(st.rem)} ${esc(S.cur)} متبقي</span></div></div>
+  <div style="margin-top:14px"><div class="bar"><i style="--w:${st.pc}%"></i></div><div class="row sp mute" style="margin-top:7px"><span>جمعت ${pcI(st.pc)}%</span><span class="num">${fmt(st.rem)} ${esc(S.cur)} متبقي</span></div></div>
   ${P.notes?`<p style="white-space:pre-wrap;color:var(--mute);line-height:1.8;margin:14px 0 0">${esc(P.notes)}</p>`:''}</div>
  ${pckCard(P)}
  ${costCard(P)}
@@ -2910,7 +2913,8 @@ function notifCards(){
   ${A?tg('notif','إشعار التقدّم','يعرض المبلغ المتبقي والنسبة في شريط الإشعارات و Now Bar')
      :'<span class="mute">إشعار التقدّم متوفر في تطبيق أندرويد فقط.</span>'}
   ${A&&!nOk?`<div class="warn"><b>الإشعارات مغلقة لتطبيق tajmi3</b><span class="mute">ليظهر التقدّم في شريط الإشعارات و Now Bar يجب السماح بالإشعارات.</span><button class="btn w s" style="margin-top:10px" data-a="nask">اسمح بالإشعارات</button></div>`:''}
-  ${A?`<div class="pick2" style="margin-top:12px"><button class="btn g" data-a="nset">إعدادات الإشعارات</button><button class="btn g" data-a="nlive">الإشعارات الحية</button></div>`:''}</div>`}
+  ${A?`<div class="pick2" style="margin-top:12px"><button class="btn g" data-a="nset">إعدادات الإشعارات</button><button class="btn g" data-a="nlive">الإشعارات الحية</button></div>
+  <details class="more"><summary><span>لا يظهر التقدّم في Now Bar؟</span></summary><span class="mute" style="display:block;line-height:1.9">في أجهزة Galaxy تقرر سامسونج أي التطبيقات تظهر في Now Bar. إذا ظهر الإشعار في لوحة الإشعارات ولم يظهر في Now Bar:<br>1. افتح إعدادات الهاتف ← خيارات المطور.<br>2. شغّل «Live notifications for all apps» (قد يكون الاسم بالعربية في هاتفك).<br>هذا الخيار من سامسونج، ولا يستطيع التطبيق تشغيله بنفسه.</span></details>`:''}</div>`}
  ${A&&window.TajmiAndroid.pinWidget?awCard():''}
 `;
 }
@@ -3030,13 +3034,13 @@ function after(){
    const rs=$('rs');if(rs)rs.style.cssText=rsSt(cur.pc);
    [].forEach.call(document.querySelectorAll('.cnt'),e=>{
     const k=e.dataset.k,from=prev[k],to=cur[k];
-    if(k==='pc')count(e,from,to,v=>String(Math.round(v)));else count(e,from,to,fmt)});
+    if(k==='pc')count(e,from,to,v=>String(pcI(v)));else count(e,from,to,fmt)});
    prev={pc:cur.pc,rem:cur.rem,s:cur.s};
   };
   if(fx())requestAnimationFrame(()=>requestAnimationFrame(go));else{
    if(rg){rg.style.transition='none';rg.style.strokeDashoffset=off(cur.pc)}
    {const hf=$('h2f');if(hf){hf.style.transition='none';hf.style.width=cur.pc+'%'}const hr=document.querySelector('.h2r');if(hr){hr.style.transition='none';hr.style.setProperty('--hp',cur.pc+'%')}}
-   [].forEach.call(document.querySelectorAll('.cnt'),e=>{const k=e.dataset.k;e.textContent=k==='pc'?Math.round(cur.pc):fmt(cur[k])});
+   [].forEach.call(document.querySelectorAll('.cnt'),e=>{const k=e.dataset.k;e.textContent=k==='pc'?pcI(cur.pc):fmt(cur[k])});
    prev={pc:cur.pc,rem:cur.rem,s:cur.s}}
   if(fx())dust();
   if(fxPending){const f=fxPending;fxPending=null;celebrate(f)}
@@ -3794,12 +3798,14 @@ const A={
  tgtx:()=>{S.target='';save();render();toast('تمت إزالة التاريخ المستهدف')},
  reset:()=>okAsk('تصفير الرصيد','هل تريد تصفير الرصيد والسجل؟ (يبقى المنتج والإعدادات ومستواك) نحفظ نسخة من بياناتك قبل ذلك في سجل النسخ.','تصفير',true).then(y=>y&&snapFirst('reset')).then(y=>{if(!y)return;lvKeep('r');S.tx.forEach(t=>gone(t.id));S.tx=[];save();render();toast('تم تصفير الرصيد')})
 };
-function tx(a,n,c){
+/* at = when it was saved on the watch. Such an amount can arrive while you fill in the form, so it must not take
+   the date, note or photos you are entering for your own amount */
+function tx(a,n,c,at){
  const before=saved(),lv0=lvCalc();
  if(a<0&&-a>before){if(!before){hap(30);return toast('لا يوجد رصيد للسحب')}a=-before}
- let d=adate?new Date(adate).getTime():Date.now();if(!(d>0))d=Date.now();
- a=r2(a);const o={id:Date.now()*1000+Math.floor(Math.random()*1000),a,d};if(n)o.n=n;if(c)o.c=c;if(aimgs.length)o.imgs=aimgs.slice();
- S.tx.unshift(o);S.tx.sort((x,y)=>tm(y)-tm(x));lastNew=o.id;adate='';aimgs=[];note='';save();
+ let d=at||(adate?new Date(adate).getTime():Date.now());if(!(d>0))d=Date.now();
+ a=r2(a);const o={id:Date.now()*1000+Math.floor(Math.random()*1000),a,d};if(n)o.n=n;if(c)o.c=c;if(aimgs.length&&!at)o.imgs=aimgs.slice();
+ S.tx.unshift(o);S.tx.sort((x,y)=>tm(y)-tm(x));lastNew=o.id;if(!at){adate='';aimgs=[];note=''}save();
  fxPending={a,before,after:saved()};hap(a>0?14:[10,30,10]);
  render();const pr=+S.p.price||0;lvNews(lv0,!fx()?0:pr&&before<pr&&saved()>=pr?5400:900);
  const arr=S.tx,rem=()=>{const i=arr.indexOf(o);if(i>=0)arr.splice(i,1);gone(o.id);save();render()};
@@ -3810,7 +3816,9 @@ function tx(a,n,c){
 window.pullWatch=()=>{
  try{
   if(TEST||!ready||!window.TajmiAndroid||!S.pages.length)return;
-  JSON.parse(TajmiAndroid.pending()||'[]').forEach(x=>{x=+x;if(x>0)tx(x,'من الساعة')});
+  // newer installs also say when each amount was saved on the watch: [{a, t}]; older ones send only the amounts
+  const now=Date.now(),L=JSON.parse((TajmiAndroid.pendingT?TajmiAndroid.pendingT():TajmiAndroid.pending())||'[]');
+  L.forEach(x=>{const o=x&&typeof x==='object',a=+(o?x.a:x),t=o?+x.t:0;if(a>0)tx(a,'من الساعة',undefined,t>now-60*864e5&&t<=now?t:now)});
  }catch(e){}
 };
 

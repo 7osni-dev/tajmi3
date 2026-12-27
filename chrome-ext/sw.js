@@ -5,7 +5,7 @@
 'use strict';
 importScripts('reminder.js');
 
-function pct(saved, target) { return target > 0 ? Math.min(100, Math.floor(saved / target * 100)) : 0; }
+function pct(saved, target) { return target > 0 ? Math.min(100, Math.floor(saved / target * 100 + 1e-9)) : 0; }
 
 async function badge(st) {
   try {
@@ -112,7 +112,7 @@ function setup() {
     chrome.contextMenus.create({ id: 'open', title: 'افتح tajmi3 في صفحة كاملة', contexts: ['action'] });
   });
 }
-chrome.runtime.onInstalled.addListener(setup);
+chrome.runtime.onInstalled.addListener(() => { setup(); remAlarm(); });   // replacing the extension clears its alarms
 chrome.runtime.onStartup.addListener(async () => {
   setup();
   const { st, icon } = await chrome.storage.local.get(['st', 'icon']);
