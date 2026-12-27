@@ -40,21 +40,27 @@ object Reminders {
             return
         }
         val text = p.toString()
-        if (text == prefs(ctx).getString("plan", null)) return
+        // same plan: the alarm is already set, unless Android removed it ("Force stop" and Samsung's deep sleep do)
+        if (text == prefs(ctx).getString("plan", null) && (!p.optBoolean("on") || alarmExists(ctx))) return
         prefs(ctx).edit().putString("plan", text).apply()
         schedule(ctx)
     }
 
     /** An amount came from the watch while the phone app is closed. */
-    fun addedNow(ctx: Context) {
+    fun added(ctx: Context, time: Long) {
         val p = plan(ctx) ?: return
-        prefs(ctx).edit().putString("plan", p.put("last", System.currentTimeMillis()).toString()).apply()
+        prefs(ctx).edit().putString("plan", p.put("last", maxOf(p.optLong("last"), time)).toString()).apply()
     }
 
     private fun alarmIntent(ctx: Context) = PendingIntent.getBroadcast(
         ctx, 0, Intent(ctx, ReminderReceiver::class.java),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
+
+    private fun alarmExists(ctx: Context) = PendingIntent.getBroadcast(
+        ctx, 0, Intent(ctx, ReminderReceiver::class.java),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE
+    ) != null
 
     /** Sets the next alarm, or removes it when reminders are off. Alarms are lost on reboot: BootReceiver calls this. */
     fun schedule(ctx: Context) {
