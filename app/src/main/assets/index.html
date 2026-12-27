@@ -561,6 +561,10 @@ body.wide.sdeep #app{transform:scale(.97)}
 .top .back{flex-direction:row}
 .h2v{display:none}
 body.wide .sgh{margin-top:6px}
+.srw{display:flex;align-items:center;gap:8px}.srw .srow{flex:1;min-width:0}.srw+.srow,.srow+.srw,.srw+.srw{border-top:1px solid var(--line)}.srw>.ib{flex:none;color:var(--acc-t);background:rgba(var(--acc-r),.14)}
+.sic.im{overflow:hidden;background:var(--soft);color:var(--ink)}.sic.im img{width:100%;height:100%;object-fit:cover}
+.srow>.masc{width:46px;height:46px;flex:none;margin:-4px}.srow .lvf{flex:none}
+.srow .stx{min-width:0}.top:has(>.row>.back){flex-wrap:wrap;gap:8px}html.ui2 body.wide .qrow.q4{grid-template-columns:repeat(4,minmax(0,1fr))}.vtabs{margin-bottom:14px}html #app .vtabs button{min-width:0;padding:12px 4px;font-size:13.5px}
 
 /* ================= the new look (html.ui2) ================= */
 html.ui2{--r:28px;--sh:none}
@@ -1379,6 +1383,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:20,d:'28/12/2026',t:'ترتيب التطبيق',new:['الرئيسية أصبحت مرتبة: التسجيل أولاً، ثم كل الأقسام في قوائم واضحة: هدفك، والمال، والتحديات والمستويات','السجل والمستويات مقسّمان إلى أقسام تتنقّل بينها بضغطة، بدل صفحة طويلة واحدة','الإعدادات مجمّعة حسب الموضوع، وألوان الصفحة في مكان خاص بها']},
  {n:19,d:'28/12/2026',t:'إصلاحات',new:[],fix:['المبلغ الذي يصل من الساعة وأنت تسجّل مبلغاً آخر لم يعد يأخذ التاريخ أو الصور التي اخترتها','النسبة لا تصل إلى 100% إلا عندما تصل إلى هدفك فعلاً، وهي الآن نفسها في التطبيق والويدجتات','في الإعدادات ← الإشعارات شرح لما تفعله إذا لم يظهر التقدّم في Now Bar على أجهزة Galaxy']},
  {n:18,d:'28/12/2026',t:'مصاريفي',new:['سجّل مصروفك من الرئيسية: اكتب المبلغ واضغط على نوعه، وما تكرّره كثيراً يصبح زراً بضغطة واحدة','الإيجار والاشتراكات والأقساط تسجّلها مرة واحدة وتُحسب كل شهر','صورة واضحة للشهر: أين ذهب الراتب، وكم صرفت وادّخرت وبقي','اقتراح لما يمكنك أن توفّره هذا الشهر من أرقامك أنت، ويعمل بدون إنترنت','المصاريف منفصلة عن ادّخارك ولا تغيّر مبالغك أو مستواك']},
  {n:17,d:'27/12/2026',t:'تحديات مع الأصحاب',new:['ابدأ تحدي ادّخار مع أصحابك من صفحة tajmi3 Levels: ترسل لهم رمز دعوة، ويختار كل واحد المبلغ الذي يناسبه','ترون من أنجز يومه ومن في المقدمة، أما المبالغ والأهداف فلا تظهر لأحد','يحتاج إلى تسجيل الدخول بحساب Google']},
@@ -1629,16 +1634,30 @@ function hdr(){const g=S.pages.find(x=>x.id===S.pid)||S.pages[0],u=AC.token&&AC.
 function pagesSheet(){sheet(`<div class="row sp" style="margin-bottom:10px"><b style="font-size:19px;font-weight:900">صفحاتك</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
  <div class="pgl">${S.pages.map(g=>{const k=pgPc(g),on=g.id===S.pid;return `<button class="pgr${on?' on':''}" data-a="pgo" data-v="${g.id}">${hav(g)}<span class="stx"><b>${esc(g.p.name)}</b><small class="num">${pcI(k.pc)}% · ${fmt(Math.max(0,k.pr-k.sv))} ${esc(S.cur)} متبقٍ</small></span>${on?svg('check','ok'):''}</button>`}).join('')}</div>
  <div class="pick2" style="margin-top:14px"><button class="btn" data-a="addpage">${svg('plus')}صفحة جديدة</button><button class="btn g" data-a="cust">${svg('brush')}تخصيص هذه الصفحة</button></div>`)}
+/* one row of a grouped list, the same look as the rows in Settings. o.pic replaces the coloured icon, o.end goes before the arrow */
+const lrow=(at,ic,c,t,sub,o)=>`<button class="srow" ${at}>${o&&o.pic||`<i class="sic" style="--c:${c}">${svg(ic)}</i>`}<span class="stx"><b>${t}</b><small>${sub}</small></span>${o&&o.end||''}${svg('chev','chev')}</button>`;
+const lgrp=(t,rows)=>`<div class="sgh">${t}</div><div class="card grp">${rows}</div>`;
+/* sub-pages of a long page; k says which one of the two (h = the log, l = levels) */
+const vtabs=(k,cur,L)=>`<div class="wopt vtabs">${L.map(([v,t])=>`<button data-a="vt" data-k="${k}" data-v="${v}" class="${cur===v?'on':''}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
+let hT='ops',lT='ch';
 function homeNew(st){
- const rec=S.tx.slice(0,3);
- const v=lvCalc();
+ const rec=S.tx.slice(0,3),v=lvCalc(),P=S.p,cu=' '+esc(S.cur),c=chNow(),im=P.avatar||P.imgs[0],m=exCalc(0),any=(S.ex||[]).length||(S.fx||[]).length;
+ // the plan row carries the message that matters most now: a date that needs attention, then the expected date
+ const ins=insights(st),w=ins.find(r=>r[0]==='flag'&&st.pr)||ins.find(r=>r[0]==='clock'),nfr=frD().g.length;
  return `<div class="card qk"><div class="row sp"><h2 style="margin:0">سجّل بضغطة</h2><button class="lnk" data-a="kpad">مبلغ آخر</button></div>
-  <div class="qrow">${S.quick.map(q=>`<button data-a="qadd" data-v="${q}"><small>+</small>${fmt(q)}</button>`).join('')}</div></div>
- ${chCard(v,true)}${lvStrip(v)}${exHome()}
+  <div class="qrow${S.quick.length%4?'':' q4'}">${S.quick.map(q=>`<button data-a="qadd" data-v="${q}"><small>+</small>${fmt(q)}</button>`).join('')}</div></div>
+ ${chCard(v,true)}
  <div class="card rec"><div class="row sp"><h2 style="margin:0">آخر العمليات</h2>${S.tx.length?'<button class="lnk" data-a="tab" data-v="hist">عرض الكل</button>':''}</div>
   ${rec.length?rec.map(t=>`<div class="tx${t.id===lastNew?' new':''}" data-a="etx" data-v="${t.id}"><div class="av ${t.a>0?'p':'m'}">${svg(t.a>0?'plus':'minus')}</div>
    <div class="gr"><b class="${t.a>0?'pos':'neg'}">${t.a>0?'+':'−'}${fmt(Math.abs(t.a))} ${esc(S.cur)}</b><span class="mute">${dayLabel(tm(t))} · ${tstr(tm(t)).split(' ').pop()}${t.n?' · '+esc(t.n):''}</span></div></div>`).join('')
-  :`<div class="mute" style="padding:14px 0 4px;line-height:1.7">لم تسجّل شيئاً بعد. اضغط + في الأسفل أو أحد المبالغ في الأعلى.</div>`}</div>`}
+  :`<div class="mute" style="padding:14px 0 4px;line-height:1.7">لم تسجّل شيئاً بعد. اضغط + في الأسفل أو أحد المبالغ في الأعلى.</div>`}</div>
+ ${lgrp('هدفك',lrow('data-a="tab" data-v="prod"','prod','#8b5cf6',P.kind==='car'?'تفاصيل السيارة':P.kind==='trip'?'تفاصيل الرحلة':'تفاصيل المنتج',st.pr?`${fmt(st.pr)}${cu}${P.store?' · '+esc(P.store):''}`:'أدخل السعر لتظهر التوقّعات',im?{pic:`<i class="sic im"><img src="${esc(im)}" alt=""></i>`}:0)
+  +lrow('data-a="plan"','clock','#3b82f6','خطة الوصول',w?w[1]:st.pr&&!(st.rem>0)?'وصلت إلى هدفك':'متى تصل وكم تحتاج كل يوم')
+  +lrow('data-a="ai" data-v="page"','spark','#d946ef','اسأل tajmi3 AI','اعرف السعر وأين تشتري وكم ينقصك'))}
+ ${lgrp('المال',`<div class="srw">${lrow('data-a="tab" data-v="exp"','wallet','#f97316','مصاريفي',any?`صرفت <span class="num">${fmt(m.tot)}${cu}</span> هذا الشهر`:'اعرف أين يذهب راتبك')}<button class="ib" data-a="exadd" aria-label="سجّل مصروفاً">${svg('plus')}</button></div>`
+  +lrow('data-a="sal"','chart','#22c55e','تقسيم الراتب','وزّع دخلك على أهدافك بضغطة'))}
+ ${lgrp('التحديات والمستويات',lrow('data-a="go" data-v="lvl" data-l="me"','trophy','#a16207',`المستوى ${v.L} · ${lvName(v.L)}`,v.streak&&!v.has.has(v.today)?`سجّل مبلغاً اليوم لتستمر سلسلتك (${dys(v.streak)})`:`بقيت <span class="num">${fmt(v.to-v.xp)}</span> نقطة للمستوى ${v.L+1}`,{pic:masc(v.L),end:`<span class="lvf${v.has.has(v.today)?' on':''}">${svg('fire')}<em class="num">${v.streak}</em></span>`})
+  +lrow('data-a="go" data-v="lvl" data-l="ch"','flag','#e5484d','التحديات',c?(nfr?'تحديك وتحديات الأصحاب':'تحديك الحالي، ومع الأصحاب'):'تحدي 30 أو 100 يوم، وحدك أو مع أصحابك'))}`}
 /* the keypad: opens from the big + in the nav or from «مبلغ آخر» */
 let kv='',km=1;
 function kpad(){kv='';km=1;adate='';aimgs=[];
@@ -1687,10 +1706,10 @@ function home(){
   <div class="thumbs2" id="athumbs">${athumbs()}</div></details>
   <button class="btn w" style="margin-top:12px" id="addb" data-a="addc">${svg('plus')}<span>${mode===1?'تسجيل':'سحب'}</span></button></div>`}
  ${UI2()||FX?'':exHome()}
- <button class="card aihome" data-a="ai" data-v="page"><span class="aiic">${svg('spark')}</span><span><b>اسأل tajmi3 AI</b><span class="mute">اعرف السعر وأين تشتري وكم ينقصك</span></span>${svg('chev','chev')}</button>
+ ${UI2()&&!FX?'':`<button class="card aihome" data-a="ai" data-v="page"><span class="aiic">${svg('spark')}</span><span><b>اسأل tajmi3 AI</b><span class="mute">اعرف السعر وأين تشتري وكم ينقصك</span></span>${svg('chev','chev')}</button>
  ${ins.length?`<div class="card" data-a="plan" role="button" tabindex="0" style="cursor:pointer">${ins.map(r=>`<div class="ins"><div class="ic">${svg(r[0])}</div><div><b>${r[1]}</b><span class="mute">${r[2]}</span></div></div>`).join('')}<span class="lnk" style="display:block;margin-top:6px">خطة الوصول والحاسبة</span></div>`:''}
  ${S.pages.length&&!FX?`<button class="card aihome" style="background:var(--card)" data-a="sal"><span class="aiic" style="background:rgba(var(--acc-r),.16);color:var(--acc-t)">${svg('chart')}</span><span><b>تقسيم الراتب</b><span class="mute">وزّع دخلك على أهدافك بضغطة</span></span>${svg('chev','chev')}</button>`:''}
- <div class="card"><button class="pm" data-a="tab" data-v="prod">${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:ph()}<div><b>${esc(P.name)}</b><div class="mute">${fmt(st.pr)} ${esc(S.cur)}${P.store?' · '+esc(P.store):''}</div></div>${svg('chev','chev')}</button></div>`;
+ <div class="card"><button class="pm" data-a="tab" data-v="prod">${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:ph()}<div><b>${esc(P.name)}</b><div class="mute">${fmt(st.pr)} ${esc(S.cur)}${P.store?' · '+esc(P.store):''}</div></div>${svg('chev','chev')}</button></div>`}`;
 }
 
 function prod(){
@@ -1867,20 +1886,19 @@ function lvl(){
   <div class="lvb"><i style="width:${lvPc(v)}%"></i></div>
   <div class="row sp lvn"><span class="num">${fmt(v.xp)} / ${fmt(v.to)}</span><span>بقيت ${fmt(v.to-v.xp)} نقطة</span></div>
   ${next?`<div class="lvnx">${svg('gift')}<span>في المستوى ${next.L} يُفتح: <b>${next.t}</b></span></div>`:''}${v.gift?`<div class="lvnx">${svg(v.gift>0?'spark':'minus')}<span>${v.gift>0?`منها <b>${lvs(v.gift)}</b> هدية من tajmi3`:`خصمت إدارة tajmi3 من مستواك: <b>${lvs(-v.gift)}</b>`}</span></div>`:''}</div>
- ${chCard(v)}
- ${frCard()}
- <div class="card"><div class="row sp"><h2 style="margin:0">سلسلة الادّخار</h2><span class="mute">الأطول: ${v.best?dys(v.best):'—'}</span></div>
-  <div class="stk"><b class="num">${v.streak}</b><span>${v.streak?(v.has.has(v.today)?'أحسنت، ادّخرت اليوم':'سجّل مبلغاً اليوم كي لا تنقطع'):'سجّل مبلغاً اليوم لتبدأ سلسلة جديدة'}</span></div>
-  <div class="wkd">${wk.map(d=>`<span class="${v.has.has(d)?'on':''}${d===v.today?' td':''}"><i>${v.has.has(d)?svg('check'):''}</i>${WD[(d+4)%7].replace(/^ال/,'')}</span>`).join('')}</div></div>
- <div class="card" id="lvmc"><div class="row sp"><h2 style="margin:0">أشكال شخصيتك</h2><span class="mute num">${mascN(v.L)+1} / ${LVN.length}</span></div>
+ ${vtabs('l',lT,[['ch','التحديات'],['me','المكافآت'],['bd','الشارات']])}
+ ${lT==='me'?`<div class="card" id="lvmc"><div class="row sp"><h2 style="margin:0">أشكال شخصيتك</h2><span class="mute num">${mascN(v.L)+1} / ${LVN.length}</span></div>
   <div class="mcl">${LVN.slice().reverse().map(([l,t],i)=>`<div class="${v.L<l?'no':mascN(v.L)===i?'on':''}">${masc(l,v.L<l)}<b>${t}</b><small>المستوى ${l}</small></div>`).join('')}</div></div>
  <div class="card" id="lvgf"><div class="row sp"><h2 style="margin:0">ما تفتحه المستويات</h2><span class="mute num">${gifts.filter(g=>g.L<=v.L).length} / ${gifts.length}</span></div>
   <div class="gfl">${gifts.map(g=>{const ok=v.L>=g.L,on=g.logo?logoK()===g.k:skinK()===g.k;return `<button data-a="${g.logo?'logo':'skin'}" data-v="${g.k}" class="${ok?'':'lk0'}${on?' on':''}">${g.logo?logoPrev(g.k):skinPrev(g.k)}<b>${g.t}</b><small>${on?'مستخدم':ok?'اضغط لاستخدامه':'المستوى '+g.L}</small></button>`}).join('')}</div>
-  ${skinK()?'<button class="btn g s w" style="margin-top:12px" data-a="skin" data-v="">الرجوع إلى الثيم الأصلي</button>':''}</div>
- <div class="card"><div class="row sp"><h2 style="margin:0">الشارات</h2><span class="mute num">${got} / ${v.badges.length}</span></div>
+  ${skinK()?'<button class="btn g s w" style="margin-top:12px" data-a="skin" data-v="">الرجوع إلى الثيم الأصلي</button>':''}</div>`:lT==='bd'?`<div class="card"><div class="row sp"><h2 style="margin:0">الشارات</h2><span class="mute num">${got} / ${v.badges.length}</span></div>
   <div class="bdl">${v.badges.map(b=>`<div class="${b.on?'on':''}"><i>${svg(b.on?b.ic:'lock')}</i><b>${b.t}</b><small>${b.s}</small>${b.on?'':`<em class="num">${b.c} / ${b.need}</em>`}</div>`).join('')}</div></div>
  <div class="card"><details class="how"><summary>كيف تُحسب النقاط؟</summary><ul><li>كل يوم تدّخر فيه: ${LV_DAY} نقطة، مهما كان المبلغ.</li><li>الأيام المتتالية: حتى 20 نقطة إضافية في اليوم.</li><li>كل 1% من هدفك: ${LV_PC} نقاط، وعند إكماله ${LV_GOAL} نقطة.</li><li>إكمال تحدي 30 يوماً: ${LV_CH[30]} نقطة، وتحدي 100 يوم: ${LV_CH[100]} نقطة.</li></ul>
-  <span class="mute">تُحسب النقاط من سجلك، فإذا حذفت عملية نقصت نقاطها. أما السحب، أو حذف صفحة، أو تصفيرها، فلا يُنقص مستواك.</span></details></div>`}
+  <span class="mute">تُحسب النقاط من سجلك، فإذا حذفت عملية نقصت نقاطها. أما السحب، أو حذف صفحة، أو تصفيرها، فلا يُنقص مستواك.</span></details></div>`:`${chCard(v)}
+ ${frCard()}
+ <div class="card"><div class="row sp"><h2 style="margin:0">سلسلة الادّخار</h2><span class="mute">الأطول: ${v.best?dys(v.best):'—'}</span></div>
+  <div class="stk"><b class="num">${v.streak}</b><span>${v.streak?(v.has.has(v.today)?'أحسنت، ادّخرت اليوم':'سجّل مبلغاً اليوم كي لا تنقطع'):'سجّل مبلغاً اليوم لتبدأ سلسلة جديدة'}</span></div>
+  <div class="wkd">${wk.map(d=>`<span class="${v.has.has(d)?'on':''}${d===v.today?' td':''}"><i>${v.has.has(d)?svg('check'):''}</i>${WD[(d+4)%7].replace(/^ال/,'')}</span>`).join('')}</div></div>`}`}
 const logoPrev=k=>{const L=LOGOS[k];return `<span class="gfp" style="--lgt:${L[1]};--lgi:${L[2]};--lgc:${L[3]};--lgs:${L[4]}">${LOGO}</span>`};
 const skinPrev=k=>{const K=SKINS[k],c=K?(S.theme==='dark'?K.d:K.l):S.theme==='dark'?['#120d08','#1c1610','#2f261c']:['#f6efe2','#fffaf2','#e9dcc6'];
  return `<span class="gfp skp" style="background:${K?(K.star&&S.theme==='dark'?STARS+',':'')+K.g+',':''}${c[0]}"><i style="background:var(--acc)"></i><i style="background:${c[1]};border:1px solid ${c[2]}"></i></span>`};
@@ -1963,7 +1981,7 @@ function lvBack(){
  lvTryEnd();const R=lvR;if(!R)return;const i=R.i;R.o.classList.remove('away');document.body.classList.add('lvron');$('app').inert=$('nav').inert=true;
  const c=R.o.querySelector('.lrc'),b=c.getBoundingClientRect(),r=c.children[i].getBoundingClientRect();c.scrollLeft+=r.left+r.width/2-b.left-b.width/2;lvBtns();R.o.querySelector('.lrb .m').focus({preventScroll:true})}
 function lvPage(){
- const x=lvR&&lvR.l[lvR.i];if(!x)return;lvClose();if(tab!=='lvl')setTab('lvl');
+ const x=lvR&&lvR.l[lvR.i];if(!x)return;lvClose();const mv=lT!=='me';lT='me';if(tab!=='lvl')setTab('lvl');else if(mv)render();
  // the page appears after its transition, later on a slow phone: wait for it, then scroll
  let n=0;const go=()=>{const e=$(x.me?'lvmc':'lvgf');if(tab!=='lvl')return;if(!e){if(n++<40)setTimeout(go,60);return}
   requestAnimationFrame(()=>e.scrollIntoView({block:'center'}))};go()}
@@ -2302,7 +2320,7 @@ function expPage(){
  const first=Math.min(Date.now(),...(S.ex||[]).map(x=>x.d)),m0=Math.min(Infinity,...(S.fx||[]).map(x=>x.m0)),older=exPer(exI).t0>first||exPer(exI).id>m0;
  const m=exCalc(exI),c=' '+esc(S.cur),any=(S.ex||[]).length||(S.fx||[]).length,cats=Object.keys(m.by).sort((a,b)=>m.by[b]-m.by[a]),top=cats.length?m.by[cats[0]]:1;
  if(exCat&&!m.by[exCat])exCat='';
- const head=`<div class="top"><div class="logo">مصاريفي</div><button class="btn s g" data-a="exset">${svg('set')}الراتب</button></div>`;
+ const head=`<div class="top"><div class="logo">مصاريفي</div><div class="row"><button class="btn s g" data-a="exset">${svg('set')}الراتب</button><button class="btn s g back" data-a="tab" data-v="home">${svg('chev')}الرئيسية</button></div></div>`;
  if(!any)return head+`<div class="card"><div class="empty">${svg('wallet')}<div><b>أين يذهب راتبك؟</b><br>اكتب المبلغ واضغط على نوعه، وهذا كل شيء.<br>الإيجار والاشتراكات تسجّلها مرة واحدة فقط.</div></div><button class="btn w" data-a="exadd">${svg('plus')}سجّل أول مصروف</button>${exSet().sal?'':'<button class="btn g w" style="margin-top:10px" data-a="exset">أضف الراتب</button>'}</div><div class="card"><span class="mute" style="line-height:1.8">المصاريف منفصلة عن ادّخارك، ولا تغيّر المبالغ التي جمعتها ولا مستواك.</span></div>`;
  // against the same number of days of the month before, and only when that month was recorded from its start
  let cmp='';if(exI===0){const p=exCalc(1),el=Date.now()-m.t0,b=r2(p.fixT+sumA(p.L.filter(x=>x.d-p.t0<=el)));
@@ -2367,11 +2385,9 @@ function hist(){
    ${t.imgs&&t.imgs.length?`<img class="tth" src="${esc(t.imgs[0])}" alt="" data-a="zoom">${t.imgs.length>1?'<span class="mute">+'+(t.imgs.length-1)+'</span>':''}`:''}
    <button class="ib d q" data-a="del" data-v="${t.id}" aria-label="حذف">${svg('trash')}</button></div>`})}
  return `<div class="top"><div class="logo">السجل</div><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button></div>${pbar()}
- <div class="card"><div class="g3"><div class="stat"><span>إضافات</span><b class="pos">${fmt(add)}</b></div><div class="stat"><span>سحوبات</span><b class="neg">${fmt(sub)}</b></div><div class="stat"><span>عمليات</span><b>${S.tx.length}</b></div></div></div>
- ${statCard()}
- ${chart(st)}
- ${planCard(st)}
- <div class="card">${S.tx.length?'<h2>العمليات <span class="mute" style="font-weight:700;font-size:12px">· اضغط على عملية لتعديلها</span></h2>':''}${list}</div>`;
+ ${vtabs('h',hT,[['ops','العمليات'],['stat','الإحصائيات'],['plan','خطة الوصول']])}
+ ${hT==='plan'?planCard(st):hT==='stat'?statCard()+chart(st):`<div class="card"><div class="g3"><div class="stat"><span>إضافات</span><b class="pos">${fmt(add)}</b></div><div class="stat"><span>سحوبات</span><b class="neg">${fmt(sub)}</b></div><div class="stat"><span>عمليات</span><b>${S.tx.length}</b></div></div></div>
+ <div class="card">${S.tx.length?'<h2>العمليات <span class="mute" style="font-weight:700;font-size:12px">· اضغط على عملية لتعديلها</span></h2>':''}${list}</div>`}`;
 }
 
 function custHtml(){
@@ -2393,7 +2409,7 @@ function bkInfo(){let t=0;try{t=+localStorage.getItem('tajmi3_bk')||0}catch(e){}
  if(!t)return 'لم تحفظ نسخة احتياطية بعد. إذا حُذف التطبيق ستضيع البيانات، لذا احفظ نسخة في ملف من وقت لآخر.';
  const days=Math.floor((Date.now()-t)/864e5);
  return 'آخر نسخة: '+dstr(new Date(t))+(days>=14?' · مضى عليها '+days+' يوم، احفظ نسخة جديدة':'')+' · لديك '+S.pages.length+' صفحة و'+n+' عملية'}
-const SSEC={look:'المظهر',notif:'الإشعارات و Now Bar',rec:'التسجيل والمبالغ',ai:'tajmi3 AI',data:'النسخ الاحتياطي',rem:'التذكيرات',upd:'التحديثات',dev:'وضع المطور'};
+const SSEC={look:'شكل التطبيق',page:'ألوان الصفحة',move:'الحركات والعرض',notif:'الإشعارات و Now Bar',rec:'التسجيل والمبالغ',ai:'tajmi3 AI',data:'النسخ الاحتياطي',rem:'التذكيرات',upd:'التحديثات',dev:'وضع المطور'};
 function sets(){
  if(ss==='dev'&&!devOn())ss='';
  if(ss&&SSEC[ss]){try{return setSub()}catch(e){ss=''}}
@@ -2404,9 +2420,14 @@ function sets(){
  return `<div class="top"><div class="logo">الإعدادات</div></div>
  <button class="card prof" data-a="tab" data-v="acct">${u&&u.picture?`<img src="${esc(u.picture)}" referrerpolicy="no-referrer" alt="">`:`<i class="pav">${svg('acct')}</i>`}
   <span class="stx"><b>${u?esc(u.name):'الحساب والمزامنة'}</b><small${u?' dir="ltr"':''}>${u?esc(u.email):'سجّل الدخول لحفظ بياناتك ومزامنتها بين أجهزتك'}</small></span>${svg('chev','chev')}</button>
- <div class="sgh">التطبيق</div>
+ <div class="sgh">المظهر</div>
  <div class="card grp">
-  ${row('look','brush','#8b5cf6','المظهر',`${S.theme==='dark'?'داكن':'فاتح'} · الشعار ${LOGOS[logoK()][0]} · الألوان${DEV!=='pc'?' · وضع الوقوف':''}`)}
+  ${row('look','brush','#8b5cf6','شكل التطبيق',`الواجهة والشعار والثيم · الشعار ${LOGOS[logoK()][0]}`)}
+  ${row('page','img','#ec4899','ألوان الصفحة',`${S.theme==='dark'?'داكن':'فاتح'} · اللون والخلفية · ${esc(S.p.name)}`)}
+  ${row('move','prod','#0ea5e9','الحركات والعرض',(S.anim!==false?'الحركات تعمل':'الحركات متوقفة')+(DEV!=='pc'?' · وضع الوقوف':''))}
+ </div>
+ <div class="sgh">الاستخدام اليومي</div>
+ <div class="card grp">
   ${nt?row('notif',D?'set':'clock','#ef4444',D?'ويدجتات سطح المكتب':'الإشعارات و Now Bar',D?'تظهر على خلفية سطح المكتب':(S.notif!==false?'إشعار التقدّم يعمل':'إشعار التقدّم متوقف')+(A&&window.TajmiAndroid.pinWidget?' · ويدجتات':'')):''}
   ${row('rem','bell','#f97316','التذكيرات',remLine())}
   ${row('rec','plus','#22c55e','التسجيل والمبالغ',`${esc(S.cur)} · ${S.quick.slice(0,4).join('، ')}`)}
@@ -2417,12 +2438,12 @@ function sets(){
   ${row('data','doc','#3b82f6','النسخ الاحتياطي',bk?'آخر ملف: '+dstr(new Date(bk))+' · سجل النسخ':'سجل النسخ والحفظ بملف')}
   ${UB()?row('upd','ext','#f59e0b','التحديثات',UPD&&UPD.ok&&!updKind()?'لديك أحدث نسخة':'ابحث عن تحديث، وما الجديد'):''}
  </div>
+ ${devRow()}
  <div class="sgh dz">منطقة الخطر · ${esc(S.p.name)}</div>
  <div class="card grp">
   <button class="srow dz" data-a="reset"><i class="sic" style="--c:#e5484d">${svg('minus')}</i><span class="stx"><b>تصفير الرصيد والسجل</b><small>يبقى المنتج والإعدادات</small></span></button>
   <button class="srow dz" data-a="delpage"><i class="sic" style="--c:#e5484d">${svg('trash')}</i><span class="stx"><b>حذف هذه الصفحة</b><small>مع كامل سجلها</small></span></button>
  </div>
- ${devRow()}
  <div class="mute" style="text-align:center;font-size:12.5px;margin:6px 0 10px">${verLine()}</div>`;
 }
 function setSub(){
@@ -2437,9 +2458,10 @@ function setSub(){
    <span class="mute" style="display:block;line-height:1.7;margin-top:10px">يظهر في أعلى التطبيق وعند فتحه، وتتغيّر معه أيقونة التطبيق في الهاتف وويندوز وكروم (الأشكال الأخرى تستخدم الأيقونة الذهبية أو الفاتحة). على الهاتف يحتاج ذلك آخر نسخة كاملة من التطبيق.</span></div>
   <div class="card"><h2>ثيم التطبيق</h2><div class="gfl" style="margin-top:0">${(lv=>['',...Object.keys(SKINS)].map(k=>{const K=SKINS[k],lk=K&&K.L>lv;return `<button data-a="skin" data-v="${k}" class="${skinK()===k?'on':''}${lk?' lk0':''}">${skinPrev(k)}<b>${K?K.t:'الأصلي'}</b>${lk?`<small>المستوى ${K.L}</small>`:''}</button>`}).join(''))(lvCalc().L)}</div>
    <span class="mute" style="display:block;line-height:1.7;margin-top:10px">ثيمات جديدة تُفتح مع tajmi3 Levels، على هذا الجهاز فقط. لون كل صفحة وخلفيتها يبقيان كما اخترتهما.</span></div>
-  ${pbar()}<div class="card">${custHtml()}</div>
-  <div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}</div>
-  ${DEV!=='pc'?`<div class="card"><h2>وضع الوقوف</h2><span class="mute" style="display:block;line-height:1.7">للأجهزة القابلة للطي: عندما تطوي الجهاز نصف طيّة وتضعه على الطاولة، يعرض النصف العلوي هدفك، والنصف السفلي أزرار التسجيل.</span><div class="chips fopt" style="--qc:3">${[['auto','تلقائي'],['on','دائماً'],['off','إيقاف']].map(([v,t])=>`<button data-a="flex" data-v="${v}" class="${flexPref()===v?'on':''}">${t}</button>`).join('')}</div><div class="mute" id="fdiag" dir="rtl" style="font-size:11.5px;margin-top:10px;line-height:1.6">${flexDiag()}</div></div>`:''}`}
+`}
+ else if(ss==='page')h=`${pbar()}<div class="card">${custHtml()}</div>`;
+ else if(ss==='move')h=`<div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}</div>
+  ${DEV!=='pc'?`<div class="card"><h2>وضع الوقوف</h2><span class="mute" style="display:block;line-height:1.7">للأجهزة القابلة للطي: عندما تطوي الجهاز نصف طيّة وتضعه على الطاولة، يعرض النصف العلوي هدفك، والنصف السفلي أزرار التسجيل.</span><div class="chips fopt" style="--qc:3">${[['auto','تلقائي'],['on','دائماً'],['off','إيقاف']].map(([v,t])=>`<button data-a="flex" data-v="${v}" class="${flexPref()===v?'on':''}">${t}</button>`).join('')}</div><div class="mute" id="fdiag" dir="rtl" style="font-size:11.5px;margin-top:10px;line-height:1.6">${flexDiag()}</div></div>`:''}`
  else if(ss==='notif')h=notifCards();
  else if(ss==='rem')h=remCard();
  else if(ss==='rec')h=`<div class="card"><label style="margin-top:0">رمز العملة</label><input data-c="cur" value="${esc(S.cur)}">
@@ -2510,18 +2532,18 @@ const GALLERY='https://claude.ai/artifact/6ynsdcRHsvaWhfyDkYnS3r';
 function devHome(){
  const adm=roleIs('admin');if(!adm)setTimeout(devSize,0);else if(!dStat)setTimeout(()=>devStats(),0);
  const cr=crashes().reduce((a,x)=>a+(+x.n||1),0),row=(k,ic,c,sub)=>`<button class="srow" data-a="dv" data-v="${k}"><i class="sic" style="--c:${c}">${svg(ic)}</i><span class="stx"><b>${DVT[k]}</b><small>${sub}</small></span>${svg('chev','chev')}</button>`;
+ const own=roleIs('owner'),grp=(t,r)=>r?lgrp(t,r):'';
  return `${adm?statsCard():''}
- <div class="card" id="dst"><h2>حالة التطبيق على هذا الجهاز</h2>${devState()}</div>
- <div class="card grp">${row('trial','gift','#0369a1',window.__trial?'تعمل الآن: '+esc(window.__trial.title):trNew()?'توجد نسخة جديدة لتجربتها':'جرّب الميزات الجديدة قبل نشرها')}
- ${roleIs('owner')?row('role','acct','#7c3aed','أضف مشرفين واختر رتبة كل واحد'):''}
- ${roleIs('owner')?row('srv','clock','#0f766e','حدّث الخادم وأعد تشغيله بضغطة'):''}
- ${adm?row('gift','trophy','#a16207','أضف مستويات لأي حساب أو اسحبها منه'):''}
- ${row('test','plus','#b42318',TEST?'يعمل الآن':'جرّب إضافة مبالغ وهمية وحذفها')}
- ${row('log','hist','#64748b','ما يفعله التطبيق الآن')}
- ${row('sync','clock','#22c55e','هل بيانات هذا الجهاز مطابقة للخادم؟')}
- ${row('db','doc','#3b82f6','البيانات المحفوظة على هذا الجهاز')}
- ${row('crash','minus','#e5484d',cr?'عدد الأعطال المسجلة: '+cr:'لا توجد أعطال مسجلة')}
- ${roleIs('owner')?`<a class="srow" style="text-decoration:none" target="_blank" rel="noopener" href="${GALLERY}"><i class="sic" style="--c:#c2410c">${svg('img')}</i><span class="stx"><b>صور التطبيق</b><small>كل صور التصميم، تفتح في المتصفح</small></span>${svg('ext','chev')}</a>`:''}</div>`}
+ ${grp('التجربة',row('trial','gift','#0369a1',window.__trial?'تعمل الآن: '+esc(window.__trial.title):trNew()?'توجد نسخة جديدة لتجربتها':'جرّب الميزات الجديدة قبل نشرها')
+ +row('test','plus','#b42318',TEST?'يعمل الآن':'جرّب إضافة مبالغ وهمية وحذفها'))}
+ ${grp('الحسابات',(own?row('role','acct','#7c3aed','أضف مشرفين واختر رتبة كل واحد'):'')+(adm?row('gift','trophy','#a16207','أضف مستويات لأي حساب أو اسحبها منه'):''))}
+ ${grp('الخادم والبيانات',(own?row('srv','clock','#0f766e','حدّث الخادم وأعد تشغيله بضغطة'):'')
+ +row('sync','check','#22c55e','هل بيانات هذا الجهاز مطابقة للخادم؟')
+ +row('db','doc','#3b82f6','البيانات المحفوظة على هذا الجهاز'))}
+ ${grp('المتابعة والأعطال',row('log','hist','#64748b','ما يفعله التطبيق الآن')
+ +row('crash','minus','#e5484d',cr?'عدد الأعطال المسجلة: '+cr:'لا توجد أعطال مسجلة'))}
+ ${own?grp('التصميم',`<a class="srow" style="text-decoration:none" target="_blank" rel="noopener" href="${GALLERY}"><i class="sic" style="--c:#c2410c">${svg('img')}</i><span class="stx"><b>صور التطبيق</b><small>كل صور التصميم، تفتح في المتصفح</small></span>${svg('ext','chev')}</a>`):''}
+ <div class="card" id="dst" style="margin-top:18px"><h2>حالة التطبيق على هذا الجهاز</h2>${devState()}</div>`}
 function devState(){
  const nat=window.TajmiAndroid?'أندرويد':window.TajmiDesktop?'ويندوز':window.TajmiExt?'إضافة كروم':'متصفح',up=Math.round(performance.now()/6e4);
  return kvr('أخطاء منذ فتح التطبيق',logErr,logErr?'bad':'ok')+kvr('الخادم',!AC.token?'لم تسجّل الدخول':srvDown||AC.local?'متوقف':AC.last?'يعمل':'لم يُفحص بعد',srvDown||AC.local?'bad':AC.last?'ok':'')
@@ -2994,14 +3016,16 @@ function masonry(){
  if(old){kids=kids.filter(k=>k!==old).concat([].slice.call(old.querySelectorAll(':scope>.col>*')));old.remove();
   kids.sort((a,b)=>(+a.dataset.o)-(+b.dataset.o))}
  kids.forEach((k,i)=>{if(k.dataset.o==null)k.dataset.o=i});
- let first=kids.findIndex(k=>k.classList.contains('card'));if(first<0)return;
+ let first=kids.findIndex(k=>k.classList.contains('card'));if(first<0)return;if(first&&kids[first-1].classList.contains('sgh'))first--;
  // new look: the goal card stays full width above the two columns
  if(UI2()&&kids[first].classList.contains('hero'))first++;
  const body=kids.slice(first);if(body.length<2)return;
+ // a heading and the list under it are one block
+ const G=[];body.forEach(k=>{const l=G[G.length-1];if(l&&l.length===1&&l[0].classList.contains('sgh'))l.push(k);else G.push([k])});
  const wrap=document.createElement('div');wrap.className='cols';
  const c1=document.createElement('div'),c2=document.createElement('div');c1.className=c2.className='col';
  wrap.append(c1,c2);el.appendChild(wrap);
- body.forEach(k=>{(c1.offsetHeight<=c2.offsetHeight?c1:c2).appendChild(k)});
+ G.forEach(g=>{(c1.offsetHeight<=c2.offsetHeight?c1:c2).append(...g)});
 }
 function render(enter){
  theme();
@@ -3601,7 +3625,9 @@ const A={
  tsoff:()=>testEnd(),
  tsadd:d=>{if(TEST)testFill(+d.v)},
  tsdel:()=>{if(!TEST)return;if(!S.tx.length)return toast('لا توجد مبالغ وهمية');S.tx=[];render();toast('حُذفت كل المبالغ الوهمية')},
- tab:d=>setTab(d.v),
+ tab:d=>{hT='ops';lT='ch';setTab(d.v)},
+ go:d=>{lT=d.l;setTab(d.v)},
+ vt:d=>{if(d.k==='h')hT=d.v;else lT=d.v;hap(6);const y=scrollY;render();window.scrollTo(0,y)},
  lvx:()=>lvClose(),
  lvi:d=>lvGo(+d.v),
  lvok:()=>{hap(8);if(lvR&&lvR.i<lvR.l.length-1)lvGo(lvR.i+1);else lvClose()},
@@ -3633,7 +3659,7 @@ const A={
  frcode:d=>okAsk('تغيير الرمز','يتوقف الرمز الحالي عن العمل، ويبقى المشاركون الحاليون.','غيّر الرمز').then(async y=>{if(y&&await frOwner('code',{id:d.v},'تغيّر الرمز'))frInv(d.v)}),
  frdel:d=>{const g=frGet(d.v),m=g&&g.m.find(x=>x.id===d.m);if(m)okAsk('إزالة مشارك','هل تريد إزالة '+m.name+' من التحدي؟ يتغيّر رمز الدعوة أيضاً.','إزالة',true).then(async y=>{if(y&&await frOwner('remove',{id:d.v,member:d.m},'أُزيل من التحدي')){frMenu(d.v)}})},
  frleave:d=>frLeave(d.v),
- plan:()=>{setTab('hist');setTimeout(()=>{const e=$('plan');if(e)e.scrollIntoView({block:'start',behavior:fx()?'smooth':'auto'})},420)},
+ plan:()=>{hT='plan';if(tab==='hist')render(true);else setTab('hist')},
  setT:d=>{S.target=d.v;save();hap(10);const y=scrollY;render();window.scrollTo(0,y);toast('أصبح موعدك '+dstr(new Date(d.v+'T12:00:00')))},
  wik:d=>{wi.k=d.v;hap(6);document.querySelectorAll('[data-a=wik]').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));const o=$('wio');if(o)o.innerHTML=wiOut(stats())},
  exadd:()=>{document.body.classList.remove('pgo');hap(10);xd={v:'',c:'',n:'',d:0,f:false};exSheet()},
