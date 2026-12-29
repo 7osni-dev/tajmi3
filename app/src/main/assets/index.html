@@ -58,14 +58,14 @@ button{-webkit-appearance:none;appearance:none}
 
 /* ---------- cards & entrance ---------- */
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px;box-shadow:var(--sh)}
-.has-bg .card{background:rgba(var(--card-r),0.78);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+html:where(:not(.px,[data-look])) .has-bg .card{background:rgba(var(--card-r),0.78);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
 .enter>*{animation:rise .65s var(--ease) both;animation-delay:calc(var(--i,0)*70ms)}
 /* the page-panel backdrop must stay see-through until opened: an entrance animation would leave it at full opacity */
 .enter>.hpk,#app.leave>.hpk{animation:none!important}
 /* switching between the classic and new look */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){z-index:2}
-/* changing the theme: the page fades in as one piece, nothing changes later than the rest */
+/* changing the theme: the new page opens as a circle from the finger, nothing changes later than the rest */
 html.swap *,html.swap *::before,html.swap *::after{transition:none!important}
 .uisw{position:fixed;z-index:99999;width:var(--r);height:var(--r);margin:calc(var(--r)/-2) 0 0 calc(var(--r)/-2);border-radius:50%;background:var(--acc);transform:scale(0);animation:uisw .45s cubic-bezier(.75,0,.2,1) forwards;pointer-events:none}
 .uisw.out{animation:uiswo .45s ease forwards}
@@ -554,13 +554,16 @@ html.ui2 body.flex #app>.pbar{display:flex}
 .hd{display:flex;align-items:center;gap:10px;margin:0 0 16px;position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:30}
 .hd::before{content:"";position:absolute;inset:-16px -14px -10px;z-index:-1;background:linear-gradient(var(--bg) 60%,transparent);pointer-events:none}
 /* with a page background (photo or colour) the header is frosted glass over it, not a solid band */
-body.has-bg .hd::before{display:none}
-/* no band behind the header any more, so it scrolls with the page instead of covering it */
-html.ui2 body.has-bg .hd{position:relative;top:0}
+/* the header stays at the top in every look; over a page background its band shows only once the page is scrolled */
+body.has-bg .hd::before{background:linear-gradient(var(--hbg,var(--bg)) 78%,transparent);opacity:0;transition:opacity .2s}body.has-bg.hsc .hd::before{opacity:1}
+html.ui2:where(:not(.px,[data-look])) body.has-bg:not(.wide) nav{background:color-mix(in srgb,var(--hbg,var(--bg)) 92%,var(--ink))!important}
+html.ui2 .top .logo.lng{font-size:22px!important;line-height:1.3}html.px .top .logo.lng{font-size:30px!important}
 /* with a page background everything is see-through over it: a clear black tint in dark mode, a clear white tint in light mode, no blur */
+/* four quick amounts always fit, so they line up with the card */
+html.ui2 .qrow.q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-inline:0;padding-inline:0;overflow:visible}html.ui2 .qrow.q4 button{min-width:0;padding-inline:2px}
 html.ui2 body.has-bg{--glass:rgba(0,0,0,.38);--glass-l:rgba(255,255,255,.1)}
 html.ui2[data-t=light] body.has-bg{--glass:rgba(255,255,255,.5);--glass-l:rgba(255,255,255,.6)}
-html.ui2 body.has-bg .card:not(.hero),html.ui2 body.has-bg .hpn,html.ui2 body.has-bg nav,html.ui2 body.has-bg .hsw,html.ui2 body.has-bg .hd .ib{background:var(--glass);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1px var(--glass-l) inset}
+html.ui2:where(:not(.px,[data-look])) body.has-bg .card:not(.hero),html.ui2:where(:not(.px,[data-look])) body.has-bg .hpn,html.ui2:where(:not(.px,[data-look])) body.has-bg nav,html.ui2:where(:not(.px,[data-look])) body.has-bg .hsw,html.ui2:where(:not(.px,[data-look])) body.has-bg .hd .ib{background:var(--glass);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1px var(--glass-l) inset}
 .hlg svg{width:40px;height:40px;display:block}
 .hsw{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;font:inherit;color:var(--ink);text-align:start;background:var(--card);box-shadow:0 0 0 1px var(--line) inset;border-radius:99px;padding:5px 14px 5px 6px;cursor:pointer;height:50px}
 .hsx{flex:1;min-width:0;line-height:1.25}.hsx small{display:block;font-size:11px;color:var(--mute);font-weight:700}
@@ -750,7 +753,7 @@ html.ui2 .h2t img{display:none}
 html.ui2 body.wide .h2r{display:none}
 html.ui2 body.wide:not(.flex) .h2m .h2b{font-size:76px}
 
-.lgp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lgp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .lgp button{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;font:inherit;color:var(--ink);background:var(--soft);border-radius:18px;padding:12px 4px 10px;cursor:pointer;font-size:12px;font-weight:800}
 .lgp button svg{width:46px;height:46px}
 .lgp button.on{box-shadow:0 0 0 2px var(--acc) inset;background:rgba(var(--acc-r),.1)}
@@ -949,7 +952,6 @@ html.px :is(.btn,.qrow button,.kp button,.kq button,.nadd,.exg button,.exo butto
 html.px .hd{margin:0 0 14px;gap:8px;color:#fff;top:env(safe-area-inset-top)}
 html.px .hd::before{display:block!important;inset:-16px -100vw -8px;background:var(--bg);box-shadow:0 1px 0 var(--line);opacity:0;transition:opacity .18s}
 html.px .past .hd{color:var(--ink)}html.px .past .hd::before{opacity:1}
-html.px body.has-bg .hd{position:sticky;top:env(safe-area-inset-top)}
 html.px .hlg{border:0;background:none;padding:0;cursor:pointer;flex:none;height:44px}
 html.px .hlg svg{width:44px;height:44px}
 html.px .hd .hsw,html.px body.has-bg .hd .hsw{background:none;box-shadow:none;color:inherit;padding:0 4px;flex:0 1 auto;margin-inline-end:auto;height:48px;gap:6px;border-radius:0}
@@ -1098,7 +1100,8 @@ html.px .tpl .btn,html.px .lk .btn,html.px .pck .btn{white-space:normal;line-hei
 #intro[data-o=glass] :is(b,small){font-family:AlexT,TajawalL,sans-serif;text-shadow:0 2px 14px rgba(0,0,0,.4)}#intro[data-o=note] :is(b,small){font-family:Note,TajawalL,sans-serif;color:#2b2a45;text-shadow:none}#intro[data-o=comic] :is(b,small){font-family:Comic,TajawalL,sans-serif;font-weight:400;-webkit-text-stroke:7px #14121c;paint-order:stroke fill;text-shadow:3px 3px 0 #14121c}#intro[data-o=comic] small{-webkit-text-stroke-width:5px;font-size:clamp(17px,3vh,24px);text-shadow:2px 2px 0 #14121c}#intro[data-o=gold] :is(b,small){font-family:TajawalL,Tajawal,sans-serif}
 #intro:not([data-o=pixel]) b{top:47vh}#intro:not([data-o=pixel]) small{top:calc(47vh + clamp(28px,6.4vh,56px) + 10px)}#intro[data-o=note].upd small{color:#b3451f}
 /* the page of the openings */
-.opg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}body.wide .opg{grid-template-columns:repeat(7,minmax(0,1fr))}
+.opa{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;font:inherit;color:var(--ink);background:var(--soft);border-radius:16px;padding:13px 16px;margin-top:14px;cursor:pointer}.opa b{font-weight:800}.opa small{color:var(--mute);font-weight:700}.opa.on{box-shadow:0 0 0 2px var(--acc) inset}
+.opg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}body.wide .opg{grid-template-columns:repeat(6,minmax(0,1fr))}
 .opg button{border:0;background:none;color:inherit;font:inherit;padding:0 0 4px;text-align:center;cursor:pointer;min-width:0}.opg b{display:block;font-size:14px;font-weight:800;margin-top:8px}
 .opv{display:block;width:100%;aspect-ratio:5/8;height:auto;border-radius:14px;image-rendering:auto}.opv[data-o=pixel]{image-rendering:pixelated}.on>.opv{outline:3px solid var(--acc);outline-offset:2px}.pxw .lk0 .opv{opacity:.4}html.px .opv{border-radius:0}
 /* pictures of the worlds */
@@ -1668,7 +1671,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
- {n:22,d:'29/12/2026',t:'tajmi3 8.0',fix:['التبديل بين الثيمات أصبح أنعم، والقائمة تبقى في مكانها عند الاختيار'],new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← شكل التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','يمكنك إخفاء شخصيات tajmi3 والمستوى من الافتتاحية والرئيسية، من الإعدادات ← الافتتاحية','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
+ {n:22,d:'29/12/2026',t:'tajmi3 8.0',fix:['التبديل بين الثيمات أصبح أنعم، والقائمة تبقى في مكانها عند الاختيار','الشريط العلوي يبقى ظاهراً مع كل الثيمات، والخلفية لم تعد تظهر خلف الكتابة في الثيمات الكاملة','الإعدادات مرتبة: الثيم، والشعار والواجهة، والافتتاحية، كل منها في صفحة'],new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← ثيم التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','يمكنك إخفاء شخصيات tajmi3 والمستوى من الافتتاحية والرئيسية، من الإعدادات ← الافتتاحية','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
  {n:21,d:'29/12/2026',t:'العملة الافتراضية',new:['الدولار هو العملة الافتراضية لكل من يبدأ باستخدام التطبيق من الآن','عملتك الحالية ومبالغك بقيت كما هي، ويمكنك تغيير رمز العملة من الإعدادات ← التسجيل والمبالغ']},
  {n:20,d:'28/12/2026',t:'ترتيب التطبيق',new:['الرئيسية أصبحت مرتبة: التسجيل أولاً، ثم كل الأقسام في قوائم واضحة: هدفك، والمال، والتحديات والمستويات','السجل والمستويات مقسّمان إلى أقسام تتنقّل بينها بضغطة، بدل صفحة طويلة واحدة','الإعدادات مجمّعة حسب الموضوع، وألوان الصفحة في مكان خاص بها']},
  {n:19,d:'28/12/2026',t:'إصلاحات',new:[],fix:['المبلغ الذي يصل من الساعة وأنت تسجّل مبلغاً آخر لم يعد يأخذ التاريخ أو الصور التي اخترتها','النسبة لا تصل إلى 100% إلا عندما تصل إلى هدفك فعلاً، وهي الآن نفسها في التطبيق والويدجتات','في الإعدادات ← الإشعارات شرح لما تفعله إذا لم يظهر التقدّم في Now Bar على أجهزة Galaxy']},
@@ -1833,6 +1836,8 @@ function bgTone(b,cb){
  if(b.t==='img'){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=cv.height=16;const x=cv.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let r=0,g=0,bl=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];bl+=d[i+2]}const k=d.length/4;cb([r/k,g/k,bl/k])}catch(e){cb(null)}};im.onerror=()=>cb(null);im.src=b.v;return}
  cb(null);
 }
+/* a full look brings its own background, so a colour or gradient of the page waits behind it (a photo still shows) */
+const lookBg=()=>(PXL()||!!lookK())&&(S.bg.t==='color'||S.bg.t==='grad');
 function theme(){
  const dark=S.theme==='dark',r=document.documentElement;
  const base=S.acc==='custom'?hx(S.accHex):hx((ACC[S.acc]||ACC.amber)[0]);
@@ -1842,13 +1847,13 @@ function theme(){
  r.dataset.t=S.theme;r.style.setProperty('--acc',hexc(acc));r.style.setProperty('--acc-t',hexc(accT));
  r.style.setProperty('--acc-r',acc.join(','));r.style.setProperty('--acc-l',hexc(mixc(acc,[255,255,255],.45)));r.style.setProperty('--ai',ai);
  r.classList.toggle('noanim',!fx());r.classList.toggle('ui2',UI2());logoVars();
- const b=S.bg,bg=$('bg'),ov=$('ov'),k=b.t+'|'+b.v;
+ const b=lookBg()?{t:'none',v:'',dim:S.bg.dim}:S.bg,bg=$('bg'),ov=$('ov'),k=b.t+'|'+b.v;
  if(k!==bgKey){bgKey=k;bg.style.background='';bg.style.backgroundImage='';
   if(b.t==='color'||b.t==='grad')bg.style.background=b.v;
   else if(b.t==='img'){bg.style.backgroundImage='url("'+b.v+'")';bg.style.backgroundSize='cover'}}
  if(PXL()||lookK())pxAcc();
  ov.style.opacity=b.t==='none'?1:(b.t==='img'?b.dim:Math.min(b.dim,.35));
- document.body.classList.toggle('has-bg',b.t!=='none');
+ document.body.classList.toggle('has-bg',b.t!=='none');r.style.setProperty('--hbg',b.t==='color'&&/^#[0-9a-f]{6}$/i.test(b.v)?hexc(mixc(hx(b.v),pageBg,+ov.style.opacity||0)):hexc(pageBg));
  {const key=b.t+'|'+String(b.v).slice(0,200)+'|'+S.theme+'|'+b.dim;if(key!==bgLumKey){bgLumKey=key;const op=+ov.style.opacity||0;
   bgTone(b,c=>{if(bgLumKey!==key)return;let on='';if(c){const eff=mixc(c,pageBg,op);on=lum(eff)<.3?'dark':'light'}document.body.classList.toggle('on-dark',on==='dark');document.body.classList.toggle('on-light',on==='light')})}}
  document.querySelector('meta[name=theme-color]').content=sk?sk[0]:UI2()?(S.theme==='dark'?'#120d08':'#f6efe2'):S.theme==='dark'?'#0f1115':'#eceef2';
@@ -2330,7 +2335,7 @@ function skyFit(quick){
  const st=stats();SC.L=pxLevel();SC.w=mascN(SC.L);const s=document.querySelector('#app>.sky'),b=document.body;b.classList.toggle('athome',!!s);
  let h;if(s)h=s.offsetTop+s.offsetHeight;else{const q=document.querySelector('#app>.top')||document.querySelector('#app>.hd');h=q.offsetTop+q.offsetHeight+44}
  skyTo(st.pr?st.pc:0,Math.round(h),!s,quick);skyPast();skyBar()}
-function skyPast(){const p=scrollY>Math.max(20,SC.h-72),b=document.body.classList;if(b.contains('past')!==p){b.toggle('past',p);skyBar()}}
+function skyPast(){const b=document.body.classList,p=scrollY>(b.contains('athome')?Math.max(20,SC.h-72):6);if(b.contains('past')!==p){b.toggle('past',p);skyBar()}}
 /* the phone's own bar sits on the scene, so its icons are light there also in the light theme */
 function skyBar(){if(!PXL())return;const past=document.body.classList.contains('past'),bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
  document.querySelector('meta[name=theme-color]').content=past?bg:hexc(tone(SC.w,SC.p)[0]);
@@ -2420,12 +2425,16 @@ const LFONT={pixel:['500 16px AlexT','600 16px Handjet'],glass:['500 16px AlexT'
 const lookFonts=k=>document.fonts?Promise.all((LFONT[k]||[]).map(f=>document.fonts.load(f,'أ1a'))).catch(()=>{}):Promise.resolve();
 /* change the look (go): the button that was tapped stays under the finger, and the page fades over in one piece */
 let swapN=0;
-function swapLook(k,go){
+function swapLook(k,go,ev){
  const n=++swapN,H=document.documentElement,at=()=>{const b=document.querySelector(`#app [data-a=skin][data-v="${k}"]`);return b&&b.getBoundingClientRect().top},y=at();
  const run=()=>{H.classList.add('swap');go();const z=at();if(y!=null&&z!=null)scrollBy({top:z-y,behavior:'instant'})},end=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(n===swapN)H.classList.remove('swap')}));
  Promise.race([lookFonts(k),new Promise(r=>setTimeout(r,350))]).then(()=>{if(n!==swapN)return;
-  // not a view transition: it swallows taps while it runs
-  run();end();if(fx())document.body.animate({opacity:[.55,1]},{duration:200,easing:'ease-out'})})}
+  if(!fx()||!document.startViewTransition){run();return end()}
+  const X=ev&&ev.clientX||innerWidth/2,Y=ev&&ev.clientY||innerHeight/2,R=Math.hypot(Math.max(X,innerWidth-X),Math.max(Y,innerHeight-Y)),t=document.startViewTransition(run);
+  t.ready.then(()=>H.animate({clipPath:[`circle(0px at ${X}px ${Y}px)`,`circle(${R}px at ${X}px ${Y}px)`]},{duration:420,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+  // a tap during the change lands on the picture of the page: end the change and pass the tap on
+  const hop=e=>{if(e.target!==H)return;e.stopPropagation();t.skipTransition();t.finished.then(()=>{const b=document.elementFromPoint(e.clientX,e.clientY);if(b&&b!==H)b.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))})};
+  addEventListener('click',hop,true);const off=()=>{removeEventListener('click',hop,true);end()};t.finished.then(off,off)})}
 /* small pictures of the looks in the theme picker */
 const lookPrev=k=>`<span class="gfp lkp lkp-${k}" style="--rk:${rkc(mascN(pxLevel()),74,50)}"><i></i><b>50</b></span>`;
 
@@ -2602,7 +2611,7 @@ function openPage(){const me=mascN(pxLevel()),pf=openPref(),k=openK();
  return `<div class="card"><div class="tg" style="margin:0"><div><b>عرض الافتتاحية عند فتح التطبيق</b><span class="mute">${fx()?'على هذا الجهاز فقط':'الحركات متوقفة، لذلك لا تظهر الآن'}</span></div><button class="sw2${introOff()?'':' on'}" data-a="pxoff" aria-label="عرض الافتتاحية عند فتح التطبيق"></button></div></div>
   <div class="card">${chRow()}</div>
   <div class="card"><h2>أسلوب الافتتاحية</h2><span class="mute" style="display:block;line-height:1.7">اختيارها منفصل عن ثيم التطبيق، فيمكنك جمع أي ثيم مع أي افتتاحية.</span>
-  <div class="opg">${Object.keys(OPENS).map(o=>`<button data-a="opn" data-v="${o}" class="${pf===o?'on':''}">${opCv(o,me)}<b>${OPENS[o]}</b></button>`).join('')}<button data-a="opn" data-v="" class="${pf?'':'on'}">${opCv(LOOKS[skinK()]||skinK()==='pixel'?skinK():'coins',me)}<b>مثل الثيم</b></button></div></div>
+  <button class="opa${pf?'':' on'}" data-a="opn" data-v=""><b>تلقائي</b><small>مثل الثيم: ${OPENS[LOOKS[skinK()]||skinK()==='pixel'?skinK():'coins']}</small></button><div class="opg">${Object.keys(OPENS).map(o=>`<button data-a="opn" data-v="${o}" class="${pf===o?'on':''}">${opCv(o,me)}<b>${OPENS[o]}</b></button>`).join('')}</div></div>
   <div class="card"><h2>تتغيّر مع مستواك</h2><span class="mute" style="display:block;line-height:1.7">لكل مرتبة مشهدها في أسلوب «${OPENS[k]}». اضغط على مشهد لتشاهده.</span>
   <div class="pxw">${PXW.map((w,n)=>{const L=LVN[LVN.length-1-n],lk=n>me;return `<button data-a="pxw" data-v="${n}" class="${n===me?'on':''}${lk?' lk0':''}" aria-label="${L[1]}، ${lk?'يُفتح في المستوى':'المستوى'} ${L[0]}">${opCv(k,n)}<b>${L[1]}</b><small>${n===me?'مشهدك الآن':'المستوى '+L[0]}</small></button>`}).join('')}</div></div>`}
 
@@ -3142,7 +3151,7 @@ function bkInfo(){let t=0;try{t=+localStorage.getItem('tajmi3_bk')||0}catch(e){}
  if(!t)return 'لم تحفظ نسخة احتياطية بعد. إذا حُذف التطبيق ستضيع البيانات، لذا احفظ نسخة في ملف من وقت لآخر.';
  const days=Math.floor((Date.now()-t)/864e5);
  return 'آخر نسخة: '+dstr(new Date(t))+(days>=14?' · مضى عليها '+days+' يوم، احفظ نسخة جديدة':'')+' · لديك '+S.pages.length+' صفحة و'+n+' عملية'}
-const SSEC={look:'شكل التطبيق',open:'الافتتاحية',page:'ألوان الصفحة',move:'الحركات والعرض',notif:'الإشعارات و Now Bar',rec:'التسجيل والمبالغ',ai:'tajmi3 AI',data:'النسخ الاحتياطي',rem:'التذكيرات',upd:'التحديثات',dev:'وضع المطور'};
+const SSEC={look:'ثيم التطبيق',logo:'الشعار والواجهة',open:'الافتتاحية',page:'ألوان الصفحة',move:'الحركات والعرض',notif:'الإشعارات و Now Bar',rec:'التسجيل والمبالغ',ai:'tajmi3 AI',data:'النسخ الاحتياطي',rem:'التذكيرات',upd:'التحديثات',dev:'وضع المطور'};
 function sets(){
  if(ss==='dev'&&!devOn())ss='';
  if(ss&&SSEC[ss]){try{return setSub()}catch(e){ss=''}}
@@ -3155,10 +3164,11 @@ function sets(){
   <span class="stx"><b>${u?esc(u.name):'الحساب والمزامنة'}</b><small${u?' dir="ltr"':''}>${u?esc(u.email):'سجّل الدخول لحفظ بياناتك ومزامنتها بين أجهزتك'}</small></span>${svg('chev','chev')}</button>
  <div class="sgh">المظهر</div>
  <div class="card grp">
-  ${row('look','brush','#8b5cf6','شكل التطبيق',`الواجهة والشعار والثيم · الشعار ${LOGOS[logoK()][0]}`)}
-  ${row('open','play','#f5a400','الافتتاحية',introOff()?'متوقفة':'المشهد الذي يظهر عند فتح التطبيق · '+OPENS[openK()])}
+  ${row('look','brush','#8b5cf6','ثيم التطبيق',skinT(skinK()))}
+  ${row('logo','prod','#0ea5e9','الشعار والواجهة',`الشعار ${LOGOS[logoK()][0]} · الواجهة ${UI2()?'الجديدة':'الكلاسيكية'}`)}
+  ${row('open','spark','#f5a400','الافتتاحية',(introOff()?'الافتتاحية متوقفة':'الافتتاحية: '+OPENS[openK()])+(noCh()?' · بدون شخصيات':''))}
   ${row('page','img','#ec4899','ألوان الصفحة',`${S.theme==='dark'?'داكن':'فاتح'} · اللون والخلفية · ${esc(S.p.name)}`)}
-  ${row('move','prod','#0ea5e9','الحركات والعرض',(S.anim!==false?'الحركات تعمل':'الحركات متوقفة')+(DEV!=='pc'?' · وضع الوقوف':''))}
+  ${row('move','play','#14b8a6','الحركات والعرض',(S.anim!==false?'الحركات تعمل':'الحركات متوقفة')+(DEV!=='pc'?' · وضع الوقوف':''))}
  </div>
  <div class="sgh">الاستخدام اليومي</div>
  <div class="card grp">
@@ -3180,21 +3190,24 @@ function sets(){
  </div>
  <div class="mute" style="text-align:center;font-size:12.5px;margin:6px 0 10px">${verLine()}</div>`;
 }
+const skinT=k=>SKINS[k]?SKINS[k].t:LOOKS[k]?LOOKS[k].t:k?'بكسل':'الأصلي';
 function setSub(){
  if(ss==='dev')return devPage();
  const tg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${S[k]!==false?' on':''}" data-a="tog" data-v="${k}" aria-label="${t}"></button></div>`;
- const top=`<div class="top"><div class="logo">${SSEC[ss]}</div><button class="btn s g back" data-a="ss" data-v="">${svg('chev')}الإعدادات</button></div>`;
+ const top=`<div class="top"><div class="logo${SSEC[ss].length>12?' lng':''}">${SSEC[ss]}</div><button class="btn s g back" data-a="ss" data-v="">${svg('chev')}الإعدادات</button></div>`;
  let h='';
- if(ss==='look'){const u2=UI2();Object.keys(LFONT).forEach(lookFonts);
-  h=`<div class="card"><h2>شكل الواجهة</h2><div class="seg" style="--m:${u2?0:1}"><i class="thumb"></i><button data-a="ui" data-v="new" class="${u2?'on':''}">الجديد</button><button data-a="ui" data-v="classic" class="${u2?'':'on'}">الكلاسيكي</button></div>
-   <span class="mute" style="display:block;line-height:1.7">يتغيّر الشكل على هذا الجهاز فقط.</span></div>
-  <div class="card"><h2>شعار التطبيق</h2><div class="lgp">${(lv=>Object.keys(LOGOS).map(k=>{const L=LOGOS[k],lk=LOGO_L[k]>lv;return `<button data-a="logo" data-v="${k}" class="${logoK()===k?'on':''}${lk?' lk0':''}" style="--lgt:${L[1]};--lgi:${L[2]};--lgc:${L[3]};--lgs:${L[4]}">${LOGO}<span>${L[0]}</span>${lk?`<small>المستوى ${LOGO_L[k]}</small>`:''}</button>`}).join(''))(lvCalc().L)}</div>
+ if(ss==='look'){Object.keys(LFONT).forEach(lookFonts);const lv=lvCalc().L,cur=skinK();
+  const tile=k=>{const K=SKINS[k],lk=K&&K.L>lv;return `<button data-a="skin" data-v="${k}" class="${cur===k?'on':''}${lk?' lk0':''}">${skinPrev(k)}<b>${skinT(k)}</b>${lk?`<small>المستوى ${K.L}</small>`:''}</button>`};
+  h=`<div class="card"><h2>ثيمات كاملة</h2><span class="mute" style="display:block;line-height:1.7">تغيّر شكل التطبيق كله، وتتغيّر مع مستواك.</span><div class="gfl">${['','pixel',...Object.keys(LOOKS)].map(tile).join('')}</div></div>
+  <div class="card"><h2>ألوان للشكل الأصلي</h2><span class="mute" style="display:block;line-height:1.7">تُفتح كلما ارتفع مستواك في tajmi3 Levels.</span><div class="gfl">${Object.keys(SKINS).map(tile).join('')}</div></div>
+  <div class="mute" style="text-align:center;font-size:12.5px;margin:6px 0 10px">الاختيار على هذا الجهاز فقط.</div>`}
+ else if(ss==='logo'){const u2=UI2();
+  h=`<div class="card"><h2>شعار التطبيق</h2><div class="lgp">${(lv=>Object.keys(LOGOS).map(k=>{const L=LOGOS[k],lk=LOGO_L[k]>lv;return `<button data-a="logo" data-v="${k}" class="${logoK()===k?'on':''}${lk?' lk0':''}" style="--lgt:${L[1]};--lgi:${L[2]};--lgc:${L[3]};--lgs:${L[4]}">${LOGO}<span>${L[0]}</span>${lk?`<small>المستوى ${LOGO_L[k]}</small>`:''}</button>`}).join(''))(lvCalc().L)}</div>
    <span class="mute" style="display:block;line-height:1.7;margin-top:10px">يظهر في أعلى التطبيق وعند فتحه، وتتغيّر معه أيقونة التطبيق في الهاتف وويندوز وكروم (الأشكال الأخرى تستخدم الأيقونة الذهبية أو الفاتحة). على الهاتف يحتاج ذلك آخر نسخة كاملة من التطبيق.</span></div>
-  <div class="card"><h2>ثيم التطبيق</h2><div class="gfl" style="margin-top:0">${(lv=>['','pixel',...Object.keys(LOOKS),...Object.keys(SKINS)].map(k=>{const K=SKINS[k],lk=K&&K.L>lv;return `<button data-a="skin" data-v="${k}" class="${skinK()===k?'on':''}${lk?' lk0':''}">${skinPrev(k)}<b>${K?K.t:LOOKS[k]?LOOKS[k].t:k?'بكسل':'الأصلي'}</b>${lk?`<small>المستوى ${K.L}</small>`:''}</button>`}).join(''))(lvCalc().L)}</div>
-   <span class="mute" style="display:block;line-height:1.7;margin-top:10px">بكسل وزجاج ودفتر وكوميك تغيّر شكل التطبيق كله، وتتغيّر مع مرتبتك. الثيمات الأخرى تُفتح مع tajmi3 Levels. الاختيار على هذا الجهاز فقط.</span></div>
-  <div class="card">${chRow()}</div>`}
+  <div class="card"><h2>شكل الواجهة</h2><div class="seg" style="--m:${u2?0:1}"><i class="thumb"></i><button data-a="ui" data-v="new" class="${u2?'on':''}">الجديد</button><button data-a="ui" data-v="classic" class="${u2?'':'on'}">الكلاسيكي</button></div>
+   <span class="mute" style="display:block;line-height:1.7">يتغيّر الشكل على هذا الجهاز فقط.</span></div>`}
  else if(ss==='open')h=openPage();
- else if(ss==='page')h=`${pbar()}<div class="card">${custHtml()}</div>`;
+ else if(ss==='page')h=`${pbar()}${lookBg()?`<div class="card"><span class="mute" style="display:block;line-height:1.7">ثيم «${skinT(skinK())}» له خلفيته الخاصة، لذلك لا يظهر لون خلفية الصفحة معه. صورة الخلفية تظهر مع كل الثيمات.</span></div>`:''}<div class="card">${custHtml()}</div>`;
  else if(ss==='move')h=`<div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}</div>
   ${DEV!=='pc'?`<div class="card"><h2>وضع الوقوف</h2><span class="mute" style="display:block;line-height:1.7">للأجهزة القابلة للطي: عندما تطوي الجهاز نصف طيّة وتضعه على الطاولة، يعرض النصف العلوي هدفك، والنصف السفلي أزرار التسجيل.</span><div class="chips fopt" style="--qc:3">${[['auto','تلقائي'],['on','دائماً'],['off','إيقاف']].map(([v,t])=>`<button data-a="flex" data-v="${v}" class="${flexPref()===v?'on':''}">${t}</button>`).join('')}</div><div class="mute" id="fdiag" dir="rtl" style="font-size:11.5px;margin-top:10px;line-height:1.6">${flexDiag()}</div></div>`:''}`
  else if(ss==='notif')h=notifCards();
@@ -3743,7 +3756,7 @@ let wideT;addEventListener('resize',()=>{clearTimeout(wideT);wideT=setTimeout(re
 try{matchMedia('(vertical-viewport-segments: 2)').addEventListener('change',()=>setTimeout(relayout,60))}catch(e){}
 try{navigator.devicePosture&&navigator.devicePosture.addEventListener('change',()=>setTimeout(relayout,60))}catch(e){}
 // two columns of cards on wide screens, each card goes to the shorter column
-function stuckPb(){const b=document.querySelector('#app>.pbar');if(!b)return;const t=parseFloat(getComputedStyle(b).top)||0;b.classList.toggle('stuck',scrollY>0&&b.getBoundingClientRect().top<=t+1);document.body.classList.toggle('scr',scrollY>0)}
+function stuckPb(){document.body.classList.toggle('hsc',scrollY>8);const b=document.querySelector('#app>.pbar');if(!b)return;const t=parseFloat(getComputedStyle(b).top)||0;b.classList.toggle('stuck',scrollY>0&&b.getBoundingClientRect().top<=t+1);document.body.classList.toggle('scr',scrollY>0)}
 addEventListener('scroll',stuckPb,{passive:true});
 function masonry(){
  const el=$('app');if(!document.body.classList.contains('wide'))return;
@@ -4381,9 +4394,9 @@ const A={
  opn:d=>{try{if(d.v)localStorage.setItem('tajmi3_open',d.v);else localStorage.removeItem('tajmi3_open')}catch(e){}hap(10);render();if(fx())introAgain(mascN(pxLevel()),openK())},
  chr:()=>{try{if(noCh())localStorage.removeItem('tajmi3_nochar');else localStorage.setItem('tajmi3_nochar','1')}catch(e){}SC.dirty=true;hap(10);render()},
  pxoff:()=>{try{if(introOff())localStorage.removeItem('tajmi3_introff');else localStorage.setItem('tajmi3_introff','1')}catch(e){}hap(10);render()},
- skin:d=>{const K=SKINS[d.v];if(K&&skinK()!==d.v&&lvCalc().L<K.L){hap(30);return toast('يُفتح في المستوى '+K.L)}try{if(K||LOOKS[d.v]||d.v==='pixel')localStorage.setItem('tajmi3_skin',d.v);else localStorage.removeItem('tajmi3_skin')}catch(e){}hap(10);swapLook(d.v,()=>{
+ skin:(d,ev)=>{const K=SKINS[d.v];if(K&&skinK()!==d.v&&lvCalc().L<K.L){hap(30);return toast('يُفتح في المستوى '+K.L)}try{if(K||LOOKS[d.v]||d.v==='pixel')localStorage.setItem('tajmi3_skin',d.v);else localStorage.removeItem('tajmi3_skin')}catch(e){}hap(10);swapLook(d.v,()=>{
   // the full looks live in the new interface
-  try{if((d.v==='pixel'||LOOKS[d.v])&&!UI2()){localStorage.setItem('tajmi3_ui','new');theme();buildNav()}}catch(e){}render()})},
+  try{if((d.v==='pixel'||LOOKS[d.v])&&!UI2()){localStorage.setItem('tajmi3_ui','new');theme();buildNav()}}catch(e){}render()},ev)},
  chnew:d=>{chN={n:+d.v===100?100:30,m:'fix',a:''};chSheet()},
  chset:d=>{if(d.v[0]==='=')chN.a=d.v.slice(1);else if(+d.v)chN.n=+d.v;else{chN.m=d.v;chN.a=''}hap(6);chSheet()},
  chgo:()=>{const a=r2(parseFloat(chN.a));if(!(a>0)){hap(30);return toast('اكتب المبلغ أولاً')}if(chNow())return closeS();
