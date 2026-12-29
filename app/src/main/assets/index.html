@@ -1044,12 +1044,16 @@ function costT(P){
   return{all,need:down+all-first,down,fin,mo,n,int:Math.max(0,mo*n-fin)}}
  return{all,need:all}}
 const NB=()=>({t:'none',v:'',dim:.6});
-let S={app:'tajmi3',theme:'dark',acc:'amber',accHex:'#f5a300',cur:'₪',quick:[200,100,50,10,5,1],anim:true,haptic:true,notif:true,pages:[],pid:0,ai:[],ch:[],old:[],ex:[],fx:[],exs:{}};
+/* Currency. A new install starts with the dollar and cd:1, "default, nobody chose it". Everything from before that
+   default was in shekels and must stay so: saved data without a currency means ₪ (see norm), and when two copies
+   meet, a currency nobody chose never replaces the one the person's other data is in (see curKeep). */
+let S={app:'tajmi3',theme:'dark',acc:'amber',accHex:'#f5a300',cur:'$',cd:1,quick:[200,100,50,10,5,1],anim:true,haptic:true,notif:true,pages:[],pid:0,ai:[],ch:[],old:[],ex:[],fx:[],exs:{}};
 /* deleted records/pages are remembered (id -> time) so a sync can merge two devices without bringing them back */
 function goneClean(g){const o={},now=Date.now();if(g&&typeof g==='object')Object.keys(g).map(k=>[k,+g[k]||0]).filter(x=>x[1]>now-1296e7).sort((a,b)=>b[1]-a[1]).slice(0,3000).forEach(x=>{o[x[0]]=x[1]});return o}
 const gone=k=>{(S.gone||(S.gone={}))[k]=Date.now()};
 /* nw = the newer copy, od = the older one. The newer copy wins for names, prices and settings; records (tx),
    AI chats and pages that exist only in the older copy are added, unless they were deleted on the other side. */
+const curKeep=(nw,od)=>!!(nw.cd&&od.cur&&!od.cd&&[od.pages,od.ex,od.fx].some(L=>L&&L.length));
 function mergeSt(nw,od){
  const G=Object.assign({},od.gone||{});Object.keys(nw.gone||{}).forEach(k=>{G[k]=Math.max(G[k]||0,nw.gone[k])});
  const dead=(k,t)=>(G[k]||0)>((t&&t.r)||0);
@@ -1071,7 +1075,7 @@ function mergeSt(nw,od){
  const rec=(k,p)=>{const m=new Map();[nw[k],od[k]].forEach(L=>(L||[]).forEach(x=>{if(dead(p+x.id,x)||(G['e*']||0)>=Math.max(x.u||0,x.r||0))return;const h=m.get(x.id);if(!h||(x.u||0)>(h.u||0))m.set(x.id,x)}));
   const L=[...m.values()],z=L=>(L||[]).map(x=>x.id+':'+(x.u||0)).sort().join();if(z(L)!==z(nw[k]))ch=true;return L};
  const ex=rec('ex','e'),fx=rec('fx','x');let exs=nw.exs||{};if(((od.exs||{}).u||0)>(exs.u||0)){exs=od.exs;ch=true}
- const st=Object.assign({},nw,{pages,ai:chats,ch:chs,old,ex,fx,exs,gone:goneClean(G)});if(!pages.some(x=>x.id===st.pid))st.pid=pages[0]?pages[0].id:0;
+ const st=Object.assign({},nw,{pages,ai:chats,ch:chs,old,ex,fx,exs,gone:goneClean(G)});if(curKeep(nw,od)){st.cur=od.cur;st.cd=0;ch=true}if(!pages.some(x=>x.id===st.pid))st.pid=pages[0]?pages[0].id:0;
  return{st,ch}}
 function mergeOld(a,b){const m=new Map();[a,b].forEach(L=>(L||[]).forEach(o=>{const h=m.get(o.k);if(!h||o.u>h.u)m.set(o.k,o)}));return [...m.values()]}
 /* saved data can come from a backup file or another device: ids and amounts must be numbers and colours real
@@ -1089,6 +1093,7 @@ const cEx=(L,f)=>cObj(L).map(x=>Object.assign({id:+x.id||0,a:cR2(x.a),c:Object.p
 const cExs=x=>{x=x&&typeof x==='object'?x:{};return{sal:Math.max(0,cR2(x.sal)),day:Math.min(28,Math.max(1,Math.floor(+x.day)||1)),u:+x.u||0}};
 function norm(r){
  const o={};['app','theme','cur','quick','anim','haptic','notif'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});if(/^(تجميع|pay ?cash)$/i.test(String(o.app||'').trim()))o.app='tajmi3';
+ o.cur=String(o.cur||'').trim();o.cd=o.cur&&r.cd?1:0;if(!o.cur)o.cur='₪';
  if(o.quick!==undefined){o.quick=(Array.isArray(o.quick)?o.quick:[]).map(Number).filter(n=>n>0);if(!o.quick.length)delete o.quick}
  let pages=cObj(r.pages);
  if(!pages.length&&(r.p||r.tx))pages=[{id:1,p:r.p,tx:r.tx,target:r.target,acc:r.acc,bg:r.bg}];
@@ -1098,14 +1103,16 @@ function norm(r){
  // absent in copies made before expenses existed: then what this device has is kept
  if(r.ex)o.ex=cEx(r.ex);if(r.fx)o.fx=cEx(r.fx,true);if(r.exs)o.exs=cExs(r.exs);
  o.pid=+r.pid||0;return o}
-try{const r=JSON.parse(localStorage.getItem(KEY));if(r)Object.assign(S,norm(r))}catch(e){}
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r)Object.assign(S,norm(r));
+ // nothing saved: a first start gets the dollar (and is remembered as one); an install that was opened before keeps the shekel it showed
+ else if(localStorage.getItem('tajmi3_cur0')!=='$'){if(Object.keys(localStorage).some(k=>/^tajmi3/.test(k))){S.cur='₪';S.cd=0}else localStorage.setItem('tajmi3_cur0','$')}}catch(e){}
 function useP(id){const g=S.pages.find(x=>x.id===id)||S.pages[0];if(!g){S.pid=0;S.p=NP();S.tx=[];S.target='';S.bg=NB();return}S.pid=g.id;S.p=g.p;S.tx=g.tx;S.target=g.target;S.acc=g.acc;S.accHex=g.accHex;S.theme=g.theme;S.bg=g.bg}
 function flush(){const g=S.pages.find(x=>x.id===S.pid);if(g){g.p=S.p;g.tx=S.tx;g.target=S.target;g.acc=S.acc;g.accHex=S.accHex;g.theme=S.theme;g.bg=S.bg}}
 /* Test mode (developer mode): S holds made-up data and TEST.real the real data as text. dump() keeps returning the
    real data and save(), push() and every sync path do nothing, so the made-up amounts live in memory only.
    Closing the app in the middle simply ends the test. */
 let TEST=null;
-const dump=()=>{if(TEST)return TEST.real;flush();return JSON.stringify({app:S.app,theme:S.theme,cur:S.cur,quick:S.quick,anim:S.anim,haptic:S.haptic,notif:S.notif,pages:S.pages,pid:S.pid,ai:S.ai||[],ch:S.ch||[],old:S.old||[],ex:S.ex||[],fx:S.fx||[],exs:S.exs||{},gone:S.gone||{}})};
+const dump=()=>{if(TEST)return TEST.real;flush();return JSON.stringify({app:S.app,theme:S.theme,cur:S.cur,cd:S.cd?1:0,quick:S.quick,anim:S.anim,haptic:S.haptic,notif:S.notif,pages:S.pages,pid:S.pid,ai:S.ai||[],ch:S.ch||[],old:S.old||[],ex:S.ex||[],fx:S.fx||[],exs:S.exs||{},gone:S.gone||{}})};
 useP(S.pid);
 
 /* ---------- account + sync ---------- */
@@ -1141,9 +1148,9 @@ async function putData(rev,force){
 /* add what only the server's copy has to this device's copy -> true if something was added */
 function mergeIn(sv){
  if(TEST)return false;
- try{flush();const m=mergeSt({pages:S.pages,gone:S.gone,pid:S.pid,ai:S.ai,ch:S.ch,old:S.old,ex:S.ex,fx:S.fx,exs:S.exs},norm(JSON.parse(sv)));
+ try{flush();const m=mergeSt({cur:S.cur,cd:S.cd,pages:S.pages,gone:S.gone,pid:S.pid,ai:S.ai,ch:S.ch,old:S.old,ex:S.ex,fx:S.fx,exs:S.exs},norm(JSON.parse(sv)));
   if(!m.ch)return false;
-  S.pages=m.st.pages;S.gone=m.st.gone;S.pid=m.st.pid;S.ai=m.st.ai;S.ch=m.st.ch;S.old=m.st.old;S.ex=m.st.ex;S.fx=m.st.fx;S.exs=m.st.exs;useP(S.pid);save();render();toast('تم دمج تعديلات من جهاز آخر مع تعديلاتك');return true}catch(e){return false}}
+  S.cur=m.st.cur;S.cd=m.st.cd;S.pages=m.st.pages;S.gone=m.st.gone;S.pid=m.st.pid;S.ai=m.st.ai;S.ch=m.st.ch;S.old=m.st.old;S.ex=m.st.ex;S.fx=m.st.fx;S.exs=m.st.exs;useP(S.pid);save();render();toast('تم دمج تعديلات من جهاز آخر مع تعديلاتك');return true}catch(e){return false}}
 async function api(path,opt){
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000),t0=performance.now();
  try{
@@ -1159,7 +1166,7 @@ function applyRemote(data,ts,exact){
  if(TEST)return;
  log('sync','وصلت نسخة أحدث وطُبِّقت على هذا الجهاز');
  const r=norm(JSON.parse(data));
- if(!exact&&S.pages.length){flush();const m=mergeSt(r,{pages:S.pages,gone:S.gone,ai:S.ai,ch:S.ch,old:S.old,ex:S.ex,fx:S.fx,exs:S.exs});
+ if(!exact&&S.pages.length){flush();const m=mergeSt(r,{cur:S.cur,cd:S.cd,pages:S.pages,gone:S.gone,ai:S.ai,ch:S.ch,old:S.old,ex:S.ex,fx:S.fx,exs:S.exs});
   // this device had records the other copy lacks: keep both, save as a new copy and send it on
   if(m.ch){Object.assign(S,m.st);useP(S.pid);setTs(ts);save();resetPrev();theme();render();return}}
  Object.assign(S,{ex:[],fx:[],exs:{}},r);useP(S.pid);
@@ -1196,7 +1203,8 @@ async function acSync(manual){
    if(!ch){syncSkip=true;syncMsg='المزامنة بانتظار اختيارك، اضغط «زامن الآن»';return}
    if(!await snapFirst(ch==='srv'?'sync':'server',ch==='srv'?null:sv)){syncSkip=true;syncMsg='المزامنة بانتظار اختيارك، اضغط «زامن الآن»';return}
    if(ch==='srv')applyRemote(sv,st,true);
-   else{setTs(Math.max(Date.now(),st+1));if(!await putData(g.j.rev,true)){syncMsg='فشل رفع البيانات';return}}
+   else{try{const v=norm(JSON.parse(sv));if(curKeep(S,v)){S.cur=v.cur;S.cd=0;save();render()}}catch(e){}
+    setTs(Math.max(Date.now(),st+1));if(!await putData(g.j.rev,true)){syncMsg='فشل رفع البيانات';return}}
   }else if(sv&&st>lt){applyRemote(sv,st);if(manual)toast('تم تحديث البيانات من الخادم')}
   else if(has){
    // same time on both sides normally means the same data, unless two devices saved in the same moment
@@ -1383,6 +1391,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:21,d:'29/12/2026',t:'العملة الافتراضية',new:['الدولار هو العملة الافتراضية لكل من يبدأ باستخدام التطبيق من الآن','عملتك الحالية ومبالغك بقيت كما هي، ويمكنك تغيير رمز العملة من الإعدادات ← التسجيل والمبالغ']},
  {n:20,d:'28/12/2026',t:'ترتيب التطبيق',new:['الرئيسية أصبحت مرتبة: التسجيل أولاً، ثم كل الأقسام في قوائم واضحة: هدفك، والمال، والتحديات والمستويات','السجل والمستويات مقسّمان إلى أقسام تتنقّل بينها بضغطة، بدل صفحة طويلة واحدة','الإعدادات مجمّعة حسب الموضوع، وألوان الصفحة في مكان خاص بها']},
  {n:19,d:'28/12/2026',t:'إصلاحات',new:[],fix:['المبلغ الذي يصل من الساعة وأنت تسجّل مبلغاً آخر لم يعد يأخذ التاريخ أو الصور التي اخترتها','النسبة لا تصل إلى 100% إلا عندما تصل إلى هدفك فعلاً، وهي الآن نفسها في التطبيق والويدجتات','في الإعدادات ← الإشعارات شرح لما تفعله إذا لم يظهر التقدّم في Now Bar على أجهزة Galaxy']},
  {n:18,d:'28/12/2026',t:'مصاريفي',new:['سجّل مصروفك من الرئيسية: اكتب المبلغ واضغط على نوعه، وما تكرّره كثيراً يصبح زراً بضغطة واحدة','الإيجار والاشتراكات والأقساط تسجّلها مرة واحدة وتُحسب كل شهر','صورة واضحة للشهر: أين ذهب الراتب، وكم صرفت وادّخرت وبقي','اقتراح لما يمكنك أن توفّره هذا الشهر من أرقامك أنت، ويعمل بدون إنترنت','المصاريف منفصلة عن ادّخارك ولا تغيّر مبالغك أو مستواك']},
@@ -3298,7 +3307,7 @@ const aiProv=()=>{const k=aiKey();return !k?'server':/^sk-ant-/.test(k)?'claude'
 const AI_OPEN={groq:{u:'https://api.groq.com/openai/v1/chat/completions',m:['qwen/qwen3.8-27b','openai/gpt-oss-120b','openai/gpt-oss-20b']},
  openrouter:{u:'https://openrouter.ai/api/v1/chat/completions',m:['z-ai/glm-5.3:free','openrouter/free','google/gemma-4-31b-it:free','nvidia/nemotron-3.5-lightning:free']}};
 const AI_DEF={gemini:'gemini-flash-latest',claude:'claude-opus-5-5'};
-const AI_EX=['آيفون 17 برو 256 جيجا','سيارة كيا بيكانتو 2022','رحلة إلى إسطنبول 5 أيام لشخصين','بلايستيشن 5','لابتوب للدراسة بأقل من 3000 ₪','رحلة عمرة لشخص واحد'];
+const aiEx=()=>['آيفون 17 برو 256 جيجا','سيارة كيا بيكانتو 2022','رحلة إلى إسطنبول 5 أيام لشخصين','بلايستيشن 5','لابتوب للدراسة بأقل من '+(S.cur==='$'?'1000 $':'3000 ₪'),'رحلة عمرة لشخص واحد'];
 const AI_STEPS=['أبحث عن أحدث الأسعار…','أقارن بين المتاجر…','أحسب التكلفة كاملة…','أقارنها بما جمعته…'];
 let aiQ='',aiW='',aiErr='',aiBusy=false,aiPage=0,aiStepT=0,aiConv=0;
 const aiP=()=>aiPage&&aiPage===S.pid&&S.pages.length?S.p:null;
@@ -3338,7 +3347,7 @@ function aiTab(){
   <div class="card" style="margin-top:12px">${aiBox(c.k==='plan'?'عدّل الخطة، مثلاً: لا أستطيع أكثر من 300 في الشهر':'اسأل سؤالاً آخر عن هذا، مثلاً: هل يوجد أرخص منه؟')}${c.k==='plan'?'':wh}</div></div>`}
  const L=(S.ai||[]).slice().sort((a,b)=>b.ts-a.ts);
  return top+`<div class="card aicard"><div class="aihi" style="margin-top:4px"><b>ماذا تريد أن تجمع له؟</b><span class="mute">أخبرني باسم المنتج أو السيارة أو الرحلة، وسأبحث لك عن التكلفة وأين تشتري، ثم أحسب كم ينقصك.</span></div>
- ${aiBox('اكتب هنا…')}${aiBusy?'':`<div class="aiex">${AI_EX.map(x=>`<button data-a="aiex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}${wh}</div>
+ ${aiBox('اكتب هنا…')}${aiBusy?'':`<div class="aiex">${aiEx().map(x=>`<button data-a="aiex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}${wh}</div>
  ${aiBusy?aiLoading():''}${err}
  <div class="card"><h2>محادثاتك السابقة</h2>${L.length?L.map(c=>{const r=(c.m.slice().reverse().find(x=>x.r)||{}).r;
   return `<div class="aili"><button class="aio" data-a="aiopen" data-v="${c.id}"><span class="aiic">${svg(c.k==='plan'?'flag':r&&r.kind==='car'?'car':r&&r.kind==='trip'?'plane':'spark')}</span><span><b>${esc(c.t)}</b><span class="mute">${dayLabel(c.ts)}${r&&r.total?' · <span class="num">'+fmt(Math.round(r.total))+' '+esc(S.cur)+'</span>':''}${c.m.length>2?' · '+Math.ceil(c.m.length/2)+' أسئلة':''}</span></span></button><button class="ib d" data-a="aidel" data-v="${c.id}" aria-label="حذف المحادثة">${svg('trash')}</button></div>`}).join('')
@@ -3393,7 +3402,7 @@ function aiUse(fresh,ref){const [cid,i]=String(ref||'').split(':'),c=aiC(+cid),x
  else{okAsk('تحديث الصفحة الحالية','سيُستبدل اسم الصفحة وسعرها وروابطها وملاحظاتها، ويبقى سجل المبالغ كما هو. هل تريد المتابعة؟','نعم، تابع').then(y=>{if(!y)return;aiFill(S.p,r);save();resetPrev();tab='prod';navSet();render(true);toast('تم وضع التكلفة في الصفحة')});return}
  toast('تم وضع التكلفة في الصفحة')}
 function aiPrompt(where){
- return `You help a person save money for a purchase or a trip. They live in: ${where}. Their currency is ${S.cur==='₪'?'the Israeli new shekel (ILS, ₪)':S.cur}.
+ return `You help a person save money for a purchase or a trip. They live in: ${where}. Their currency is ${S.cur==='₪'?'the Israeli new shekel (ILS, ₪)':S.cur==='$'?'the US dollar (USD, $)':S.cur}.
 Search the web for current prices before answering. Prefer stores, dealers and agencies that sell or ship to where they live, and real current listings.
 Write every text field in simple Modern Standard Arabic (فصحى). Give all money as plain numbers in their currency; convert other currencies and state the rate you used in "details".
 Reply with ONE JSON object only, no markdown and no text around it:
@@ -3884,7 +3893,7 @@ document.addEventListener('change',e=>{const t=e.target;
  const pk=e.target.dataset&&e.target.dataset.pick;
  if(pk){const f=e.target.files&&e.target.files[0];e.target.value='';if(f&&PKH[pk])PKH[pk](f);return}
  const c=e.target.dataset.c;if(!c||c==='dim')return;const v=e.target.value;
- if(c==='app')S.app=v.trim()||'tajmi3';else if(c==='cur')S.cur=v.trim()||'₪';else if(c==='target')S.target=v;
+ if(c==='app')S.app=v.trim()||'tajmi3';else if(c==='cur'){S.cur=v.trim()||S.cur;S.cd=0}else if(c==='target')S.target=v;
  else if(c==='quick'){const q=v.split(/[,،\s]+/).map(Number).filter(n=>n>0);if(q.length)S.quick=q.slice(0,9)}
  else if(c==='accc'){S.acc='custom';S.accHex=v}
  else if(c==='bgc')S.bg={t:'color',v,dim:S.bg.dim};
