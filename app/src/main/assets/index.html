@@ -1671,7 +1671,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
- {n:22,d:'29/12/2026',t:'tajmi3 8.0',fix:['التبديل بين الثيمات أصبح أنعم، والقائمة تبقى في مكانها عند الاختيار','الشريط العلوي يبقى ظاهراً مع كل الثيمات، والخلفية لم تعد تظهر خلف الكتابة في الثيمات الكاملة','الإعدادات مرتبة: الثيم، والشعار والواجهة، والافتتاحية، كل منها في صفحة'],new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← ثيم التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','يمكنك إخفاء شخصيات tajmi3 والمستوى من الافتتاحية والرئيسية، من الإعدادات ← الافتتاحية','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
+ {n:22,d:'29/12/2026',t:'tajmi3 8.0',fix:['التبديل بين الثيمات أصبح أنعم، والقائمة تبقى في مكانها عند الاختيار','الشريط العلوي يبقى ظاهراً مع كل الثيمات، والخلفية لم تعد تظهر خلف الكتابة في الثيمات الكاملة','الإعدادات مرتبة: الثيم، والشعار والواجهة، والافتتاحية، كل منها في صفحة','الافتتاحية بدون غمزة في كل الأساليب'],new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← ثيم التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','يمكنك إخفاء شخصيات tajmi3 والمستوى من الافتتاحية والرئيسية، من الإعدادات ← الافتتاحية','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
  {n:21,d:'29/12/2026',t:'العملة الافتراضية',new:['الدولار هو العملة الافتراضية لكل من يبدأ باستخدام التطبيق من الآن','عملتك الحالية ومبالغك بقيت كما هي، ويمكنك تغيير رمز العملة من الإعدادات ← التسجيل والمبالغ']},
  {n:20,d:'28/12/2026',t:'ترتيب التطبيق',new:['الرئيسية أصبحت مرتبة: التسجيل أولاً، ثم كل الأقسام في قوائم واضحة: هدفك، والمال، والتحديات والمستويات','السجل والمستويات مقسّمان إلى أقسام تتنقّل بينها بضغطة، بدل صفحة طويلة واحدة','الإعدادات مجمّعة حسب الموضوع، وألوان الصفحة في مكان خاص بها']},
  {n:19,d:'28/12/2026',t:'إصلاحات',new:[],fix:['المبلغ الذي يصل من الساعة وأنت تسجّل مبلغاً آخر لم يعد يأخذ التاريخ أو الصور التي اخترتها','النسبة لا تصل إلى 100% إلا عندما تصل إلى هدفك فعلاً، وهي الآن نفسها في التطبيق والويدجتات','في الإعدادات ← الإشعارات شرح لما تفعله إذا لم يظهر التقدّم في Now Bar على أجهزة Galaxy']},
@@ -2214,8 +2214,10 @@ function skyImg(W,H,T,key,band){
 const disc=(x,cx,cy,r)=>{for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r+r*.8-j*j));x.fillRect(cx-w,cy+j,w*2+1,1)}};
 const MIMC=[];
 function mim(n){if(!MIMC[n]){const i=MIMC[n]=new Image();i.onload=()=>{SC.dirty=true;deckDraw();pxPrev()};i.src='data:image/png;base64,'+MASC[n][2]}return MIMC[n]}
-function mascAt(x,L,cx,foot,t){const i=mascN(L),im=mim(i),[n,q]=MASC[i];if(noCh()||!im.complete||!im.naturalWidth)return 0;
- const w=im.naturalWidth/n,h=im.naturalHeight,f=fx()?'0123456789abcdefghijklmnopqrstuvwxyz'.indexOf(q[Math.floor(t/MTICK)%q.length]):0;
+/* the frame to draw now. calm = nobody winks: the frames with a closed eye (2, and 6 of the fourth rank) become open ones */
+const mfr=(i,t,calm)=>{if(!fx())return 0;const q=MASC[i][1],f='0123456789abcdefghijklmnopqrstuvwxyz'.indexOf(q[Math.floor(t/MTICK)%q.length]);return calm&&f===2?0:calm&&i===3&&f===6?1:f};
+function mascAt(x,L,cx,foot,t,calm){const i=mascN(L),im=mim(i),[n,q]=MASC[i];if(noCh()||!im.complete||!im.naturalWidth)return 0;
+ const w=im.naturalWidth/n,h=im.naturalHeight,f=mfr(i,t,calm);
  x.drawImage(im,f*w,0,w,h,Math.round(cx-w/2),Math.round(foot-h),w,h);return h}
 const PINE=[[.30,9],[.36,13],[.41,8],[.62,10],[.67,14],[.93,11],[.98,8]],HOMES=[[.5,0],[.56,1],[.78,0],[.85,1]];
 const CL=[[.12,.13,15],[.55,.07,20],[.86,.19,13],[.36,.27,11]];
@@ -2280,7 +2282,7 @@ function scene(x,o){
  if(o.ground){x.fillStyle=o.ground;for(let q=0;q<W;q++){const h=Math.max(1,Math.round(4+2.4*Math.sin(q/W*kx*4+1)+1.2*Math.sin(q/W*kx*11)));x.fillRect(q,H-h,1,h)}return}
  if(o.sea){// a bank at the side, where the companion waits
   const a=Math.round(W*(wide?.62:.74)),top=q=>H-Math.round(7*smooth((q-a)/12)*(wide?1.2:1));for(let q=a;q<W;q++){const y=top(q);x.fillStyle=rgb(T[6]);x.fillRect(q,y,1,H-y);x.fillStyle=rgb(T[7]);if(y<H)x.fillRect(q,y,1,q%5===2?3:2)}
-  const X=Math.round(wide?W*.7:W-Math.max(14,(mim(w).naturalWidth/MASC[w][0]||25)*.52)),hop=o.hop>0&&o.hop<1?Math.abs(Math.sin(o.hop*Math.PI*2))*(1-o.hop)*10:0;if(o.L)mascAt(x,o.L,X,top(X)+3-hop,t);return}
+  const X=Math.round(wide?W*.7:W-Math.max(14,(mim(w).naturalWidth/MASC[w][0]||25)*.52)),hop=o.hop>0&&o.hop<1?Math.abs(Math.sin(o.hop*Math.PI*2))*(1-o.hop)*10:0;if(o.L)mascAt(x,o.L,X,top(X)+3-hop,t,o.sea);return}
  // the hill you climb
  const top=u=>H-Math.round(ridge(u)*H);
  for(let q=0;q<W;q++){const y=top(q/W);x.fillStyle=rgb(T[6]);x.fillRect(q,y,1,H-y);x.fillStyle=rgb(T[7]);x.fillRect(q,y,1,w===4?3+(q*7)%4:q%5===2&&w!==1&&w!==3?3:2);
@@ -2446,7 +2448,7 @@ const INT={ms:2700};
 const OPENS={coins:'بحر الذهب',pixel:'بكسل',glass:'زجاج',note:'دفتر',comic:'كوميك',gold:'الأصلية'};
 const openPref=()=>{try{const v=localStorage.getItem('tajmi3_open')||'';return OPENS[v]?v:''}catch(e){return ''}};
 const openK=()=>{const v=openPref(),k=skinK();return v||(LOOKS[k]||k==='pixel'?k:'coins')};
-/* the smile and the two dots, as a grid of 30 by 30 coins: [x, y, is it the winking dot] */
+/* the smile and the two dots, as a grid of 30 by 30 coins: [x, y, is it the upper dot] */
 const FACE=[];for(let y=0;y<30;y++)for(let x=0;x<30;x++){const u=(x+.5)/30*280,v=(y+.5)/30*280,a=Math.hypot(u-109,v-93)<25,b=Math.hypot(u-175,v-65)<25;
  if(a||b||(v>135&&Math.abs(Math.hypot(u-140,v-135)-80)<15.5)||Math.hypot(u-60,v-135)<15||Math.hypot(u-220,v-135)<15)FACE.push([u/280-.5,v/280-.5,b])}
 /* where a coin comes from, by world; u,v = its place in the logo, r,q = two random numbers. [x, y, delay 0-1] in logo sizes */
@@ -2459,14 +2461,12 @@ const FROM=[
  (u,v,r)=>[u,v-1.7,(.5-v)*.85+(Math.round((u+.5)*30)%5)/5*.15],/* built like a wall, row by row */
  (u,v,r)=>{const a=Math.atan2(v,u)+2.4,d=1.7+r*.4;return[Math.cos(a)*d,Math.sin(a)*d*.8,Math.min(1,Math.hypot(u,v)*1.5)*.8+r*.2]}/* a galaxy that closes */];
 const k01=(t,a,d)=>Math.max(0,Math.min(1,(t-a)/d)),eOut=k=>1-Math.pow(1-k,3),eBack=k=>k<=0?0:1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);
-/* 1 = eye open; closed for a moment */
-const wink=t=>t>1780&&t<2080?Math.max(.12,Math.abs((t-1930)/150)):1;
 /* the logo as lines: smile (k = how much of it is drawn, from left to right) and the dots (d1, d2 = size 0-1) */
 function faceLines(x,cx,cy,S,o){x.lineCap='round';if(o.k>0){x.strokeStyle=o.c;x.lineWidth=S*(o.w||.11);x.beginPath();x.arc(cx,cy-S*.018,S*.286,Math.PI,Math.PI*(1-o.k),true);x.stroke()}
  if(o.d1>0){x.fillStyle=o.c;x.beginPath();x.arc(cx-S*.11,cy-S*.168+(o.y1||0),S*.089*o.d1,0,7);x.fill()}
- if(o.d2>0){x.fillStyle=o.c2;x.beginPath();x.ellipse(cx+S*.125,cy-S*.268+(o.y2||0),S*.089*o.d2,Math.max(.5,S*.089*o.d2*(o.wk==null?1:o.wk)),0,0,7);x.fill()}}
+ if(o.d2>0){x.fillStyle=o.c2;x.beginPath();x.arc(cx+S*.125,cy-S*.268+(o.y2||0),S*.089*o.d2,0,7);x.fill()}}
 /* the companion of the rank, standing on (cx, foot), h high; edge = a sticker outline */
-function mascBig(x,w,cx,foot,h,t,rot,edge){if(noCh())return;const im=mim(w),[n,q]=MASC[w];if(!im.complete||!im.naturalWidth)return;const a=im.naturalWidth/n,b=im.naturalHeight,u=h/b,f=fx()?'0123456789abcdefghijklmnopqrstuvwxyz'.indexOf(q[Math.floor(t/MTICK)%q.length]):0;
+function mascBig(x,w,cx,foot,h,t,rot,edge){if(noCh())return;const im=mim(w),[n,q]=MASC[w];if(!im.complete||!im.naturalWidth)return;const a=im.naturalWidth/n,b=im.naturalHeight,u=h/b,f=mfr(w,t,true);
  x.save();x.translate(cx,foot-h/2);x.rotate(rot||0);x.imageSmoothingEnabled=false;const d=(X,Y)=>x.drawImage(im,f*a,0,a,b,-a*u/2+X,-h/2+Y,a*u,h);
  if(edge){x.filter='brightness(0)'+(edge==='w'?' invert(1)':'');const e=Math.max(1.2,h*.026);[[e,0],[-e,0],[0,e],[0,-e],[e*.7,e*.7],[-e*.7,e*.7],[e*.7,-e*.7],[-e*.7,-e*.7]].forEach(([X,Y])=>d(X,Y));x.filter='none'}
  d(0,0);x.restore()}
@@ -2485,7 +2485,7 @@ glass(x,W,H,t,n){const{S,cx,cy}=ibox(W,H),g=x.createLinearGradient(0,0,0,H);g.ad
   const f=eOut(k01(t,550,1000))*.62,Y=cy+q/2-q*f;x.beginPath();x.moveTo(cx-q/2,cy+q/2);for(let X=-q/2;X<=q/2+4;X+=4)x.lineTo(cx+X,Y+Math.sin(X/q*9+t/260)*q*.018);x.lineTo(cx+q/2,cy+q/2);x.closePath();const l=x.createLinearGradient(0,Y,0,cy+q/2);l.addColorStop(0,'rgba(255,190,60,.62)');l.addColorStop(1,'rgba(245,140,0,.5)');x.fillStyle=l;x.fill();
   const s=(k01(t,1250,700)*2.6-.8)*q;x.translate(cx-q/2+s,cy);x.rotate(.35);const m=x.createLinearGradient(-q*.2,0,q*.2,0);m.addColorStop(0,'rgba(255,255,255,0)');m.addColorStop(.5,'rgba(255,255,255,.5)');m.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=m;x.fillRect(-q*.2,-q,q*.4,q*2);x.restore();
   const e=x.createLinearGradient(cx-q/2,cy-q/2,cx+q/2,cy+q/2);e.addColorStop(0,'rgba(255,255,255,.85)');e.addColorStop(.5,'rgba(255,255,255,.15)');e.addColorStop(1,'rgba(255,255,255,.5)');x.strokeStyle=e;x.lineWidth=Math.max(1,S*.008);x.beginPath();x.roundRect(cx-q/2,cy-q/2,q,q,r);x.stroke()}
- x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=S*.05;x.shadowOffsetY=S*.02;const d1=k01(t,900,380),d2=k01(t,1060,380);faceLines(x,cx,cy+S*.06,S,{k:eOut(k01(t,520,620)),c:'#fff',c2:'#ffe3a6',d1:eBack(d1),d2:eBack(d2),y1:-(1-eOut(d1))*S*.4,y2:-(1-eOut(d2))*S*.4,wk:wink(t)});x.restore();
+ x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=S*.05;x.shadowOffsetY=S*.02;const d1=k01(t,900,380),d2=k01(t,1060,380);faceLines(x,cx,cy+S*.06,S,{k:eOut(k01(t,520,620)),c:'#fff',c2:'#ffe3a6',d1:eBack(d1),d2:eBack(d2),y1:-(1-eOut(d1))*S*.4,y2:-(1-eOut(d2))*S*.4});x.restore();
  // water at the bottom, the companion floats on it
  const wy=H*(1-.27*eOut(k01(t,250,1100))),wv=(X,o)=>Math.sin(X/W*7+t/520+o)*H*.008+Math.sin(X/W*13-t/700+o)*H*.004,ho=Math.min(H*.17,150);
  const wave=(o,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,H);for(let X=0;X<=W+6;X+=6)x.lineTo(X,wy+wv(X,o)+o*3);x.lineTo(W,H);x.fill()};wave(2.2,hslx((RKH[n]+40)%360,72,58)+'66');const mx=W*(W>H?.68:.74);mascBig(x,n,mx,wy+wv(mx,0)+ho*.2,ho,t,Math.sin(t/600)*.07);wave(0,rkc(n,72,52)+'8c');wave(1.1,'rgba(255,255,255,.14)')},
@@ -2496,8 +2496,8 @@ note(x,W,H,t,n){const{S,cx,cy}=ibox(W,H),ink='#2b2a45',L=Math.max(10,H/27);x.fil
  const arc=(X,Y,r,a,b,N)=>Array.from({length:(N||26)+1},(_,i)=>{const A=a+(b-a)*i/(N||26);return[X+Math.cos(A)*r,Y+Math.sin(A)*r]});
  // the smile: a marker stroke, then two pencil lines around it
  const k=k01(t,150,760),Y=cy+S*.04;x.globalAlpha=.9;const tip=pen(arc(cx,Y,S*.286,Math.PI,0),k,'#f5a400',S*.1);x.globalAlpha=1;pen(arc(cx,Y,S*.345,Math.PI*1.03,-.04),k01(t,420,650),ink,S*.014);pen(arc(cx,Y,S*.228,Math.PI,0),k01(t,560,600),ink,S*.014);
- const dot=(X,Y2,t0,c,wk)=>{const a=k01(t,t0,340);if(!a)return;const r=S*.085,P=[];for(let i=0;i<=9;i++){const v=-1+i*2/9,h=Math.sqrt(Math.max(0,1-v*v))*r;P.push([X-h*(i%2?1:-1),Y2+v*r*wk])}pen(P,a,c,S*.034);pen(arc(X,Y2,r*1.12,-1.2,5.3,18).map(p=>[p[0],Y2+(p[1]-Y2)*wk]),k01(t,t0+160,300),ink,S*.014)};
- dot(cx-S*.11,cy-S*.13,860,'#f5a400',1);dot(cx+S*.125,cy-S*.23,1020,'#c27a10',wink(t));
+ const dot=(X,Y2,t0,c)=>{const a=k01(t,t0,340);if(!a)return;const r=S*.085,P=[];for(let i=0;i<=9;i++){const v=-1+i*2/9,h=Math.sqrt(Math.max(0,1-v*v))*r;P.push([X-h*(i%2?1:-1),Y2+v*r])}pen(P,a,c,S*.034);pen(arc(X,Y2,r*1.12,-1.2,5.3,18),k01(t,t0+160,300),ink,S*.014)};
+ dot(cx-S*.11,cy-S*.13,860,'#f5a400');dot(cx+S*.125,cy-S*.23,1020,'#c27a10');
  // the pencil
  const m=k<1?tip:null;if(m&&t<950){x.save();x.translate(m[0],m[1]);x.rotate(-.75);const z=S*.075;x.fillStyle='#e2572f';x.fillRect(z*1.2,-z/2,z*5,z);x.fillStyle='#f3cf9c';x.beginPath();x.moveTo(0,0);x.lineTo(z*1.2,-z/2);x.lineTo(z*1.2,z/2);x.fill();x.fillStyle=ink;x.beginPath();x.moveTo(0,0);x.lineTo(z*.4,-z/6);x.lineTo(z*.4,z/6);x.fill();x.restore()}
  // the world of the rank, as a drawing at the bottom of the page
@@ -2518,14 +2518,14 @@ comic(x,W,H,t,n){const{S,cx,cy}=ibox(W,H),K='#14121c',hit=k01(t,430,260),sh=hit>
  const star=(X,Y,a,b,N,c,lw,r0)=>{x.beginPath();for(let i=0;i<N*2;i++){const q=i%2?b:a*(.9+.2*hsh(i,51)),A=(r0||0)+i/N*Math.PI;x.lineTo(X+Math.cos(A)*q,Y+Math.sin(A)*q)}x.closePath();x.fillStyle=c;x.fill();if(lw){x.lineJoin='round';x.lineWidth=lw;x.strokeStyle=K;x.stroke()}};
  const p=eBack(k01(t,140,480)),z=S*(1+.012*Math.sin(t/240));if(p>0){star(cx+S*.04,cy+S*.05,z*.8*p,z*.56*p,15,K,0,.1);star(cx,cy,z*.8*p,z*.56*p,15,'#ffe14d',S*.028,.1);star(cx,cy,z*.63*p,z*.47*p,15,'#fff',0,.2)}
  const f=eBack(k01(t,420,380)),d1=k01(t,760,260),d2=k01(t,900,260);if(f>0){[['#14121c',.165],['#f5a400',.105]].forEach(([c,w],i)=>{x.save();x.translate(cx,cy+S*.05);x.scale(f,f);faceLines(x,0,0,S*.98,{k:1,w,c,c2:i?'#ff5a36':c,d1:0,d2:0});x.restore();
-   const e=i?1:1.36;faceLines(x,cx,cy+S*.05,S*.98,{k:0,c,c2:i?'#ff5a36':c,d1:d1>0?e:0,d2:d2>0?e:0,y1:-(1-eOut(d1))*H*.3,y2:-(1-eOut(d2))*H*.35,wk:i?wink(t):Math.max(.3,wink(t))})})}
+   const e=i?1:1.36;faceLines(x,cx,cy+S*.05,S*.98,{k:0,c,c2:i?'#ff5a36':c,d1:d1>0?e:0,d2:d2>0?e:0,y1:-(1-eOut(d1))*H*.3,y2:-(1-eOut(d2))*H*.35})})}
  // the companion and what it says
  const a=eBack(k01(t,900,420)),h=Math.min(H*.23,210),mx=W*(W>H?.68:.72),my=H*.93+(1-a)*H*.4;if(a>0&&!noCh()){x.fillStyle=K;x.globalAlpha=.35;x.beginPath();x.ellipse(mx,my,h*.4,h*.06,0,0,7);x.fill();x.globalAlpha=1;mascBig(x,n,mx,my-(t>1300?Math.abs(Math.sin((t-1300)/210))*h*.07:0),h,t,0,'w')}
  const b=eBack(k01(t,1250,320));if(b>0&&!noCh()){const X=mx-h*.92,Y=my-h*.86,r=h*.42*b;x.lineWidth=Math.max(1.5,S*.017);x.strokeStyle=K;x.fillStyle='#fff';x.lineJoin='round';x.beginPath();x.ellipse(X,Y,r*1.12,r*.72,0,.62,Math.PI*2+.25);x.lineTo(X+r*1.5,Y+r*.72);x.closePath();x.fill();x.stroke();x.fillStyle=K;x.textAlign='center';x.textBaseline='middle';x.font=`${r*.62}px Comic,TajawalL,sans-serif`;x.fillText(['هيّا!','أحسنت!','رائع!','مثابر!','قوي!','بطل!','أسطورة!'][n],X,Y+r*.06)}
  x.restore()},
 gold(x,W,H,t,n){const{S,cx,cy}=ibox(W,H);x.fillStyle='#120d08';x.fillRect(0,0,W,H);const Y=H*.36,g=x.createRadialGradient(cx,Y,0,cx,Y,S*1.5);x.globalAlpha=eOut(k01(t,450,1200));g.addColorStop(0,rkc(n,80,50)+'66');g.addColorStop(1,rkc(n,80,50)+'00');x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1;
  const v=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(),p=eBack(k01(t,0,600)),q=S*.72*p,d1=k01(t,950,480),d2=k01(t,1130,480);x.save();x.translate(cx,cy);x.rotate((1-Math.min(1,p))*-.6);x.beginPath();x.roundRect(-q/2,-q/2,q,q,q*.31);x.fillStyle=v('--lgt')||'#f5a400';x.fill();x.restore();
- x.globalAlpha=1;const c=v('--lgi')||'#14110a',c2=v('--lgc')||'#7d5304';faceLines(x,cx,cy+S*.045,S*.68,{k:eOut(k01(t,480,520)),c,c2,d1:0,d2:0});if(d1>0){x.globalAlpha=Math.min(1,d1*3);faceLines(x,cx,cy+S*.045,S*.68,{k:0,c,c2,d1:1,d2:0,y1:-(1-eBack(d1))*S*.4})}if(d2>0){x.globalAlpha=Math.min(1,d2*3);faceLines(x,cx,cy+S*.045,S*.68,{k:0,c,c2,d1:0,d2:1,y2:-(1-eBack(d2))*S*.4,wk:wink(t)})}x.globalAlpha=1;
+ x.globalAlpha=1;const c=v('--lgi')||'#14110a',c2=v('--lgc')||'#7d5304';faceLines(x,cx,cy+S*.045,S*.68,{k:eOut(k01(t,480,520)),c,c2,d1:0,d2:0});if(d1>0){x.globalAlpha=Math.min(1,d1*3);faceLines(x,cx,cy+S*.045,S*.68,{k:0,c,c2,d1:1,d2:0,y1:-(1-eBack(d1))*S*.4})}if(d2>0){x.globalAlpha=Math.min(1,d2*3);faceLines(x,cx,cy+S*.045,S*.68,{k:0,c,c2,d1:0,d2:1,y2:-(1-eBack(d2))*S*.4})}x.globalAlpha=1;
  mascBig(x,n,cx,H*.78,Math.min(H*.17,150)*eBack(k01(t,1150,450)),t)}};
 /* the end of the website, as an opening ("coins") and on the updates page: the logo in gold coins over a night sea.
    o: hz (where the water starts), S (logo size), cx, cy, n (rank), dk (dark), lit (0-1, share of the coins that shine),
@@ -2548,8 +2548,8 @@ function coinSea(x,W,H,t,o){
   x.fillStyle=on?rgb(mixc(b?g2:gold,hi,Math.min(1,hot+(k>.95?.4:0)))):dk?'#8a6426':'#c9a25c';const a=(on?1:.38)*Math.min(1,m[2]*3);x.globalAlpha=a;if(Y<hz)x.fillRect(X-w/2,Y-w/2,w,w);
   const ry=hz+Math.abs(hz-Y)*.5;if(m[2]>.3){x.globalAlpha=Math.max(0,.62-(ry-hz)/S*.6)*a*(o.ref||1);x.fillRect(X-w/2+Math.sin(ry*.11+s*2)*(2+(ry-hz)*.06),ry,w*1.7,w*.42)}});x.globalAlpha=1}
 /* the opening: the coins jump out of the water and gather */
-DRAW.coins=(x,W,H,t,n)=>{const S=Math.min(W*.62,H*.32,340),hz=H*.62;coinSea(x,W,H,t,{hz,S,cx:W/2,cy:H*.27+Math.sin(t/900)*S*.015,n,dk:true,foot:Math.min(H*.15,130),hop:t>1250&&t<2050?(t-1250)/800:0,sweep:(t-1150)/750*2.6-1.3,
- at:(u,v,b,i)=>{const r=hsh(i,31),k=k01(t,60+((u+.5)*.45+r*.55)*560,680),e=eOut(k),y=b?-.268+(v+.268)*wink(t):v,y0=(hz-H*.27)/S+.12;return[u+(1-e)*(r-.5)*.9,y0+(y-y0)*e-Math.sin(k*Math.PI)*.22,k]}})};
+DRAW.coins=(x,W,H,t,n)=>{const S=Math.min(W*.62,H*.32,340),hz=H*.62;coinSea(x,W,H,t,{hz,S,cx:W/2,cy:H*.27+Math.sin(t/900)*S*.015,n,dk:true,foot:Math.min(H*.15,130)*(n===6&&W<560?.8:1),hop:t>1250&&t<2050?(t-1250)/800:0,sweep:(t-1150)/750*2.6-1.3,
+ at:(u,v,b,i)=>{const r=hsh(i,31),k=k01(t,60+((u+.5)*.45+r*.55)*560,680),e=eOut(k),y0=(hz-H*.27)/S+.12;return[u+(1-e)*(r-.5)*.9,y0+(v-y0)*e-Math.sin(k*Math.PI)*.22,k]}})};
 /* the same scene on the updates page and in "what is new"; while an update downloads, the coins light up with it */
 const seaBan=()=>UI2()&&!FX?'<span class="usea"><canvas class="usc" aria-hidden="true"></canvas></span>':'';
 function coinBan(){document.querySelectorAll('.usc').forEach(c=>{if(c._on)return;c._on=1;const t0=performance.now(),sh=c.closest('#sheet');
@@ -2580,12 +2580,12 @@ function introPixel(i,L,w){
    const T=tone(w,p);x.fillStyle=rgb(T[0]);for(let r=0;r<H-hz;r+=2){x.globalAlpha=Math.min(.86,.34+r/(H-hz)*.6);x.fillRect(0,hz+r,W,2)}
    x.fillStyle=rgb(T[3]);for(let n=0;n<W/2.4;n++){const r=hsh(n,41)**1.6*(H-hz);x.globalAlpha=.10+.34*Math.abs(Math.sin(t/800+n));x.fillRect(Math.floor((hsh(n,43)*W+t/260*(n%2?1:-1)+W)%W),hz+Math.floor(r),2+n%5,1)}x.globalAlpha=1}
   // the coins, in sharp squares over the scene
-  const z=Math.min(2,devicePixelRatio||1),S=Math.min(vw*.6,vh*.31,320),c=S/30,cx=vw/2,cy=vh*.25+Math.sin(t/900)*S*.012,HZ=hz*u,sh=(t-1080)/620*2.4-1.2,wk=t>1780&&t<2080?Math.abs((t-1930)/150):1;
+  const z=Math.min(2,devicePixelRatio||1),S=Math.min(vw*.6,vh*.31,320),c=S/30,cx=vw/2,cy=vh*.25+Math.sin(t/900)*S*.012,HZ=hz*u,sh=(t-1080)/620*2.4-1.2;
   if(B.width!==Math.round(vw*z)||B.height!==Math.round(vh*z)){B.width=Math.round(vw*z);B.height=Math.round(vh*z)}
   y.setTransform(z,0,0,z,0,0);y.clearRect(0,0,vw,vh);
   const g=y.createRadialGradient(cx,cy,0,cx,cy,S);g.addColorStop(0,`rgba(${C},${.24*smooth((t-300)/700)})`);g.addColorStop(1,`rgba(${C},0)`);y.fillStyle=g;y.fillRect(cx-S,cy-S,S*2,S*2);
   coins.forEach(o=>{const k=Math.max(0,Math.min(1,(t-60-o.s)/560));if(k<=0)return;const e=1-Math.pow(1-k,3),lift=w===1?-Math.sin(k*Math.PI)*.5:w===4?0:0,sw=w===4||w===2?Math.sin(k*6+o.r*6)*(1-k)*.12:0;
-   let X=cx+(o.x+(o.a-o.x)*e+sw)*S,bb=o.d?-.268+(o.b+.268)*Math.max(.12,wk):o.b,Y=cy+(o.y+(bb-o.y)*e+lift)*S;
+   let X=cx+(o.x+(o.a-o.x)*e+sw)*S,Y=cy+(o.y+(o.b-o.y)*e+lift)*S;
    const spin=k<1?Math.abs(Math.cos(k*7+o.r*3)):1,hot=Math.max(0,1-Math.abs(o.a+o.b*.6-sh)*5),tw=.5+.5*Math.sin(t/450+o.a*7-o.b*5),m=c*(.74+.14*tw+.14*hot);
    y.fillStyle=rgb(mixc(o.d?C2:C,HI,Math.min(1,hot+(tw>.93?.5:0))));y.globalAlpha=Math.min(1,k*4);
    if(Y<HZ)y.fillRect(X-m*Math.max(.25,spin)/2,Y-m/2,m*Math.max(.25,spin),m);
