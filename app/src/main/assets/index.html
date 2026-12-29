@@ -65,6 +65,8 @@ button{-webkit-appearance:none;appearance:none}
 /* switching between the classic and new look */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){z-index:2}
+/* changing the theme: the page fades in as one piece, nothing changes later than the rest */
+html.swap *,html.swap *::before,html.swap *::after{transition:none!important}
 .uisw{position:fixed;z-index:99999;width:var(--r);height:var(--r);margin:calc(var(--r)/-2) 0 0 calc(var(--r)/-2);border-radius:50%;background:var(--acc);transform:scale(0);animation:uisw .45s cubic-bezier(.75,0,.2,1) forwards;pointer-events:none}
 .uisw.out{animation:uiswo .45s ease forwards}
 @keyframes uisw{to{transform:scale(1)}}@keyframes uiswo{from{transform:scale(1);opacity:1}to{transform:scale(1);opacity:0}}
@@ -1666,7 +1668,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
- {n:22,d:'29/12/2026',t:'tajmi3 8.0',new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← شكل التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','يمكنك إخفاء شخصيات tajmi3 والمستوى من الافتتاحية والرئيسية، من الإعدادات ← الافتتاحية','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
+ {n:22,d:'29/12/2026',t:'tajmi3 8.0',fix:['التبديل بين الثيمات أصبح أنعم، والقائمة تبقى في مكانها عند الاختيار'],new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← شكل التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','يمكنك إخفاء شخصيات tajmi3 والمستوى من الافتتاحية والرئيسية، من الإعدادات ← الافتتاحية','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
  {n:21,d:'29/12/2026',t:'العملة الافتراضية',new:['الدولار هو العملة الافتراضية لكل من يبدأ باستخدام التطبيق من الآن','عملتك الحالية ومبالغك بقيت كما هي، ويمكنك تغيير رمز العملة من الإعدادات ← التسجيل والمبالغ']},
  {n:20,d:'28/12/2026',t:'ترتيب التطبيق',new:['الرئيسية أصبحت مرتبة: التسجيل أولاً، ثم كل الأقسام في قوائم واضحة: هدفك، والمال، والتحديات والمستويات','السجل والمستويات مقسّمان إلى أقسام تتنقّل بينها بضغطة، بدل صفحة طويلة واحدة','الإعدادات مجمّعة حسب الموضوع، وألوان الصفحة في مكان خاص بها']},
  {n:19,d:'28/12/2026',t:'إصلاحات',new:[],fix:['المبلغ الذي يصل من الساعة وأنت تسجّل مبلغاً آخر لم يعد يأخذ التاريخ أو الصور التي اخترتها','النسبة لا تصل إلى 100% إلا عندما تصل إلى هدفك فعلاً، وهي الآن نفسها في التطبيق والويدجتات','في الإعدادات ← الإشعارات شرح لما تفعله إذا لم يظهر التقدّم في Now Bar على أجهزة Galaxy']},
@@ -2411,8 +2413,19 @@ function lookPal(k){const n=mascN(pxLevel()),c=(s,l)=>rkc(n,s,l);
  return k==='glass'?{g:'none',d:[c(42,8),c(26,18),c(22,30),c(18,74),'#ffffff'],l:[c(48,91),'#ffffff',c(30,82),c(24,33),c(45,12)]}
   :k==='note'?{g:'none',d:['#17231f','#1e2d28','#8fa79c','#b9cabf','#f6f3e6'],l:['#fbf6e6','#fffdf5','#4a4a5c','#5d5b66','#26253a']}
   :{g:'none',d:[c(46,15),c(38,23),'#05050a',c(26,76),'#ffffff'],l:[c(72,80),'#ffffff','#14121c','#4e4a5c','#14121c']}}
-function lookVars(){const k=lookK(),r=document.documentElement;if(k)r.dataset.look=k;else delete r.dataset.look;
+function lookVars(){const k=lookK(),r=document.documentElement;if(k)r.dataset.look=k;else{delete r.dataset.look;['--rk','--rk2','--rk3'].forEach(v=>r.style.removeProperty(v))}
  if(k){const n=mascN(pxLevel()),dk=S.theme==='dark';r.style.setProperty('--rk',rkc(n,k==='comic'?78:70,dk?58:46));r.style.setProperty('--rk2',hslx((RKH[n]+58)%360,72,dk?56:58));r.style.setProperty('--rk3',hslx((RKH[n]+310)%360,70,dk?50:62))}}
+/* the letters of the looks, asked for before they are needed, so text does not jump after a change */
+const LFONT={pixel:['500 16px AlexT','600 16px Handjet'],glass:['500 16px AlexT'],note:['500 16px Note'],comic:['400 16px Comic']};
+const lookFonts=k=>document.fonts?Promise.all((LFONT[k]||[]).map(f=>document.fonts.load(f,'أ1a'))).catch(()=>{}):Promise.resolve();
+/* change the look (go): the button that was tapped stays under the finger, and the page fades over in one piece */
+let swapN=0;
+function swapLook(k,go){
+ const n=++swapN,H=document.documentElement,at=()=>{const b=document.querySelector(`#app [data-a=skin][data-v="${k}"]`);return b&&b.getBoundingClientRect().top},y=at();
+ const run=()=>{H.classList.add('swap');go();const z=at();if(y!=null&&z!=null)scrollBy({top:z-y,behavior:'instant'})},end=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(n===swapN)H.classList.remove('swap')}));
+ Promise.race([lookFonts(k),new Promise(r=>setTimeout(r,350))]).then(()=>{if(n!==swapN)return;
+  // not a view transition: it swallows taps while it runs
+  run();end();if(fx())document.body.animate({opacity:[.55,1]},{duration:200,easing:'ease-out'})})}
 /* small pictures of the looks in the theme picker */
 const lookPrev=k=>`<span class="gfp lkp lkp-${k}" style="--rk:${rkc(mascN(pxLevel()),74,50)}"><i></i><b>50</b></span>`;
 
@@ -3172,7 +3185,7 @@ function setSub(){
  const tg=(k,t,s)=>`<div class="tg"><div><b>${t}</b><span class="mute">${s}</span></div><button class="sw2${S[k]!==false?' on':''}" data-a="tog" data-v="${k}" aria-label="${t}"></button></div>`;
  const top=`<div class="top"><div class="logo">${SSEC[ss]}</div><button class="btn s g back" data-a="ss" data-v="">${svg('chev')}الإعدادات</button></div>`;
  let h='';
- if(ss==='look'){const u2=UI2();
+ if(ss==='look'){const u2=UI2();Object.keys(LFONT).forEach(lookFonts);
   h=`<div class="card"><h2>شكل الواجهة</h2><div class="seg" style="--m:${u2?0:1}"><i class="thumb"></i><button data-a="ui" data-v="new" class="${u2?'on':''}">الجديد</button><button data-a="ui" data-v="classic" class="${u2?'':'on'}">الكلاسيكي</button></div>
    <span class="mute" style="display:block;line-height:1.7">يتغيّر الشكل على هذا الجهاز فقط.</span></div>
   <div class="card"><h2>شعار التطبيق</h2><div class="lgp">${(lv=>Object.keys(LOGOS).map(k=>{const L=LOGOS[k],lk=LOGO_L[k]>lv;return `<button data-a="logo" data-v="${k}" class="${logoK()===k?'on':''}${lk?' lk0':''}" style="--lgt:${L[1]};--lgi:${L[2]};--lgc:${L[3]};--lgs:${L[4]}">${LOGO}<span>${L[0]}</span>${lk?`<small>المستوى ${LOGO_L[k]}</small>`:''}</button>`}).join(''))(lvCalc().L)}</div>
@@ -4368,9 +4381,9 @@ const A={
  opn:d=>{try{if(d.v)localStorage.setItem('tajmi3_open',d.v);else localStorage.removeItem('tajmi3_open')}catch(e){}hap(10);render();if(fx())introAgain(mascN(pxLevel()),openK())},
  chr:()=>{try{if(noCh())localStorage.removeItem('tajmi3_nochar');else localStorage.setItem('tajmi3_nochar','1')}catch(e){}SC.dirty=true;hap(10);render()},
  pxoff:()=>{try{if(introOff())localStorage.removeItem('tajmi3_introff');else localStorage.setItem('tajmi3_introff','1')}catch(e){}hap(10);render()},
- skin:d=>{const K=SKINS[d.v];if(K&&skinK()!==d.v&&lvCalc().L<K.L){hap(30);return toast('يُفتح في المستوى '+K.L)}try{if(K||LOOKS[d.v]||d.v==='pixel')localStorage.setItem('tajmi3_skin',d.v);else localStorage.removeItem('tajmi3_skin');
+ skin:d=>{const K=SKINS[d.v];if(K&&skinK()!==d.v&&lvCalc().L<K.L){hap(30);return toast('يُفتح في المستوى '+K.L)}try{if(K||LOOKS[d.v]||d.v==='pixel')localStorage.setItem('tajmi3_skin',d.v);else localStorage.removeItem('tajmi3_skin')}catch(e){}hap(10);swapLook(d.v,()=>{
   // the full looks live in the new interface
-  if((d.v==='pixel'||LOOKS[d.v])&&!UI2()){localStorage.setItem('tajmi3_ui','new');theme();buildNav()}}catch(e){}hap(10);render()},
+  try{if((d.v==='pixel'||LOOKS[d.v])&&!UI2()){localStorage.setItem('tajmi3_ui','new');theme();buildNav()}}catch(e){}render()})},
  chnew:d=>{chN={n:+d.v===100?100:30,m:'fix',a:''};chSheet()},
  chset:d=>{if(d.v[0]==='=')chN.a=d.v.slice(1);else if(+d.v)chN.n=+d.v;else{chN.m=d.v;chN.a=''}hap(6);chSheet()},
  chgo:()=>{const a=r2(parseFloat(chN.a));if(!(a>0)){hap(30);return toast('اكتب المبلغ أولاً')}if(chNow())return closeS();
