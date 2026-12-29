@@ -1666,7 +1666,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
- {n:22,d:'29/12/2026',t:'tajmi3 8.0',new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← شكل التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
+ {n:22,d:'29/12/2026',t:'tajmi3 8.0',new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← شكل التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','يمكنك إخفاء شخصيات tajmi3 من الافتتاحية والرئيسية، من الإعدادات ← الافتتاحية','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
  {n:21,d:'29/12/2026',t:'العملة الافتراضية',new:['الدولار هو العملة الافتراضية لكل من يبدأ باستخدام التطبيق من الآن','عملتك الحالية ومبالغك بقيت كما هي، ويمكنك تغيير رمز العملة من الإعدادات ← التسجيل والمبالغ']},
  {n:20,d:'28/12/2026',t:'ترتيب التطبيق',new:['الرئيسية أصبحت مرتبة: التسجيل أولاً، ثم كل الأقسام في قوائم واضحة: هدفك، والمال، والتحديات والمستويات','السجل والمستويات مقسّمان إلى أقسام تتنقّل بينها بضغطة، بدل صفحة طويلة واحدة','الإعدادات مجمّعة حسب الموضوع، وألوان الصفحة في مكان خاص بها']},
  {n:19,d:'28/12/2026',t:'إصلاحات',new:[],fix:['المبلغ الذي يصل من الساعة وأنت تسجّل مبلغاً آخر لم يعد يأخذ التاريخ أو الصور التي اخترتها','النسبة لا تصل إلى 100% إلا عندما تصل إلى هدفك فعلاً، وهي الآن نفسها في التطبيق والويدجتات','في الإعدادات ← الإشعارات شرح لما تفعله إذا لم يظهر التقدّم في Now Bar على أجهزة Galaxy']},
@@ -1942,7 +1942,7 @@ function homeNew(st){
   +lrow('data-a="ai" data-v="page"','spark','#d946ef','اسأل tajmi3 AI','اعرف السعر وأين تشتري وكم ينقصك'))}
  ${lgrp('المال',`<div class="srw">${lrow('data-a="tab" data-v="exp"','wallet','#f97316','مصاريفي',any?`صرفت <span class="num">${fmt(m.tot)}${cu}</span> هذا الشهر`:'اعرف أين يذهب راتبك')}<button class="ib" data-a="exadd" aria-label="سجّل مصروفاً">${svg('plus')}</button></div>`
   +lrow('data-a="sal"','chart','#22c55e','تقسيم الراتب','وزّع دخلك على أهدافك بضغطة'))}
- ${lgrp('التحديات والمستويات',lrow('data-a="go" data-v="lvl" data-l="me"','trophy','#a16207',`المستوى ${v.L} · ${lvName(v.L)}`,v.streak&&!v.has.has(v.today)?`سجّل مبلغاً اليوم لتستمر سلسلتك (${dys(v.streak)})`:`بقيت <span class="num">${fmt(v.to-v.xp)}</span> نقطة للمستوى ${v.L+1}`,{pic:masc(v.L),end:`<span class="lvf${v.has.has(v.today)?' on':''}">${svg('fire')}<em class="num">${v.streak}</em></span>`})
+ ${lgrp('التحديات والمستويات',lrow('data-a="go" data-v="lvl" data-l="me"','trophy','#a16207',`المستوى ${v.L} · ${lvName(v.L)}`,v.streak&&!v.has.has(v.today)?`سجّل مبلغاً اليوم لتستمر سلسلتك (${dys(v.streak)})`:`بقيت <span class="num">${fmt(v.to-v.xp)}</span> نقطة للمستوى ${v.L+1}`,{pic:noCh()?'':masc(v.L),end:`<span class="lvf${v.has.has(v.today)?' on':''}">${svg('fire')}<em class="num">${v.streak}</em></span>`})
   +lrow('data-a="go" data-v="lvl" data-l="ch"','flag','#e5484d','التحديات',c?(nfr?'تحديك وتحديات الأصحاب':'تحديك الحالي، ومع الأصحاب'):'تحدي 30 أو 100 يوم، وحدك أو مع أصحابك'))}`}
 /* the keypad: opens from the big + in the nav or from «مبلغ آخر» */
 let kv='',km=1;
@@ -1975,7 +1975,7 @@ function home(){
    <div class="h2t"><button class="h2d" data-a="tab" data-v="prod">${svg(P.kind==='car'?'car':P.kind==='trip'?'plane':'prod')}<span>التفاصيل</span></button>${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:''}<span class="h2n">${esc(P.name)}</span><span class="h2p num"><span class="cnt" data-k="pc">${pcI(prev.pc)}</span>%</span></div>
    <div class="h2m"><div class="h2mt"><div class="h2l">${done?'وصلت إلى الهدف 🎉':'المتبقي لتصل'}</div>
    <div class="h2b num" style="--fs:${(n=>n>8?34:n>6?42:50)(fmt(st.rem).length)}px"><span class="cnt" data-k="rem">${fmt(prev.rem)}</span><small>${esc(S.cur)}</small></div></div>
-   ${lookK()?`<div class="lkm">${masc(pxLevel())}</div>`:''}<div class="h2r" style="--hp:${prev.pc}%"><i>${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:svg(P.kind==='car'?'car':P.kind==='trip'?'plane':'prod')}</i></div></div>
+   ${lookK()&&!noCh()?`<div class="lkm">${masc(pxLevel())}</div>`:''}<div class="h2r" style="--hp:${prev.pc}%"><i>${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:svg(P.kind==='car'?'car':P.kind==='trip'?'plane':'prod')}</i></div></div>
    <div class="h2bar"><i id="h2f" style="width:${prev.pc}%"></i>${[25,50,75].map(m=>`<b style="right:${m}%" class="${st.pc>=m?'on':''}"></b>`).join('')}</div>
    <div class="h2s"><span><em>جمعت</em><b class="num"><span class="cnt" data-k="s">${fmt(prev.s)}</span> ${esc(S.cur)}</b></span><span><em>الهدف</em><b class="num">${fmt(st.pr)} ${esc(S.cur)}</b></span></div>
   </div>
@@ -2158,6 +2158,7 @@ const MTICK=110;
  document.head.appendChild(st)})();
 const mascN=L=>LVN.filter(x=>L>=x[0]).length-1;
 /* the delay keeps the movement going where it was when the page is drawn again */
+const noCh=()=>{try{return !!localStorage.getItem('tajmi3_nochar')}catch(e){return false}};
 const masc=(L,still)=>{const i=mascN(L);return `<span class="masc${still?' st':''}" aria-hidden="true"><i class="m${i}"${still?'':` style="animation-delay:-${Date.now()%(MASC[i][1].length*MTICK)}ms"`}></i></span>`};
 
 /* ================= the pixel theme and the opening (theme key "pixel", html.px) =================
@@ -2204,7 +2205,7 @@ function skyImg(W,H,T,key,band){
 const disc=(x,cx,cy,r)=>{for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r+r*.8-j*j));x.fillRect(cx-w,cy+j,w*2+1,1)}};
 const MIMC=[];
 function mim(n){if(!MIMC[n]){const i=MIMC[n]=new Image();i.onload=()=>{SC.dirty=true;deckDraw();pxPrev()};i.src='data:image/png;base64,'+MASC[n][2]}return MIMC[n]}
-function mascAt(x,L,cx,foot,t){const i=mascN(L),im=mim(i),[n,q]=MASC[i];if(!im.complete||!im.naturalWidth)return 0;
+function mascAt(x,L,cx,foot,t){const i=mascN(L),im=mim(i),[n,q]=MASC[i];if(noCh()||!im.complete||!im.naturalWidth)return 0;
  const w=im.naturalWidth/n,h=im.naturalHeight,f=fx()?'0123456789abcdefghijklmnopqrstuvwxyz'.indexOf(q[Math.floor(t/MTICK)%q.length]):0;
  x.drawImage(im,f*w,0,w,h,Math.round(cx-w/2),Math.round(foot-h),w,h);return h}
 const PINE=[[.30,9],[.36,13],[.41,8],[.62,10],[.67,14],[.93,11],[.98,8]],HOMES=[[.5,0],[.56,1],[.78,0],[.85,1]];
@@ -2441,7 +2442,7 @@ function faceLines(x,cx,cy,S,o){x.lineCap='round';if(o.k>0){x.strokeStyle=o.c;x.
  if(o.d1>0){x.fillStyle=o.c;x.beginPath();x.arc(cx-S*.11,cy-S*.168+(o.y1||0),S*.089*o.d1,0,7);x.fill()}
  if(o.d2>0){x.fillStyle=o.c2;x.beginPath();x.ellipse(cx+S*.125,cy-S*.268+(o.y2||0),S*.089*o.d2,Math.max(.5,S*.089*o.d2*(o.wk==null?1:o.wk)),0,0,7);x.fill()}}
 /* the companion of the rank, standing on (cx, foot), h high; edge = a sticker outline */
-function mascBig(x,w,cx,foot,h,t,rot,edge){const im=mim(w),[n,q]=MASC[w];if(!im.complete||!im.naturalWidth)return;const a=im.naturalWidth/n,b=im.naturalHeight,u=h/b,f=fx()?'0123456789abcdefghijklmnopqrstuvwxyz'.indexOf(q[Math.floor(t/MTICK)%q.length]):0;
+function mascBig(x,w,cx,foot,h,t,rot,edge){if(noCh())return;const im=mim(w),[n,q]=MASC[w];if(!im.complete||!im.naturalWidth)return;const a=im.naturalWidth/n,b=im.naturalHeight,u=h/b,f=fx()?'0123456789abcdefghijklmnopqrstuvwxyz'.indexOf(q[Math.floor(t/MTICK)%q.length]):0;
  x.save();x.translate(cx,foot-h/2);x.rotate(rot||0);x.imageSmoothingEnabled=false;const d=(X,Y)=>x.drawImage(im,f*a,0,a,b,-a*u/2+X,-h/2+Y,a*u,h);
  if(edge){x.filter='brightness(0)'+(edge==='w'?' invert(1)':'');const e=Math.max(1.2,h*.026);[[e,0],[-e,0],[0,e],[0,-e],[e*.7,e*.7],[-e*.7,e*.7],[e*.7,-e*.7],[-e*.7,-e*.7]].forEach(([X,Y])=>d(X,Y));x.filter='none'}
  d(0,0);x.restore()}
@@ -2495,8 +2496,8 @@ comic(x,W,H,t,n){const{S,cx,cy}=ibox(W,H),K='#14121c',hit=k01(t,430,260),sh=hit>
  const f=eBack(k01(t,420,380)),d1=k01(t,760,260),d2=k01(t,900,260);if(f>0){[['#14121c',.165],['#f5a400',.105]].forEach(([c,w],i)=>{x.save();x.translate(cx,cy+S*.05);x.scale(f,f);faceLines(x,0,0,S*.98,{k:1,w,c,c2:i?'#ff5a36':c,d1:0,d2:0});x.restore();
    const e=i?1:1.36;faceLines(x,cx,cy+S*.05,S*.98,{k:0,c,c2:i?'#ff5a36':c,d1:d1>0?e:0,d2:d2>0?e:0,y1:-(1-eOut(d1))*H*.3,y2:-(1-eOut(d2))*H*.35,wk:i?wink(t):Math.max(.3,wink(t))})})}
  // the companion and what it says
- const a=eBack(k01(t,900,420)),h=Math.min(H*.23,210),mx=W*(W>H?.68:.72),my=H*.93+(1-a)*H*.4;if(a>0){x.fillStyle=K;x.globalAlpha=.35;x.beginPath();x.ellipse(mx,my,h*.4,h*.06,0,0,7);x.fill();x.globalAlpha=1;mascBig(x,n,mx,my-(t>1300?Math.abs(Math.sin((t-1300)/210))*h*.07:0),h,t,0,'w')}
- const b=eBack(k01(t,1250,320));if(b>0){const X=mx-h*.92,Y=my-h*.86,r=h*.42*b;x.lineWidth=Math.max(1.5,S*.017);x.strokeStyle=K;x.fillStyle='#fff';x.lineJoin='round';x.beginPath();x.ellipse(X,Y,r*1.12,r*.72,0,.62,Math.PI*2+.25);x.lineTo(X+r*1.5,Y+r*.72);x.closePath();x.fill();x.stroke();x.fillStyle=K;x.textAlign='center';x.textBaseline='middle';x.font=`${r*.62}px Comic,TajawalL,sans-serif`;x.fillText(['هيّا!','أحسنت!','رائع!','مثابر!','قوي!','بطل!','أسطورة!'][n],X,Y+r*.06)}
+ const a=eBack(k01(t,900,420)),h=Math.min(H*.23,210),mx=W*(W>H?.68:.72),my=H*.93+(1-a)*H*.4;if(a>0&&!noCh()){x.fillStyle=K;x.globalAlpha=.35;x.beginPath();x.ellipse(mx,my,h*.4,h*.06,0,0,7);x.fill();x.globalAlpha=1;mascBig(x,n,mx,my-(t>1300?Math.abs(Math.sin((t-1300)/210))*h*.07:0),h,t,0,'w')}
+ const b=eBack(k01(t,1250,320));if(b>0&&!noCh()){const X=mx-h*.92,Y=my-h*.86,r=h*.42*b;x.lineWidth=Math.max(1.5,S*.017);x.strokeStyle=K;x.fillStyle='#fff';x.lineJoin='round';x.beginPath();x.ellipse(X,Y,r*1.12,r*.72,0,.62,Math.PI*2+.25);x.lineTo(X+r*1.5,Y+r*.72);x.closePath();x.fill();x.stroke();x.fillStyle=K;x.textAlign='center';x.textBaseline='middle';x.font=`${r*.62}px Comic,TajawalL,sans-serif`;x.fillText(['هيّا!','أحسنت!','رائع!','مثابر!','قوي!','بطل!','أسطورة!'][n],X,Y+r*.06)}
  x.restore()},
 gold(x,W,H,t,n){const{S,cx,cy}=ibox(W,H);x.fillStyle='#120d08';x.fillRect(0,0,W,H);const Y=H*.36,g=x.createRadialGradient(cx,Y,0,cx,Y,S*1.5);x.globalAlpha=eOut(k01(t,450,1200));g.addColorStop(0,rkc(n,80,50)+'66');g.addColorStop(1,rkc(n,80,50)+'00');x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1;
  const v=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(),p=eBack(k01(t,0,600)),q=S*.72*p,d1=k01(t,950,480),d2=k01(t,1130,480);x.save();x.translate(cx,cy);x.rotate((1-Math.min(1,p))*-.6);x.beginPath();x.roundRect(-q/2,-q/2,q,q,q*.31);x.fillStyle=v('--lgt')||'#f5a400';x.fill();x.restore();
@@ -2517,7 +2518,7 @@ function coinSea(x,W,H,t,o){
  const q=o.lit==null?1:o.lit;g=x.createRadialGradient(cx,cy,0,cx,cy,S*1.5);g.addColorStop(0,`rgba(245,164,0,${dk?.12+.2*q:.3})`);g.addColorStop(1,'rgba(245,164,0,0)');x.fillStyle=g;x.fillRect(0,0,W,hz);
  // ripples
  x.fillStyle=dk?'#f5a400':'#fff';for(let i=0;i<Math.min(70,sh/5);i++){const v=hsh(i,73),l=18+hsh(i,79)*W*.16;x.globalAlpha=(dk?.06:.25)+.16*Math.abs(Math.sin(s+i));x.fillRect((hsh(i,83)*(W+200)+s*(6+i%5*3))%(W+200)-100,hz+v*sh*.94,l,1.2)}x.globalAlpha=1;
- if(o.foot){const X=W*(W>700?.72:.83);x.globalAlpha=.25;x.save();x.translate(0,hz*2-2);x.scale(1,-1);mascBig(x,n,X,hz,o.foot,t);x.restore();x.globalAlpha=1;x.fillStyle=dk?'#1f1407':'#b9812c';x.beginPath();x.ellipse(X,hz+2,o.foot*.62,o.foot*.075,0,0,7);x.fill();mascBig(x,n,X,hz+2-(o.hop?Math.abs(Math.sin(o.hop*Math.PI*2))*(1-o.hop)*o.foot*.35:0),o.foot,t)}
+ if(o.foot&&!noCh()){const X=W*(W>700?.72:.83);x.globalAlpha=.25;x.save();x.translate(0,hz*2-2);x.scale(1,-1);mascBig(x,n,X,hz,o.foot,t);x.restore();x.globalAlpha=1;x.fillStyle=dk?'#1f1407':'#b9812c';x.beginPath();x.ellipse(X,hz+2,o.foot*.62,o.foot*.075,0,0,7);x.fill();mascBig(x,n,X,hz+2-(o.hop?Math.abs(Math.sin(o.hop*Math.PI*2))*(1-o.hop)*o.foot*.35:0),o.foot,t)}
  const c=S/30,gold=dk?[245,164,0]:[226,134,0],g2=dk?[201,130,0]:[176,98,0],hi=mixc([255,241,201],rk,.14),sw=((s/3.4)%1)*4-1.4;
  FACE.forEach(([u,v,b],i)=>{const m=o.at?o.at(u,v,b,i):[u,v,1];if(m[2]<=0)return;const on=COINO[i]<q-1e-6||q>=1,k=.5+.5*Math.sin(s*2.2+u*7-v*5),X=cx+m[0]*S,Y=cy+m[1]*S,w=c*(on?.66+.24*k:.5),z=o.sweep==null?sw:o.sweep,hot=on?Math.max(0,1-Math.abs(u+v*.6-z)*5):0;
   x.fillStyle=on?rgb(mixc(b?g2:gold,hi,Math.min(1,hot+(k>.95?.4:0)))):dk?'#8a6426':'#c9a25c';const a=(on?1:.38)*Math.min(1,m[2]*3);x.globalAlpha=a;if(Y<hz)x.fillRect(X-w/2,Y-w/2,w,w);
@@ -2571,6 +2572,8 @@ function introAgain(w,style){
  if($('intro'))return;const i=document.createElement('div'),L=w===mascN(pxLevel())?pxLevel():LVN[LVN.length-1-w][0];i.id='intro';i.className='go';i.dataset.go=1;
  i.innerHTML='<canvas class="ic1"></canvas><canvas class="ic2"></canvas><b>tajmi3</b><small></small>';document.body.appendChild(i);introPlay(L,style);
  let done=0;const end=()=>{if(done++)return;i.classList.add('out');setTimeout(()=>i.remove(),600)};i.onclick=end;setTimeout(end,INT.ms+900)}
+/* the companions can be left out of the opening, the home page and the updates page (Levels keeps them) */
+const chRow=()=>`<div class="tg" style="margin:0"><div><b>إظهار شخصيات tajmi3</b><span class="mute">في الافتتاحية والرئيسية وصفحة التحديثات. تبقى في صفحة tajmi3 Levels.</span></div><button class="sw2${noCh()?'':' on'}" data-a="chr" aria-label="إظهار شخصيات tajmi3"></button></div>`;
 const introOff=()=>{try{return !!localStorage.getItem('tajmi3_introff')}catch(e){return false}};
 /* small still pictures: a world of the pixel theme (data-w), or an opening (data-o = style, data-n = rank) */
 const pxCv=(w,W,H)=>`<canvas class="pxv" data-w="${w}" width="${W||60}" height="${H||46}" aria-hidden="true"></canvas>`;
@@ -2582,6 +2585,7 @@ function pxPrev(){document.querySelectorAll('canvas[data-w]').forEach(c=>{const 
 /* settings: the openings have a page of their own */
 function openPage(){const me=mascN(pxLevel()),pf=openPref(),k=openK();
  return `<div class="card"><div class="tg" style="margin:0"><div><b>عرض الافتتاحية عند فتح التطبيق</b><span class="mute">${fx()?'على هذا الجهاز فقط':'الحركات متوقفة، لذلك لا تظهر الآن'}</span></div><button class="sw2${introOff()?'':' on'}" data-a="pxoff" aria-label="عرض الافتتاحية عند فتح التطبيق"></button></div></div>
+  <div class="card">${chRow()}</div>
   <div class="card"><h2>أسلوب الافتتاحية</h2><span class="mute" style="display:block;line-height:1.7">اختيارها منفصل عن ثيم التطبيق، فيمكنك جمع أي ثيم مع أي افتتاحية.</span>
   <div class="opg">${Object.keys(OPENS).map(o=>`<button data-a="opn" data-v="${o}" class="${pf===o?'on':''}">${opCv(o,me)}<b>${OPENS[o]}</b></button>`).join('')}<button data-a="opn" data-v="" class="${pf?'':'on'}">${opCv(LOOKS[skinK()]||skinK()==='pixel'?skinK():'coins',me)}<b>مثل الثيم</b></button></div></div>
   <div class="card"><h2>تتغيّر مع مستواك</h2><span class="mute" style="display:block;line-height:1.7">لكل مرتبة مشهدها في أسلوب «${OPENS[k]}». اضغط على مشهد لتشاهده.</span>
@@ -2590,7 +2594,7 @@ function openPage(){const me=mascN(pxLevel()),pf=openPref(),k=openK();
 const lvPc=v=>(v.xp-v.from)/(v.to-v.from)*100;
 /* the strip on the home page */
 function lvStrip(v){
- return `<button class="card lvs" data-a="tab" data-v="lvl">${masc(v.L)}<span class="lvx"><span class="row sp"><b>المستوى ${v.L} · ${lvName(v.L)}</b><span class="lvf${v.has.has(v.today)?' on':''}">${svg('fire')}<em class="num">${v.streak}</em></span></span>
+ return `<button class="card lvs" data-a="tab" data-v="lvl">${noCh()?'':masc(v.L)}<span class="lvx"><span class="row sp"><b>المستوى ${v.L} · ${lvName(v.L)}</b><span class="lvf${v.has.has(v.today)?' on':''}">${svg('fire')}<em class="num">${v.streak}</em></span></span>
   <span class="lvb"><i style="width:${lvPc(v)}%"></i></span><small>${v.streak&&!v.has.has(v.today)?`سجّل مبلغاً اليوم لتستمر سلسلتك (${dys(v.streak)})`:`بقيت <span class="num">${fmt(v.to-v.xp)}</span> نقطة للمستوى ${v.L+1}`}</small></span>${svg('chev','chev')}</button>`}
 function lvl(){
  const v=lvCalc(),gifts=lvGifts(),next=gifts.find(g=>g.L>v.L),got=v.badges.filter(b=>b.on).length;
@@ -3173,7 +3177,7 @@ function setSub(){
    <span class="mute" style="display:block;line-height:1.7;margin-top:10px">يظهر في أعلى التطبيق وعند فتحه، وتتغيّر معه أيقونة التطبيق في الهاتف وويندوز وكروم (الأشكال الأخرى تستخدم الأيقونة الذهبية أو الفاتحة). على الهاتف يحتاج ذلك آخر نسخة كاملة من التطبيق.</span></div>
   <div class="card"><h2>ثيم التطبيق</h2><div class="gfl" style="margin-top:0">${(lv=>['','pixel',...Object.keys(LOOKS),...Object.keys(SKINS)].map(k=>{const K=SKINS[k],lk=K&&K.L>lv;return `<button data-a="skin" data-v="${k}" class="${skinK()===k?'on':''}${lk?' lk0':''}">${skinPrev(k)}<b>${K?K.t:LOOKS[k]?LOOKS[k].t:k?'بكسل':'الأصلي'}</b>${lk?`<small>المستوى ${K.L}</small>`:''}</button>`}).join(''))(lvCalc().L)}</div>
    <span class="mute" style="display:block;line-height:1.7;margin-top:10px">بكسل وزجاج ودفتر وكوميك تغيّر شكل التطبيق كله، وتتغيّر مع مرتبتك. الثيمات الأخرى تُفتح مع tajmi3 Levels. الاختيار على هذا الجهاز فقط.</span></div>
-`}
+  <div class="card">${chRow()}</div>`}
  else if(ss==='open')h=openPage();
  else if(ss==='page')h=`${pbar()}<div class="card">${custHtml()}</div>`;
  else if(ss==='move')h=`<div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}</div>
@@ -3369,7 +3373,7 @@ function devCrash(){
  <span class="mute" style="display:block;margin-top:12px;line-height:1.8">تُسجَّل أعطال صفحات التطبيق على هذا الجهاز فقط، ولا تُرسل إلى أي مكان. إذا أغلق النظام التطبيق كاملاً فلن يظهر ذلك هنا.</span></div>`}
 
 /* test mode (see TEST next to dump) */
-const T_NO='غير متاح في وضع التجربة',T_OFF=new Set(['svup','rladd','rled','lgadd','lgdel','imp','snr','snnow','signin','signout','syncnow','aigo','aiex','aiplgo','skin','pxoff','opn','logo','remon','remf','remd','remsk','remtest','updgo','fullupd']);
+const T_NO='غير متاح في وضع التجربة',T_OFF=new Set(['svup','rladd','rled','lgadd','lgdel','imp','snr','snnow','signin','signout','syncnow','aigo','aiex','aiplgo','skin','pxoff','chr','opn','logo','remon','remf','remd','remsk','remtest','updgo','fullupd']);
 /* made-up expenses, so the analysis can be tried without typing two months of them */
 function exDemo(){
  const now=Date.now(),D=864e5,ex=[],cur=new Date().getFullYear()*12+new Date().getMonth(),add=(d,c,a,n)=>ex.push(Object.assign({id:ex.length+1,a,c,d:now-d*D-6e4,u:now},n?{n}:{}));
@@ -4360,6 +4364,7 @@ const A={
  lvdemo:d=>lvUp(+d.v,+d.f),
  pxw:d=>{const n=+d.v,L=LVN[LVN.length-1-n][0];if(pxLevel()<L){hap(30);return toast('يُفتح في المستوى '+L)}if(!fx())return toast('الحركات متوقفة، شغّلها من الحركات والعرض');hap(10);introAgain(n,openK())},
  opn:d=>{try{if(d.v)localStorage.setItem('tajmi3_open',d.v);else localStorage.removeItem('tajmi3_open')}catch(e){}hap(10);render();if(fx())introAgain(mascN(pxLevel()),openK())},
+ chr:()=>{try{if(noCh())localStorage.removeItem('tajmi3_nochar');else localStorage.setItem('tajmi3_nochar','1')}catch(e){}SC.dirty=true;hap(10);render()},
  pxoff:()=>{try{if(introOff())localStorage.removeItem('tajmi3_introff');else localStorage.setItem('tajmi3_introff','1')}catch(e){}hap(10);render()},
  skin:d=>{const K=SKINS[d.v];if(K&&skinK()!==d.v&&lvCalc().L<K.L){hap(30);return toast('يُفتح في المستوى '+K.L)}try{if(K||LOOKS[d.v]||d.v==='pixel')localStorage.setItem('tajmi3_skin',d.v);else localStorage.removeItem('tajmi3_skin');
   // the full looks live in the new interface
