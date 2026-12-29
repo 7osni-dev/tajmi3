@@ -1096,7 +1096,7 @@ html.px .tpl .btn,html.px .lk .btn,html.px .pck .btn{white-space:normal;line-hei
 #intro[data-o=glass] :is(b,small){font-family:AlexT,TajawalL,sans-serif;text-shadow:0 2px 14px rgba(0,0,0,.4)}#intro[data-o=note] :is(b,small){font-family:Note,TajawalL,sans-serif;color:#2b2a45;text-shadow:none}#intro[data-o=comic] :is(b,small){font-family:Comic,TajawalL,sans-serif;font-weight:400;-webkit-text-stroke:7px #14121c;paint-order:stroke fill;text-shadow:3px 3px 0 #14121c}#intro[data-o=comic] small{-webkit-text-stroke-width:5px;font-size:clamp(17px,3vh,24px);text-shadow:2px 2px 0 #14121c}#intro[data-o=gold] :is(b,small){font-family:TajawalL,Tajawal,sans-serif}
 #intro:not([data-o=pixel]) b{top:47vh}#intro:not([data-o=pixel]) small{top:calc(47vh + clamp(28px,6.4vh,56px) + 10px)}#intro[data-o=note].upd small{color:#b3451f}
 /* the page of the openings */
-.opg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}body.wide .opg{grid-template-columns:repeat(6,minmax(0,1fr))}
+.opg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}body.wide .opg{grid-template-columns:repeat(7,minmax(0,1fr))}
 .opg button{border:0;background:none;color:inherit;font:inherit;padding:0 0 4px;text-align:center;cursor:pointer;min-width:0}.opg b{display:block;font-size:14px;font-weight:800;margin-top:8px}
 .opv{display:block;width:100%;aspect-ratio:5/8;height:auto;border-radius:14px;image-rendering:auto}.opv[data-o=pixel]{image-rendering:pixelated}.on>.opv{outline:3px solid var(--acc);outline-offset:2px}.pxw .lk0 .opv{opacity:.4}html.px .opv{border-radius:0}
 /* pictures of the worlds */
@@ -1207,6 +1207,33 @@ html.ui2[data-look=comic] .h2l{opacity:1;font-size:13px}html.ui2[data-look=comic
 html.ui2[data-look=comic] .h2n{font-size:20px;text-shadow:2px 2px 0 #14121c}html.ui2[data-look=comic] .h2d{background:#fff;color:#14121c;border:2.5px solid #14121c}html.ui2[data-look=comic] .h2p{background:var(--acc);color:#14121c;border:2.5px solid #14121c;font-size:17px;padding:3px 11px}
 html.ui2[data-look=comic] .h2bar{height:20px;border:3px solid #14121c;background:#fff;border-radius:9px}html.ui2[data-look=comic] .h2bar i{background:var(--acc);border-radius:0}html.ui2[data-look=comic] .h2bar b{display:none}
 html.ui2[data-look=comic] .h2s em{opacity:1;text-shadow:1px 1px 0 #14121c}html.ui2[data-look=comic] .h2s b{font-size:21px;text-shadow:2px 2px 0 #14121c}
+
+/* ---- coins: the end of the website, gold over a night sea ---- */
+.lkp-coins{background:linear-gradient(#0f0a04,#4a2c09 62%,#0b0703 62%);color:#f5a400}.lkp-coins canvas{position:absolute;inset:0;width:100%;height:100%}
+html[data-look=coins],html[data-look=coins] :is(button,input,textarea){font-family:AlexT,TajawalL,sans-serif}
+html.ui2[data-look=coins]{--r:22px;--cf:Handjet,AlexT,TajawalL,sans-serif;--soft:color-mix(in srgb,var(--acc) 11%,var(--card))}
+html[data-look=coins] #glow{background:none!important}
+html.ui2[data-look=coins] body .card:not(.hero){border:0;background:linear-gradient(color-mix(in srgb,var(--acc) 7%,var(--card)),var(--card))}
+html.ui2[data-look=coins] body :is(.hsw,.hd .ib,.hd .hpf){background:color-mix(in srgb,var(--card) 82%,transparent);box-shadow:none}
+html.ui2[data-look=coins] :is(.srow,.tx,.bkr){border-color:var(--line)}
+html.ui2[data-look=coins] :is(.h2b,.h2p,.h2s b,.qrow button,.kd span,.kp button,.top .logo,.top h1,.lvt b,.price,.ext0>b){font-family:var(--cf);font-weight:600;letter-spacing:0}
+html.ui2[data-look=coins] :is(h2,.sgh){font-size:17px;font-weight:700;color:var(--ink)}html.ui2[data-look=coins] .top .logo{font-size:36px}
+/* coins in a row, like the ones on the page */
+html.ui2[data-look=coins] :is(.lvb,.bar){height:12px;border-radius:0;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--acc) 22%,transparent) 0 9px,transparent 9px 12px)}html.ui2[data-look=coins] :is(.lvb i,.bar i){border-radius:0;background:repeating-linear-gradient(90deg,var(--acc) 0 9px,transparent 9px 12px)}
+html.ui2[data-look=coins] .qrow button{border-radius:16px;font-size:29px;background:color-mix(in srgb,var(--acc) 15%,var(--card))}html.ui2[data-look=coins] .qrow button small{font-size:23px}html.ui2[data-look=coins] .qrow button:active{background:var(--acc);color:var(--ai)}html.ui2[data-look=coins] .kp button{font-size:30px}html.ui2[data-look=coins] .kd span{font-size:76px}
+html.ui2[data-look=coins] .btn{font-weight:700}html.ui2[data-look=coins] .sic{background:color-mix(in srgb,var(--acc) 17%,transparent);color:var(--acc-t)}
+html.ui2[data-look=coins] body nav{background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 16px 34px -18px #000c}
+html.ui2[data-look=coins] body:not(.flex) .hero{background:none;color:var(--ink);--ai:var(--ink);box-shadow:none;border-radius:0;overflow:visible;height:clamp(420px,58svh,500px);padding:10px 20px 0;margin:0 calc(50% - 50vw) 14px;display:flex;flex-direction:column}
+html.ui2[data-look=coins] body.wide:not(.flex) .hero{margin:0 0 18px;height:480px;border-radius:26px;overflow:hidden;padding:24px 34px 0;display:flex}
+html.ui2[data-look=coins] body:not(.flex) .hero::before{display:none}.lkc{position:absolute;inset:0;width:100%;height:100%}
+html[data-look=coins] .lkm,html.ui2[data-look=coins] .h2bar{display:none}
+html.ui2[data-look=coins] .h2v{flex:1;display:flex!important;flex-direction:column}html.ui2[data-look=coins] .h2m{margin-top:auto;justify-content:center;text-align:center}html.ui2[data-look=coins] .h2mt{flex:none}
+html.ui2[data-look=coins] body .h2m .h2b{font-size:min(calc(var(--fs,50px)*1.7),21vw);line-height:.86;justify-content:center;text-shadow:0 2px 0 color-mix(in srgb,var(--bg) 70%,transparent),0 0 22px var(--bg)}html.ui2[data-look=coins] body.wide .h2m .h2b{font-size:calc(var(--fs,50px)*1.9)}
+html.ui2[data-look=coins] .h2l{opacity:1;font-size:15px;font-weight:600;margin-bottom:6px;text-shadow:0 0 12px var(--bg)}
+html.ui2[data-look=coins] .h2s{margin:12px 0 14px;text-shadow:0 0 12px var(--bg)}html.ui2[data-look=coins] .h2s em{opacity:.9;font-size:13px}html.ui2[data-look=coins] .h2s b{font-size:26px}
+html.ui2[data-look=coins] .h2p{background:var(--acc);color:#14100a;font-size:20px;padding:3px 12px}
+html.ui2[data-look=coins] .qrow{display:grid;grid-template-columns:repeat(var(--q,4),minmax(0,1fr));margin-inline:0;padding-inline:0;overflow:visible}html.ui2[data-look=coins] .qrow button{min-width:0;padding-inline:2px}
+html.ui2[data-look=coins] body.wide .lkc{-webkit-mask:linear-gradient(90deg,transparent,#000 12% 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}
 </style>
 </head>
 <body>
@@ -1663,7 +1690,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
- {n:22,d:'30/12/2026',t:'ثيمات كاملة وافتتاحيات',new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← شكل التطبيق','قسم جديد للافتتاحيات: اختر المشهد الذي يظهر عند فتح التطبيق، بأي أسلوب ومع أي ثيم','الثيمات والافتتاحيات الجديدة تتغيّر مع مستواك، وشكلك الحالي بقي كما هو']},
+ {n:22,d:'30/12/2026',t:'ثيمات كاملة وافتتاحيات',new:['خمسة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وبحر الذهب، وتجدها في الإعدادات ← شكل التطبيق','قسم جديد للافتتاحيات: اختر المشهد الذي يظهر عند فتح التطبيق، بأي أسلوب ومع أي ثيم','الثيمات والافتتاحيات الجديدة تتغيّر مع مستواك، وشكلك الحالي بقي كما هو']},
  {n:21,d:'29/12/2026',t:'العملة الافتراضية',new:['الدولار هو العملة الافتراضية لكل من يبدأ باستخدام التطبيق من الآن','عملتك الحالية ومبالغك بقيت كما هي، ويمكنك تغيير رمز العملة من الإعدادات ← التسجيل والمبالغ']},
  {n:20,d:'28/12/2026',t:'ترتيب التطبيق',new:['الرئيسية أصبحت مرتبة: التسجيل أولاً، ثم كل الأقسام في قوائم واضحة: هدفك، والمال، والتحديات والمستويات','السجل والمستويات مقسّمان إلى أقسام تتنقّل بينها بضغطة، بدل صفحة طويلة واحدة','الإعدادات مجمّعة حسب الموضوع، وألوان الصفحة في مكان خاص بها']},
  {n:19,d:'28/12/2026',t:'إصلاحات',new:[],fix:['المبلغ الذي يصل من الساعة وأنت تسجّل مبلغاً آخر لم يعد يأخذ التاريخ أو الصور التي اخترتها','النسبة لا تصل إلى 100% إلا عندما تصل إلى هدفك فعلاً، وهي الآن نفسها في التطبيق والويدجتات','في الإعدادات ← الإشعارات شرح لما تفعله إذا لم يظهر التقدّم في Now Bar على أجهزة Galaxy']},
@@ -1959,7 +1986,7 @@ function home(){
  const P=S.p,done=st.pr&&st.rem===0;
  const ins=insights(st);
  return `<div class="top hometop"><div class="logo">${S.p.avatar?`<img class="av0" src="${esc(S.p.avatar)}" alt="">`:LOGO}${esc(S.app)}</div><div class="row"><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button><button class="ib" data-a="tt" aria-label="الوضع">${svg(S.theme==='dark'?'sun':'moon')}</button></div></div>
- ${pbar()}<div class="card hero${done?' done':''}">${lookK()?`<i class="lkl" id="lkl" style="--pc:${prev.pc}%"></i>`:''}
+ ${pbar()}<div class="card hero${done?' done':''}">${lookK()?`<i class="lkl" id="lkl" style="--pc:${prev.pc}%"></i>${lookK()==='coins'?'<canvas class="lkc" aria-hidden="true"></canvas>':''}`:''}
   <div class="ringw"><svg viewBox="0 0 244 244"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--acc-l)"/></linearGradient></defs>
    <circle class="rt" cx="122" cy="122" r="104"/><circle class="rg" id="rg" cx="122" cy="122" r="104" style="stroke-dasharray:${C};stroke-dashoffset:${off(prev.pc)}"/>${fx()?`<circle class="rs" id="rs" cx="122" cy="122" r="104" style="${rsSt(prev.pc)}"/>`:''}</svg>
    <div class="ringc"><i class="fxph">${(P.avatar||P.imgs[0])?`<img src="${esc(P.avatar||P.imgs[0])}" alt="">`:svg(P.kind==='car'?'car':P.kind==='trip'?'plane':'prod')}</i><div class="lbl">${done?'وصلت إلى الهدف':'المتبقي'}</div>
@@ -2351,7 +2378,7 @@ function pxAcc(){const c=S.acc==='custom'?hx(S.accHex):hx((ACC[S.acc]||ACC.amber
 /* numbers count from what was on screen, so going back to Home does not replay them */
 const pxPrev0=()=>{const st=stats();return born?{pc:st.pc,rem:st.rem,s:st.s}:{pc:0,rem:st.pr,s:0}};
 /* after every render, in every look */
-function pxAfter(){skyFit(!fx());if(skyOn&&tab==='home'&&ready)born=true;pxPrev();
+function pxAfter(){skyFit(!fx());if(skyOn&&tab==='home'&&ready)born=true;pxPrev();coinHero();
  if(!TEST&&S.pages.length){const l=String(lvCalc().L);try{if(localStorage.getItem('tajmi3_lvl')!==l)localStorage.setItem('tajmi3_lvl',l)}catch(e){}}}
 function pxCoins(f){if(!skyOn||!document.body.classList.contains('athome')||!fx())return;
  const t=performance.now();if(f.a>0){const n=Math.min(6,1+Math.round(Math.log10(f.a)*2)),W=SKY.width,H=SKY.height,x=(lastTap||W*2)/(innerWidth/W);
@@ -2394,28 +2421,29 @@ function deck(){
  if(fx()){let l=0;(function f(t){if(deckO!==o)return;if(t-l>90){l=t;deckDraw(t)}requestAnimationFrame(f)})(0)}}
 function deckEnd(now){const o=deckO;if(!o)return;deckO=null;SC.dirty=true;if(o.back&&o.back.isConnected&&!now)o.back.focus({preventScroll:true});if(now){o.classList.add('gone');setTimeout(()=>o.remove(),260)}else{o.classList.remove('on');setTimeout(()=>o.remove(),fx()?260:0)}}
 addEventListener('resize',()=>{if(deckO)deckLay()});
-/* ================= full looks without pixels: glass, notebook, comic (html[data-look]) =================
+/* ================= full looks without pixels: glass, notebook, comic, coins (html[data-look]) =================
    Chosen like a theme (tajmi3_skin). Each one changes the shapes, the letters and the main card, and takes its second
    colour (--rk) from the rank. New interface only, not in stand mode. */
-const LOOKS={glass:{t:'زجاج'},note:{t:'دفتر'},comic:{t:'كوميك'}};
+const LOOKS={glass:{t:'زجاج'},note:{t:'دفتر'},comic:{t:'كوميك'},coins:{t:'بحر الذهب'}};
 const lookK=()=>{const k=skinK();return LOOKS[k]&&UI2()&&!FX?k:''};
 const RKH=[176,205,140,18,226,268,46],rkc=(n,s,l)=>hslx(RKH[n],s,l);
 /* [page, card, line, quiet text, text] */
 function lookPal(k){const n=mascN(pxLevel()),c=(s,l)=>rkc(n,s,l);
  return k==='glass'?{g:'none',d:[c(42,8),c(26,18),c(22,30),c(18,74),'#ffffff'],l:[c(48,91),'#ffffff',c(30,82),c(24,33),c(45,12)]}
   :k==='note'?{g:'none',d:['#17231f','#1e2d28','#8fa79c','#b9cabf','#f6f3e6'],l:['#fbf6e6','#fffdf5','#4a4a5c','#5d5b66','#26253a']}
+  :k==='coins'?{g:'none',d:['#0f0a04','#1e1408','#3b2911','#cbb48d','#fff3da'],l:['#fbefd6','#fffaf0','#ecd9b4','#70552a','#2a1a06']}
   :{g:'none',d:[c(46,15),c(38,23),'#05050a',c(26,76),'#ffffff'],l:[c(72,80),'#ffffff','#14121c','#4e4a5c','#14121c']}}
 function lookVars(){const k=lookK(),r=document.documentElement;if(k)r.dataset.look=k;else delete r.dataset.look;
  if(k){const n=mascN(pxLevel()),dk=S.theme==='dark';r.style.setProperty('--rk',rkc(n,k==='comic'?78:70,dk?58:46));r.style.setProperty('--rk2',hslx((RKH[n]+58)%360,72,dk?56:58));r.style.setProperty('--rk3',hslx((RKH[n]+310)%360,70,dk?50:62))}}
 /* small pictures of the looks in the theme picker */
-const lookPrev=k=>`<span class="gfp lkp lkp-${k}" style="--rk:${rkc(mascN(pxLevel()),74,50)}"><i></i><b>50</b></span>`;
+const lookPrev=k=>`<span class="gfp lkp lkp-${k}" style="--rk:${rkc(mascN(pxLevel()),74,50)}">${k==='coins'?opCv('coins',mascN(pxLevel())).replace('opv','').replace('data-o','data-s'):'<i></i><b>50</b>'}</span>`;
 
 /* ---------- the opening: seven worlds or ranks, in the style the person chose ----------
    #intro is already on screen when the page starts (see the top of this script); introPlay draws into it.
    The level comes from the last visit (tajmi3_lvl), so nothing waits for the data.
    Styles (tajmi3_open, on this device): '' = the same style as the theme, or one of OPENS. */
 const INT={ms:2700};
-const OPENS={pixel:'بكسل',glass:'زجاج',note:'دفتر',comic:'كوميك',gold:'الأصلية'};
+const OPENS={pixel:'بكسل',glass:'زجاج',note:'دفتر',comic:'كوميك',coins:'بحر الذهب',gold:'الأصلية'};
 const openPref=()=>{try{const v=localStorage.getItem('tajmi3_open')||'';return OPENS[v]?v:''}catch(e){return ''}};
 const openK=()=>{const v=openPref(),k=skinK();return v||(LOOKS[k]?k:'pixel')};
 /* the smile and the two dots, as a grid of 30 by 30 coins: [x, y, is it the winking dot] */
@@ -2499,6 +2527,35 @@ gold(x,W,H,t,n){const{S,cx,cy}=ibox(W,H);x.fillStyle='#120d08';x.fillRect(0,0,W,
  const v=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(),p=eBack(k01(t,0,600)),q=S*.72*p,d1=k01(t,950,480),d2=k01(t,1130,480);x.save();x.translate(cx,cy);x.rotate((1-Math.min(1,p))*-.6);x.beginPath();x.roundRect(-q/2,-q/2,q,q,q*.31);x.fillStyle=v('--lgt')||'#f5a400';x.fill();x.restore();
  x.globalAlpha=1;const c=v('--lgi')||'#14110a',c2=v('--lgc')||'#7d5304';faceLines(x,cx,cy+S*.045,S*.68,{k:eOut(k01(t,480,520)),c,c2,d1:0,d2:0});if(d1>0){x.globalAlpha=Math.min(1,d1*3);faceLines(x,cx,cy+S*.045,S*.68,{k:0,c,c2,d1:1,d2:0,y1:-(1-eBack(d1))*S*.4})}if(d2>0){x.globalAlpha=Math.min(1,d2*3);faceLines(x,cx,cy+S*.045,S*.68,{k:0,c,c2,d1:0,d2:1,y2:-(1-eBack(d2))*S*.4,wk:wink(t)})}x.globalAlpha=1;
  mascBig(x,n,cx,H*.78,Math.min(H*.17,150)*eBack(k01(t,1150,450)),t)}};
+/* the end of the website, as a theme and an opening ("coins"): the logo in gold coins over a night sea.
+   o: hz (where the water starts), S (logo size), cx, cy, n (rank), dk (dark), lit (0-1, share of the coins that shine),
+   ref (how strong the reflection is), foot (height of the companion) or 0, at(coin, i) = [x, y, 0-1 how far it has come] */
+const SEAD=[['#0f0a04','#1b1106','#4a2c09','#0b0703'],['#fbefd6','#fbe6bb','#f3b95a','#edc98a']].map(r=>r.map(hx));
+/* the coins in the order they light up: the smile from one end to the other, then the two dots */
+const COINO=FACE.map((c,i)=>i).sort((a,b)=>{const v=i=>{const[x,y,d]=FACE[i];return d?9+x:y<-.05&&Math.hypot(x+.11,y+.168)<.1?6+x:Math.atan2(y+.018,-x)<-1?-3:-Math.atan2(y+.018,x)};return v(a)-v(b)}).reduce((r,i,k)=>{r[i]=k/FACE.length;return r},[]);
+function coinSea(x,W,H,t,o){
+ const{hz,S,cx,cy,n,dk}=o,P=SEAD[dk?0:1],bg=o.bg||P[0],rk=hx(rkc(n,85,55)),glow=mixc(P[2],rk,dk?.3:.22),s=t/1000,sh=H-hz;
+ let g=x.createLinearGradient(0,0,0,hz);g.addColorStop(0,rgb(bg));g.addColorStop(.45,rgb(mixc(bg,P[1],.8)));g.addColorStop(.9,rgb(P[2]));g.addColorStop(1,rgb(glow));x.fillStyle=g;x.fillRect(0,0,W,hz+1);
+ g=x.createLinearGradient(0,hz,0,H);g.addColorStop(0,rgb(P[3]));g.addColorStop(1,rgb(bg));x.fillStyle=g;x.fillRect(0,hz,W,sh+1);
+ // stars: more of them with every rank
+ x.fillStyle=dk?'#ffe6b5':'#ffffff';for(let i=0;i<26+n*16;i++){const z=hsh(i,71)*1.4+.5;x.globalAlpha=(.25+.5*Math.abs(Math.sin(s*.6+i)))*(dk?1:.9);x.fillRect(hsh(i,61)*W,hsh(i,67)*hz*.92,z,z)}x.globalAlpha=1;
+ const q=o.lit==null?1:o.lit;g=x.createRadialGradient(cx,cy,0,cx,cy,S*1.5);g.addColorStop(0,`rgba(245,164,0,${dk?.12+.2*q:.3})`);g.addColorStop(1,'rgba(245,164,0,0)');x.fillStyle=g;x.fillRect(0,0,W,hz);
+ // ripples
+ x.fillStyle=dk?'#f5a400':'#fff';for(let i=0;i<Math.min(70,sh/5);i++){const v=hsh(i,73),l=18+hsh(i,79)*W*.16;x.globalAlpha=(dk?.06:.25)+.16*Math.abs(Math.sin(s+i));x.fillRect((hsh(i,83)*(W+200)+s*(6+i%5*3))%(W+200)-100,hz+v*sh*.94,l,1.2)}x.globalAlpha=1;
+ if(o.foot){const X=W*(W>700?.72:.83);x.globalAlpha=.25;x.save();x.translate(0,hz*2-2);x.scale(1,-1);mascBig(x,n,X,hz,o.foot,t);x.restore();x.globalAlpha=1;x.fillStyle=dk?'#1f1407':'#b9812c';x.beginPath();x.ellipse(X,hz+2,o.foot*.62,o.foot*.075,0,0,7);x.fill();mascBig(x,n,X,hz+2-(o.hop?Math.abs(Math.sin(o.hop*Math.PI*2))*(1-o.hop)*o.foot*.35:0),o.foot,t)}
+ const c=S/30,gold=dk?[245,164,0]:[226,134,0],g2=dk?[201,130,0]:[176,98,0],hi=mixc([255,241,201],rk,.14),sw=((s/3.4)%1)*4-1.4;
+ FACE.forEach(([u,v,b],i)=>{const m=o.at?o.at(u,v,b,i):[u,v,1];if(m[2]<=0)return;const on=COINO[i]<q-1e-6||q>=1,k=.5+.5*Math.sin(s*2.2+u*7-v*5),X=cx+m[0]*S,Y=cy+m[1]*S,w=c*(on?.66+.24*k:.5),z=o.sweep==null?sw:o.sweep,hot=on?Math.max(0,1-Math.abs(u+v*.6-z)*5):0;
+  x.fillStyle=on?rgb(mixc(b?g2:gold,hi,Math.min(1,hot+(k>.95?.4:0)))):dk?'#8a6426':'#c9a25c';const a=(on?1:.38)*Math.min(1,m[2]*3);x.globalAlpha=a;if(Y<hz)x.fillRect(X-w/2,Y-w/2,w,w);
+  const ry=hz+Math.abs(hz-Y)*.5;if(m[2]>.3){x.globalAlpha=Math.max(0,.62-(ry-hz)/S*.6)*a*(o.ref||1);x.fillRect(X-w/2+Math.sin(ry*.11+s*2)*(2+(ry-hz)*.06),ry,w*1.7,w*.42)}});x.globalAlpha=1}
+/* the opening: the coins jump out of the water and gather */
+DRAW.coins=(x,W,H,t,n)=>{const S=Math.min(W*.62,H*.32,340),hz=H*.62;coinSea(x,W,H,t,{hz,S,cx:W/2,cy:H*.27+Math.sin(t/900)*S*.015,n,dk:true,foot:Math.min(H*.15,130),hop:t>1250&&t<2050?(t-1250)/800:0,sweep:(t-1150)/750*2.6-1.3,
+ at:(u,v,b,i)=>{const r=hsh(i,31),k=k01(t,60+((u+.5)*.45+r*.55)*560,680),e=eOut(k),y=b?-.268+(v+.268)*wink(t):v,y0=(hz-H*.27)/S+.12;return[u+(1-e)*(r-.5)*.9,y0+(y-y0)*e-Math.sin(k*Math.PI)*.22,k]}})};
+/* the main card of the theme: the coins that shine are the share of the goal that has been saved */
+const CS={c:null,p:0,a:0,b:0,t0:0};
+function coinHero(){const c=document.querySelector('.lkc');if(!c)return;const fresh=CS.c!==c,to=stats().pc/100;CS.c=c;CS.a=fx()?CS.p:to;CS.b=to;CS.t0=performance.now();
+ const draw=t=>{const W=c.clientWidth,H=c.clientHeight;if(!W)return;const k=eOut(k01(t,CS.t0,1300));CS.p=CS.a+(CS.b-CS.a)*k;const n=mascN(pxLevel()),hz=H*.56,S=Math.min(W*.5,hz*.8,230);
+  coinSea(cvFit(c,W,H),W,H,fx()?t:900,{hz,S,cx:W/2,cy:hz*.54+(fx()?Math.sin(t/1200)*3:0),n,dk:document.documentElement.dataset.t==='dark',lit:CS.p,ref:.55,foot:Math.min(84,hz*.36),bg:hx(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())})};
+ draw(performance.now());if(!fresh||!fx())return;let l=0;(function f(t){if(!c.isConnected||CS.c!==c)return;if(t-l>32&&!document.hidden&&scrollY<c.clientHeight+80&&!$('sheet').classList.contains('on')&&!$('intro')){l=t;draw(t)}requestAnimationFrame(f)})(0)}
 /* fits a canvas to a size in sharp pixels, and gives it ready to draw */
 function cvFit(c,W,H){const z=Math.min(2,devicePixelRatio||1),w=Math.round(W*z),h=Math.round(H*z);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(z,0,0,z,0,0);return x}
 function introPlay(L,style){
@@ -2545,6 +2602,7 @@ const introOff=()=>{try{return !!localStorage.getItem('tajmi3_introff')}catch(e)
 const pxCv=(w,W,H)=>`<canvas class="pxv" data-w="${w}" width="${W||60}" height="${H||46}" aria-hidden="true"></canvas>`;
 const opCv=(o,n)=>`<canvas class="opv" data-o="${o}" data-n="${n}" aria-hidden="true"></canvas>`;
 function pxPrev(){document.querySelectorAll('canvas[data-w]').forEach(c=>{const w=+c.dataset.w;scene(c.getContext('2d'),{w,W:c.width,H:c.height,p:[6,40,20,46,12,10,8][w],t:0,acc:accHex(),card:true,L:0})});
+ document.querySelectorAll('canvas[data-s]').forEach(c=>{const W=c.clientWidth,H=c.clientHeight;if(W)coinSea(cvFit(c,W,H),W,H,900,{hz:H*.66,S:Math.min(W,H)*.62,cx:W/2,cy:H*.36,n:+c.dataset.n,dk:true})});
  document.querySelectorAll('canvas[data-o]').forEach(c=>{const o=c.dataset.o,n=+c.dataset.n,W=c.clientWidth,H=c.clientHeight;if(!W)return;if(o!=='pixel'){DRAW[o](cvFit(c,W,H),W,H,1700,n);return}
   c.width=66;c.height=Math.round(66*H/W);const x=c.getContext('2d'),h=Math.round(c.height*.74);x.fillStyle=rgb(tone(n,8)[0]);x.fillRect(0,0,66,c.height);scene(x,{w:n,W:66,H:h,p:20,t:4e4,acc:'#f5a400',L:0,sea:true});x.save();x.globalAlpha=.5;x.scale(1,-.5);x.drawImage(c,0,0,66,h,0,-h*3,66,h);x.restore();FACE.forEach(([a,b,d])=>{x.fillStyle=d?'#c98200':'#f5a400';x.fillRect(Math.round(33+a*30),Math.round(h*.42+b*30),1,1)})});
  document.querySelectorAll('.pxw').forEach(r=>{const b=r.querySelector('.on');if(b&&!r.dataset.s){r.dataset.s=1;const x=b.getBoundingClientRect(),y=r.getBoundingClientRect();r.scrollLeft+=x.left+x.width/2-y.left-y.width/2}})}
@@ -3141,7 +3199,7 @@ function setSub(){
   <div class="card"><h2>شعار التطبيق</h2><div class="lgp">${(lv=>Object.keys(LOGOS).map(k=>{const L=LOGOS[k],lk=LOGO_L[k]>lv;return `<button data-a="logo" data-v="${k}" class="${logoK()===k?'on':''}${lk?' lk0':''}" style="--lgt:${L[1]};--lgi:${L[2]};--lgc:${L[3]};--lgs:${L[4]}">${LOGO}<span>${L[0]}</span>${lk?`<small>المستوى ${LOGO_L[k]}</small>`:''}</button>`}).join(''))(lvCalc().L)}</div>
    <span class="mute" style="display:block;line-height:1.7;margin-top:10px">يظهر في أعلى التطبيق وعند فتحه، وتتغيّر معه أيقونة التطبيق في الهاتف وويندوز وكروم (الأشكال الأخرى تستخدم الأيقونة الذهبية أو الفاتحة). على الهاتف يحتاج ذلك آخر نسخة كاملة من التطبيق.</span></div>
   <div class="card"><h2>ثيم التطبيق</h2><div class="gfl" style="margin-top:0">${(lv=>['','pixel',...Object.keys(LOOKS),...Object.keys(SKINS)].map(k=>{const K=SKINS[k],lk=K&&K.L>lv;return `<button data-a="skin" data-v="${k}" class="${skinK()===k?'on':''}${lk?' lk0':''}">${skinPrev(k)}<b>${K?K.t:LOOKS[k]?LOOKS[k].t:k?'بكسل':'الأصلي'}</b>${lk?`<small>المستوى ${K.L}</small>`:''}</button>`}).join(''))(lvCalc().L)}</div>
-   <span class="mute" style="display:block;line-height:1.7;margin-top:10px">بكسل وزجاج ودفتر وكوميك تغيّر شكل التطبيق كله، وتتغيّر ألوانها مع مرتبتك. الثيمات الأخرى تُفتح مع tajmi3 Levels. الاختيار على هذا الجهاز فقط.</span></div>
+   <span class="mute" style="display:block;line-height:1.7;margin-top:10px">بكسل وزجاج ودفتر وكوميك وبحر الذهب تغيّر شكل التطبيق كله، وتتغيّر مع مرتبتك. الثيمات الأخرى تُفتح مع tajmi3 Levels. الاختيار على هذا الجهاز فقط.</span></div>
 `}
  else if(ss==='open')h=openPage();
  else if(ss==='page')h=`${pbar()}<div class="card">${custHtml()}</div>`;
