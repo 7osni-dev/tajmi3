@@ -1666,7 +1666,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
- {n:22,d:'29/12/2026',t:'tajmi3 8.0',new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← شكل التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','يمكنك إخفاء شخصيات tajmi3 من الافتتاحية والرئيسية، من الإعدادات ← الافتتاحية','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
+ {n:22,d:'29/12/2026',t:'tajmi3 8.0',new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← شكل التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','يمكنك إخفاء شخصيات tajmi3 والمستوى من الافتتاحية والرئيسية، من الإعدادات ← الافتتاحية','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
  {n:21,d:'29/12/2026',t:'العملة الافتراضية',new:['الدولار هو العملة الافتراضية لكل من يبدأ باستخدام التطبيق من الآن','عملتك الحالية ومبالغك بقيت كما هي، ويمكنك تغيير رمز العملة من الإعدادات ← التسجيل والمبالغ']},
  {n:20,d:'28/12/2026',t:'ترتيب التطبيق',new:['الرئيسية أصبحت مرتبة: التسجيل أولاً، ثم كل الأقسام في قوائم واضحة: هدفك، والمال، والتحديات والمستويات','السجل والمستويات مقسّمان إلى أقسام تتنقّل بينها بضغطة، بدل صفحة طويلة واحدة','الإعدادات مجمّعة حسب الموضوع، وألوان الصفحة في مكان خاص بها']},
  {n:19,d:'28/12/2026',t:'إصلاحات',new:[],fix:['المبلغ الذي يصل من الساعة وأنت تسجّل مبلغاً آخر لم يعد يأخذ التاريخ أو الصور التي اخترتها','النسبة لا تصل إلى 100% إلا عندما تصل إلى هدفك فعلاً، وهي الآن نفسها في التطبيق والويدجتات','في الإعدادات ← الإشعارات شرح لما تفعله إذا لم يظهر التقدّم في Now Bar على أجهزة Galaxy']},
@@ -1942,7 +1942,7 @@ function homeNew(st){
   +lrow('data-a="ai" data-v="page"','spark','#d946ef','اسأل tajmi3 AI','اعرف السعر وأين تشتري وكم ينقصك'))}
  ${lgrp('المال',`<div class="srw">${lrow('data-a="tab" data-v="exp"','wallet','#f97316','مصاريفي',any?`صرفت <span class="num">${fmt(m.tot)}${cu}</span> هذا الشهر`:'اعرف أين يذهب راتبك')}<button class="ib" data-a="exadd" aria-label="سجّل مصروفاً">${svg('plus')}</button></div>`
   +lrow('data-a="sal"','chart','#22c55e','تقسيم الراتب','وزّع دخلك على أهدافك بضغطة'))}
- ${lgrp('التحديات والمستويات',lrow('data-a="go" data-v="lvl" data-l="me"','trophy','#a16207',`المستوى ${v.L} · ${lvName(v.L)}`,v.streak&&!v.has.has(v.today)?`سجّل مبلغاً اليوم لتستمر سلسلتك (${dys(v.streak)})`:`بقيت <span class="num">${fmt(v.to-v.xp)}</span> نقطة للمستوى ${v.L+1}`,{pic:noCh()?'':masc(v.L),end:`<span class="lvf${v.has.has(v.today)?' on':''}">${svg('fire')}<em class="num">${v.streak}</em></span>`})
+ ${lgrp('التحديات والمستويات',lrow('data-a="go" data-v="lvl" data-l="me"','trophy','#a16207',lvWord(v.L),v.streak&&!v.has.has(v.today)?`سجّل مبلغاً اليوم لتستمر سلسلتك (${dys(v.streak)})`:noCh()?'التحديات والشارات والمكافآت':`بقيت <span class="num">${fmt(v.to-v.xp)}</span> نقطة للمستوى ${v.L+1}`,{pic:noCh()?'':masc(v.L),end:`<span class="lvf${v.has.has(v.today)?' on':''}">${svg('fire')}<em class="num">${v.streak}</em></span>`})
   +lrow('data-a="go" data-v="lvl" data-l="ch"','flag','#e5484d','التحديات',c?(nfr?'تحديك وتحديات الأصحاب':'تحديك الحالي، ومع الأصحاب'):'تحدي 30 أو 100 يوم، وحدك أو مع أصحابك'))}`}
 /* the keypad: opens from the big + in the nav or from «مبلغ آخر» */
 let kv='',km=1;
@@ -2159,6 +2159,8 @@ const MTICK=110;
 const mascN=L=>LVN.filter(x=>L>=x[0]).length-1;
 /* the delay keeps the movement going where it was when the page is drawn again */
 const noCh=()=>{try{return !!localStorage.getItem('tajmi3_nochar')}catch(e){return false}};
+/* without the companions, the level is not named either (alt = what to say instead) */
+const lvWord=(L,alt)=>noCh()?alt??'tajmi3 Levels':`المستوى ${L} · ${lvName(L)}`;
 const masc=(L,still)=>{const i=mascN(L);return `<span class="masc${still?' st':''}" aria-hidden="true"><i class="m${i}"${still?'':` style="animation-delay:-${Date.now()%(MASC[i][1].length*MTICK)}ms"`}></i></span>`};
 
 /* ================= the pixel theme and the opening (theme key "pixel", html.px) =================
@@ -2535,7 +2537,7 @@ function coinBan(){document.querySelectorAll('.usc').forEach(c=>{if(c._on)return
 function cvFit(c,W,H){const z=Math.min(2,devicePixelRatio||1),w=Math.round(W*z),h=Math.round(H*z);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(z,0,0,z,0,0);return x}
 function introPlay(L,style){
  const i=$('intro');if(!i||i.dataset.w)return;const w=mascN(L),st=style||(i.classList.contains('upd')?'coins':openK()),B=i.querySelector('.ic2');
- i.dataset.w=w;i.dataset.o=st;window._introT=performance.now();if(!i.classList.contains('upd'))i.querySelector('small').textContent=`المستوى ${L} · ${lvName(L)}`;
+ i.dataset.w=w;i.dataset.o=st;window._introT=performance.now();if(!i.classList.contains('upd'))i.querySelector('small').textContent=lvWord(L,'');
  mim(w);if(st==='pixel'){introPixel(i,L,w);return}
  const t0=performance.now();(function f(){if($('intro')!==i||!i.isConnected)return;DRAW[st](cvFit(B,innerWidth,innerHeight),innerWidth,innerHeight,performance.now()-t0,w);requestAnimationFrame(f)})()}
 /* pixel: the logo comes together from coins over water, in the world of the rank */
@@ -2573,7 +2575,7 @@ function introAgain(w,style){
  i.innerHTML='<canvas class="ic1"></canvas><canvas class="ic2"></canvas><b>tajmi3</b><small></small>';document.body.appendChild(i);introPlay(L,style);
  let done=0;const end=()=>{if(done++)return;i.classList.add('out');setTimeout(()=>i.remove(),600)};i.onclick=end;setTimeout(end,INT.ms+900)}
 /* the companions can be left out of the opening, the home page and the updates page (Levels keeps them) */
-const chRow=()=>`<div class="tg" style="margin:0"><div><b>إظهار شخصيات tajmi3</b><span class="mute">في الافتتاحية والرئيسية وصفحة التحديثات. تبقى في صفحة tajmi3 Levels.</span></div><button class="sw2${noCh()?'':' on'}" data-a="chr" aria-label="إظهار شخصيات tajmi3"></button></div>`;
+const chRow=()=>`<div class="tg" style="margin:0"><div><b>إظهار شخصيات tajmi3 والمستوى</b><span class="mute">في الافتتاحية والرئيسية وصفحة التحديثات. تبقى كلها في صفحة tajmi3 Levels.</span></div><button class="sw2${noCh()?'':' on'}" data-a="chr" aria-label="إظهار شخصيات tajmi3 والمستوى"></button></div>`;
 const introOff=()=>{try{return !!localStorage.getItem('tajmi3_introff')}catch(e){return false}};
 /* small still pictures: a world of the pixel theme (data-w), or an opening (data-o = style, data-n = rank) */
 const pxCv=(w,W,H)=>`<canvas class="pxv" data-w="${w}" width="${W||60}" height="${H||46}" aria-hidden="true"></canvas>`;
@@ -2594,8 +2596,8 @@ function openPage(){const me=mascN(pxLevel()),pf=openPref(),k=openK();
 const lvPc=v=>(v.xp-v.from)/(v.to-v.from)*100;
 /* the strip on the home page */
 function lvStrip(v){
- return `<button class="card lvs" data-a="tab" data-v="lvl">${noCh()?'':masc(v.L)}<span class="lvx"><span class="row sp"><b>المستوى ${v.L} · ${lvName(v.L)}</b><span class="lvf${v.has.has(v.today)?' on':''}">${svg('fire')}<em class="num">${v.streak}</em></span></span>
-  <span class="lvb"><i style="width:${lvPc(v)}%"></i></span><small>${v.streak&&!v.has.has(v.today)?`سجّل مبلغاً اليوم لتستمر سلسلتك (${dys(v.streak)})`:`بقيت <span class="num">${fmt(v.to-v.xp)}</span> نقطة للمستوى ${v.L+1}`}</small></span>${svg('chev','chev')}</button>`}
+ return `<button class="card lvs" data-a="tab" data-v="lvl">${noCh()?'':masc(v.L)}<span class="lvx"><span class="row sp"><b>${lvWord(v.L)}</b><span class="lvf${v.has.has(v.today)?' on':''}">${svg('fire')}<em class="num">${v.streak}</em></span></span>
+  ${noCh()?'':`<span class="lvb"><i style="width:${lvPc(v)}%"></i></span>`}<small>${v.streak&&!v.has.has(v.today)?`سجّل مبلغاً اليوم لتستمر سلسلتك (${dys(v.streak)})`:noCh()?'التحديات والشارات والمكافآت':`بقيت <span class="num">${fmt(v.to-v.xp)}</span> نقطة للمستوى ${v.L+1}`}</small></span>${svg('chev','chev')}</button>`}
 function lvl(){
  const v=lvCalc(),gifts=lvGifts(),next=gifts.find(g=>g.L>v.L),got=v.badges.filter(b=>b.on).length;
  const wk=Array.from({length:7},(_,i)=>v.today-6+i);
