@@ -1144,6 +1144,7 @@ html.st3m:not(.lite) .hero.hit{animation:st3hit .7s cubic-bezier(.2,.8,.2,1)!imp
 html.st3m:not(.lite) .card.rv{transform:perspective(900px) translateY(40px) rotateX(-18deg)}html.st3m:not(.lite) .card.rv.in{transform:none}
 #intro[data-o=studio] :is(b,small){font-family:AlexT,TajawalL,sans-serif;text-shadow:0 2px 16px rgba(6,8,30,.6)}
 @media(max-height:620px){html.st3 body.fh:not(.flex) #app>.hd{margin-bottom:140px}#stage{height:320px}}
+.stw{display:grid;gap:10px;justify-items:center;text-align:center;padding:6px 4px 4px}.stw i{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;background:#ef5a2c;color:#fff}.stw i svg{width:32px;height:32px}.stw>b{font-size:19px;font-weight:900;line-height:1.5}.stw p{margin:0 0 6px;color:var(--mute);line-height:1.8;font-size:14.5px}.stw .btn{width:100%}.stwb{width:100%;min-height:48px;border:0;border-radius:16px;font:inherit;font-weight:700;color:var(--ink);background:var(--soft);cursor:pointer}
 /* ---------- light mode for weak devices (html.lite, see LITE in the script): the same looks and openings, without
    the parts that keep the graphics chip busy: movement that never ends, live blur, and glow around moving lines ---------- */
 html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -1749,7 +1750,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
- {n:24,d:'31/12/2026',t:'ثيم 3D',new:['ثيم كامل جديد: عالم ثلاثي الأبعاد لامع في أعلى التطبيق، ونسبة هدفك مجسّمة فيه، وبطاقات تدور إلى مكانها. من الإعدادات ← ثيم التطبيق','عند اختياره أول مرة يسألك التطبيق: مع أنيميشن أم بدون. ويمكنك تغيير ذلك من الصفحة نفسها','افتتاحية 3D تتغيّر مع مستواك، من الإعدادات ← الافتتاحية']},
+ {n:24,d:'31/12/2026',t:'ثيم 3D',new:['ثيم كامل جديد: عالم ثلاثي الأبعاد لامع في أعلى التطبيق، ونسبة هدفك مجسّمة فيه، وبطاقات تدور إلى مكانها. من الإعدادات ← ثيم التطبيق','عند اختياره أول مرة يسألك التطبيق: مع أنيميشن أم بدون. ويمكنك تغيير ذلك من الصفحة نفسها، ويحذّرك إن كان جهازك ضعيفاً','افتتاحية 3D تتغيّر مع مستواك، من الإعدادات ← الافتتاحية']},
  {n:23,d:'31/12/2026',t:'التطبيق أخفّ',new:['وضع خفيف للأجهزة الضعيفة: يعمل تلقائياً حسب مواصفات الجهاز، والأجهزة القوية لا يتغيّر فيها شيء. يبقي الثيمات والافتتاحيات كما هي مع حركة أقل','يمكنك اختياره بنفسك من الإعدادات ← الحركات والعرض ← خفّة التطبيق'],fix:['فتح التطبيق وصفحة السجل أسرع على كل الأجهزة','السجل الطويل جداً لم يعد يظهر فارغاً أحياناً']},
  {n:22,d:'29/12/2026',t:'tajmi3 8.0',fix:['التبديل بين الثيمات أصبح أنعم، والقائمة تبقى في مكانها عند الاختيار','الشريط العلوي يبقى ظاهراً مع كل الثيمات، والخلفية لم تعد تظهر خلف الكتابة في الثيمات الكاملة','الإعدادات مرتبة: الثيم، والشعار والواجهة، والافتتاحية، كل منها في صفحة','الافتتاحية بدون غمزة في كل الأساليب'],new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← ثيم التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','يمكنك إخفاء شخصيات tajmi3 والمستوى من الافتتاحية والرئيسية، من الإعدادات ← الافتتاحية','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
  {n:21,d:'29/12/2026',t:'العملة الافتراضية',new:['الدولار هو العملة الافتراضية لكل من يبدأ باستخدام التطبيق من الآن','عملتك الحالية ومبالغك بقيت كما هي، ويمكنك تغيير رمز العملة من الإعدادات ← التسجيل والمبالغ']},
@@ -2638,7 +2639,7 @@ DRAW.coins=(x,W,H,t,n)=>{const S=Math.min(W*.62,H*.32,340),hz=H*.62;coinSea(x,W,
    the distance of every point to the edge gives its height and the direction it faces, which is enough to light it.
    Without WebGL T3.ok() is false and the look falls back to flat colours. */
 const T3=(()=>{
-let cv=null,gl=null,dead=false,Pm,Pq,Ps,bM,tM,bQ,nM,nT;const tex=new Map();
+let cv=null,gl=null,dead=false,Pm,Pq,Ps,bM,tM,bQ,nM,nT;const tex=new Map(),bk=new Map();let mc=[];
 const VM=`attribute vec3 a,b;uniform mat4 vp;uniform mat3 R;uniform vec3 c,h;uniform float r,fl;varying vec3 N,W;varying vec3 L;
 void main(){vec3 p=a*(h-r)+b*r;L=p;vec3 w=R*p+c;N=R*b;if(fl>.5){w.y=-w.y;N.y=-N.y;}W=w;gl_Position=vp*vec4(w,1.);}`;
 /* light: a soft sky dome, one lamp, two soft boxes mirrored in the gloss, and the edge of the shape picking up the sky */
@@ -2671,9 +2672,12 @@ const buf=a=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.buff
 function boxMesh(n){const o=[],ax=[[0,1,2],[1,2,0],[2,0,1]];for(const [i,j,k] of ax)for(const s of [-1,1]){const at=q=>q<=n?[-1+q/n,-1]:[(q-n-1)/n,1],
  pt=(p,q)=>{const [u,su]=at(p),[v,sv]=at(q),d=[0,0,0],c=[0,0,0];d[i]=s;d[j]=Math.tan(u*Math.PI/4);d[k]=Math.tan(v*Math.PI/4);c[i]=s;c[j]=su;c[k]=sv;const l=Math.hypot(...d);return[...c,...d.map(e=>e/l)]};
  for(let p=0;p<2*n+1;p++)for(let q=0;q<2*n+1;q++){const A=pt(p,q),B=pt(p+1,q),C=pt(p,q+1),D=pt(p+1,q+1);o.push(...A,...B,...C,...B,...D,...C)}}return o}
+/* blocks that stand still, joined by colour into a few buffers: one call draws a whole group, not one call for each block */
+function bake(key,L){if(!ok())return [];let o=bk.get(key);if(o)return o;const G=new Map();for(const q of L()){const k=q.c.join()+(q.w?1:0);let e=G.get(k);if(!e)G.set(k,e={v:[],c:q.c,w:q.w,g:q.g});for(let i=0;i<mc.length;i+=6)for(let j=0;j<6;j++)e.v.push(j<3?mc[i+j]*(q.h[j]-q.r)+mc[i+j+3]*q.r+q.p[j]:mc[i+j])}
+ o=[...G.values()].map(e=>({bk:buf(e.v),n:e.v.length/6,c:e.c,w:e.w,g:e.g,r:0,h:[1,1,1],p:[0,0,0]}));bk.set(key,o);if(bk.size>6){const k=bk.keys().next().value;bk.get(k).forEach(e=>gl.deleteBuffer(e.bk));bk.delete(k)}return o}
 function ringMesh(n,m){const o=[],pt=(i,j)=>{const A=i/n*6.28319,B=j/m*6.28319,c=Math.cos(A),s=Math.sin(A);return[c,s,0,c*Math.cos(B),s*Math.cos(B),Math.sin(B)]};for(let i=0;i<n;i++)for(let j=0;j<m;j++){const A=pt(i,j),B=pt(i+1,j),C=pt(i,j+1),D=pt(i+1,j+1);o.push(...A,...B,...C,...B,...D,...C)}return o}
 function init(){cv=cv||document.createElement('canvas');gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});if(!gl)throw Error('no webgl');
- tex.clear();Pm=prog(VM,FM);Pq=prog(VQ,FQ);Ps=prog(VS,FS);const m=boxMesh(3),t=ringMesh(56,10);nM=m.length/6;nT=t.length/6;bM=buf(m);tM=buf(t);bQ=buf([-1,-1,1,-1,-1,1,1,1]);
+ tex.clear();bk.clear();mc=boxMesh(2);Pm=prog(VM,FM);Pq=prog(VQ,FQ);Ps=prog(VS,FS);const m=boxMesh(3),t=ringMesh(56,10);nM=m.length/6;nT=t.length/6;bM=buf(m);tM=buf(t);bQ=buf([-1,-1,1,-1,-1,1,1,1]);
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthFunc(gl.LEQUAL)}
 function ok(){if(dead)return false;if(gl)return !gl.isContextLost();try{init();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{try{init()}catch(e){dead=true}});return true}catch(e){dead=true;return false}}
 /* distance to the edge for a row or a column (Felzenszwalb) */
@@ -2708,8 +2712,8 @@ function draw(x,W,H,z,s){if(!ok())return false;const w=Math.max(2,Math.round(W*z
  const solid=s.items.filter(o=>!o.tx),flat=s.items.filter(o=>o.tx).sort((a,b)=>a.p[2]-b.p[2]);
  for(const fl of s.sky===false?[0]:[1,0]){
   if(solid.length){const U=use(Pm);gl.uniform1f(U.fl,fl);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);let last=0;
-   for(const o of solid){if(fl&&o.nr)continue;const b=o.ring?tM:bM;if(b!==last){last=b;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12)}
-    gl.uniform3fv(U.h,o.ring?[o.ring+o.r,o.ring+o.r,o.r]:o.h);gl.uniform1f(U.r,o.r);gl.uniform3fv(U.c,o.p);gl.uniformMatrix3fv(U.R,false,o.R||I3);gl.uniform3fv(U.col,o.c);gl.uniform1f(U.gl0,o.g==null?.5:o.g);gl.uniform1f(U.al,1);gl.uniform1f(U.win,o.w?1:0);gl.drawArrays(gl.TRIANGLES,0,o.ring?nT:nM)}}
+   for(const o of solid){if(fl&&o.nr)continue;const b=o.bk||(o.ring?tM:bM);if(b!==last){last=b;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12)}
+    gl.uniform3fv(U.h,o.ring?[o.ring+o.r,o.ring+o.r,o.r]:o.h);gl.uniform1f(U.r,o.r);gl.uniform3fv(U.c,o.p);gl.uniformMatrix3fv(U.R,false,o.R||I3);gl.uniform3fv(U.col,o.c);gl.uniform1f(U.gl0,o.g==null?.5:o.g);gl.uniform1f(U.al,1);gl.uniform1f(U.win,o.w?1:0);gl.drawArrays(gl.TRIANGLES,0,o.bk?o.n:o.ring?nT:nM)}}
   if(flat.length){const U=use(Pq);gl.uniform1f(U.fl,fl);quad();gl.uniform1i(U.tx,0);
    for(const o of flat){if(fl&&o.nr||!(o.s>.001))continue;gl.bindTexture(gl.TEXTURE_2D,o.tx.t);const u=o.s/150;gl.uniform2f(U.sz,o.tx.W*u*(o.sx||1),o.tx.H*u*(o.sy||1));gl.uniform3fv(U.c,o.p);gl.uniformMatrix3fv(U.R,false,o.R||I3);gl.uniform3fv(U.col,o.c);gl.uniform1f(U.gl0,1);gl.uniform1f(U.al,1);
     // the thickness: the same shape again and again, from the back to the front
@@ -2717,7 +2721,7 @@ function draw(x,W,H,z,s){if(!ok())return false;const w=Math.max(2,Math.round(W*z
     gl.uniform1f(U.edge,0);gl.uniform1f(U.zz,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}}
  x.clearRect(0,0,W,H);x.drawImage(cv,0,0,w,h,0,0,W,H);return true}
 const I3=[1,0,0,0,1,0,0,0,1],hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
-return{ok,draw,puff,text,icon,rot,hex}})();
+return{ok,draw,bake,puff,text,icon,rot,hex}})();
 /* the worlds of the 3D look, one for each rank (lowest first): [top of the sky, horizon, floor, two colours for the blocks] */
 const T3W={d:[['#2a1f4a','#e39a5c','#231b42','#5a4a78','#a87f68'],['#15375f','#8cc7d8','#12305a','#3f6f9c','#86a9bd'],['#1b4038','#dcc68f','#17362f','#4d7a68','#a5a98a'],['#4a2050','#f29a72','#3b1a44','#7d4a70','#c08a83'],['#223a78','#b9cdf2','#1c2f66','#5a74b8','#a4b5dd'],['#3a1fa0','#f08cc8','#35179a','#7450d8','#c07fd6'],['#2c3a86','#f3b692','#22306e','#5a64a0','#b3a2ab']],
  l:[['#f3cd9a','#fff4dd','#e9cc9c','#d8ad72','#fbeccd'],['#a2d2ee','#f7f0de','#a9cfe6','#86b8d8','#f3f0e6'],['#b4dcc3','#fbf0d2','#bcd9c2','#93c0a2','#f2ecd6'],['#f3b0a4','#fdeccf','#eab9a4','#dd9c8c','#f8e6d2'],['#b3c9f5','#f6f7fd','#c3d1f1','#9db4e6','#f8f9fd'],['#d1b3f7','#fddcec','#cdb0ee','#b394e4','#f7e3f2'],['#9fb6f0','#fdebd0','#b4c2ea','#94a8dc','#f6ecdc']]};
@@ -2733,18 +2737,19 @@ const T3P={};const t3Pal=(n,dk)=>T3P[n+(dk?'d':'l')]||(T3P[n+(dk?'d':'l')]=T3W[d
 /* the city on both sides: always the same places, so nothing jumps */
 const T3C=Array.from({length:44},(_,i)=>{const r=k=>hsh(i,k+50),s=i%2?1:-1,z=-1.6-r(1)*13,x=s*(1.75+r(2)*(3.2-z*.42)),h=.22+r(3)*(.25+Math.abs(x)*.26)*(1+(-z)*.05);return{x,z,h,w:.26+r(4)*.3,d:.26+r(5)*.3,k:r(6)}});
 const t3City=(P,win,rise,o)=>T3C.map(b=>{const k=rise==null?1:eBack(k01(rise,b.k*500-b.z*24,700)),h=Math.max(.02,b.h*k);return{p:[b.x*(o||1),h-.02,b.z],h:[b.w,h,b.d],r:Math.min(h,.09+b.k*.06),c:b.k<.5?P[3]:P[4],g:.35,w:win&&b.h>.9}});
+const t3Still=(n,dk,win,o)=>T3.bake([n,dk,win,o].join(),()=>t3City(t3Pal(n,dk),win,null,o));
 const t3Ball=(p,r,c)=>({p,h:[r,r,r],r,c,g:1});
 const t3Font='700 150px AlexT, sans-serif';
 /* small shapes that float beside the big number: [shape, side, height, depth, size, colour, own rhythm] */
 const T3F=[['kind',-1,1.72,-.2,.8,'a',0],['star',1,1.95,-.4,.66,'x',1.7],['heart',1,1.0,.3,.5,'w',3.1],['ball',-1,.72,.4,.19,'x',4.2],['ball',1,.3,.9,.12,'a',.8],['ball',-1,2.25,-1.4,.15,'w',2.4],['ball',-1,.2,1.1,.1,'w',5.2],['ball',1,2.35,-1.6,.17,'a',3.6]];
 const t3Col=(k,dk)=>k==='a'?hx(accHex()).map(v=>v/255):k==='x'?T3.hex(dk?'#e9572b':'#20264d'):T3.hex(dk?'#f6f1ea':'#fdfbf7');
 /* ---------- the stage: a strip of the 3D world at the top of every page ---------- */
-const ST={c:null,on:false,raf:0,l:0,yaw:0,ty:0,sw:null,pop:-1e9,balls:[],rings:[],until:0,last:0,pc:'',ent:-1e9,slow:0,q:[],z:2};
+const ST={c:null,on:false,raf:0,l:0,yaw:0,ty:0,sw:null,pop:-1e9,balls:[],rings:[],until:0,pc:'',ent:-1e9,q:[],z:2,m:0,z0:0,fix:false,lt:0};
 function stScene(t,W,H){const n=mascN(pxLevel()),dk=S.theme==='dark',P=t3Pal(n,dk),mv=stFx(),home=tab==='home'&&S.pages.length>0,wd=Math.min(2.1,Math.max(1,W/H*.92)),T=mv?t:0;
  // moving to another tab swings the camera, as if the page were next door
  let sw=0;if(ST.sw){const k=k01(t,ST.sw.t,620);sw=ST.sw.d*(1-eOut(k))*1.15;if(k>=1)ST.sw=null}
- ST.yaw+=(ST.ty-ST.yaw)*.12;const A=(mv?Math.sin(T/3800)*.07+ST.yaw:0)+sw,D=8.6,up=home?0:1.05,cam={e:[Math.sin(A)*D,.98+(mv?Math.sin(T/5200)*.06:0),Math.cos(A)*D],g:[0,.72+up,0],f:.674};
- const items=(S.bg&&S.bg.t==='img')?[]:t3City(P,dk&&(n===3||n===6||n===0),mv?t-ST.ent:null,wd>1.4?1.25:1),en=i=>mv?eBack(k01(t-ST.ent,180+i*70,620)):1;
+ ST.yaw+=(ST.ty-ST.yaw)*(1-Math.exp(-Math.min(100,t-ST.lt)/230));ST.lt=t;const A=(mv?Math.sin(T/3800)*.07+ST.yaw:0)+sw,D=8.6,up=home?0:1.05,cam={e:[Math.sin(A)*D,.98+(mv?Math.sin(T/5200)*.06:0),Math.cos(A)*D],g:[0,.72+up,0],f:.674};
+ const items=(S.bg&&S.bg.t==='img')?[]:mv&&t-ST.ent<1700?t3City(P,dk&&(n===3||n===6||n===0),t-ST.ent,wd>1.4?1.25:1):t3Still(n,dk,dk&&(n===3||n===6||n===0),wd>1.4?1.25:1).slice(),en=i=>mv?eBack(k01(t-ST.ent,180+i*70,620)):1;
  if(home){const k=t-ST.pop,b=mv&&k<900?Math.exp(-k/230)*Math.sin(k/62)*.2:0,s=en(0),tx=T3.text(ST.pc,t3Font),z=Math.min(1.62,3.1/(tx.W/150));
   items.push({tx,p:[0,z*.5*(1-b)+(1-s)*2.2,0],s:z*Math.max(.001,s),sx:1+b,sy:1-b,R:T3.rot(-.06+(1-s)*1.2,mv?Math.sin(T/2300)*.24:-.2,0),c:t3Col('a',dk),d:.24});
   const kd=S.p.kind==='car'?'car':S.p.kind==='trip'?'trip':'item';
@@ -2758,15 +2763,22 @@ function stScene(t,W,H){const n=mascN(pxLevel()),dk=S.theme==='dark',P=t3Pal(n,d
   const g=1-k01(a,2,.6);items.push(t3Ball([b.x+b.vx*a,Math.max(b.r,y),b.z+b.vz*a],b.r*g,t3Col(b.c,dk)));return true});
  const rings=ST.rings=ST.rings.filter(r=>t-r.t<1300);
  return{pal:P,cam,items,t:T,sky:!(S.bg&&S.bg.t==='img'),rings:rings.map(r=>{const k=(t-r.t)/1300;return[r.x,r.z,.2+eOut(k)*3.4,.5*(1-k)]})}}
-function stDraw(t){const c=ST.c;if(!c)return;const W=c.clientWidth,H=c.clientHeight;if(!W)return;ST.last=t;
+function stDraw(t){const c=ST.c;if(!c)return;const W=c.clientWidth,H=c.clientHeight;if(!W)return;
  const z=Math.min(ST.z,LITE?1:2,devicePixelRatio||1);T3.draw(cvFit(c,W,H,z),W,H,z,stScene(t,W,H))}
-/* when to draw: while the stage is in view, about 30 times a second. It rests after 30 seconds without a touch, while the
+/* 60 pictures a second. The time between pictures is measured: when it is too long the canvas gets coarser step by step,
+   and if that does not help it was not the drawing, so the sharp picture comes back. Still very slow: say so, once */
+function stPace(d){if(d>250)return;ST.q.push(d);if(ST.q.length<40)return;const m=midT(ST.q);ST.q=[];if(ST.fix)return;
+ if(ST.m&&m>ST.m*.9&&m>19){ST.z=ST.z0;ST.fix=true;if(m>34)stTooSlow();return}
+ if(m<=19){ST.m=0;return}
+ const lo=strongHw()?1.25:.85,z=Math.min(ST.z,LITE?1:2,devicePixelRatio||1);if(z<=lo){ST.fix=true;if(m>34)stTooSlow();return}
+ if(!ST.m)ST.z0=ST.z;ST.m=m;ST.z=Math.max(lo,z*.78)}
+/* when to draw: while the stage is in view, 60 times a second (every second time on a 120 Hz screen). It rests after 30 seconds without a touch, while the
    page is hidden or covered, and in light mode it only moves for a moment after something happens */
 function stLoop(){if(ST.raf)return;const f=t=>{ST.raf=0;if(!ST.c||!stFx()||document.hidden)return;const seen=scrollY<ST.c.clientHeight,cover=cov()||$('sheet').classList.contains('on');
   if(!seen||(t>ST.until&&!cover))return;/* stopped: a scroll, a touch or an event starts it again */
-  if(!cover&&t-ST.l>(LITE?45:30)){if(ST.l&&t-ST.l<400){ST.q.push(t-ST.l);if(ST.q.length>24){const m=midT(ST.q);ST.q=[];if(m>58&&ST.z>1)ST.z=1;else if(m>70)ST.slow++}}ST.l=t;stDraw(t)}
+  if(!cover&&t-ST.l>10.5){if(ST.l&&t-ST.ent>1700)stPace(t-ST.l);ST.l=t;stDraw(t)}
   ST.raf=requestAnimationFrame(f)};ST.raf=requestAnimationFrame(f)}
-const stWake=ms=>{if(!stFx()||!ST.c)return;ST.until=Math.max(ST.until,performance.now()+(LITE||ST.slow>1?Math.min(ms||900,1500):30000));stLoop()};
+const stWake=ms=>{if(!stFx()||!ST.c)return;ST.until=Math.max(ST.until,performance.now()+(LITE?Math.min(ms||900,1500):30000));stLoop()};
 /* after every page is drawn: make the stage, or take it away */
 function stAfter(enter){const on=stK()&&!window.__no3d&&T3.ok(),r=document.documentElement;r.classList.toggle('st3',on);r.classList.toggle('st3m',on&&stFx());
  if(!on){if(ST.c){ST.c.remove();ST.c=null}return}
@@ -2793,15 +2805,21 @@ function stCursor(e){if(!stFx()||LITE||cov()||e.pointerType==='mouse')return;con
  const r=document.createElement('i');r.className='sring';r.style.left=X+'px';r.style.top=Y+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),760);
  ST.ty=(X/innerWidth-.5)*.34;if(Y<300)ST.rings.push({t:performance.now(),x:(X/innerWidth-.5)*5,z:.6});stWake(900)}
 document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&e.target.closest('button,[data-a],a,summary'))stCursor(e)},true);
+/* a weak device by its own specs, or one that was measured slow */
+let stSlowSeen=false;
+const stWeak=()=>LITE||weakHw()||slowN()>0||stSlowSeen;
+/* the warning before the motion is turned on on a weak device (late = it is on already and was measured slow) */
+function stWarn(late){sheet(`<div class="stw"><i><svg class="i" viewBox="0 0 24 24"><path d="M12 4L21 19.5H3zM12 10v4.2M12 16.9v.1"/></svg></i><b>${late?'الأنيميشن بطيء على جهازك':'تحذير: جهازك قد لا يتحمّل الأنيميشن'}</b><p>${late?'قسنا حركة ثيم 3D الآن فكانت متقطّعة. ننصحك بإيقافها، ويبقى الشكل نفسه.':'أنيميشن ثيم 3D يعمل بسرعة 60 إطاراً في الثانية ويحتاج جهازاً قوياً. على جهازك قد يتقطّع التطبيق أو ترتفع حرارة الجهاز وتنفد البطارية أسرع.'}</p><button class="btn" data-a="stfx" data-v="0">${late?'أوقف الأنيميشن':'بدون أنيميشن (الأفضل لجهازك)'}</button><button class="stwb" data-a="stfx" data-v="w">${late?'أبقِه يعمل':'شغّل الأنيميشن مع ذلك'}</button></div>`)}
+function stTooSlow(){stSlowSeen=true;try{if(localStorage.getItem('tajmi3_3dslow'))return;localStorage.setItem('tajmi3_3dslow','1')}catch(e){return}if(!cov()&&!$('sheet').classList.contains('on'))stWarn(true)}
 /* asked the first time the look is chosen: with motion or without */
 function stAsk(then){
  sheet(`<div class="row sp" style="margin-bottom:6px"><b style="font-size:19px;font-weight:900">ثيم 3D</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div><p class="mute" style="line-height:1.8;margin:4px 0 12px">هل تريده مع أنيميشن أم بدون أنيميشن؟ يمكنك تغيير ذلك لاحقاً من الإعدادات ← ثيم التطبيق.</p>
- <div class="stq"><button data-a="stfx" data-v="1"><canvas class="stqc" data-m="1" aria-hidden="true"></canvas><b>مع أنيميشن</b><small>العالم يتحرّك، والأشكال تتفاعل معك</small></button><button data-a="stfx" data-v="0"><canvas class="stqc" data-m="0" aria-hidden="true"></canvas><b>بدون أنيميشن</b><small>الشكل نفسه ثابتاً، وأخفّ على البطارية</small></button></div>${RM?'<p class="mute" style="font-size:12.5px;margin:12px 0 0;line-height:1.7">الحركات متوقفة من إعدادات جهازك، لذلك لن تظهر حتى تشغّلها من هناك.</p>':''}`);
- stAskGo=then;const cs=document.querySelectorAll('.stqc'),t0=performance.now();lookFonts('studio').then(()=>{let l=0;(function f(t){if(!$('sheet').classList.contains('on')||!cs[0].isConnected)return;if(t-l>32){l=t;cs.forEach(c=>{const m=c.dataset.m==='1';if(m||!c._d){c._d=1;t3Mini(c,m?t-t0:-1)}})}requestAnimationFrame(f)})(t0)})}
+ <div class="stq"><button data-a="stfx" data-v="1"><canvas class="stqc" data-m="1" aria-hidden="true"></canvas><b>مع أنيميشن</b><small>حركة ناعمة 60 إطاراً، تحتاج جهازاً قوياً</small></button><button data-a="stfx" data-v="0"><canvas class="stqc" data-m="0" aria-hidden="true"></canvas><b>بدون أنيميشن</b><small>الشكل نفسه ثابتاً، ويناسب كل الأجهزة</small></button></div>${RM?'<p class="mute" style="font-size:12.5px;margin:12px 0 0;line-height:1.7">الحركات متوقفة من إعدادات جهازك، لذلك لن تظهر حتى تشغّلها من هناك.</p>':''}`);
+ stAskGo=then;const cs=document.querySelectorAll('.stqc'),t0=performance.now();lookFonts('studio').then(()=>{let l=0,q=[];(function f(t){if(!$('sheet').classList.contains('on')||!cs[0].isConnected)return;if(t-l>10.5){if(l)q.push(t-l);if(q.length===30){if(midT(q)>34)stSlowSeen=true}l=t;cs.forEach(c=>{const m=c.dataset.m==='1';if(m||!c._d){c._d=1;t3Mini(c,m?t-t0:-1)}})}requestAnimationFrame(f)})(t0)})}
 let stAskGo=null;
 /* the small picture of the look (t<0 = still) */
 function t3Mini(c,t){const W=c.clientWidth,H=c.clientHeight;if(!W)return;const n=mascN(pxLevel()),dk=S.theme==='dark',P=t3Pal(n,dk),k=t<0?0:t,z=Math.min(2,devicePixelRatio||1),A=t<0?-.12:Math.sin(k/900)*.3;
- const y=Math.abs(Math.sin(k/420))*.5,it=t3City(P,dk);it.push({tx:T3.text('3D',t3Font),p:[0,.95,0],s:1.65,R:T3.rot(-.05,A,0),c:t3Col('a',dk),d:.24},t3Ball([-1.35,.28+(t<0?0:y),.7],.28,t3Col('x',dk)),{tx:T3.icon('star',T3I.star),p:[1.5,2.25+(t<0?0:Math.sin(k/600)*.12),-.4],s:.62,R:T3.rot(0,t<0?-.3:k/700,0),c:t3Col('w',dk)});
+ const y=Math.abs(Math.sin(k/420))*.5,it=t3Still(n,dk,dk,1).slice();it.push({tx:T3.text('3D',t3Font),p:[0,.95,0],s:1.65,R:T3.rot(-.05,A,0),c:t3Col('a',dk),d:.24},t3Ball([-1.35,.28+(t<0?0:y),.7],.28,t3Col('x',dk)),{tx:T3.icon('star',T3I.star),p:[1.5,2.25+(t<0?0:Math.sin(k/600)*.12),-.4],s:.62,R:T3.rot(0,t<0?-.3:k/700,0),c:t3Col('w',dk)});
  T3.draw(cvFit(c,W,H,z),W,H,z,{pal:P,t:k,cam:{e:[Math.sin(A*.3)*7,1.15,7],g:[0,1.1,0],f:.52},items:it})}
 /* the opening: the city rises, the arrow presses the floor, and the logo tile spins up out of the ring */
 DRAW.studio=(x,W,H,t,n)=>{if(!T3.ok())return DRAW.glass(x,W,H,t,n);
@@ -4672,9 +4690,9 @@ const A={
  opn:d=>{try{if(d.v)localStorage.setItem('tajmi3_open',d.v);else localStorage.removeItem('tajmi3_open')}catch(e){}hap(10);render();if(fx())introAgain(mascN(pxLevel()),openK())},
  chr:()=>{try{if(noCh())localStorage.removeItem('tajmi3_nochar');else localStorage.setItem('tajmi3_nochar','1')}catch(e){}SC.dirty=true;hap(10);render()},
  pxoff:()=>{try{if(introOff())localStorage.removeItem('tajmi3_introff');else localStorage.setItem('tajmi3_introff','1')}catch(e){}hap(10);render()},
- stfx:(d,ev)=>{const v=d.v==='t'?(stFx()?'0':'1'):d.v,go=stAskGo;stMem=v;try{localStorage.setItem('tajmi3_3dfx',v)}catch(e){}
+ stfx:(d,ev)=>{let v=d.v==='t'?(stFx()?'0':'1'):d.v;if(v==='1'&&stWeak()){hap(20);return stWarn()}if(v==='w')v='1';const go=stAskGo;stMem=v;try{localStorage.setItem('tajmi3_3dfx',v)}catch(e){}
   // the person asked for motion: turn the app's own switch on too, or nothing would move
-  if(v==='1'&&S.anim===false){S.anim=true;theme();save();toast('شُغّلت حركات التطبيق')}if(d.v==='t'){hap(10);if(v==='1'&&RM)toast('الحركات متوقفة من إعدادات جهازك');return render()}stAskGo=null;closeS();if(go)go(v,ev)},
+  if(v==='1'&&S.anim===false){S.anim=true;theme();save();toast('شُغّلت حركات التطبيق')}if(v==='1'&&RM&&!go)toast('الحركات متوقفة من إعدادات جهازك');stAskGo=null;hap(10);if(d.v!=='t')closeS();if(go)go(v,ev);else render()},
  skin:(d,ev)=>{if(d.v==='studio'&&skinK()!=='studio'&&!stPref()&&T3.ok()){hap(10);return stAsk((v,e)=>A.skin(d,e||ev))}const K=SKINS[d.v];if(K&&skinK()!==d.v&&lvCalc().L<K.L){hap(30);return toast('يُفتح في المستوى '+K.L)}try{if(K||LOOKS[d.v]||d.v==='pixel')localStorage.setItem('tajmi3_skin',d.v);else localStorage.removeItem('tajmi3_skin')}catch(e){}hap(10);swapLook(d.v,()=>{
   // the full looks live in the new interface
   try{if((d.v==='pixel'||LOOKS[d.v])&&!UI2()){localStorage.setItem('tajmi3_ui','new');theme();buildNav()}}catch(e){}render()},ev)},
