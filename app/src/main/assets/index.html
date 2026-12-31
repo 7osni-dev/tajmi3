@@ -2726,7 +2726,8 @@ const T3I={arrow:'M4 2.5L20.5 10.2L13.4 12.6L11 20z',star:'M12 17.27L18.18 21l-1
  item:'M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2z',car:'M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8z',
  trip:'M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z',bolt:'M13.5 2L5 13.5h5.5L9.5 22L19 9.8h-6z'};
 /* on this device: '1' = the 3D look moves, '0' = it stays still, '' = not asked yet */
-const stPref=()=>{try{return localStorage.getItem('tajmi3_3dfx')||''}catch(e){return ''}};
+let stMem=''; // kept here too: where storage is blocked the question must not come back for ever
+const stPref=()=>{try{return localStorage.getItem('tajmi3_3dfx')||stMem}catch(e){return stMem}};
 const stK=()=>lookK()==='studio',stFx=()=>stK()&&stPref()!=='0'&&fx();
 const T3P={};const t3Pal=(n,dk)=>T3P[n+(dk?'d':'l')]||(T3P[n+(dk?'d':'l')]=T3W[dk?'d':'l'][n].map(T3.hex));
 /* the city on both sides: always the same places, so nothing jumps */
@@ -4671,7 +4672,7 @@ const A={
  opn:d=>{try{if(d.v)localStorage.setItem('tajmi3_open',d.v);else localStorage.removeItem('tajmi3_open')}catch(e){}hap(10);render();if(fx())introAgain(mascN(pxLevel()),openK())},
  chr:()=>{try{if(noCh())localStorage.removeItem('tajmi3_nochar');else localStorage.setItem('tajmi3_nochar','1')}catch(e){}SC.dirty=true;hap(10);render()},
  pxoff:()=>{try{if(introOff())localStorage.removeItem('tajmi3_introff');else localStorage.setItem('tajmi3_introff','1')}catch(e){}hap(10);render()},
- stfx:(d,ev)=>{const v=d.v==='t'?(stFx()?'0':'1'):d.v,go=stAskGo;try{localStorage.setItem('tajmi3_3dfx',v)}catch(e){}
+ stfx:(d,ev)=>{const v=d.v==='t'?(stFx()?'0':'1'):d.v,go=stAskGo;stMem=v;try{localStorage.setItem('tajmi3_3dfx',v)}catch(e){}
   // the person asked for motion: turn the app's own switch on too, or nothing would move
   if(v==='1'&&S.anim===false){S.anim=true;theme();save();toast('شُغّلت حركات التطبيق')}if(d.v==='t'){hap(10);if(v==='1'&&RM)toast('الحركات متوقفة من إعدادات جهازك');return render()}stAskGo=null;closeS();if(go)go(v,ev)},
  skin:(d,ev)=>{if(d.v==='studio'&&skinK()!=='studio'&&!stPref()&&T3.ok()){hap(10);return stAsk((v,e)=>A.skin(d,e||ev))}const K=SKINS[d.v];if(K&&skinK()!==d.v&&lvCalc().L<K.L){hap(30);return toast('يُفتح في المستوى '+K.L)}try{if(K||LOOKS[d.v]||d.v==='pixel')localStorage.setItem('tajmi3_skin',d.v);else localStorage.removeItem('tajmi3_skin')}catch(e){}hap(10);swapLook(d.v,()=>{
