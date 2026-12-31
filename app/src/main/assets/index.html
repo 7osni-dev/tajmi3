@@ -16,7 +16,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--acc-t:#b87a00;--acc-r:245,163,0;--acc-l:#fbc760;--danger-r:229,72,77;--ok-r:22,163,74;--card-r:255,255,255;--ink-r:20,22,26;--bg:#eceef2;--card:#fff;--ink:#14161a;--mute:#667085;--line:#dde1e8;--acc:#f5a300;--ai:#1a1200;--danger:#e5484d;--ok:#16a34a;--r:22px;
  --sh:0 1px 0 #fff inset,0 12px 32px -16px #1b244033;--ease:cubic-bezier(.22,1,.36,1);--soft:rgba(var(--ink-r),0.05)}
@@ -299,6 +298,13 @@ body.wide .sec{display:none}
 .wc{position:absolute;inset:0;display:grid;place-items:center;color:var(--acc-t)}.wc svg{width:44px;height:44px;animation:none}
 .wel h1{font-size:25px;font-weight:900;margin:4px 0 8px}
 .wel p{color:var(--mute);line-height:1.9;margin:0 0 20px;font-size:14px}
+/* the first screen on the filled goal card: everything on it takes the card's own text colour (--ai) */
+html.ui2 body:not(.flex) .hero.wel{display:block;text-align:center;--welb:var(--acc)}
+html.ui2 .wel :is(p,.wc){color:var(--ai);opacity:.86}
+html.ui2 .wel .btn{background:var(--ai);color:var(--welb)}
+html.ui2 .wel .wring circle{stroke:var(--ai);filter:none!important}html.ui2 .wel .wring circle:first-of-type{opacity:.18}
+html.ui2:is([data-look=glass],[data-look=note]) body:not(.flex) .hero.wel{--welb:var(--bg)}
+html.ui2[data-look=comic] body:not(.flex) .hero.wel{--welb:#14161a}html.ui2[data-look=studio] body:not(.flex) .hero.wel{--welb:var(--goal)}
 .fpl{position:relative;overflow:hidden;cursor:pointer}
 .fpl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:100px;padding:0;border:0;margin:0}
 .ios-tip{position:fixed;inset-inline:14px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:452px;margin:0 auto;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 18px 40px -14px #000a;display:flex;gap:12px;align-items:flex-start}
@@ -1300,7 +1306,7 @@ Promise.all([load,dom]).then(([html])=>{
  window.__trial=Object.freeze({id:T.id,v:T.v,title:String(T.title||''),end:()=>back('')});
  document.open();document.write(html);document.close();
  const h=document.createElement('div'),r=h.attachShadow({mode:'closed'});h.id='trial-back';
- r.innerHTML='<style>*{box-sizing:border-box;font-family:Tajawal,system-ui,sans-serif}.p{position:fixed;z-index:2147483000;inset-inline-start:12px;bottom:calc(158px + env(safe-area-inset-bottom));border:0;border-radius:99px;background:#0369a1;color:#fff;font-size:13px;font-weight:800;padding:10px 14px;box-shadow:0 6px 20px #0006;cursor:pointer}@media(min-width:900px){.p{bottom:22px}}.o{position:fixed;z-index:2147483001;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:16px}.o[hidden]{display:none}.b{width:100%;max-width:440px;background:#fff;color:#1c1917;border-radius:22px;padding:22px;margin-bottom:env(safe-area-inset-bottom)}.b b{display:block;font-size:18px;margin-bottom:6px}.b p{margin:0 0 16px;font-size:14px;line-height:1.8;color:#57534e}.b button{width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;background:#0369a1;color:#fff}.b button+button{margin-top:10px;background:#e7e5e4;color:#1c1917}</style><div dir="rtl"><button class="p">نسخة تجريبية</button><div class="o" hidden><div class="b" role="dialog" aria-modal="true"><b></b><p>ما تضيفه هنا يُحفظ في بياناتك الحقيقية ويبقى بعد الرجوع.</p><button class="y">الرجوع إلى النسخة العادية</button><button class="c">متابعة التجربة</button></div></div></div>';
+ r.innerHTML='<style>*{box-sizing:border-box;font-family:TajawalL,Tajawal,system-ui,sans-serif}.p{position:fixed;z-index:2147483000;inset-inline-start:12px;bottom:calc(158px + env(safe-area-inset-bottom));border:0;border-radius:99px;background:#0369a1;color:#fff;font-size:13px;font-weight:800;padding:10px 14px;box-shadow:0 6px 20px #0006;cursor:pointer}@media(min-width:900px){.p{bottom:22px}}.o{position:fixed;z-index:2147483001;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:16px}.o[hidden]{display:none}.b{width:100%;max-width:440px;background:#fff;color:#1c1917;border-radius:22px;padding:22px;margin-bottom:env(safe-area-inset-bottom)}.b b{display:block;font-size:18px;margin-bottom:6px}.b p{margin:0 0 16px;font-size:14px;line-height:1.8;color:#57534e}.b button{width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;background:#0369a1;color:#fff}.b button+button{margin-top:10px;background:#e7e5e4;color:#1c1917}</style><div dir="rtl"><button class="p">نسخة تجريبية</button><div class="o" hidden><div class="b" role="dialog" aria-modal="true"><b></b><p>ما تضيفه هنا يُحفظ في بياناتك الحقيقية ويبقى بعد الرجوع.</p><button class="y">الرجوع إلى النسخة العادية</button><button class="c">متابعة التجربة</button></div></div></div>';
  const q=c=>r.querySelector(c),o=q('.o');q('.b b').textContent=T.title||'نسخة تجريبية';
  q('.p').onclick=()=>{o.hidden=false};q('.c').onclick=()=>{o.hidden=true};o.onclick=e=>{if(e.target===o)o.hidden=true};
  // the page saves as it goes; the short wait lets the last save finish
@@ -1359,7 +1365,8 @@ const midT=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
 function perfProbe(){if(perfPref()||strongHw()||LITE)return;const a=[];let l=0,n=0;(function f(t){if(document.hidden||LITE)return;if(l)a.push(t-l);l=t;n+=a.length?a[a.length-1]:0;if(n<1200||a.length<5)return requestAnimationFrame(f);perfSay(midT(a)>34)})(0)}
 /* ---------- app log and crash capture (shown in developer mode) ----------
    The log lives in memory and is gone when the app closes. Crashes are kept on this device (localStorage
-   tajmi3_crash) only for a developer account. Nothing here is ever sent anywhere, and red() hides sign-in
+   tajmi3_crash) only for a developer account. No log line or report is ever sent anywhere (visit() only counts that
+   there was a crash today), and red() hides sign-in
    tokens, AI keys, sync keys and email names before a line is stored. */
 const CRK='tajmi3_crash',LOG=[];let logErr=0;
 const red=s=>String(s==null?'':s).slice(0,4000)
@@ -1373,7 +1380,7 @@ function log(k,m){LOG.push({t:Date.now(),k,m:red(m).slice(0,600)});if(LOG.length
 const crashes=()=>{try{const l=JSON.parse(localStorage.getItem(CRK));return Array.isArray(l)?l.filter(x=>x&&typeof x==='object'):[]}catch(e){return[]}};
 function crash(kind,er,at){
  const m=red(er&&er.message||er||'خطأ غير معروف').slice(0,300);if(/ResizeObserver loop/.test(m))return;
- log('err',m);
+ log('err',m);setTimeout(()=>visit('crash'),0);
  try{if(!(JSON.parse(localStorage.getItem('tajmi3_acct'))||{}).dev)return;
   const l=crashes(),s=red(er&&er.stack||at||'').slice(0,1500),h=l[0],now=Date.now();
   if(h&&h.m===m&&h.s===s){h.n=(+h.n||1)+1;h.t=now}
@@ -1482,6 +1489,21 @@ let AC={token:'',user:null,srv:'',last:0};
 try{Object.assign(AC,JSON.parse(localStorage.getItem(AK))||{})}catch(e){}
 if(!AC.srv)AC.srv=DEFAULT_SRV;
 const saveAC=()=>{try{localStorage.setItem(AK,JSON.stringify(AC))}catch(e){}};
+/* How many people use the app: once a day each kind adds one to a number on our server (POST /visit). Nothing about the
+   person or the device goes with it, not even a sign-in token. Text/plain keeps it one simple request. A page that was
+   not built for release (WEB_V 0), a test browser and test mode are not counted. */
+async function visit(k){
+ try{
+  if(!WEB_V||TEST||navigator.webdriver||navigator.onLine===false)return;
+  const K='tajmi3_visit',d=Math.floor(Date.now()/864e5),raw=localStorage.getItem(K);let o={};try{o=JSON.parse(raw)||{}}catch(e){}
+  if(o[k]===d||visitB[k])return;visitB[k]=1;
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+  try{const r=await fetch(srvUrl()+'/visit',{method:'POST',signal:ac.signal,headers:{'Content-Type':'text/plain'},body:JSON.stringify({k})});
+   if(r.ok){let n={};try{n=JSON.parse(localStorage.getItem(K))||{}}catch(e){}n[k]=d;localStorage.setItem(K,JSON.stringify(n))}}
+  finally{clearTimeout(to);visitB[k]=0}
+ }catch(e){}}
+const visitB={},VKIND=window.TajmiAndroid?'android':window.TajmiDesktop?'windows':window.TajmiExt?'chrome':'web';
+function visitDay(){let f=false;try{f=!localStorage.getItem('tajmi3_visit')&&!S.pages.length}catch(e){}visit(VKIND);if(f)visit('new')}
 let syncBusy=false,acT=null,syncMsg='',syncSkip=false,ready=false;
 const srvUrl=()=>String(DEFAULT_SRV||AC.srv||'').trim().replace(/\/+$/,'');
 const localTs=()=>{try{return +localStorage.getItem(KEY+'_m')||+localStorage.getItem(KEY+'_t')||0}catch(e){return 0}};
@@ -1547,9 +1569,12 @@ async function localSync(manual){
    if(r.ok&&j.token){AC.token=j.token;AC.ps=j.peer||'';AC.dev=j.dev===true;AC.role=String(j.role||'');AC.local=false;AC.idt='';saveAC();needRelogin=false;await setPeerKey();return true}}catch(e){}
  }
  needRelogin=true;syncMsg='عاد الخادم للعمل! اضغط «تسجيل الدخول» مرة واحدة للمتابعة';srvUI();if(manual)toast(syncMsg);return false}
+/* show on the open page that signing in or syncing is under way: on slow internet it can take many seconds */
+const acPaint=()=>{if((tab==='acct'||tab==='ai')&&!cust&&!$('sheet').classList.contains('on'))render()};
 async function acSync(manual){
- if(TEST||!ready||!AC.token||!srvUrl()||syncBusy)return;
- syncBusy=true;
+ if(TEST||!ready||!AC.token||!srvUrl())return;
+ if(syncBusy){if(manual)toast('المزامنة تعمل الآن');return}
+ syncBusy=true;if(manual)acPaint();
  try{
   if(AC.local){const ok=await localSync(manual);if(!ok)return}
   const g=await api('/sync');
@@ -1578,6 +1603,30 @@ async function acSync(manual){
  }catch(e){syncMsg='الخادم غير متاح حالياً';srvMark(false);if(manual)toast(syncMsg)}
  finally{syncBusy=false;if(tab==='acct'&&!cust)render()}
 }
+/* forget the account on this device; the pages and amounts stay */
+function acOut(){AC.token='';AC.user=null;AC.last=0;AC.lv=0;AC.peer='';AC.ps='';AC.dev=false;AC.role='';AC.local=false;AC.idt='';needRelogin=false;saveAC();FR=FR0();frSave();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}}
+/* Deleting the account: the server erases everything it keeps about it (POST /account/delete). What is on this device
+   stays, so the newest copy is fetched first in case another device saved something this one has not seen. */
+let delB=false;
+async function delAcc(){
+ if(TEST||delB||!AC.token)return;
+ const off='الخادم لا يستجيب الآن، ويُحذف الحساب عندما يعمل فقط. لم يُحذف شيء، حاول بعد قليل.';
+ if(!await okAsk('حذف الحساب','يُحذف نهائياً من خادم tajmi3: اسمك وبريدك، ونسخة بياناتك، ومشاركتك في التحديات مع الأصحاب، وأي مستويات أُهديت إليك. تبقى بياناتك على هذا الجهاز، وتتوقف المزامنة على كل أجهزتك. لا يمكن التراجع عن ذلك.','احذف حسابي نهائياً',true))return;
+ if(delB)return;delB=true;
+ const say=(t,m)=>sheet(`<b style="font-size:19px;font-weight:900;display:block;margin-bottom:8px">${t}</b><p class="mute" role="status" style="line-height:1.8;margin:0 0 6px">${m}</p><button class="btn w" style="margin-top:12px" data-a="close">حسناً</button>`);
+ try{
+  sheet(`<div role="status" style="display:flex;gap:12px;align-items:center;padding:14px 0"><span class="spin"></span><b>جارٍ حذف الحساب…</b></div>`);
+  for(let i=0;syncBusy&&i<40;i++)await new Promise(r=>setTimeout(r,500));
+  await acSync(false);
+  if(!AC.token)return say('سجّل الدخول من جديد','انتهت الجلسة قبل الحذف، ولم يُحذف شيء. سجّل الدخول ثم أعد المحاولة.');
+  if(AC.local||srvDown)return say('لم يُحذف الحساب',off);
+  if(!AC.last)return say('لم يُحذف الحساب','اختر أولاً أي نسخة من بياناتك تريد الاحتفاظ بها: اضغط «زامن الآن»، ثم أعد المحاولة.');
+  let g;try{g=await api('/account/delete',{method:'POST',body:JSON.stringify({confirm:'delete'})})}
+  catch(e){return say('لم نتأكد من الحذف','انقطع الاتصال قبل أن يصل جواب الخادم. أعد المحاولة للتأكد.')}
+  // "unknown user": an earlier try went through and only its answer was lost
+  if(g.ok||g.status===401&&g.j.detail==='unknown user'){acOut();try{localStorage.removeItem(KEY+'_r')}catch(e){}syncMsg='';render();return say('حُذف حسابك','حُذفت بياناتك من الخادم. قد تبقى في نسخه الاحتياطية حتى 14 يوماً ثم تزول. بياناتك على هذا الجهاز كما هي.')}
+  say('لم يُحذف الحساب',g.status===404?'الخادم يعمل بنسخة قديمة لا تدعم الحذف بعد. حاول بعد تحديثه.':g.status===429?'محاولات كثيرة، انتظر بضع دقائق.':'لم ينجح الطلب ('+g.status+'). لم يُحذف شيء.');
+ }finally{delB=false}}
 function schedSync(){if(!AC.token)return;clearTimeout(acT);acT=setTimeout(()=>acSync(false),2500)}
 // the Google ID token's own content (name, email, account id). Google signed it and handed it straight to this device.
 function jwt(t){try{return JSON.parse(new TextDecoder().decode(b64d(String(t).split('.')[1])))}catch(e){return null}}
@@ -1590,7 +1639,9 @@ async function setPeerKey(){
  const u=AC.user;if(!u||!u.sub||!window.crypto||!crypto.subtle)return;
  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(AC.ps?'tajmi3-peer-v2|'+u.sub+'|'+AC.ps:'tajmi3-peer-v1|'+u.sub+'|'+String(u.email||'').toLowerCase())));
  const k=b64e(h);if(AC.peer!==k){AC.peer=k;saveAC();if(srvDown){peerDown();srvDown=false;srvMark(false)}}}
-window.onGoogleToken=async t=>{
+let signB=false;
+window.onGoogleToken=async t=>{if(signB)return;signB=true;acPaint();try{await googleIn(t)}finally{signB=false;acPaint()}};
+async function googleIn(t){
  const info=jwt(t);
  if(!info||!info.sub||!info.email){toast('لم يتم تسجيل الدخول');return}
  const user={name:info.name||info.email,email:String(info.email).toLowerCase(),picture:info.picture||'',sub:info.sub};
@@ -1605,7 +1656,7 @@ window.onGoogleToken=async t=>{
  AC.token='local';AC.local=true;AC.idt=t;AC.idtExp=+info.exp||0;AC.user=user;if(!same){AC.last=0;AC.ps='';AC.dev=false;AC.role=''}saveAC();needRelogin=false;
  await setPeerKey();
  toast('أهلاً '+user.name+'. الخادم متوقف حالياً، لذلك ستتزامن أجهزتك مع بعضها مباشرة');
- syncMsg='الخادم متوقف، وأجهزتك تتزامن مع بعضها مباشرة';srvMark(false);render()};
+ syncMsg='الخادم متوقف، وأجهزتك تتزامن مع بعضها مباشرة';srvMark(false);render()}
 window.tajmiRefresh=()=>{try{if((tab==='acct'||tab==='set'&&ss==='notif')&&!cust)render()}catch(e){}};
 window.onGoogleError=m=>toast(m==='cancel'?'تم إلغاء تسجيل الدخول':m==='busy'?'نافذة جوجل مفتوحة بالفعل، أكمل فيها أو أغلقها وحاول مرة أخرى':'لم يتم تسجيل الدخول');
 
@@ -1750,6 +1801,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:26,d:'31/12/2026',t:'الخصوصية وحذف الحساب',new:['يمكنك حذف حسابك وبياناتك من خادم tajmi3 بنفسك، من صفحة الحساب ← حذف الحساب. تبقى بياناتك على جهازك','سياسة الخصوصية أصبحت داخل التطبيق، في الإعدادات وفي صفحة الحساب','نحسب عدد من يفتح التطبيق كل يوم: رقم فقط، بدون اسم أو حساب أو أي شيء عن جهازك'],fix:['التطبيق يفتح مباشرة حتى لو كان الإنترنت بطيئاً جداً','أول شاشة لمن يفتح التطبيق لأول مرة أصبحت كتابتها وزرّها واضحين','يظهر لك أن المزامنة أو تسجيل الدخول يعمل الآن، بدل الانتظار دون أي إشارة']},
  {n:24,d:'31/12/2026',t:'ثيم 3D',new:['ثيم كامل جديد: عالم ثلاثي الأبعاد لامع في أعلى التطبيق، ونسبة هدفك مجسّمة فيه، وبطاقات تدور إلى مكانها. من الإعدادات ← ثيم التطبيق','عند اختياره أول مرة يسألك التطبيق: مع أنيميشن أم بدون. ويمكنك تغيير ذلك من الصفحة نفسها، ويحذّرك إن كان جهازك ضعيفاً','افتتاحية 3D تتغيّر مع مستواك، من الإعدادات ← الافتتاحية']},
  {n:23,d:'31/12/2026',t:'التطبيق أخفّ',new:['وضع خفيف للأجهزة الضعيفة: يعمل تلقائياً حسب مواصفات الجهاز، والأجهزة القوية لا يتغيّر فيها شيء. يبقي الثيمات والافتتاحيات كما هي مع حركة أقل','يمكنك اختياره بنفسك من الإعدادات ← الحركات والعرض ← خفّة التطبيق'],fix:['فتح التطبيق وصفحة السجل أسرع على كل الأجهزة','السجل الطويل جداً لم يعد يظهر فارغاً أحياناً']},
  {n:22,d:'29/12/2026',t:'tajmi3 8.0',fix:['التبديل بين الثيمات أصبح أنعم، والقائمة تبقى في مكانها عند الاختيار','الشريط العلوي يبقى ظاهراً مع كل الثيمات، والخلفية لم تعد تظهر خلف الكتابة في الثيمات الكاملة','الإعدادات مرتبة: الثيم، والشعار والواجهة، والافتتاحية، كل منها في صفحة','الافتتاحية بدون غمزة في كل الأساليب'],new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← ثيم التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','يمكنك إخفاء شخصيات tajmi3 والمستوى من الافتتاحية والرئيسية، من الإعدادات ← الافتتاحية','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
@@ -3473,6 +3525,7 @@ function sets(){
  <div class="card grp">
   ${row('data','doc','#3b82f6','النسخ الاحتياطي',bk?'آخر ملف: '+dstr(new Date(bk))+' · سجل النسخ':'سجل النسخ والحفظ بملف')}
   ${UB()?row('upd','ext','#f59e0b','التحديثات',UPD&&UPD.ok&&!updKind()?'لديك أحدث نسخة':'ابحث عن تحديث، وما الجديد'):''}
+  ${privRow()}
  </div>
  ${devRow()}
  <div class="sgh dz">منطقة الخطر · ${esc(S.p.name)}</div>
@@ -3616,7 +3669,12 @@ function statsCard(){
  <div class="dg" style="margin-top:8px">${s('كل العمليات',d.data.tx)}${s('أهداف مكتملة',d.data.done)}</div>
  ${up<1440?`<span class="mute" style="display:block;margin-top:12px;line-height:1.8">أُعيد تشغيل الخادم قبل ${up<60?Math.max(1,up)+' د':Math.floor(up/60)+' س'}، ومن فتح التطبيق قبل ذلك لا يظهر في آخر 15 دقيقة ولا في آخر 24 ساعة.</span>`:''}`
  :x.busy?'<span class="mute">جارٍ جلب الأعداد…</span>':''}
- <span class="mute" style="display:block;margin-top:12px;line-height:1.8">أعداد فقط، بدون أسماء أو مبالغ. تشمل من سجّلوا الدخول بحساباتهم، ولا تشمل من يستخدم التطبيق بدون حساب.</span></div>`}
+ ${d&&d.visits?visitCard(d.visits):''}
+ <span class="mute" style="display:block;margin-top:12px;line-height:1.8">أعداد فقط، بدون أسماء أو مبالغ. أعداد الحسابات والصفحات تشمل من سجّلوا الدخول.${d&&d.visits?' أما الزيارات فتشمل الجميع، وكل جهاز يُحسب مرة واحدة في اليوم، وهي تقديرية.':''}</span></div>`}
+/* visits: [today, the last 7 days added up] for each kind */
+function visitCard(v){
+ const x=(k,p)=>Math.max(0,+(v[k]&&v[k][p])||0),row=(t,...K)=>{const s=p=>fmt(K.reduce((a,k)=>a+x(k,p),0));return `<div class="kv"><span>${t}</span><b class="num">${s('day')} / ${s('week')}</b></div>`};
+ return `<h2 style="margin:18px 0 4px">الزيارات: اليوم / 7 أيام</h2>${row('الموقع','site')}${row('التطبيق على أندرويد','android')}${row('التطبيق على ويندوز','windows')}${row('إضافة كروم','chrome')}${x('web','week')?row('التطبيق في المتصفح','web'):''}${row('أجهزة فتحته لأول مرة','new')}${row('أجهزة حصل فيها عطل','crash')}`}
 const devInfo=()=>red([verLine().replace(/<[^>]*>/g,''),navigator.userAgent,innerWidth+'x'+innerHeight,'errors '+logErr].join(' | '));
 
 /* live log */
@@ -3691,10 +3749,10 @@ function devCrash(){
  const l=crashes();
  return `<div class="card">${l.map((x,i)=>`<details class="drow"${i?'':' style="border:0"'}><summary><span class="stx"><b dir="auto">${esc(x.m)}</b><small>${dayLabel(+x.t||0)} ${tstr(+x.t||0)}${+x.n>1?' · تكرر '+(+x.n)+' مرات':''}${TL[x.tab]?' · '+TL[x.tab]:''}</small></span>${svg('chev','chev')}</summary><pre class="djs">${esc(crText(x))}</pre><button class="btn g s w" style="margin-bottom:12px" data-a="dcrcp" data-v="${i}">نسخ التقرير</button></details>`).join('')||'<b>لا توجد أعطال مسجلة</b>'}</div>
  <div class="card"><div class="row"><button class="btn g" style="flex:1" data-a="dcrt">عطل تجريبي</button>${l.length?'<button class="btn d" style="flex:1" data-a="dcrc">مسح الكل</button>':''}</div>
- <span class="mute" style="display:block;margin-top:12px;line-height:1.8">تُسجَّل أعطال صفحات التطبيق على هذا الجهاز فقط، ولا تُرسل إلى أي مكان. إذا أغلق النظام التطبيق كاملاً فلن يظهر ذلك هنا.</span></div>`}
+ <span class="mute" style="display:block;margin-top:12px;line-height:1.8">تُسجَّل أعطال صفحات التطبيق على هذا الجهاز فقط، ولا يُرسل نصّها إلى أي مكان. يُحسب عدد الأجهزة التي حصل فيها عطل ضمن الزيارات. إذا أغلق النظام التطبيق كاملاً فلن يظهر ذلك هنا.</span></div>`}
 
 /* test mode (see TEST next to dump) */
-const T_NO='غير متاح في وضع التجربة',T_OFF=new Set(['svup','rladd','rled','lgadd','lgdel','imp','snr','snnow','signin','signout','syncnow','aigo','aiex','aiplgo','skin','pxoff','chr','opn','logo','remon','remf','remd','remsk','remtest','updgo','fullupd']);
+const T_NO='غير متاح في وضع التجربة',T_OFF=new Set(['svup','rladd','rled','lgadd','lgdel','imp','snr','snnow','signin','signout','delacc','syncnow','aigo','aiex','aiplgo','skin','pxoff','chr','opn','logo','remon','remf','remd','remsk','remtest','updgo','fullupd']);
 /* made-up expenses, so the analysis can be tried without typing two months of them */
 function exDemo(){
  const now=Date.now(),D=864e5,ex=[],cur=new Date().getFullYear()*12+new Date().getMonth(),add=(d,c,a,n)=>ex.push(Object.assign({id:ex.length+1,a,c,d:now-d*D-6e4,u:now},n?{n}:{}));
@@ -3858,7 +3916,7 @@ async function svGo(){
  end('طال التحديث أكثر من المتوقع. افتح هذه الصفحة بعد قليل لترى النتيجة.')}
 function svCard(){
  const i=SV.i,at=t=>dstr(new Date(t))+' '+tstr(t);
- return `<div class="card" id="svc"><h2>حالة الخادم</h2>${i?kvr('نسخة الخادم',i.version.at?at(i.version.at):'غير معروفة')+kvr('يعمل منذ',at(i.started)):SV.er?'':'<span class="mute">جارٍ التحميل…</span>'}
+ return `<div class="card" id="svc"><h2>حالة الخادم</h2>${i?kvr('نسخة الخادم',i.version.at?at(i.version.at):'غير معروفة')+kvr('يعمل منذ',at(i.started))+(i.backup===undefined?'':kvr('آخر نسخة احتياطية سليمة',i.backup?at(i.backup*1000):'لا توجد',Date.now()-i.backup*1000<1296e5?'ok':'bad'))+(i.errors?kvr('أخطاء منذ التشغيل',(+i.errors.n||0)+(i.errors.n?' · آخرها '+at(i.errors.last*1000):''),i.errors.n?'bad':'ok')+(i.errors.n?`<div class="mute" dir="ltr" style="font-size:12.5px;margin-top:6px">${esc(i.errors.what)}</div>`:''):''):SV.er?'':'<span class="mute">جارٍ التحميل…</span>'}
  ${SV.er?`<div class="ver bad"><span>${SV.er}</span></div>`:SV.ok?`<div class="ver ok"><span>${SV.ok}</span></div>`:''}
  <button class="btn w" style="margin-top:16px" data-a="svup"${SV.run||!i?' disabled':''}>${SV.run||'تحديث وإعادة تشغيل'}</button>
  <span class="mute" style="display:block;margin-top:12px;line-height:1.8">يجلب آخر نسخة منشورة ويعيد تشغيل الخادم. تبقى كل البيانات كما هي. أنت وحدك من يرى هذه الصفحة.</span></div>`}
@@ -3915,7 +3973,7 @@ function snapCard(fresh){if(!fresh)setTimeout(snapLoad,0);
    <button class="ib" data-a="snf" data-v="${+x.id}" aria-label="حفظ هذه النسخة بملف">${svg('doc')}</button><button class="btn s g" data-a="snr" data-v="${+x.id}">استرجاع</button></div>`).join('')||'<div class="mute" style="padding:6px 0">لا توجد نسخ بعد.</div>'}
   ${l.length>5?`<button class="lnk" style="width:100%;padding-top:12px" data-a="snall">${snapAll?'عرض أقل':'عرض كل النسخ ('+l.length+')'}</button>`:''}</div>`}
 const G_ICON='<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" xmlns:xlink="http://www.w3.org/1999/xlink" style="display:block"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path><path fill="none" d="M0 0h48v48H0z"></path></svg>';
-const gbtn=on=>`<button class="gbtn"${on?' data-a="signin"':' disabled'} aria-label="تسجيل الدخول باستخدام Google">${G_ICON}<span>تسجيل الدخول باستخدام Google</span></button>`;
+const gbtn=on=>signB?`<button class="gbtn" disabled><span class="spin"></span><span role="status">جارٍ تسجيل الدخول…</span></button>`:`<button class="gbtn"${on?' data-a="signin"':' disabled'} aria-label="تسجيل الدخول باستخدام Google">${G_ICON}<span>تسجيل الدخول باستخدام Google</span></button>`;
 function wset(fn){try{const l=fn(JSON.parse(TajmiDesktop.getOpts()).widgets||[]);TajmiDesktop.widgets(JSON.stringify(l))}catch(e){}hap(10)}
 const WST=[['card','بطاقة'],['ring','دائرة'],['mini','صغير'],['bar','شريط']];
 const WIC={card:'<rect x="1" y="3" width="30" height="16" rx="4"/><circle cx="24" cy="11" r="4.5"/><path d="M5 9h10M5 13h7"/>',ring:'<circle cx="16" cy="10" r="8.5"/><path d="M16 1.5a8.5 8.5 0 0 1 8.2 6.3"/>',mini:'<rect x="1" y="5" width="30" height="12" rx="6"/><circle cx="25" cy="11" r="3.5"/><path d="M5 11h12"/>',bar:'<rect x="1" y="4" width="30" height="14" rx="4"/><path d="M5 13h16"/><path d="M5 9h8"/>'};
@@ -3942,14 +4000,17 @@ function acct(){
    <div style="min-width:0"><b style="font-size:17px">${esc(u.name)}</b><span class="mute" dir="ltr" style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(u.email)}</span></div></div>
    <span class="mute" style="display:block;margin-bottom:12px">${esc(syncMsg||'تم تسجيل الدخول')}</span>
    ${srvBanner()}
-   <div class="row"><button class="btn" style="flex:1" data-a="syncnow">زامن الآن</button><button class="btn g" style="flex:1" data-a="signout">تسجيل الخروج</button></div>
+   <div class="row"><button class="btn" style="flex:1" data-a="syncnow"${syncBusy?' disabled':''}>${syncBusy?'<span class="spin"></span> جارٍ المزامنة…':'زامن الآن'}</button><button class="btn g" style="flex:1" data-a="signout">تسجيل الخروج</button></div>
 `
   :`<span class="mute">سجّل الدخول بحساب جوجل لحفظ بياناتك على الخادم ومزامنتها بين أجهزتك.</span>
    ${gbtn(A||D||X)}${A||D||X?'':'<span class="mute" style="display:block;margin-top:8px;text-align:center">متوفر حالياً في تطبيق أندرويد</span>'}`;
  return `<div class="top"><div class="logo">الحساب والمزامنة</div><button class="btn s g back" data-a="tab" data-v="set">${svg('chev')}الإعدادات</button></div>
  <div class="card"><h2>${AC.token&&u?'حسابك':'تسجيل الدخول'}</h2>${login}</div>
+ <div class="card grp">${privRow()}${AC.token&&u?`<button class="srow dz" data-a="delacc"><i class="sic" style="--c:#e5484d">${svg('trash')}</i><span class="stx"><b>حذف الحساب</b><small>يحذف حسابك وبياناتك من الخادم نهائياً</small></span></button>`:''}</div>
  <div class="mute" style="text-align:center;font-size:13px;margin:4px 0 10px">${verLine()}</div>`;
 }
+const PRIVACY='https://7osni-dev.github.io/tajmi3/privacy.html';
+const privRow=()=>`<a class="srow" style="text-decoration:none" target="_blank" rel="noopener" href="${PRIVACY}"><i class="sic" style="--c:#0f766e">${svg('lock')}</i><span class="stx"><b>سياسة الخصوصية</b><small>ما الذي نحفظه، وأين، وكيف تحذفه</small></span>${svg('ext','chev')}</a>`;
 /* the version line (settings, account, updates) */
 function verLine(){let ver='';try{if(window.TajmiAndroid&&TajmiAndroid.version)ver=TajmiAndroid.version();if(window.TajmiDesktop)ver=TajmiDesktop.version();if(window.TajmiExt)ver=TajmiExt.version()}catch(e){}
  ver=String(ver||'').split('.').slice(0,2).join('.');if(ver&&parseFloat(ver)<parseFloat(APP_REL))ver=APP_REL;
@@ -4840,7 +4901,8 @@ const A={
  theme:d=>{S.theme=d.v;save();theme();const g=$('tseg');if(g){g.style.setProperty('--m',d.v==='dark'?1:0);[].forEach.call(g.querySelectorAll('button'),b=>b.classList.toggle('on',b.dataset.v===d.v))}},
  acc:d=>{S.acc=d.v;refresh()},
  signin:()=>{if(!srvUrl()){toast('أدخل عنوان الخادم أولاً');return}if(window.TajmiExt){TajmiExt.signIn(WEB_CID);return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('أكمل تسجيل الدخول في المتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر في أندرويد فقط')}},
- signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;AC.token='';AC.user=null;AC.last=0;AC.lv=0;AC.peer='';AC.ps='';AC.dev=false;AC.role='';AC.local=false;AC.idt='';needRelogin=false;saveAC();FR=FR0();frSave();try{localStorage.removeItem(CRK);localStorage.removeItem('tajmi3_dev')}catch(e){}srvMark(true);try{TajmiAndroid.signOut()}catch(e){}render()}),
+ signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;acOut();render()}),
+ delacc:()=>delAcc(),
  syncnow:()=>acSync(true),
  updchk:()=>updCheck(true),
  news:()=>newsSheet(NEWS.slice(0,3),false),
@@ -4963,12 +5025,12 @@ function health(){
  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
 function start(){log('app','بدأ التطبيق في '+Math.round(performance.now())+' ms');buildNav();resetPrev();ready=true;snapDay();introPlay(pxLevel());render(!cov());/* the entrance plays when the opening leaves */introOut();push();if(!window.TajmiAndroid)outIcon();try{health()}catch(e){}
  setTimeout(()=>window.pullWatch(),300);setTimeout(()=>acSync(false),1200);
- setTimeout(()=>updSoon(60e3),2500);setTimeout(perfProbe,$('intro')?5200:2500);
+ setTimeout(()=>updSoon(60e3),2500);setTimeout(visitDay,4000);setTimeout(perfProbe,$('intro')?5200:2500);
  try{const m=localStorage.getItem(TRK+'_msg');if(m){localStorage.removeItem(TRK+'_msg');setTimeout(()=>toast('لم تعمل النسخة التجريبية، فعُدنا إلى النسخة العادية'),900)}}catch(e){}
  if(S.pages.length&&!window.__trial)newsAfterUpdate();}
 /* look for an update on every launch and when coming back to the app (not more than every few minutes) */
 function updSoon(gap){let t=0;try{t=+localStorage.getItem('tajmi3_updchk')||0}catch(e){}if(Date.now()-t>gap&&updPct<0&&!webReady)updCheck(false)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready)updSoon(20*60e3)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){updSoon(20*60e3);visitDay()}});
 let lsT=0;try{lsT=+localStorage.getItem(KEY+'_t')||0}catch(e){}
 Promise.race([idbGet(),new Promise(r=>setTimeout(()=>r(null),1500))]).then(rec=>{
  if(rec&&rec.d&&rec.ts>lsT){const n=norm(JSON.parse(rec.d));Object.assign(S,n);useP(n.pid)}

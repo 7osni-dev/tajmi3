@@ -110,6 +110,8 @@ def init_db():
               cid INTEGER NOT NULL, done INTEGER NOT NULL, last INTEGER NOT NULL,
               owner INTEGER NOT NULL, joined INTEGER, PRIMARY KEY(gid, sub));
             CREATE INDEX IF NOT EXISTS friend_members_sub ON friend_members(sub);
+            CREATE TABLE IF NOT EXISTS visits(
+              day INTEGER NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(day, kind));
             """
         )
         # databases made before rev existed
@@ -174,7 +176,6 @@ def read_token(token: str) -> str:
 # When each account last talked to the server, for the "in the app lately" total. Kept in memory only: it is
 # never written to disk and is empty again after a restart.
 SEEN: dict[str, float] = {}
-STARTED = time.time()
 
 
 def current_user(authorization: str | None) -> sqlite3.Row:
@@ -282,9 +283,80 @@ app.add_middleware(
 )
 
 
+# ---------- is everything all right ----------
+# GET /health is asked by the apps and, every hour, by .github/workflows/watch.yml, which tells the owner when
+# something is wrong. It is public, so it answers with yes or no only.
+BACKUPS = Path(os.environ.get("TAJMI3_BACKUPS", str(BASE / "backups")))
+BACKUP_LATE = 36 * 3600  # one copy a day, at 03:30
+ERRORS = {"n": 0, "last": 0, "what": ""}  # since the server started; shown to the owner only
+
+
+def backup_at() -> int:
+    """When the newest backup was made (0 = none). backup.py keeps a copy only after opening and checking it."""
+    try:
+        return max((int(f.stat().st_mtime) for f in BACKUPS.glob("tajmi3-*.db")), default=0)
+    except OSError:
+        return 0
+
+
+@app.exception_handler(Exception)
+async def unexpected(request: Request, e: Exception):
+    # the kind of error and the route only: a message could hold someone's data
+    route = request.scope.get("route")
+    ERRORS.update(n=ERRORS["n"] + 1, last=int(time.time()),
+                  what=f"{type(e).__name__} {request.method} {getattr(route, 'path', '?')}")
+    return JSONResponse({"detail": "server error"}, status_code=500)
+
+
 @app.get("/health")
 def health():
+    try:
+        with closing(db()) as con:
+            con.execute("SELECT COUNT(*) FROM users").fetchone()
+    except sqlite3.Error:
+        return JSONResponse({"ok": False}, status_code=503)
+    return {"ok": True, "backup": time.time() - backup_at() < BACKUP_LATE}
+
+
+# ---------- how many people use it ----------
+# A visit is one number going up: which app (or the website) was opened today. The request carries nothing about the
+# person or the device, and no address, account or id is stored with it, so nobody can be followed. Anyone can send
+# one, so these are estimates.
+VISIT_LIMIT = RateLimit(20, 3600)  # per address, in memory only
+VISIT_KINDS = ("site", "android", "windows", "chrome", "web", "new", "crash")
+VISIT_KEEP = 90  # days
+
+
+@app.post("/visit")
+async def visit(request: Request):
+    """{"k": kind}. The website sends it as plain text, which needs no permission for its address (CORS)."""
+    VISIT_LIMIT.check(client_ip(request))
+    kind = (await read_json(request, 256)).get("k")
+    if kind not in VISIT_KINDS:
+        raise HTTPException(400, "bad body")
+    await run_in_threadpool(count_visit, kind)
     return {"ok": True}
+
+
+def count_visit(kind: str):
+    today = int(time.time() // 86400)
+    with closing(db()) as con:
+        con.execute("DELETE FROM visits WHERE day<?", (today - VISIT_KEEP,))
+        con.execute("INSERT INTO visits(day,kind,n) VALUES(?,?,1) ON CONFLICT(day,kind) DO UPDATE SET n=n+1",
+                    (today, kind))
+        con.commit()
+
+
+def visit_totals() -> dict:
+    today = int(time.time() // 86400)
+    out = {k: {"day": 0, "week": 0} for k in VISIT_KINDS}
+    with closing(db()) as con:
+        for r in con.execute("SELECT day, kind, n FROM visits WHERE day>?", (today - 7,)):
+            if r["kind"] in out:
+                out[r["kind"]]["week"] += r["n"]
+                if r["day"] == today:
+                    out[r["kind"]]["day"] = r["n"]
+    return out
 
 
 @app.post("/auth/google")
@@ -326,6 +398,39 @@ def me(authorization: str | None = Header(default=None)):
             "peer": peer_secret(u["sub"]), **role_info(u["email"])}
 
 
+# ---------- deleting an account ----------
+@app.post("/account/delete")
+async def delete_account(request: Request, authorization: str | None = Header(default=None)):
+    """Everything this server keeps about the signed-in account, at once and for good. Only the account itself can
+    ask: there is no field for whose account it is. The daily backups still hold it until they are replaced (14 days)."""
+    u = current_user(authorization)
+    DELETE_LIMIT.check(u["sub"])
+    if (await read_json(request, 256)).get("confirm") != "delete":
+        raise HTTPException(400, "bad body")
+    await run_in_threadpool(erase_account, u["sub"], (u["email"] or "").lower())
+    return {"ok": True}
+
+
+DELETE_LIMIT = RateLimit(5, 600)  # per account
+
+
+def erase_account(sub: str, email: str):
+    with closing(db()) as con:
+        con.execute("PRAGMA secure_delete=ON")  # overwrite the freed space, not only unlink it
+        con.execute("BEGIN IMMEDIATE")
+        for r in con.execute("SELECT gid FROM friend_members WHERE sub=?", (sub,)).fetchall():
+            friend_leave(con, sub, {"id": r["gid"]})  # hands a challenge they made to the next person
+        for table in ("blobs", "gift_levels", "users"):
+            con.execute(f"DELETE FROM {table} WHERE sub=?", (sub,))
+        con.execute("DELETE FROM roles WHERE email=?", (email,))
+        # today's AI questions stay counted for everyone together, no longer tied to the account
+        con.execute("UPDATE ai_use SET sub=? WHERE sub=?", ("gone-" + secrets.token_hex(6), sub))
+        con.commit()
+    SEEN.pop(sub, None)
+    with COUNTS_LOCK:
+        COUNTS.pop(sub, None)
+
+
 # Every saved copy has a revision number. A client sends back, as "base", the revision it started from; if
 # another device saved in between, the numbers differ and the write is refused (409) so the client can fetch,
 # merge and try again. Nothing is overwritten unseen, and the devices' clocks do not decide who wins.
@@ -361,6 +466,8 @@ async def put_sync(request: Request, authorization: str | None = Header(default=
 def save_blob(sub: str, data: str, ts: int, base: int | None):
     with closing(db()) as con:
         con.execute("BEGIN IMMEDIATE")  # check and write as one step, even with two devices at once
+        if not con.execute("SELECT 1 FROM users WHERE sub=?", (sub,)).fetchone():
+            raise HTTPException(401, "unknown user")  # the account was deleted while this request was on its way
         r = con.execute("SELECT data, ts, rev FROM blobs WHERE sub=?", (sub,)).fetchone()
         have = r["rev"] if r else 0
         if base is not None:
@@ -506,7 +613,7 @@ def totals() -> dict:
     seen = list(SEEN.values())
     users["now"] = sum(t >= now - 15 * 60 for t in seen)
     users["day"] = sum(t >= now - 86400 for t in seen)
-    return {"users": users, "data": out, "up": int(now - STARTED), "at": now}
+    return {"users": users, "data": out, "up": int(now - STARTED / 1000), "at": now, "visits": visit_totals()}
 
 
 @app.get("/stats")
@@ -750,6 +857,8 @@ FRIEND_ACTIONS = {"new": friend_new, "peek": friend_peek, "join": friend_join, "
 def friend_do(sub: str, action: str, body: dict) -> dict:
     with closing(db()) as con:
         friend_begin(con)
+        if not con.execute("SELECT 1 FROM users WHERE sub=?", (sub,)).fetchone():
+            raise HTTPException(401, "unknown user")
         out = FRIEND_ACTIONS[action](con, sub, body)
         con.commit()
         return out or friend_list(con, sub)
@@ -1036,7 +1145,7 @@ def update_job():
 @app.get("/server")
 def server_info(authorization: str | None = Header(default=None)):
     need_role(authorization, "owner", SERVER_LIMIT)
-    return {"started": STARTED, "version": RUNNING, **UPDATE}
+    return {"started": STARTED, "version": RUNNING, "backup": backup_at(), "errors": ERRORS, **UPDATE}
 
 
 @app.post("/server/update")

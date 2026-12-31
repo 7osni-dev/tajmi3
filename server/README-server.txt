@@ -17,7 +17,9 @@
 السجل:              journalctl -u tajmi3 -f
 تحديث السيرفر:      من التطبيق (المالك بس): لوحة المطور ← الخادم ← تحديث وإعادة تشغيل. أو باليد:
                     git pull && .venv/bin/pip install -r requirements.txt && sudo systemctl restart tajmi3
-النسخ الاحتياطي:     يومياً الساعة 3:30 بمجلد backups (آخر 14 نسخة)
+النسخ الاحتياطي:     يومياً الساعة 3:30 بمجلد backups (آخر 14 نسخة). كل نسخة بتنفتح وبتنفحص قبل ما تنحسب.
+                    نسخة ثانية على قرص تاني (فلاشة مثلاً): BACKUP_COPY_DIR=/المسار بملف .env
+التنبيه عند العطل:   GitHub بيفحص كل ساعة (.github/watch.sh) وبيبعت إيميل إذا الخادم أو الموقع أو النسخ وقفت
 
 إعدادات ملف .env (بعد أي تعديل: sudo systemctl restart tajmi3):
 - AI_KEY            مفتاح tajmi3 AI (من Groq أو OpenRouter). بيضل على هالجهاز بس، ومش موجود بالتطبيق.
@@ -32,6 +34,7 @@
   sudo systemctl stop tajmi3
   cp backups/tajmi3-<التاريخ>.db data/tajmi3.db && rm -f data/tajmi3.db-wal data/tajmi3.db-shm
   sudo systemctl start tajmi3
+  (نسخة قديمة بترجّع كمان حسابات انحذفت بعدها: احذفها مرة ثانية)
 
 الأمان:
 - السيرفر بيتحقق من توقيع جوجل بنفسه، ومن إن التوكن لتطبيقك، ومن إيميلك بالقائمة.
