@@ -16,6 +16,7 @@ if [ ! -f .env ]; then
   cp .env.example .env
   echo ">> created .env  (edit ALLOWED_EMAILS if you want more emails:  nano $DIR/.env)"
 fi
+chmod 600 .env  # it holds the AI key
 mkdir -p data backups
 
 echo ">> installing systemd service"

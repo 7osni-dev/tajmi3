@@ -6,6 +6,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import signal
 import sqlite3
 import subprocess
@@ -38,6 +39,9 @@ GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 SESSION_DAYS = int(os.environ.get("SESSION_DAYS", "60"))
 MAX_BYTES = int(os.environ.get("MAX_BYTES", str(15 * 1024 * 1024)))  # per user data
 MAX_USERS = int(os.environ.get("MAX_USERS", "1000"))
+# When the disk has less free space than this, new accounts and copies that grow a lot are refused (507), so that
+# there is always room for everyone's everyday changes and for the daily backup.
+MIN_FREE = int(os.environ.get("MIN_FREE_MB") or "1024") * 1024 * 1024
 # Who may create a new account: "open" = any Google account, "closed" = only people who already have one.
 # ALLOWED_EMAILS, when set, is stricter than both: only those emails get in at all.
 SIGNUP = os.environ.get("SIGNUP", "open").strip().lower()
@@ -67,11 +71,8 @@ SECRET_FILE = Path(os.environ.get("TAJMI3_SECRET_FILE", str(BASE / "data" / "ses
 def _load_secret() -> bytes:
     SECRET_FILE.parent.mkdir(parents=True, exist_ok=True)
     if not SECRET_FILE.exists():
-        SECRET_FILE.write_text(secrets.token_hex(32))
-        try:
-            SECRET_FILE.chmod(0o600)
-        except OSError:
-            pass
+        with os.fdopen(os.open(SECRET_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+            f.write(secrets.token_hex(32))
     return SECRET_FILE.read_text().strip().encode()
 
 
@@ -84,6 +85,25 @@ def db():
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA journal_mode=WAL")
     return con
+
+
+def keep_private():
+    """Other users of this computer may not read the accounts, the backups or the keys."""
+    for f in (DB_PATH, DB_PATH + "-wal", DB_PATH + "-shm", SECRET_FILE, BASE / ".env", *BACKUPS.glob("tajmi3-*.db")):
+        try:
+            os.chmod(f, 0o600)  # SQLite gives the files it makes beside the database the same mode
+        except OSError:
+            pass
+
+
+BACKUPS = Path(os.environ.get("TAJMI3_BACKUPS", str(BASE / "backups")))
+
+
+def low_disk() -> bool:
+    try:
+        return shutil.disk_usage(Path(DB_PATH).parent).free < MIN_FREE
+    except OSError:
+        return False
 
 
 def init_db():
@@ -110,6 +130,10 @@ def init_db():
               cid INTEGER NOT NULL, done INTEGER NOT NULL, last INTEGER NOT NULL,
               owner INTEGER NOT NULL, joined INTEGER, PRIMARY KEY(gid, sub));
             CREATE INDEX IF NOT EXISTS friend_members_sub ON friend_members(sub);
+            CREATE TABLE IF NOT EXISTS signed_out(
+              token TEXT PRIMARY KEY, exp INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS visits(
+              day INTEGER NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(day, kind));
             """
         )
         # databases made before rev existed
@@ -119,6 +143,7 @@ def init_db():
 
 
 init_db()
+keep_private()
 
 
 # ---------- Google ID token verification ----------
@@ -152,12 +177,19 @@ def _unb64(s: str) -> bytes:
 
 
 def make_token(sub: str) -> str:
-    payload = _b64(json.dumps({"sub": sub, "exp": int(time.time()) + SESSION_DAYS * 86400}).encode())
+    now = int(time.time())
+    # id: two devices that sign in during the same second still get two sessions, so signing out ends only one
+    payload = _b64(json.dumps({"sub": sub, "iat": now, "exp": now + SESSION_DAYS * 86400,
+                               "id": secrets.token_hex(6)}).encode())
     sig = _b64(hmac.new(SECRET, payload.encode(), hashlib.sha256).digest())
     return f"{payload}.{sig}"
 
 
-def read_token(token: str) -> str:
+def token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def read_token(token: str) -> dict:
     try:
         payload, sig = token.split(".")
         good = _b64(hmac.new(SECRET, payload.encode(), hashlib.sha256).digest())
@@ -166,7 +198,8 @@ def read_token(token: str) -> str:
         d = json.loads(_unb64(payload))
         if d["exp"] < time.time():
             raise ValueError
-        return d["sub"]
+        # sessions from before "iat" was written: worked out from when they end
+        return {"sub": d["sub"], "exp": int(d["exp"]), "iat": int(d.get("iat", d["exp"] - SESSION_DAYS * 86400))}
     except Exception:
         raise HTTPException(401, "invalid session")
 
@@ -174,17 +207,22 @@ def read_token(token: str) -> str:
 # When each account last talked to the server, for the "in the app lately" total. Kept in memory only: it is
 # never written to disk and is empty again after a restart.
 SEEN: dict[str, float] = {}
-STARTED = time.time()
 
 
 def current_user(authorization: str | None) -> sqlite3.Row:
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(401, "missing token")
-    sub = read_token(authorization[7:].strip())
+    token = authorization[7:].strip()
+    t = read_token(token)
+    sub = t["sub"]
     with closing(db()) as con:
         u = con.execute("SELECT * FROM users WHERE sub=?", (sub,)).fetchone()
+        out = con.execute("SELECT 1 FROM signed_out WHERE token=?", (token_hash(token),)).fetchone()
     if not u:
         raise HTTPException(401, "unknown user")
+    # signed out, or from an account that was deleted before this one was made
+    if out or t["iat"] < (u["created"] or 0):
+        raise HTTPException(401, "invalid session")
     if ALLOWED and (u["email"] or "").lower() not in ALLOWED:
         raise HTTPException(403, "email not allowed")
     SEEN[sub] = time.time()
@@ -282,9 +320,79 @@ app.add_middleware(
 )
 
 
+# ---------- is everything all right ----------
+# GET /health is asked by the apps and, every hour, by .github/workflows/watch.yml, which tells the owner when
+# something is wrong. It is public, so it answers with yes or no only.
+BACKUP_LATE = 36 * 3600  # one copy a day, at 03:30
+ERRORS = {"n": 0, "last": 0, "what": ""}  # since the server started; shown to the owner only
+
+
+def backup_at() -> int:
+    """When the newest backup was made (0 = none). backup.py keeps a copy only after opening and checking it."""
+    try:
+        return max((int(f.stat().st_mtime) for f in BACKUPS.glob("tajmi3-*.db")), default=0)
+    except OSError:
+        return 0
+
+
+@app.exception_handler(Exception)
+async def unexpected(request: Request, e: Exception):
+    # the kind of error and the route only: a message could hold someone's data
+    route = request.scope.get("route")
+    ERRORS.update(n=ERRORS["n"] + 1, last=int(time.time()),
+                  what=f"{type(e).__name__} {request.method} {getattr(route, 'path', '?')}")
+    return JSONResponse({"detail": "server error"}, status_code=500)
+
+
 @app.get("/health")
 def health():
+    try:
+        with closing(db()) as con:
+            con.execute("SELECT COUNT(*) FROM users").fetchone()
+    except sqlite3.Error:
+        return JSONResponse({"ok": False}, status_code=503)
+    return {"ok": True, "backup": time.time() - backup_at() < BACKUP_LATE, "disk": not low_disk()}
+
+
+# ---------- how many people use it ----------
+# A visit is one number going up: which app (or the website) was opened today. The request carries nothing about the
+# person or the device, and no address, account or id is stored with it, so nobody can be followed. Anyone can send
+# one, so these are estimates.
+VISIT_LIMIT = RateLimit(20, 3600)  # per address, in memory only
+VISIT_KINDS = ("site", "android", "windows", "chrome", "web", "new", "crash")
+VISIT_KEEP = 90  # days
+
+
+@app.post("/visit")
+async def visit(request: Request):
+    """{"k": kind}. The website sends it as plain text, which needs no permission for its address (CORS)."""
+    VISIT_LIMIT.check(client_ip(request))
+    kind = (await read_json(request, 256)).get("k")
+    if kind not in VISIT_KINDS:
+        raise HTTPException(400, "bad body")
+    await run_in_threadpool(count_visit, kind)
     return {"ok": True}
+
+
+def count_visit(kind: str):
+    today = int(time.time() // 86400)
+    with closing(db()) as con:
+        con.execute("DELETE FROM visits WHERE day<?", (today - VISIT_KEEP,))
+        con.execute("INSERT INTO visits(day,kind,n) VALUES(?,?,1) ON CONFLICT(day,kind) DO UPDATE SET n=n+1",
+                    (today, kind))
+        con.commit()
+
+
+def visit_totals() -> dict:
+    today = int(time.time() // 86400)
+    out = {k: {"day": 0, "week": 0} for k in VISIT_KINDS}
+    with closing(db()) as con:
+        for r in con.execute("SELECT day, kind, n FROM visits WHERE day>?", (today - 7,)):
+            if r["kind"] in out:
+                out[r["kind"]]["week"] += r["n"]
+                if r["day"] == today:
+                    out[r["kind"]]["day"] = r["n"]
+    return out
 
 
 @app.post("/auth/google")
@@ -303,6 +411,8 @@ async def auth_google(request: Request):
             raise HTTPException(403, "registration is closed")
         if not known and con.execute("SELECT COUNT(*) FROM users").fetchone()[0] >= MAX_USERS:
             raise HTTPException(503, "registration is full")
+        if not known and low_disk():
+            raise HTTPException(507, "no space")
         con.execute(
             """INSERT INTO users(sub,email,name,picture,created,last_login) VALUES(?,?,?,?,?,?)
                ON CONFLICT(sub) DO UPDATE SET email=excluded.email,name=excluded.name,
@@ -324,6 +434,52 @@ def me(authorization: str | None = Header(default=None)):
     # sub: the Google account id; the app uses it for the backup sync between devices while the server is off
     return {"email": u["email"], "name": u["name"], "picture": u["picture"], "sub": u["sub"],
             "peer": peer_secret(u["sub"]), **role_info(u["email"])}
+
+
+@app.post("/signout")
+def signout(authorization: str | None = Header(default=None)):
+    """End this session: a copy of its token stops working too. The person's other devices stay signed in."""
+    current_user(authorization)
+    token = authorization[7:].strip()
+    with closing(db()) as con:
+        con.execute("DELETE FROM signed_out WHERE exp<?", (int(time.time()),))
+        con.execute("INSERT OR IGNORE INTO signed_out(token,exp) VALUES(?,?)",
+                    (token_hash(token), read_token(token)["exp"]))
+        con.commit()
+    return {"ok": True}
+
+
+# ---------- deleting an account ----------
+@app.post("/account/delete")
+async def delete_account(request: Request, authorization: str | None = Header(default=None)):
+    """Everything this server keeps about the signed-in account, at once and for good. Only the account itself can
+    ask: there is no field for whose account it is. The daily backups still hold it until they are replaced (14 days)."""
+    u = current_user(authorization)
+    DELETE_LIMIT.check(u["sub"])
+    if (await read_json(request, 256)).get("confirm") != "delete":
+        raise HTTPException(400, "bad body")
+    await run_in_threadpool(erase_account, u["sub"], (u["email"] or "").lower())
+    return {"ok": True}
+
+
+DELETE_LIMIT = RateLimit(5, 600)  # per account
+
+
+def erase_account(sub: str, email: str):
+    with closing(db()) as con:
+        con.execute("PRAGMA secure_delete=ON")  # overwrite the freed space, not only unlink it
+        con.execute("BEGIN IMMEDIATE")
+        for r in con.execute("SELECT gid FROM friend_members WHERE sub=?", (sub,)).fetchall():
+            friend_leave(con, sub, {"id": r["gid"]})  # hands a challenge they made to the next person
+        for table in ("blobs", "gift_levels", "users"):
+            con.execute(f"DELETE FROM {table} WHERE sub=?", (sub,))
+        con.execute("DELETE FROM roles WHERE email=?", (email,))
+        # today's AI questions stay counted for everyone together, no longer tied to the account
+        con.execute("UPDATE ai_use SET sub=? WHERE sub=?", ("gone-" + secrets.token_hex(6), sub))
+        con.commit()
+    SEEN.pop(sub, None)
+    with COUNTS_LOCK:
+        COUNTS.pop(sub, None)
 
 
 # Every saved copy has a revision number. A client sends back, as "base", the revision it started from; if
@@ -361,6 +517,8 @@ async def put_sync(request: Request, authorization: str | None = Header(default=
 def save_blob(sub: str, data: str, ts: int, base: int | None):
     with closing(db()) as con:
         con.execute("BEGIN IMMEDIATE")  # check and write as one step, even with two devices at once
+        if not con.execute("SELECT 1 FROM users WHERE sub=?", (sub,)).fetchone():
+            raise HTTPException(401, "unknown user")  # the account was deleted while this request was on its way
         r = con.execute("SELECT data, ts, rev FROM blobs WHERE sub=?", (sub,)).fetchone()
         have = r["rev"] if r else 0
         if base is not None:
@@ -373,6 +531,8 @@ def save_blob(sub: str, data: str, ts: int, base: int | None):
             return JSONResponse(
                 {"ok": False, "conflict": True, "ts": r["ts"] if r else 0, "rev": have}, status_code=409
             )
+        if len(data) > (len(r["data"]) if r else 0) + 64 * 1024 and low_disk():
+            raise HTTPException(507, "no space")
         if r:
             ts = max(ts, r["ts"] + 1)  # always newer than the copy it replaces, even if this device's clock is slow
         con.execute(
@@ -458,7 +618,7 @@ def count_blob(data: str) -> dict:
     n = {"pages": 0, "tx": 0, "done": 0, "item": 0, "car": 0, "trip": 0}
     try:
         pages = json.loads(data).get("pages")
-    except (ValueError, AttributeError):
+    except (ValueError, AttributeError, RecursionError):
         return n
     for g in pages if isinstance(pages, list) else []:
         if not isinstance(g, dict):
@@ -473,7 +633,7 @@ def count_blob(data: str) -> dict:
             price = float(p.get("price") or 0)
             if price > 0 and sum(float(t.get("a") or 0) for t in tx) + 0.005 >= price:
                 n["done"] += 1
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):  # OverflowError: a number with hundreds of digits
             pass
     return n
 
@@ -506,7 +666,7 @@ def totals() -> dict:
     seen = list(SEEN.values())
     users["now"] = sum(t >= now - 15 * 60 for t in seen)
     users["day"] = sum(t >= now - 86400 for t in seen)
-    return {"users": users, "data": out, "up": int(now - STARTED), "at": now}
+    return {"users": users, "data": out, "up": int(now - STARTED / 1000), "at": now, "visits": visit_totals()}
 
 
 @app.get("/stats")
@@ -750,6 +910,8 @@ FRIEND_ACTIONS = {"new": friend_new, "peek": friend_peek, "join": friend_join, "
 def friend_do(sub: str, action: str, body: dict) -> dict:
     with closing(db()) as con:
         friend_begin(con)
+        if not con.execute("SELECT 1 FROM users WHERE sub=?", (sub,)).fetchone():
+            raise HTTPException(401, "unknown user")
         out = FRIEND_ACTIONS[action](con, sub, body)
         con.commit()
         return out or friend_list(con, sub)
@@ -1036,7 +1198,8 @@ def update_job():
 @app.get("/server")
 def server_info(authorization: str | None = Header(default=None)):
     need_role(authorization, "owner", SERVER_LIMIT)
-    return {"started": STARTED, "version": RUNNING, **UPDATE}
+    return {"started": STARTED, "version": RUNNING, "backup": backup_at(), "errors": ERRORS,
+            "disk": not low_disk(), **UPDATE}
 
 
 @app.post("/server/update")

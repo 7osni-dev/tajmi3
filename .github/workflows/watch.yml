@@ -1,0 +1,25 @@
+name: Is tajmi3 working
+
+# Every hour: the home server, its backups, the website and the update file (see .github/watch.sh).
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: watch
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: .github/watch.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -127,6 +127,8 @@ def test_old_database_gets_revisions(tmp_path, monkeypatch):
     con.commit(); con.close()
     monkeypatch.setattr(A, "DB_PATH", p)
     A.init_db(); A.init_db()
+    with A.closing(A.db()) as con:
+        con.execute("INSERT INTO users(sub) VALUES('s')"); con.commit()
     assert A.save_blob("s", "[2]", 8, 1)["rev"] == 2
 
 
@@ -576,3 +578,203 @@ def test_friends_old_challenges_are_deleted(people, monkeypatch):
     assert len(c.get("/friends", headers=a).json()["groups"]) == 1
     monkeypatch.setattr(A, "day_now", lambda: real + 30 + A.FRIEND_KEEP + 1)
     assert fr(a, "progress", items=[]).json() == {"groups": []}
+
+
+# ---------- checks before launch ----------
+@pytest.fixture
+def pair(user, monkeypatch):
+    for lim in (A.DELETE_LIMIT, A.VISIT_LIMIT, A.FRIEND_LIMIT, A.STATS_LIMIT):
+        lim.hits.clear()
+    out = []
+    for n in ("ann", "bob"):
+        sub = n + "-" + os.urandom(4).hex()
+        out.append((sub, {"Authorization": "Bearer " + signin(sub).json()["token"]}))
+    return out
+
+
+def test_each_account_sees_only_its_own_data(pair):
+    (_, a), (_, b) = pair
+    assert put(a, {"pages": ["ann"]}, 100, 0).status_code == 200
+    assert c.get("/sync", headers=b).json()["data"] is None
+    assert put(b, {"pages": ["bob"]}, 200, 0).status_code == 200
+    # naming the other account in the request changes nothing
+    assert "bob" in c.get("/sync", headers=b, params={"sub": pair[0][0]}).json()["data"]
+    assert "ann" in c.get("/sync", headers=a).json()["data"]
+
+
+def rows(sub):
+    with A.closing(A.db()) as con:
+        return {t: con.execute(f"SELECT COUNT(*) FROM {t} WHERE sub=?", (sub,)).fetchone()[0]
+                for t in ("users", "blobs", "ai_use", "gift_levels", "friend_members")}
+
+
+def test_delete_account(pair):
+    (sa, a), (sb, b) = pair
+    for H, n in ((a, "ann"), (b, "bob")):
+        assert put(H, {"pages": [n]}, 100, 0).status_code == 200
+    A.give_levels(sa + "@gmail.com", 3)
+    A.save_role(sa + "@gmail.com", "tester")
+    A.ai_count(sa)
+    g = c.post("/friends/new", headers=a, json={"title": "t", "name": "Ann", "n": 30, "d0": A.day_now(), "cid": 1}).json()
+    code = g["groups"][0]["code"]
+    c.post("/friends/join", headers=b, json={"code": code, "name": "Bob", "cid": 2})
+    assert all(rows(sa).values())
+
+    assert c.post("/account/delete", json={"confirm": "delete"}).status_code == 401
+    assert c.post("/account/delete", headers=a, json={}).status_code == 400
+    assert rows(sa)["users"] == 1
+    assert c.post("/account/delete", headers=a, json={"confirm": "delete", "sub": sb}).json() == {"ok": True}
+    assert not any(rows(sa).values())
+    assert A.role_of(sa + "@gmail.com") == ""
+    with A.closing(A.db()) as con:  # the question still counts toward the total of the day
+        assert con.execute("SELECT COUNT(*) FROM ai_use WHERE sub LIKE 'gone-%'").fetchone()[0] >= 1
+    # the old session is dead, for reading and for a write that was already on its way
+    assert c.get("/sync", headers=a).status_code == 401
+    with pytest.raises(A.HTTPException):
+        A.save_blob(sa, "{}", 1, 0)
+    with pytest.raises(A.HTTPException):
+        A.friend_do(sa, "join", {"code": code, "name": "Ann", "cid": 3})
+    assert not any(rows(sa).values())
+    # the other account is untouched, and the challenge is now theirs
+    assert "bob" in c.get("/sync", headers=b).json()["data"]
+    left = c.get("/friends", headers=b).json()["groups"][0]
+    assert left["owner"] and [m["name"] for m in left["members"]] == ["Bob"]
+    # signing in again starts from nothing
+    H = {"Authorization": "Bearer " + signin(sa).json()["token"]}
+    assert c.get("/sync", headers=H).json() == {"data": None, "ts": 0, "rev": 0, "lv": 0}
+
+
+def test_visits_are_only_numbers(pair, monkeypatch):
+    with A.closing(A.db()) as con:
+        con.execute("DELETE FROM visits")
+        con.execute("INSERT INTO visits VALUES(?,?,?)", (int(time.time() // 86400) - 3, "site", 5))
+        con.execute("INSERT INTO visits VALUES(?,?,?)", (int(time.time() // 86400) - 200, "site", 9))
+        con.commit()
+    assert c.post("/visit", content='{"k":"site"}', headers={"Content-Type": "text/plain"}).status_code == 200
+    assert c.post("/visit", json={"k": "android", "email": "x@y.z"}).status_code == 200
+    assert c.post("/visit", json={"k": "other"}).status_code == 400
+    assert c.post("/visit", json={"k": ["site"]}).status_code == 400
+    with A.closing(A.db()) as con:
+        assert [d["name"] for d in con.execute("PRAGMA table_info(visits)")] == ["day", "kind", "n"]
+        assert con.execute("SELECT COUNT(*) FROM visits WHERE n=9").fetchone()[0] == 0  # old days go
+    sub, H = pair[0]
+    assert c.get("/stats", headers=H).status_code == 403
+    monkeypatch.setattr(A, "DEV_EMAILS", {sub + "@gmail.com"})
+    s = c.get("/stats", headers=H).json()
+    assert s["visits"]["site"] == {"day": 1, "week": 6} and s["visits"]["android"]["day"] == 1
+    assert 0 <= s["up"] < 3600
+    for _ in range(20):
+        r = c.post("/visit", json={"k": "site"})
+    assert r.status_code == 429
+
+
+def test_health_tells_about_backups_and_the_database(monkeypatch, tmp_path):
+    monkeypatch.setattr(A, "BACKUPS", tmp_path)
+    assert c.get("/health").json() == {"ok": True, "backup": False, "disk": True}
+    f = tmp_path / "tajmi3-20270101-0330.db"
+    f.write_text("x")
+    assert c.get("/health").json() == {"ok": True, "backup": True, "disk": True}
+    os.utime(f, (time.time() - 40 * 3600,) * 2)
+    assert c.get("/health").json()["backup"] is False
+    bad = tmp_path / "broken.db"
+    bad.write_text("this is not a database " * 100)
+    monkeypatch.setattr(A, "DB_PATH", str(bad))
+    assert c.get("/health").status_code == 503
+
+
+def test_unexpected_errors_are_counted_without_details(pair, monkeypatch):
+    sub, H = pair[0]
+    monkeypatch.setattr(A, "DEV_EMAILS", {sub + "@gmail.com"})
+    monkeypatch.setattr(A, "friend_list", lambda *a: 1 / 0)
+    n = A.ERRORS["n"]
+    r = TestClient(A.app, raise_server_exceptions=False).get("/friends", headers=H)
+    assert r.status_code == 500 and r.json() == {"detail": "server error"}
+    e = c.get("/server", headers=H).json()["errors"]
+    assert e["n"] == n + 1 and e["what"] == "ZeroDivisionError GET /friends"
+
+
+def run_backup(tmp_path, **env):
+    import subprocess, sys
+    return subprocess.run([sys.executable, str(A.BASE / "backup.py")], capture_output=True, text=True,
+                          env={"PATH": os.environ["PATH"], "TAJMI3_BACKUPS": str(tmp_path / "b"), **env})
+
+
+def test_backup_is_checked_and_copied(tmp_path):
+    import sqlite3
+    second = tmp_path / "usb"
+    second.mkdir()
+    r = run_backup(tmp_path, TAJMI3_DB=A.DB_PATH, BACKUP_COPY_DIR=str(second))
+    assert r.returncode == 0, r.stderr
+    copy, = (tmp_path / "b").iterdir()
+    assert [f.name for f in second.iterdir()] == [copy.name]
+    assert sqlite3.connect(copy).execute("SELECT COUNT(*) FROM users").fetchone()[0] >= 1
+
+
+def test_bad_backup_is_an_error_and_leaves_no_copy(tmp_path):
+    bad = tmp_path / "bad.db"
+    bad.write_text("not a database " * 100)
+    assert run_backup(tmp_path, TAJMI3_DB=str(bad)).returncode != 0
+    assert list((tmp_path / "b").iterdir()) == []
+    assert run_backup(tmp_path, TAJMI3_DB=str(tmp_path / "missing.db")).returncode != 0
+    assert not (tmp_path / "missing.db").exists()
+    assert run_backup(tmp_path, TAJMI3_DB=A.DB_PATH, BACKUP_COPY_DIR=str(tmp_path / "unplugged")).returncode != 0
+    assert len(list((tmp_path / "b").glob("*.db"))) == 1  # the first copy is still made
+
+
+def test_signing_out_ends_only_that_session(pair):
+    sub, H = pair[0]
+    other = {"Authorization": "Bearer " + signin(sub).json()["token"]}  # a second device, in the same second
+    assert other != H
+    assert c.post("/signout", headers=H).status_code == 200
+    assert c.get("/me", headers=H).status_code == 401
+    assert c.get("/me", headers=other).status_code == 200
+    assert c.post("/signout").status_code == 401
+
+
+def test_a_session_from_before_the_account_was_deleted_stays_dead(pair):
+    sub, H = pair[0]
+    assert c.post("/account/delete", headers=H, json={"confirm": "delete"}).status_code == 200
+    now = signin(sub).json()["token"]
+    with A.closing(A.db()) as con:  # the new account was made a moment later
+        con.execute("UPDATE users SET created=created+5 WHERE sub=?", (sub,))
+        con.commit()
+    assert c.get("/me", headers=H).status_code == 401
+    with A.closing(A.db()) as con:
+        con.execute("UPDATE users SET created=created-5 WHERE sub=?", (sub,))
+        con.commit()
+    assert c.get("/me", headers={"Authorization": "Bearer " + now}).status_code == 200
+
+
+def test_sessions_from_before_this_version_still_work(pair):
+    sub, _ = pair[0]
+    p = A._b64(json.dumps({"sub": sub, "exp": int(time.time()) + A.SESSION_DAYS * 86400}).encode())
+    t = p + "." + A._b64(A.hmac.new(A.SECRET, p.encode(), A.hashlib.sha256).digest())
+    assert c.get("/me", headers={"Authorization": "Bearer " + t}).status_code == 200
+
+
+def test_strange_copies_do_not_break_the_totals(pair, monkeypatch):
+    (sub, a), (_, b) = pair
+    monkeypatch.setattr(A, "DEV_EMAILS", {sub + "@gmail.com"})
+    for h, data in ((a, '{"pages":[{"p":{"price":1' + "0" * 400 + '}}]}'), (b, '{"pages":' + "[" * 900 + "]" * 900 + "}")):
+        assert c.put("/sync", headers=h, json={"data": data, "ts": 1, "base": 0}).status_code == 200
+    assert c.get("/stats", headers=a).status_code == 200
+    assert A.count_blob("[" * 200_000)["pages"] == 0
+
+
+def test_a_nearly_full_disk_keeps_room_for_everyday_changes(pair, monkeypatch):
+    _, H = pair[0]
+    assert put(H, {"pages": []}, 100, 0).status_code == 200
+    monkeypatch.setattr(A, "MIN_FREE", 1 << 62)
+    assert c.get("/health").json()["disk"] is False
+    assert put(H, {"pages": ["small"]}, 200, 1).status_code == 200
+    assert put(H, {"pages": ["x" * 100_000]}, 300, 2).status_code == 507
+    assert signin("late-" + os.urandom(4).hex()).status_code == 507
+
+
+def test_only_this_user_can_read_the_files(tmp_path):
+    os.chmod(A.DB_PATH, 0o644)
+    A.keep_private()
+    assert os.stat(A.DB_PATH).st_mode & 0o77 == 0 and os.stat(A.SECRET_FILE).st_mode & 0o77 == 0
+    assert run_backup(tmp_path, TAJMI3_DB=A.DB_PATH).returncode == 0
+    copy, = (tmp_path / "b").iterdir()
+    assert copy.stat().st_mode & 0o77 == 0
