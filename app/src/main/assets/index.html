@@ -1099,6 +1099,21 @@ html.px .tpl .btn,html.px .lk .btn,html.px .pck .btn{white-space:normal;line-hei
 #intro.out{opacity:0;pointer-events:none}#intro.out .ic2{transform:scale(1.5)}
 #intro[data-o=glass] :is(b,small){font-family:AlexT,TajawalL,sans-serif;text-shadow:0 2px 14px rgba(0,0,0,.4)}#intro[data-o=note] :is(b,small){font-family:Note,TajawalL,sans-serif;color:#2b2a45;text-shadow:none}#intro[data-o=comic] :is(b,small){font-family:Comic,TajawalL,sans-serif;font-weight:400;-webkit-text-stroke:7px #14121c;paint-order:stroke fill;text-shadow:3px 3px 0 #14121c}#intro[data-o=comic] small{-webkit-text-stroke-width:5px;font-size:clamp(17px,3vh,24px);text-shadow:2px 2px 0 #14121c}#intro[data-o=gold] :is(b,small){font-family:TajawalL,Tajawal,sans-serif}
 #intro:not([data-o=pixel]) b{top:47vh}#intro:not([data-o=pixel]) small{top:calc(47vh + clamp(28px,6.4vh,56px) + 10px)}#intro[data-o=note].upd small{color:#b3451f}
+/* while the opening covers the screen, nothing behind it is painted or moves */
+#intro.go:not(.out)~*{visibility:hidden}#intro.go:not(.out)~#app *{animation:none!important}
+/* long log: rows that are off the screen are not laid out until you scroll to them */
+.tx{content-visibility:auto;contain-intrinsic-size:auto 41px}
+/* ---------- light mode for weak devices (html.lite, see LITE in the script): the same looks and openings, without
+   the parts that keep the graphics chip busy: movement that never ends, live blur, and glow around moving lines ---------- */
+html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite body.scr #tbar,html.lite #app>.pbar.stuck{background:color-mix(in srgb,var(--bg) 95%,transparent)}
+html.lite .dust{display:none}
+html.lite :is(#glow,.lkm,.rays,.ry,.done .rg,.empty svg,.wring svg,.chart .pu,.fxn,.fseam,.led i.tip),html.lite :is(#glow,.lkl,.fxn,.hero)::before,html.lite :is(#glow,.lkl)::after{animation:none!important}
+html.lite #cine.on .rays{opacity:1;transform:none}
+html.lite :is(.rg,.rs,.ringw,.logo svg){filter:none!important}
+html.lite #app.enter>*,html.lite #app.enter .col>*,html.lite #app.enter .hero::after,html.lite #app.enter .ringc>*{animation:none!important;will-change:auto}
+html.lite #app.enter{animation:fade .22s ease-out}
+html.lite body.sdeep #app{transform:none;opacity:1;will-change:auto}
 /* the page of the openings */
 .opa{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;font:inherit;color:var(--ink);background:var(--soft);border-radius:16px;padding:13px 16px;margin-top:14px;cursor:pointer}.opa b{font-weight:800}.opa small{color:var(--mute);font-weight:700}.opa.on{box-shadow:0 0 0 2px var(--acc) inset}
 .opg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}body.wide .opg{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -1278,6 +1293,28 @@ try{const i=document.getElementById('intro'),r=JSON.parse(localStorage.getItem('
  if(r.anim===false||matchMedia('(prefers-reduced-motion: reduce)').matches||/^chrome-extension:/.test(location.protocol)||localStorage.getItem('tajmi3_introff')||(sessionStorage.getItem('tajmi3_intro')&&!localStorage.getItem('tajmi3_upd_done')))i.remove();
  else{sessionStorage.setItem('tajmi3_intro','1');i.classList.add('go');if(localStorage.getItem('tajmi3_upd_done')){i.classList.add('upd');i.querySelector('small').textContent='تم تحديث التطبيق ✓'}}}catch(e){const i=document.getElementById('intro');if(i)i.remove()}
 const KEY='tajmi3_v1';
+/* ---------- light mode for weak devices ----------
+   html.lite keeps every look and opening but drops what weak phones choke on (see "light mode" in the styles, and
+   LITE in the drawing code: fewer frames and softer canvases). tajmi3_perf on this device: 'lite' or 'full' when the
+   person chose, nothing = automatic, by what the device says about itself:
+   - strong (8 GB of memory or more, or it does not say): always the full look, nothing is measured or lowered;
+   - weak (an Android phone with 2 GB or less, or under 8 GB with 4 cores or fewer): light from the start;
+   - in between (the browser rounds memory to 2, 4 or 8, so 4 stands for about 3 to 6 GB): the full look, unless the
+     phone is measured slow. One slow launch lightens only that launch, two in a row keep it light (tajmi3_slow). */
+const perfPref=()=>{try{const v=localStorage.getItem('tajmi3_perf');return v==='lite'||v==='full'?v:''}catch(e){return''}};
+const slowN=()=>{try{return +localStorage.getItem('tajmi3_slow')||0}catch(e){return 0}};
+const memGB=()=>+navigator.deviceMemory||8,strongHw=()=>memGB()>=8;
+const weakHw=()=>/Android/.test(navigator.userAgent)&&!strongHw()&&(memGB()<=2||(navigator.hardwareConcurrency||8)<=4);
+let LITE=false,slowHit=false;
+function liteSet(){const p=perfPref();LITE=p?p==='lite':!strongHw()&&(slowHit||slowN()>1||weakHw());document.documentElement.classList.toggle('lite',LITE)}
+liteSet();
+/* one verdict per launch at most; ok = this launch ran well */
+function perfSay(slow){if(perfPref()||strongHw()||LITE||slowHit)return;try{if(slow)localStorage.setItem('tajmi3_slow',String(slowN()+1));else localStorage.removeItem('tajmi3_slow')}catch(e){}
+ if(slow){slowHit=true;liteSet();log('app','الجهاز بطيء الآن، شُغّل الوضع الخفيف')}}
+/* the middle one of the times between frames, so one long pause while the page loads does not count */
+const midT=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
+/* measure the page itself after launch, about a second */
+function perfProbe(){if(perfPref()||strongHw()||LITE)return;const a=[];let l=0,n=0;(function f(t){if(document.hidden||LITE)return;if(l)a.push(t-l);l=t;n+=a.length?a[a.length-1]:0;if(n<1200||a.length<5)return requestAnimationFrame(f);perfSay(midT(a)>34)})(0)}
 /* ---------- app log and crash capture (shown in developer mode) ----------
    The log lives in memory and is gone when the app closes. Crashes are kept on this device (localStorage
    tajmi3_crash) only for a developer account. Nothing here is ever sent anywhere, and red() hides sign-in
@@ -1671,6 +1708,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:23,d:'31/12/2026',t:'التطبيق أخفّ',new:['وضع خفيف للأجهزة الضعيفة: يعمل تلقائياً حسب مواصفات الجهاز، والأجهزة القوية لا يتغيّر فيها شيء. يبقي الثيمات والافتتاحيات كما هي مع حركة أقل','يمكنك اختياره بنفسك من الإعدادات ← الحركات والعرض ← خفّة التطبيق'],fix:['فتح التطبيق وصفحة السجل أسرع على كل الأجهزة','السجل الطويل جداً لم يعد يظهر فارغاً أحياناً']},
  {n:22,d:'29/12/2026',t:'tajmi3 8.0',fix:['التبديل بين الثيمات أصبح أنعم، والقائمة تبقى في مكانها عند الاختيار','الشريط العلوي يبقى ظاهراً مع كل الثيمات، والخلفية لم تعد تظهر خلف الكتابة في الثيمات الكاملة','الإعدادات مرتبة: الثيم، والشعار والواجهة، والافتتاحية، كل منها في صفحة','الافتتاحية بدون غمزة في كل الأساليب'],new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← ثيم التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','يمكنك إخفاء شخصيات tajmi3 والمستوى من الافتتاحية والرئيسية، من الإعدادات ← الافتتاحية','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
  {n:21,d:'29/12/2026',t:'العملة الافتراضية',new:['الدولار هو العملة الافتراضية لكل من يبدأ باستخدام التطبيق من الآن','عملتك الحالية ومبالغك بقيت كما هي، ويمكنك تغيير رمز العملة من الإعدادات ← التسجيل والمبالغ']},
  {n:20,d:'28/12/2026',t:'ترتيب التطبيق',new:['الرئيسية أصبحت مرتبة: التسجيل أولاً، ثم كل الأقسام في قوائم واضحة: هدفك، والمال، والتحديات والمستويات','السجل والمستويات مقسّمان إلى أقسام تتنقّل بينها بضغطة، بدل صفحة طويلة واحدة','الإعدادات مجمّعة حسب الموضوع، وألوان الصفحة في مكان خاص بها']},
@@ -1725,7 +1763,7 @@ const fx=()=>S.anim!==false&&!RM;
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const NF=new Intl.NumberFormat('en-US',{maximumFractionDigits:2}),fmt=n=>NF.format(Number(n));/* one formatter: making a new one for every number was slow */
 const url=u=>{u=String(u||'').replace(/[\u0000-\u0020]+/g,' ').trim();if(!u)return '';if(/^https?:\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u)&&!/^[^:\/]+:\d+(\/|$)/.test(u))return '';return 'https://'+u};
 const host=u=>{try{return new URL(url(u)).hostname.replace(/^www\./,'')}catch(e){return''}};
 // free price check: opens each store's own search with the product name (no AI, no key)
@@ -2319,7 +2357,8 @@ function skyFrame(t,force){
  if(s){const k=Math.min(1,(t-s.t0)/s.d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,kh=1-Math.pow(1-Math.min(1,(t-s.t0)/420),3);D.p=s.p0+(s.p1-s.p0)*e;D.h=s.h0+(s.h1-s.h0)*kh;if(k>=1)D.tw=null;mv=true}
  if(D.hop>0){D.hop=(t-D.ht)/700;if(D.hop>=1)D.hop=0;mv=true}
  D.coins=D.coins.filter(c=>{c.k=(t-c.t0)/620;return c.k<1});if(D.coins.length)mv=true;
- if(!force&&!D.dirty&&!mv&&(!fx()||t-D.last<66))return;
+ if(!force&&!D.dirty&&!mv&&(!fx()||t-D.last<(LITE?160:66)))return;
+ if(!force&&LITE&&t-D.last<45)return;
  if(!force&&!mv&&scrollY>D.h)return;
  D.last=t;D.dirty=false;
  const w=document.documentElement.clientWidth,tall=(mim(mascN(D.L)).naturalHeight||25)>30,/* the bigger companions of the high levels get finer pixels, so they never reach the number */
@@ -2406,7 +2445,7 @@ function deck(){
  o.addEventListener('keydown',e=>{if(e.key==='Escape')deckEnd();else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const s=e.key==='ArrowLeft'?o.cur.nextElementSibling:o.cur.previousElementSibling;if(s){deckGo(s);s.firstElementChild.focus({preventScroll:true})}}
   else if(e.key==='Tab'){const L=[].slice.call(o.querySelectorAll('button')),i=L.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===L.length-1){e.preventDefault();L[e.shiftKey?L.length-1:0].focus()}}});
  on.firstElementChild.focus({preventScroll:true});
- if(fx()){let l=0;(function f(t){if(deckO!==o)return;if(t-l>90){l=t;deckDraw(t)}requestAnimationFrame(f)})(0)}}
+ if(fx()){let l=0;(function f(t){if(deckO!==o)return;if(t-l>(LITE?220:90)){l=t;deckDraw(t)}requestAnimationFrame(f)})(0)}}
 function deckEnd(now){const o=deckO;if(!o)return;deckO=null;SC.dirty=true;if(o.back&&o.back.isConnected&&!now)o.back.focus({preventScroll:true});if(now){o.classList.add('gone');setTimeout(()=>o.remove(),260)}else{o.classList.remove('on');setTimeout(()=>o.remove(),fx()?260:0)}}
 addEventListener('resize',()=>{if(deckO)deckLay()});
 /* ================= full looks without pixels: glass, notebook, comic (html[data-look]) =================
@@ -2431,7 +2470,7 @@ function swapLook(k,go,ev){
  const n=++swapN,H=document.documentElement,at=()=>{const b=document.querySelector(`#app [data-a=skin][data-v="${k}"]`);return b&&b.getBoundingClientRect().top},y=at();
  const run=()=>{H.classList.add('swap');go();const z=at();if(y!=null&&z!=null)scrollBy({top:z-y,behavior:'instant'})},end=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(n===swapN)H.classList.remove('swap')}));
  Promise.race([lookFonts(k),new Promise(r=>setTimeout(r,350))]).then(()=>{if(n!==swapN)return;
-  if(!fx()||!document.startViewTransition){run();return end()}
+  if(!fx()||LITE||!document.startViewTransition){run();return end()}
   const X=ev&&ev.clientX||innerWidth/2,Y=ev&&ev.clientY||innerHeight/2,R=Math.hypot(Math.max(X,innerWidth-X),Math.max(Y,innerHeight-Y)),t=document.startViewTransition(run);
   t.ready.then(()=>H.animate({clipPath:[`circle(0px at ${X}px ${Y}px)`,`circle(${R}px at ${X}px ${Y}px)`]},{duration:420,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
   // a tap during the change lands on the picture of the page: end the change and pass the tap on
@@ -2553,15 +2592,19 @@ DRAW.coins=(x,W,H,t,n)=>{const S=Math.min(W*.62,H*.32,340),hz=H*.62;coinSea(x,W,
 /* the same scene on the updates page and in "what is new"; while an update downloads, the coins light up with it */
 const seaBan=()=>UI2()&&!FX?'<span class="usea"><canvas class="usc" aria-hidden="true"></canvas></span>':'';
 function coinBan(){document.querySelectorAll('.usc').forEach(c=>{if(c._on)return;c._on=1;const t0=performance.now(),sh=c.closest('#sheet');
- const draw=t=>{const W=c.clientWidth,H=c.clientHeight;if(!W)return;const hz=H*.64,S=Math.min(W*.5,hz*.84,220);coinSea(cvFit(c,W,H),W,H,t,{hz,S,cx:W/2,cy:hz*.52+(fx()?Math.sin(t/1200)*3:0),n:mascN(pxLevel()),dk:true,lit:updPct>0?updPct/100:updPct===0&&fx()?t/1800%1:1,ref:.8,foot:Math.min(76,hz*.42)})};
- draw(900);let l=0;(function f(t){if(!c.isConnected||(sh&&t-t0>1500&&!sh.classList.contains('on')))return;if(t-l>32&&!document.hidden&&(sh||!$('sheet').classList.contains('on'))&&!$('intro')){l=t;draw(fx()?t:900)}if(fx()||updPct>=0||t-t0<600)requestAnimationFrame(f)})(t0)})}
+ const draw=t=>{const W=c.clientWidth,H=c.clientHeight;if(!W)return;const hz=H*.64,S=Math.min(W*.5,hz*.84,220);coinSea(cvFit(c,W,H,LITE?1:2),W,H,t,{hz,S,cx:W/2,cy:hz*.52+(fx()?Math.sin(t/1200)*3:0),n:mascN(pxLevel()),dk:true,lit:updPct>0?updPct/100:updPct===0&&fx()?t/1800%1:1,ref:.8,foot:Math.min(76,hz*.42)})};
+ draw(900);let l=0;(function f(t){if(!c.isConnected||(sh&&t-t0>1500&&!sh.classList.contains('on')))return;if(t-l>(LITE?90:32)&&!document.hidden&&(sh||!$('sheet').classList.contains('on'))&&!$('intro')){l=t;draw(fx()?t:900)}if(fx()||updPct>=0||t-t0<600)requestAnimationFrame(f)})(t0)})}
 /* fits a canvas to a size in sharp pixels, and gives it ready to draw */
-function cvFit(c,W,H){const z=Math.min(2,devicePixelRatio||1),w=Math.round(W*z),h=Math.round(H*z);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(z,0,0,z,0,0);return x}
+function cvFit(c,W,H,m){const z=Math.min(m||2,devicePixelRatio||1),w=Math.round(W*z),h=Math.round(H*z);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(z,0,0,z,0,0);return x}
 function introPlay(L,style){
  const i=$('intro');if(!i||i.dataset.w)return;const w=mascN(L),st=style||(i.classList.contains('upd')?'coins':openK()),B=i.querySelector('.ic2');
  i.dataset.w=w;i.dataset.o=st;window._introT=performance.now();if(!i.classList.contains('upd'))i.querySelector('small').textContent=lvWord(L,'');
  mim(w);if(st==='pixel'){introPixel(i,L,w);return}
- const t0=performance.now();(function f(){if($('intro')!==i||!i.isConnected)return;DRAW[st](cvFit(B,innerWidth,innerHeight),innerWidth,innerHeight,performance.now()-t0,w);requestAnimationFrame(f)})()}
+ const t0=performance.now(),go=intPace(i,t0);(function f(){if($('intro')!==i||!i.isConnected)return;if(go())DRAW[st](cvFit(B,innerWidth,innerHeight,LITE?st==='glass'?.6:1:2),innerWidth,innerHeight,performance.now()-t0,w);requestAnimationFrame(f)})()}
+/* says when to draw the next frame of an opening (up to 90 a second, 30 in light mode), and notices a phone that cannot keep up */
+function intPace(i,t0){let l=-1e9,q=0;const a=[],own=!i.dataset.go;return()=>{const t=performance.now();if(q)a.push(t-q);q=t;
+ if(own&&!LITE&&!document.hidden&&t-t0>700&&a.length>4&&midT(a)>42)perfSay(true);
+ if(t-l<(LITE?30:10))return false;l=t;return true}}
 /* pixel: the logo comes together from coins over water, in the world of the rank */
 function introPixel(i,L,w){
  const A0=i.querySelector('.ic1'),B=i.querySelector('.ic2'),t0=performance.now();
@@ -2569,10 +2612,10 @@ function introPixel(i,L,w){
   C=hx(pick),k2=v('--lgc'),C2=k2&&k2[0]==='#'&&pick!=='#f5a400'?hx(k2):mixc(C,[90,50,0],.28),HI=mixc(C,[255,255,255],.78),
   coins=FACE.map(([a,b,d],n)=>{const r=hsh(n,31),q=hsh(n,37),f=FROM[w](a,b,r,q);return{a,b,d,x:f[0],y:f[1],s:Math.max(0,Math.min(1,f[2]))*520,r}});
  const top=document.createElement('canvas'),x=A0.getContext('2d'),y=B.getContext('2d');
- let last=-99;
- (function f(){const j=$('intro');if(j!==i||!i.isConnected)return;const t=performance.now()-t0;
+ let last=-99;const go=intPace(i,t0);
+ (function f(){const j=$('intro');if(j!==i||!i.isConnected)return;if(!go())return requestAnimationFrame(f);const t=performance.now()-t0;
   const vw=innerWidth,vh=innerHeight,big=(mim(w).naturalHeight||25)>30,u=vw>=760?big?4:5:big?3:4,W=Math.ceil(vw/u),H=Math.ceil(vh/u),hz=Math.round(H*.64),p=4+17*smooth(t/2400);
-  if(t-last>40){last=t;
+  if(t-last>(LITE?75:40)){last=t;
    if(A0.width!==W||A0.height!==H){A0.width=W;A0.height=H;top.width=W;top.height=hz;A0.style.width=W*u+'px';A0.style.height=H*u+'px'}
    scene(top.getContext('2d'),{w,W,H:hz,p,t:t+4e4,acc:pick,L,sea:true,hop:(t-1150)/800});
    // the water: the world upside down, broken into rows that move
@@ -2580,7 +2623,7 @@ function introPixel(i,L,w){
    const T=tone(w,p);x.fillStyle=rgb(T[0]);for(let r=0;r<H-hz;r+=2){x.globalAlpha=Math.min(.86,.34+r/(H-hz)*.6);x.fillRect(0,hz+r,W,2)}
    x.fillStyle=rgb(T[3]);for(let n=0;n<W/2.4;n++){const r=hsh(n,41)**1.6*(H-hz);x.globalAlpha=.10+.34*Math.abs(Math.sin(t/800+n));x.fillRect(Math.floor((hsh(n,43)*W+t/260*(n%2?1:-1)+W)%W),hz+Math.floor(r),2+n%5,1)}x.globalAlpha=1}
   // the coins, in sharp squares over the scene
-  const z=Math.min(2,devicePixelRatio||1),S=Math.min(vw*.6,vh*.31,320),c=S/30,cx=vw/2,cy=vh*.25+Math.sin(t/900)*S*.012,HZ=hz*u,sh=(t-1080)/620*2.4-1.2;
+  const z=Math.min(LITE?1:2,devicePixelRatio||1),S=Math.min(vw*.6,vh*.31,320),c=S/30,cx=vw/2,cy=vh*.25+Math.sin(t/900)*S*.012,HZ=hz*u,sh=(t-1080)/620*2.4-1.2;
   if(B.width!==Math.round(vw*z)||B.height!==Math.round(vh*z)){B.width=Math.round(vw*z);B.height=Math.round(vh*z)}
   y.setTransform(z,0,0,z,0,0);y.clearRect(0,0,vw,vh);
   const g=y.createRadialGradient(cx,cy,0,cx,cy,S);g.addColorStop(0,`rgba(${C},${.24*smooth((t-300)/700)})`);g.addColorStop(1,`rgba(${C},0)`);y.fillStyle=g;y.fillRect(cx-S,cy-S,S*2,S*2);
@@ -3168,7 +3211,7 @@ function sets(){
   ${row('logo','prod','#0ea5e9','الشعار والواجهة',`الشعار ${LOGOS[logoK()][0]} · الواجهة ${UI2()?'الجديدة':'الكلاسيكية'}`)}
   ${row('open','spark','#f5a400','الافتتاحية',(introOff()?'الافتتاحية متوقفة':'الافتتاحية: '+OPENS[openK()])+(noCh()?' · بدون شخصيات':''))}
   ${row('page','img','#ec4899','ألوان الصفحة',`${S.theme==='dark'?'داكن':'فاتح'} · اللون والخلفية · ${esc(S.p.name)}`)}
-  ${row('move','play','#14b8a6','الحركات والعرض',(S.anim!==false?'الحركات تعمل':'الحركات متوقفة')+(DEV!=='pc'?' · وضع الوقوف':''))}
+  ${row('move','play','#14b8a6','الحركات والعرض',(S.anim!==false?'الحركات تعمل':'الحركات متوقفة')+(LITE?' · الوضع الخفيف':'')+(DEV!=='pc'?' · وضع الوقوف':''))}
  </div>
  <div class="sgh">الاستخدام اليومي</div>
  <div class="card grp">
@@ -3209,6 +3252,7 @@ function setSub(){
  else if(ss==='open')h=openPage();
  else if(ss==='page')h=`${pbar()}${lookBg()?`<div class="card"><span class="mute" style="display:block;line-height:1.7">ثيم «${skinT(skinK())}» له خلفيته الخاصة، لذلك لا يظهر لون خلفية الصفحة معه. صورة الخلفية تظهر مع كل الثيمات.</span></div>`:''}<div class="card">${custHtml()}</div>`;
  else if(ss==='move')h=`<div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}</div>
+  <div class="card"><h2>خفّة التطبيق</h2><span class="mute" style="display:block;line-height:1.7">الوضع الخفيف يبقي الثيمات والافتتاحيات كما هي، ويقلّل ما يُثقل الجهاز مثل الحركة المستمرة والتمويه. في الوضع التلقائي يفحص التطبيق ذاكرة الجهاز ومعالجه وسرعته، والأجهزة القوية تبقى على الشكل الكامل دائماً.</span><div class="chips fopt" style="--qc:3">${[['','تلقائي'],['lite','خفيف'],['full','كامل']].map(([v,t])=>`<button data-a="perf" data-v="${v}" class="${perfPref()===v?'on':''}" aria-pressed="${perfPref()===v}">${t}</button>`).join('')}</div><div class="mute" style="font-size:12.5px;margin-top:10px">${LITE?'يعمل الآن: الوضع الخفيف':'يعمل الآن: الشكل الكامل'}</div></div>
   ${DEV!=='pc'?`<div class="card"><h2>وضع الوقوف</h2><span class="mute" style="display:block;line-height:1.7">للأجهزة القابلة للطي: عندما تطوي الجهاز نصف طيّة وتضعه على الطاولة، يعرض النصف العلوي هدفك، والنصف السفلي أزرار التسجيل.</span><div class="chips fopt" style="--qc:3">${[['auto','تلقائي'],['on','دائماً'],['off','إيقاف']].map(([v,t])=>`<button data-a="flex" data-v="${v}" class="${flexPref()===v?'on':''}">${t}</button>`).join('')}</div><div class="mute" id="fdiag" dir="rtl" style="font-size:11.5px;margin-top:10px;line-height:1.6">${flexDiag()}</div></div>`:''}`
  else if(ss==='notif')h=notifCards();
  else if(ss==='rem')h=remCard();
@@ -3817,13 +3861,13 @@ function after(){
    {const hf=$('h2f');if(hf){hf.style.transition='none';hf.style.width=cur.pc+'%'}const hr=document.querySelector('.h2r');if(hr){hr.style.transition='none';hr.style.setProperty('--hp',cur.pc+'%')}}
    [].forEach.call(document.querySelectorAll('.cnt'),e=>{const k=e.dataset.k;e.textContent=k==='pc'?pcI(cur.pc):fmt(cur[k])});
    prev={pc:cur.pc,rem:cur.rem,s:cur.s}}
-  if(fx())dust();
+  if(fx()&&!LITE&&!cov())dust();
   if(fxPending){const f=fxPending;fxPending=null;celebrate(f)}
  }
  if(tab==='prod')bindGal();
 }
 function count(el,from,to,f){
- if(from===to||!fx()){el.textContent=f(to);return}
+ if(from===to||!fx()||cov()){el.textContent=f(to);return}
  const t0=performance.now(),D=1300;
  if(PXL()&&Number.isInteger(from)&&Number.isInteger(to)){const g=f;f=v=>g(Math.round(v))}/* whole numbers stay whole, so the big number keeps its width */
  (function step(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4);el.textContent=f(from+(to-from)*e);if(k<1&&document.body.contains(el))requestAnimationFrame(step);else el.textContent=f(to)})(t0);
@@ -3873,8 +3917,8 @@ function celebrate(f){
 }
 let cfRun=false;
 function confetti(n){
- if(!fx()||cfRun)return;
- const c=$('cf'),x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);
+ if(!fx()||cfRun)return;if(LITE)n=Math.ceil(n*.35);
+ const c=$('cf'),x=c.getContext('2d'),dpr=Math.min(LITE?1:2,devicePixelRatio||1);
  c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.scale(dpr,dpr);
  const cols=[getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#f5a300','#ffffff','#22c55e','#3b82f6','#f43f5e','#8b5cf6'];
  const P=[];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=6+Math.random()*10;
@@ -3895,13 +3939,15 @@ function dust(){
  const d=document.createElement('div');d.className='dust';let x='';
  for(let i=0;i<6;i++)x+=`<i style="left:${(5+Math.random()*90).toFixed(1)}%;--s:${(2+Math.random()*3).toFixed(1)}px;--t:${(6+Math.random()*6).toFixed(1)}s;--d:${(Math.random()*6).toFixed(1)}s;--x:${((Math.random()-.5)*60).toFixed(0)}px"></i>`;
  d.innerHTML=x;h.insertBefore(d,h.firstChild)}
+/* the opening still covers the page */
+const cov=()=>{const i=$('intro');return !!i&&i.classList.contains('go')&&!i.classList.contains('out')};
 let rvIO=null;
 function reveal(el){
- if(!('IntersectionObserver' in window))return;
+ if(LITE||!('IntersectionObserver' in window))return;
  if(rvIO)rvIO.disconnect();
  rvIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvIO.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -6% 0px'});
  const vh=innerHeight;
- [].forEach.call(el.querySelectorAll(':scope>.card,:scope>.cols>.col>*'),c=>{if(c.getBoundingClientRect().top>vh*.92){c.classList.add('rv');rvIO.observe(c)}})}
+ [].forEach.call(el.querySelectorAll(':scope>.card,:scope>.cols>.col>*'),c=>{/* a card taller than the screen (a long log) never shows enough of itself to count as seen, so it would stay hidden */if(c.offsetHeight<vh*.9&&c.getBoundingClientRect().top>vh*.92){c.classList.add('rv');rvIO.observe(c)}})}
 function cineGoal(){
  if(!fx())return false;
  const o=document.createElement('div');o.id='cine';
@@ -3915,7 +3961,7 @@ new MutationObserver(()=>{const on=$('sheet').classList.contains('on')&&fx();
  if(on)$('app').style.transformOrigin='50% '+(scrollY+innerHeight/2)+'px';
  document.body.classList.toggle('sdeep',on)}).observe($('sheet'),{attributes:true,attributeFilter:['class']});
 /* slow parallax: the background glow and the ring drift as you scroll */
-let pxF=0;addEventListener('scroll',()=>{if(pxF||!fx())return;pxF=requestAnimationFrame(()=>{pxF=0;const y=Math.min(scrollY,600);
+let pxF=0;addEventListener('scroll',()=>{if(pxF||LITE||!fx())return;pxF=requestAnimationFrame(()=>{pxF=0;const y=Math.min(scrollY,600);
  $('glow').style.translate='0 '+(-y*.15).toFixed(1)+'px';})},{passive:true});
 /* opening titles: leave once the app is ready, then play the page entrance */
 function introOut(){
@@ -4557,6 +4603,7 @@ const A={
  wlook:d=>{const [id,k]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{look:k}):w))},
  wpage:d=>{const [id,p]=d.v.split(':');wset(l=>l.map(w=>w.id===+id?Object.assign(w,{page:p==='cur'?'cur':+p}):w))},
  nset:()=>{try{TajmiAndroid.openNotifSettings()}catch(e){}},nlive:()=>{try{TajmiAndroid.openLiveSettings()}catch(e){}},
+ perf:d=>{try{if(d.v)localStorage.setItem('tajmi3_perf',d.v);else localStorage.removeItem('tajmi3_perf');localStorage.removeItem('tajmi3_slow')}catch(e){}slowHit=false;liteSet();hap(10);render()},
  flex:d=>{try{localStorage.setItem('tajmi3_flex',d.v)}catch(e){}relayout();render();hap(10);if(d.v==='on'&&!FX)toast('يعمل عندما تضع الجهاز بالعرض وهو مطوي نصف طيّة')},
  tog:d=>{S[d.v]=S[d.v]===false;save();theme();render();hap(10)},
  bgn:()=>{S.bg={t:'none',v:'',dim:S.bg.dim};refresh()},
@@ -4661,9 +4708,9 @@ function health(){
  const d=document.createElement('div');d.className='ios-tip';
  d.innerHTML='<div style="flex:1"><b>'+(bad?'الحفظ لا يعمل':'مفتوح من ملف مباشرة')+'</b><p>'+(bad?'المتصفح يمنع تخزين البيانات، لذا قد تضيع الصور والمبالغ. افتحه من رابط (https) وثبّته على الشاشة الرئيسية.':'عند فتح الملف من واتساب أو تطبيق الملفات قد لا تعمل الصور والحفظ. ارفعه على رابط وافتحه في Safari.')+'</p></div><button aria-label="إغلاق">✕</button>';
  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
-function start(){log('app','بدأ التطبيق في '+Math.round(performance.now())+' ms');buildNav();resetPrev();ready=true;snapDay();introPlay(pxLevel());render(true);introOut();push();if(!window.TajmiAndroid)outIcon();try{health()}catch(e){}
+function start(){log('app','بدأ التطبيق في '+Math.round(performance.now())+' ms');buildNav();resetPrev();ready=true;snapDay();introPlay(pxLevel());render(!cov());/* the entrance plays when the opening leaves */introOut();push();if(!window.TajmiAndroid)outIcon();try{health()}catch(e){}
  setTimeout(()=>window.pullWatch(),300);setTimeout(()=>acSync(false),1200);
- setTimeout(()=>updSoon(60e3),2500);
+ setTimeout(()=>updSoon(60e3),2500);setTimeout(perfProbe,$('intro')?5200:2500);
  try{const m=localStorage.getItem(TRK+'_msg');if(m){localStorage.removeItem(TRK+'_msg');setTimeout(()=>toast('لم تعمل النسخة التجريبية، فعُدنا إلى النسخة العادية'),900)}}catch(e){}
  if(S.pages.length&&!window.__trial)newsAfterUpdate();}
 /* look for an update on every launch and when coming back to the app (not more than every few minutes) */
