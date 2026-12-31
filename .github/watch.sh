@@ -10,7 +10,8 @@ FILE=${FILE:-https://github.com/7osni-dev/tajmi3/releases/latest/download/tajmi3
 TRIES=${TRIES:-4} WAIT=${WAIT:-90}  # a restart or a short cut of the internet at home is not worth an email
 
 get() { curl -fsSL -m 20 "$1" 2>/dev/null; }
-site_ok() { get "$SITE" | grep -q 'tajmi3'; }
+# grep reads to the end: with -q it stops at the first match, curl then fails and the site looks broken
+site_ok() { get "$SITE" | grep 'tajmi3' >/dev/null; }
 file_ok() { get "$FILE" | jq -e '.v > 0' >/dev/null 2>&1; }
 server_ok() { get "$SERVER/health" | jq -e '.ok == true' >/dev/null 2>&1; }
 backup_ok() { ! get "$SERVER/health" | jq -e '.backup == false' >/dev/null 2>&1; }  # older servers do not say
