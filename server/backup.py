@@ -36,6 +36,7 @@ def main():
     out = Path(setting("TAJMI3_BACKUPS") or base / "backups")
     if not src.is_file():
         raise SystemExit(f"no database at {src}")  # connecting would quietly make an empty one
+    os.umask(0o077)  # the copies hold everyone's data: only this user may read them
     out.mkdir(parents=True, exist_ok=True)
     dst = out / time.strftime("tajmi3-%Y%m%d-%H%M.db")
     part = dst.with_suffix(".part")

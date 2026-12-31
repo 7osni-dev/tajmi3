@@ -670,10 +670,10 @@ def test_visits_are_only_numbers(pair, monkeypatch):
 
 def test_health_tells_about_backups_and_the_database(monkeypatch, tmp_path):
     monkeypatch.setattr(A, "BACKUPS", tmp_path)
-    assert c.get("/health").json() == {"ok": True, "backup": False}
+    assert c.get("/health").json() == {"ok": True, "backup": False, "disk": True}
     f = tmp_path / "tajmi3-20270101-0330.db"
     f.write_text("x")
-    assert c.get("/health").json() == {"ok": True, "backup": True}
+    assert c.get("/health").json() == {"ok": True, "backup": True, "disk": True}
     os.utime(f, (time.time() - 40 * 3600,) * 2)
     assert c.get("/health").json()["backup"] is False
     bad = tmp_path / "broken.db"
@@ -719,3 +719,62 @@ def test_bad_backup_is_an_error_and_leaves_no_copy(tmp_path):
     assert not (tmp_path / "missing.db").exists()
     assert run_backup(tmp_path, TAJMI3_DB=A.DB_PATH, BACKUP_COPY_DIR=str(tmp_path / "unplugged")).returncode != 0
     assert len(list((tmp_path / "b").glob("*.db"))) == 1  # the first copy is still made
+
+
+def test_signing_out_ends_only_that_session(pair):
+    sub, H = pair[0]
+    other = {"Authorization": "Bearer " + signin(sub).json()["token"]}  # a second device, in the same second
+    assert other != H
+    assert c.post("/signout", headers=H).status_code == 200
+    assert c.get("/me", headers=H).status_code == 401
+    assert c.get("/me", headers=other).status_code == 200
+    assert c.post("/signout").status_code == 401
+
+
+def test_a_session_from_before_the_account_was_deleted_stays_dead(pair):
+    sub, H = pair[0]
+    assert c.post("/account/delete", headers=H, json={"confirm": "delete"}).status_code == 200
+    now = signin(sub).json()["token"]
+    with A.closing(A.db()) as con:  # the new account was made a moment later
+        con.execute("UPDATE users SET created=created+5 WHERE sub=?", (sub,))
+        con.commit()
+    assert c.get("/me", headers=H).status_code == 401
+    with A.closing(A.db()) as con:
+        con.execute("UPDATE users SET created=created-5 WHERE sub=?", (sub,))
+        con.commit()
+    assert c.get("/me", headers={"Authorization": "Bearer " + now}).status_code == 200
+
+
+def test_sessions_from_before_this_version_still_work(pair):
+    sub, _ = pair[0]
+    p = A._b64(json.dumps({"sub": sub, "exp": int(time.time()) + A.SESSION_DAYS * 86400}).encode())
+    t = p + "." + A._b64(A.hmac.new(A.SECRET, p.encode(), A.hashlib.sha256).digest())
+    assert c.get("/me", headers={"Authorization": "Bearer " + t}).status_code == 200
+
+
+def test_strange_copies_do_not_break_the_totals(pair, monkeypatch):
+    (sub, a), (_, b) = pair
+    monkeypatch.setattr(A, "DEV_EMAILS", {sub + "@gmail.com"})
+    for h, data in ((a, '{"pages":[{"p":{"price":1' + "0" * 400 + '}}]}'), (b, '{"pages":' + "[" * 900 + "]" * 900 + "}")):
+        assert c.put("/sync", headers=h, json={"data": data, "ts": 1, "base": 0}).status_code == 200
+    assert c.get("/stats", headers=a).status_code == 200
+    assert A.count_blob("[" * 200_000)["pages"] == 0
+
+
+def test_a_nearly_full_disk_keeps_room_for_everyday_changes(pair, monkeypatch):
+    _, H = pair[0]
+    assert put(H, {"pages": []}, 100, 0).status_code == 200
+    monkeypatch.setattr(A, "MIN_FREE", 1 << 62)
+    assert c.get("/health").json()["disk"] is False
+    assert put(H, {"pages": ["small"]}, 200, 1).status_code == 200
+    assert put(H, {"pages": ["x" * 100_000]}, 300, 2).status_code == 507
+    assert signin("late-" + os.urandom(4).hex()).status_code == 507
+
+
+def test_only_this_user_can_read_the_files(tmp_path):
+    os.chmod(A.DB_PATH, 0o644)
+    A.keep_private()
+    assert os.stat(A.DB_PATH).st_mode & 0o77 == 0 and os.stat(A.SECRET_FILE).st_mode & 0o77 == 0
+    assert run_backup(tmp_path, TAJMI3_DB=A.DB_PATH).returncode == 0
+    copy, = (tmp_path / "b").iterdir()
+    assert copy.stat().st_mode & 0o77 == 0

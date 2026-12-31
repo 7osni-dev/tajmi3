@@ -14,14 +14,16 @@ site_ok() { get "$SITE" | grep -q 'tajmi3'; }
 file_ok() { get "$FILE" | jq -e '.v > 0' >/dev/null 2>&1; }
 server_ok() { get "$SERVER/health" | jq -e '.ok == true' >/dev/null 2>&1; }
 backup_ok() { ! get "$SERVER/health" | jq -e '.backup == false' >/dev/null 2>&1; }  # older servers do not say
+disk_ok() { ! get "$SERVER/health" | jq -e '.disk == false' >/dev/null 2>&1; }
 
 declare -A SAY=(
   [server]="الخادم لا يستجيب: المزامنة وtajmi3 AI والتحديات مع الأصحاب متوقفة. تأكد أن الجهاز يعمل ومتصل بالإنترنت."
   [backup]="لم تُحفظ نسخة احتياطية سليمة من بيانات الخادم منذ أكثر من 36 ساعة."
+  [disk]="قرص الخادم شبه ممتلئ: لا تُقبل حسابات جديدة ولا نسخ كبيرة حتى تُفرّغ مساحة."
   [site]="الموقع لا يفتح."
   [file]="ملف التحديث غير متاح: لن تصل التحديثات الجديدة إلى التطبيق."
 )
-bad=(server backup site file)
+bad=(server backup disk site file)
 for ((i = 1; i <= TRIES; i++)); do
   left=()
   for k in "${bad[@]}"; do "${k}_ok" || left+=("$k"); done
