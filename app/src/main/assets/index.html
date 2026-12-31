@@ -1162,6 +1162,15 @@ html.lite :is(.rg,.rs,.ringw,.logo svg){filter:none!important}
 html.lite #app.enter>*,html.lite #app.enter .col>*,html.lite #app.enter .hero::after,html.lite #app.enter .ringc>*{animation:none!important;will-change:auto}
 html.lite #app.enter{animation:fade .22s ease-out}
 html.lite body.sdeep #app{transform:none;opacity:1;will-change:auto}
+/* the lightest level (html.min, always together with html.lite): no movement at all, no layers behind the page to mix, no soft shadows */
+html.min :is(#glow,.dust,.hero::after){display:none!important}
+html.min #intro *{animation:none!important}
+html.min:not([data-look=comic],[data-look=note]) :is(.card,nav,#sc,.hpn,#toast,.nadd i){box-shadow:0 0 0 1px var(--line)!important}
+html.min :is(b,span,small,i,svg){text-shadow:none!important}
+/* remote control / arrow keys: where you are */
+html.rc :focus{outline:4px solid var(--ink)!important;outline-offset:-4px!important}
+html.rc :is(.nadd,.hlg,.sw2,.srow):focus{outline-offset:0!important}
+html.rc .tx:focus{border-radius:14px}
 /* the page of the openings */
 .opa{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;font:inherit;color:var(--ink);background:var(--soft);border-radius:16px;padding:13px 16px;margin-top:14px;cursor:pointer}.opa b{font-weight:800}.opa small{color:var(--mute);font-weight:700}.opa.on{box-shadow:0 0 0 2px var(--acc) inset}
 .opg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}body.wide .opg{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -1343,26 +1352,35 @@ try{const i=document.getElementById('intro'),r=JSON.parse(localStorage.getItem('
 const KEY='tajmi3_v1';
 /* ---------- light mode for weak devices ----------
    html.lite keeps every look and opening but drops what weak phones choke on (see "light mode" in the styles, and
-   LITE in the drawing code: fewer frames and softer canvases). tajmi3_perf on this device: 'lite' or 'full' when the
+   LITE in the drawing code: fewer frames and softer canvases). A level below it, html.min + MIN, is for TV sticks and
+   the like: nothing moves (fx() is false), the opening is one still picture, and the 3D theme is flat. MIN is always LITE
+   too. tajmi3_perf on this device: 'min', 'lite' or 'full' when the
    person chose, nothing = automatic, by what the device says about itself:
    - strong (8 GB of memory or more, or it does not say): always the full look, nothing is measured or lowered;
+   - a TV (Android without a touch screen) or about 1 GB of memory: the lightest from the start;
    - weak (an Android phone with 2 GB or less, or under 8 GB with 4 cores or fewer): light from the start;
    - in between (the browser rounds memory to 2, 4 or 8, so 4 stands for about 3 to 6 GB): the full look, unless the
-     phone is measured slow. One slow launch lightens only that launch, two in a row keep it light (tajmi3_slow). */
-const perfPref=()=>{try{const v=localStorage.getItem('tajmi3_perf');return v==='lite'||v==='full'?v:''}catch(e){return''}};
+     phone is measured slow. One slow launch lightens only that launch, two in a row keep it one level lower (tajmi3_slow);
+     a weak phone that is slow also in light mode goes to the lightest the same way. */
+const perfPref=()=>{try{const v=localStorage.getItem('tajmi3_perf');return v==='lite'||v==='full'||v==='min'?v:''}catch(e){return''}};
 const slowN=()=>{try{return +localStorage.getItem('tajmi3_slow')||0}catch(e){return 0}};
 const memGB=()=>+navigator.deviceMemory||8,strongHw=()=>memGB()>=8;
 const weakHw=()=>/Android/.test(navigator.userAgent)&&!strongHw()&&(memGB()<=2||(navigator.hardwareConcurrency||8)<=4);
-let LITE=false,slowHit=false;
-function liteSet(){const p=perfPref();LITE=p?p==='lite':!strongHw()&&(slowHit||slowN()>1||weakHw());document.documentElement.classList.toggle('lite',LITE)}
+const isTV=()=>/Android/.test(navigator.userAgent)&&(/Chromecast|Google TV|Android TV|SmartTV|SMART-TV|BRAVIA|\bAFT/i.test(navigator.userAgent)||navigator.maxTouchPoints===0);
+let LITE=false,MIN=false,slowHit=false;
+function liteSet(){const p=perfPref(),hw=isTV()||(/Android/.test(navigator.userAgent)&&memGB()<=1)?2:strongHw()?-9:weakHw()?1:0,
+ l=p?{full:0,lite:1,min:2}[p]:Math.min(2,hw+Math.min(2,Math.floor((slowN()+(slowHit?1:0))/2)));
+ LITE=l>0;MIN=l>1;const c=document.documentElement.classList;c.toggle('lite',LITE);c.toggle('min',MIN)}
 liteSet();
-/* one verdict per launch at most; ok = this launch ran well */
-function perfSay(slow){if(perfPref()||strongHw()||LITE||slowHit)return;try{if(slow)localStorage.setItem('tajmi3_slow',String(slowN()+1));else localStorage.removeItem('tajmi3_slow')}catch(e){}
- if(slow){slowHit=true;liteSet();log('app','الجهاز بطيء الآن، شُغّل الوضع الخفيف')}}
+/* one verdict per launch at most. slowN counts slow launches in pairs: a full pair is a level that stays, half a pair is
+   forgotten after a launch that ran well */
+const perfSkip=()=>!!perfPref()||strongHw()||MIN||slowHit;
+function perfSay(slow){if(perfSkip())return;const n=slowN(),v=slow?n+1:n-n%2;try{if(v)localStorage.setItem('tajmi3_slow',String(v));else localStorage.removeItem('tajmi3_slow')}catch(e){}
+ if(slow){/* this launch goes one level lower at once, also after the first strike */slowHit=n%2===0;liteSet();slowHit=true;log('app','الجهاز بطيء الآن، شُغّل وضع أخفّ')}}
 /* the middle one of the times between frames, so one long pause while the page loads does not count */
 const midT=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
 /* measure the page itself after launch, about a second */
-function perfProbe(){if(perfPref()||strongHw()||LITE)return;const a=[];let l=0,n=0;(function f(t){if(document.hidden||LITE)return;if(l)a.push(t-l);l=t;n+=a.length?a[a.length-1]:0;if(n<1200||a.length<5)return requestAnimationFrame(f);perfSay(midT(a)>34)})(0)}
+function perfProbe(){if(perfSkip())return;const a=[];let l=0,n=0;(function f(t){if(document.hidden||perfSkip())return;if(l)a.push(t-l);l=t;n+=a.length?a[a.length-1]:0;if(n<1200||a.length<5)return requestAnimationFrame(f);perfSay(midT(a)>34)})(0)}
 /* ---------- app log and crash capture (shown in developer mode) ----------
    The log lives in memory and is gone when the app closes. Crashes are kept on this device (localStorage
    tajmi3_crash) only for a developer account. No log line or report is ever sent anywhere (visit() only counts that
@@ -1804,6 +1822,7 @@ window.onUpdateProgress=p=>{
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
  {n:26,d:'31/12/2026',t:'الخصوصية وحذف الحساب',new:['يمكنك حذف حسابك وبياناتك من خادم tajmi3 بنفسك، من صفحة الحساب ← حذف الحساب. تبقى بياناتك على جهازك','سياسة الخصوصية أصبحت داخل التطبيق، في الإعدادات وفي صفحة الحساب','نحسب عدد من يفتح التطبيق كل يوم: رقم فقط، بدون اسم أو حساب أو أي شيء عن جهازك'],fix:['التطبيق يفتح مباشرة حتى لو كان الإنترنت بطيئاً جداً','أول شاشة لمن يفتح التطبيق لأول مرة أصبحت كتابتها وزرّها واضحين','يظهر لك أن المزامنة أو تسجيل الدخول يعمل الآن، بدل الانتظار دون أي إشارة','تسجيل الخروج ينهي الجلسة على الخادم أيضاً، وليس على جهازك فقط']},
+ {n:25,d:'31/12/2026',t:'التطبيق على التلفزيون',new:['التحكم بالريموت: الأسهم للتنقّل، وزر الموافقة للضغط، وزر الرجوع للعودة','وضع «الأخفّ» للتلفزيون والأجهزة الضعيفة جداً، ويعمل عليها تلقائياً. تجده في الإعدادات ← الحركات والعرض'],fix:['فتح الصفحات أسرع على الشاشات العريضة']},
  {n:24,d:'31/12/2026',t:'ثيم 3D',new:['ثيم كامل جديد: عالم ثلاثي الأبعاد لامع في أعلى التطبيق، ونسبة هدفك مجسّمة فيه، وبطاقات تدور إلى مكانها. من الإعدادات ← ثيم التطبيق','عند اختياره أول مرة يسألك التطبيق: مع أنيميشن أم بدون. ويمكنك تغيير ذلك من الصفحة نفسها، ويحذّرك إن كان جهازك ضعيفاً','افتتاحية 3D تتغيّر مع مستواك، من الإعدادات ← الافتتاحية']},
  {n:23,d:'31/12/2026',t:'التطبيق أخفّ',new:['وضع خفيف للأجهزة الضعيفة: يعمل تلقائياً حسب مواصفات الجهاز، والأجهزة القوية لا يتغيّر فيها شيء. يبقي الثيمات والافتتاحيات كما هي مع حركة أقل','يمكنك اختياره بنفسك من الإعدادات ← الحركات والعرض ← خفّة التطبيق'],fix:['فتح التطبيق وصفحة السجل أسرع على كل الأجهزة','السجل الطويل جداً لم يعد يظهر فارغاً أحياناً']},
  {n:22,d:'29/12/2026',t:'tajmi3 8.0',fix:['التبديل بين الثيمات أصبح أنعم، والقائمة تبقى في مكانها عند الاختيار','الشريط العلوي يبقى ظاهراً مع كل الثيمات، والخلفية لم تعد تظهر خلف الكتابة في الثيمات الكاملة','الإعدادات مرتبة: الثيم، والشعار والواجهة، والافتتاحية، كل منها في صفحة','الافتتاحية بدون غمزة في كل الأساليب'],new:['أربعة ثيمات جديدة تغيّر شكل التطبيق كله: بكسل، وزجاج، ودفتر، وكوميك، وتجدها في الإعدادات ← ثيم التطبيق','مشهد جديد عند فتح التطبيق وفي صفحة التحديثات: شعار tajmi3 من نقود ذهبية فوق البحر','قسم خاص للافتتاحية في الإعدادات: ستة أساليب تختار منها، مع أي ثيم','يمكنك إخفاء شخصيات tajmi3 والمستوى من الافتتاحية والرئيسية، من الإعدادات ← الافتتاحية','الثيمات والافتتاحيات تتغيّر مع مستواك، وشكلك الحالي بقي كما هو','ويجمع 8.0 كل ما وصل منذ 7.5: المستويات والشخصيات، ومصاريفي، والتحديات مع الأصحاب، والترتيب الجديد للقوائم']},
@@ -1856,7 +1875,7 @@ let ss='';/* open settings section ('' = the settings list) */
 const UI2=()=>{try{return localStorage.getItem('tajmi3_ui')!=='classic'}catch(e){return true}};
 const TL={home:'الرئيسية',prod:'المنتج',ai:'AI',hist:'السجل',set:'الإعدادات',acct:'الحساب',lvl:'المستويات',exp:'المصاريف'};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fx=()=>S.anim!==false&&!RM;
+const fx=()=>S.anim!==false&&!RM&&!MIN;
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2834,7 +2853,7 @@ function stLoop(){if(ST.raf)return;const f=t=>{ST.raf=0;if(!ST.c||!stFx()||docum
   ST.raf=requestAnimationFrame(f)};ST.raf=requestAnimationFrame(f)}
 const stWake=ms=>{if(!stFx()||!ST.c)return;ST.until=Math.max(ST.until,performance.now()+(LITE?Math.min(ms||900,1500):30000));stLoop()};
 /* after every page is drawn: make the stage, or take it away */
-function stAfter(enter){const on=stK()&&!window.__no3d&&T3.ok(),r=document.documentElement;r.classList.toggle('st3',on);r.classList.toggle('st3m',on&&stFx());
+function stAfter(enter){const on=stK()&&!MIN&&!window.__no3d&&T3.ok(),r=document.documentElement;r.classList.toggle('st3',on);r.classList.toggle('st3m',on&&stFx());
  if(!on){if(ST.c){ST.c.remove();ST.c=null}return}
  if(!ST.c){ST.c=document.createElement('canvas');ST.c.id='stage';ST.c.setAttribute('aria-hidden','true');document.body.insertBefore(ST.c,$('app'));ST.ent=performance.now()}
  if(S.pages.length){const st=stats(),s=pcI(st.pc)+'%';if(ST.pc&&s!==ST.pc)ST.pop=performance.now();ST.pc=s}else ST.pc='0%';
@@ -2899,17 +2918,18 @@ function coinBan(){document.querySelectorAll('.usc').forEach(c=>{if(c._on)return
 /* fits a canvas to a size in sharp pixels, and gives it ready to draw */
 function cvFit(c,W,H,m){const z=Math.min(m||2,devicePixelRatio||1),w=Math.round(W*z),h=Math.round(H*z);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(z,0,0,z,0,0);return x}
 function introPlay(L,style){
- const i=$('intro');if(!i||i.dataset.w)return;const w=mascN(L),st=style||(i.classList.contains('upd')?'coins':openK()),B=i.querySelector('.ic2');
+ const i=$('intro');if(!i||i.dataset.w)return;const w=mascN(L),st0=style||(i.classList.contains('upd')?'coins':openK()),st=MIN&&st0==='studio'?'coins':st0,B=i.querySelector('.ic2');
  i.dataset.w=w;i.dataset.o=st;window._introT=performance.now();if(!i.classList.contains('upd'))i.querySelector('small').textContent=lvWord(L,'');
  mim(w);if(st==='pixel'){introPixel(i,L,w);return}
+ if(MIN){DRAW[st](cvFit(B,innerWidth,innerHeight,.75),innerWidth,innerHeight,2000,w);return}
  const t0=performance.now(),go=intPace(i,t0);(function f(){if($('intro')!==i||!i.isConnected)return;if(go())DRAW[st](cvFit(B,innerWidth,innerHeight,LITE?st==='glass'?.6:1:2),innerWidth,innerHeight,performance.now()-t0,w);requestAnimationFrame(f)})()}
 /* says when to draw the next frame of an opening (up to 90 a second, 30 in light mode), and notices a phone that cannot keep up */
 function intPace(i,t0){let l=-1e9,q=0;const a=[],own=!i.dataset.go;return()=>{const t=performance.now();if(q)a.push(t-q);q=t;
- if(own&&!LITE&&!document.hidden&&t-t0>700&&a.length>4&&midT(a)>42)perfSay(true);
+ if(own&&!perfSkip()&&!document.hidden&&t-t0>700&&a.length>4&&midT(a)>42)perfSay(true);
  if(t-l<(LITE?30:10))return false;l=t;return true}}
 /* pixel: the logo comes together from coins over water, in the world of the rank */
 function introPixel(i,L,w){
- const A0=i.querySelector('.ic1'),B=i.querySelector('.ic2'),t0=performance.now();
+ const A0=i.querySelector('.ic1'),B=i.querySelector('.ic2'),t0=performance.now()-(MIN?2000:0);
  const v=k=>getComputedStyle(i).getPropertyValue(k).trim(),dk=tone(w,8)[1],pick=[v('--lgt')||'#f5a400',v('--lgi'),'#f5a400'].filter(c=>c[0]==='#').find(c=>cr(hx(c),dk)>=2.4)||'#f5a400',
   C=hx(pick),k2=v('--lgc'),C2=k2&&k2[0]==='#'&&pick!=='#f5a400'?hx(k2):mixc(C,[90,50,0],.28),HI=mixc(C,[255,255,255],.78),
   coins=FACE.map(([a,b,d],n)=>{const r=hsh(n,31),q=hsh(n,37),f=FROM[w](a,b,r,q);return{a,b,d,x:f[0],y:f[1],s:Math.max(0,Math.min(1,f[2]))*520,r}});
@@ -2935,7 +2955,7 @@ function introPixel(i,L,w){
    y.fillStyle=rgb(mixc(o.d?C2:C,HI,Math.min(1,hot+(tw>.93?.5:0))));y.globalAlpha=Math.min(1,k*4);
    if(Y<HZ)y.fillRect(X-m*Math.max(.25,spin)/2,Y-m/2,m*Math.max(.25,spin),m);
    const ry=HZ+(HZ-Y)*.46;if(ry>HZ&&k>.35){const dx=Math.sin(ry*.13+t/500)*(2+(ry-HZ)*.06);y.globalAlpha=Math.max(0,.6-(ry-HZ)/(HZ-cy+S*.5)*.75)*k;y.fillRect(X-m/2+dx,ry,m*1.5,m*.42)}});
-  y.globalAlpha=1;requestAnimationFrame(f)})()}
+  y.globalAlpha=1;if(!MIN)requestAnimationFrame(f)})()}
 /* watch an opening again from the settings */
 function introAgain(w,style){
  if($('intro'))return;const i=document.createElement('div'),L=w===mascN(pxLevel())?pxLevel():LVN[LVN.length-1-w][0];i.id='intro';i.className='go';i.dataset.go=1;
@@ -3514,7 +3534,7 @@ function sets(){
   ${row('logo','prod','#0ea5e9','الشعار والواجهة',`الشعار ${LOGOS[logoK()][0]} · الواجهة ${UI2()?'الجديدة':'الكلاسيكية'}`)}
   ${row('open','spark','#f5a400','الافتتاحية',(introOff()?'الافتتاحية متوقفة':'الافتتاحية: '+OPENS[openK()])+(noCh()?' · بدون شخصيات':''))}
   ${row('page','img','#ec4899','ألوان الصفحة',`${S.theme==='dark'?'داكن':'فاتح'} · اللون والخلفية · ${esc(S.p.name)}`)}
-  ${row('move','play','#14b8a6','الحركات والعرض',(S.anim!==false?'الحركات تعمل':'الحركات متوقفة')+(LITE?' · الوضع الخفيف':'')+(DEV!=='pc'?' · وضع الوقوف':''))}
+  ${row('move','play','#14b8a6','الحركات والعرض',(S.anim!==false&&!MIN?'الحركات تعمل':'الحركات متوقفة')+(MIN?' · الوضع الأخفّ':LITE?' · الوضع الخفيف':'')+(DEV!=='pc'?' · وضع الوقوف':''))}
  </div>
  <div class="sgh">الاستخدام اليومي</div>
  <div class="card grp">
@@ -3556,7 +3576,7 @@ function setSub(){
  else if(ss==='open')h=openPage();
  else if(ss==='page')h=`${pbar()}${lookBg()?`<div class="card"><span class="mute" style="display:block;line-height:1.7">ثيم «${skinT(skinK())}» له خلفيته الخاصة، لذلك لا يظهر لون خلفية الصفحة معه. صورة الخلفية تظهر مع كل الثيمات.</span></div>`:''}<div class="card">${custHtml()}</div>`;
  else if(ss==='move')h=`<div class="card">${tg('anim','الحركات','رسوم متحركة واحتفالات وانتقالات')}</div>
-  <div class="card"><h2>خفّة التطبيق</h2><span class="mute" style="display:block;line-height:1.7">الوضع الخفيف يبقي الثيمات والافتتاحيات كما هي، ويقلّل ما يُثقل الجهاز مثل الحركة المستمرة والتمويه. في الوضع التلقائي يفحص التطبيق ذاكرة الجهاز ومعالجه وسرعته، والأجهزة القوية تبقى على الشكل الكامل دائماً.</span><div class="chips fopt" style="--qc:3">${[['','تلقائي'],['lite','خفيف'],['full','كامل']].map(([v,t])=>`<button data-a="perf" data-v="${v}" class="${perfPref()===v?'on':''}" aria-pressed="${perfPref()===v}">${t}</button>`).join('')}</div><div class="mute" style="font-size:12.5px;margin-top:10px">${LITE?'يعمل الآن: الوضع الخفيف':'يعمل الآن: الشكل الكامل'}</div></div>
+  <div class="card"><h2>خفّة التطبيق</h2><span class="mute" style="display:block;line-height:1.7">«خفيف» يبقي الثيمات والافتتاحيات ويقلّل ما يُثقل الجهاز مثل الحركة المستمرة والتمويه. «الأخفّ» للتلفزيون والأجهزة الضعيفة جداً: بدون أي حركة، والافتتاحية صورة ثابتة. في الوضع التلقائي يفحص التطبيق مواصفات الجهاز وسرعته، والأجهزة القوية تبقى على الشكل الكامل دائماً.</span><div class="chips fopt" style="--qc:2">${[['','تلقائي'],['full','كامل'],['lite','خفيف'],['min','الأخفّ']].map(([v,t])=>`<button data-a="perf" data-v="${v}" class="${perfPref()===v?'on':''}" aria-pressed="${perfPref()===v}">${t}</button>`).join('')}</div><div class="mute" style="font-size:12.5px;margin-top:10px">يعمل الآن: ${MIN?'الوضع الأخفّ':LITE?'الوضع الخفيف':'الشكل الكامل'}</div></div>
   ${DEV!=='pc'?`<div class="card"><h2>وضع الوقوف</h2><span class="mute" style="display:block;line-height:1.7">للأجهزة القابلة للطي: عندما تطوي الجهاز نصف طيّة وتضعه على الطاولة، يعرض النصف العلوي هدفك، والنصف السفلي أزرار التسجيل.</span><div class="chips fopt" style="--qc:3">${[['auto','تلقائي'],['on','دائماً'],['off','إيقاف']].map(([v,t])=>`<button data-a="flex" data-v="${v}" class="${flexPref()===v?'on':''}">${t}</button>`).join('')}</div><div class="mute" id="fdiag" dir="rtl" style="font-size:11.5px;margin-top:10px;line-height:1.6">${flexDiag()}</div></div>`:''}`
  else if(ss==='notif')h=notifCards();
  else if(ss==='rem')h=remCard();
@@ -4129,7 +4149,9 @@ function masonry(){
  const wrap=document.createElement('div');wrap.className='cols';
  const c1=document.createElement('div'),c2=document.createElement('div');c1.className=c2.className='col';
  wrap.append(c1,c2);el.appendChild(wrap);
- G.forEach(g=>{(c1.offsetHeight<=c2.offsetHeight?c1:c2).append(...g)});
+ // all heights are read in one go (reading after every move made the browser lay the page out again for each card)
+ c1.append(...G.flat());const T=G.map(g=>g[0].getBoundingClientRect().top);T.push(c1.getBoundingClientRect().bottom);let a=0,b=0;const R=[];
+ G.forEach((g,i)=>{const h=T[i+1]-T[i];if(a<=b)a+=h;else{b+=h;R.push(...g)}});c2.append(...R);
 }
 function render(enter){
  theme();
@@ -4147,7 +4169,7 @@ function render(enter){
  if(enter&&fx()){void el.offsetWidth;el.classList.add('enter')}
  if(enter)window.scrollTo(0,0);
  if(enter&&fx())reveal(el);
- after();stAfter();
+ after();rcSoon();stAfter();
  lastNew=null;
 }
 function after(){
@@ -4279,6 +4301,7 @@ let pxF=0;addEventListener('scroll',()=>{if(pxF||LITE||!fx())return;pxF=requestA
 /* opening titles: leave once the app is ready, then play the page entrance */
 function introOut(){
  const i=$('intro');if(!i||i.dataset.go)return;i.dataset.go=1;
+ if(MIN){i.remove();return}/* the page under it is ready as it is */
  const t0=window._introT||0,wait=Math.max(0,INT.ms+(i.classList.contains('upd')?500:0)-(performance.now()-t0));
  setTimeout(()=>{i.classList.add('out');resetPrev();render(true);setTimeout(()=>i.remove(),900)},wait)}
 (function(){const i=$('intro');if(!i)return;window._introT=performance.now();
@@ -4292,9 +4315,75 @@ function bindGal(){
  g.addEventListener('scroll',()=>{const i=Math.round(Math.abs(g.scrollLeft)/g.clientWidth);[].forEach.call(d.children,(e,k)=>e.classList.toggle('on',k===i))},{passive:true});
 }
 
+/* ---------- remote control (Android TV) and arrow keys ----------
+   Arrows move to the nearest thing that can be pressed in that direction, OK presses it, Back is window.onBack.
+   Android only: on a computer the arrow keys keep their usual meaning. html.rc shows where you are. */
+const RCA=/Android/.test(navigator.userAgent),RCQ='button,a[href],input,textarea,select,summary,[data-a],[role=button],label.fpl';
+let rcEdit=null,rcT=0,rcTry=0;const rcMem={};
+const rcOn=()=>document.documentElement.classList.contains('rc');
+const typing=e=>!!e&&/INPUT|TEXTAREA/.test(e.tagName)&&!/^(range|checkbox|radio|color|file|button|submit|date|time|datetime-local)$/.test(e.type);
+/* the top layer: only what is in it can be reached */
+function rcScope(){return $('lb').classList.contains('on')?$('lb'):lvR?lvR.o:deckO||($('sheet').classList.contains('on')?$('sc'):document.body.classList.contains('pgo')?document.querySelector('.hpn')||document.body:document.body)}
+const rcName=o=>o===document.body?'page:'+tab+ss:o.id||'x';
+const rcBar=e=>e.closest('nav,.hd,#toast,#tstb');
+/* rows of a long log that are far off the screen are left out before anything in them is measured (that would lay them all out) */
+function rcAll(o){const far=new Set();o.querySelectorAll('.tx').forEach(t=>{const r=t.getBoundingClientRect();if(r.bottom<-innerHeight||r.top>innerHeight*2)far.add(t)});
+ return[...o.querySelectorAll(RCQ)].filter(e=>{if(far.size&&far.has(e.closest('.tx')))return false;if(e.disabled||e.type==='hidden'||e.type==='file'||o===document.body&&e.closest('#sheet,#lb,#intro')||!(e.closest('.hpn')?o!==document.body:true))return false;
+ const r=e.getBoundingClientRect();return r.width>3&&r.height>3&&(!e.checkVisibility||e.checkVisibility({visibilityProperty:true,opacityProperty:true}))})}
+/* bring it into view by moving only what a finger can scroll (scrollIntoView also shifts cards that merely cut off their edges) */
+function rcShow(e,o){if(e.closest('nav,.hd'))return;
+ for(let q=e.parentElement;q&&q!==document.body&&q!==o;q=q.parentElement)if(q.scrollWidth>q.clientWidth+1&&/auto|scroll/.test(getComputedStyle(q).overflowX)){const a=e.getBoundingClientRect(),b=q.getBoundingClientRect();if(a.left<b.left||a.right>b.right)q.scrollBy({left:a.left+a.width/2-b.left-b.width/2,behavior:'instant'})}
+ const sc=o===document.body?document.scrollingElement:o,b=o===document.body?{top:0,height:innerHeight}:o.getBoundingClientRect(),a=e.getBoundingClientRect();
+ if(a.top<b.top+b.height*.16||a.bottom>b.top+b.height*.92)sc.scrollBy({top:a.height>b.height*.7?a.top-b.top-b.height*.16:a.top+a.height/2-b.top-b.height/2,behavior:'instant'})}
+function rcFocus(e,o){if(e.tabIndex<0)e.tabIndex=0;e.focus({preventScroll:true});rcEdit=null;rcShow(e,o);
+ const k=[e.dataset.a,e.dataset.v,e.id].join('|');rcMem[rcName(o)]={k,i:rcSame(o,k).indexOf(e)}}
+const rcSame=(o,k)=>[...o.querySelectorAll(RCQ)].filter(x=>[x.dataset.a,x.dataset.v,x.id].join('|')===k);
+/* after the page is drawn again the pressed button is a new one: go back to it, else to the first thing worth pressing */
+function rcBack(){if(!rcOn())return;const o=rcScope(),a=document.activeElement;if(a&&a!==document.body&&o.contains(a)&&a.getClientRects().length)return;
+ const L=rcAll(o),m=rcMem[rcName(o)];let e=null;if(m){const q=rcSame(o,m.k);e=q[m.i]||q[0];if(e&&!L.includes(e))e=null}
+ e=e||L.find(x=>!rcBar(x)&&x.dataset.a!=='close')||L[0];if(e){rcTry=0;rcFocus(e,o)}else if(rcTry++<12)rcT=setTimeout(rcBack,120)/* right after the opening nothing can be seen yet */}
+const rcSoon=()=>{if(RCA&&rcOn()){clearTimeout(rcT);rcTry=0;rcT=setTimeout(rcBack,30)}};
+function rcMove(d){
+ const o=rcScope(),c=document.activeElement;if(!c||c===document.body||!o.contains(c))return rcBack();
+ const v=d==='u'||d==='d',f=d==='d'||d==='r'?1:-1,b=c.getBoundingClientRect(),L=rcAll(o).filter(e=>e!==c);
+ const near=P=>{let best=null,bs=1e9;P.forEach(e=>{const r=e.getBoundingClientRect();
+  const cm=v?(r.top+r.bottom-b.top-b.bottom)/2*f:(r.left+r.right-b.left-b.right)/2*f;if(cm<4)return;
+  // a button inside the row you are on, or the row around the button: only sideways / only by its far edge
+  const gap=Math.max(0,v?(f>0?r.top-b.bottom:b.top-r.bottom):(f>0?r.left-b.right:b.left-r.right)),
+   ov=v?Math.min(r.right,b.right)-Math.max(r.left,b.left):Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top),cross=ov>0?0:-ov;
+  if(v&&(c.contains(e)||Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)>Math.min(r.height,b.height)*.5))return;
+  if(!v&&!ov>0&&cross>b.height*.5)return;
+  const cc=v?Math.abs(r.left+r.right-b.left-b.right)/2:Math.abs(r.top+r.bottom-b.top-b.bottom)/2,sc=gap+cross*2.5+cc*.12+cm*.05;if(sc<bs){bs=sc;best=e}});return best};
+ const bar=rcBar(c),same=bar?near(L.filter(e=>rcBar(e)===bar)):null;if(!same&&bar&&bar.id==='nav'&&v===isWide())return;/* the end of the menu */
+ const main=same||near(L.filter(e=>!rcBar(e)));
+ const e=main||near(L.filter(e=>rcBar(e)&&rcBar(e)!==bar)),sc=o===document.body?document.scrollingElement:o;
+ // far away, with only text in between: scroll through it first
+ if(v&&!bar){const g=e&&!rcBar(e)?(f>0?e.getBoundingClientRect().top-innerHeight:-e.getBoundingClientRect().bottom):1e4,y=sc.scrollTop;if(g>innerHeight*.5){sc.scrollBy({top:f*innerHeight*.45,behavior:'instant'});if(Math.abs(sc.scrollTop-y)>2)return}}
+ if(e)rcFocus(e,o)}
+if(RCA){
+ addEventListener('keydown',e=>{
+  const d={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key],ok=e.key==='Enter';if(!d&&!ok||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+  const stop=()=>{e.preventDefault();e.stopImmediatePropagation()},a=document.activeElement,i=$('intro');
+  if(i&&!i.classList.contains('out')){stop();if(!e.repeat)i.click();return}
+  if($('cine')){stop();$('cine').click();return}
+  if(d){
+   if(typing(a)&&rcEdit===a&&(d==='l'||d==='r'))return;/* the caret */
+   if(a&&a.type==='range'&&(d==='l'||d==='r'))return;
+   stop();if(e.repeat&&e.timeStamp-rcMove.t<110)return;rcMove.t=e.timeStamp;
+   if(!rcOn()){document.documentElement.classList.add('rc');if(!a||a===document.body)return rcBack()}
+   return rcMove(d)}
+  if(!rcOn()||!a||a===document.body)return;
+  if(typing(a)){if(rcEdit===a)return;/* typing: OK is the keyboard's own Enter */stop();a.blur();a.focus();a.click();rcEdit=a;return}
+  stop();if(e.repeat)return;
+  if(/^(SELECT|INPUT)$/.test(a.tagName)&&a.showPicker){try{a.showPicker();return}catch(x){}}
+  if(a===$('lb')||$('lb').classList.contains('on')){$('lb').click();return}
+  const F=a.matches('label')&&a.querySelector('input');(F||a).click();rcSoon()},true);
+ addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.isTrusted&&e.pointerType==='mouse')document.documentElement.classList.remove('rc')},true);
+}
+
 /* ---------- sheet ---------- */
-function sheet(h){const c=$('sc'),st=c.scrollTop;c.innerHTML=h;c.scrollTop=st;$('sheet').classList.add('on')}
-function closeS(){$('sheet').classList.remove('on');dr=null;td=null;cust=false;document.activeElement&&document.activeElement.blur();if(askCb){const c=askCb;askCb=null;c(null)}}
+function sheet(h){const c=$('sc'),st=c.scrollTop;c.innerHTML=h;c.scrollTop=st;$('sheet').classList.add('on');rcSoon()}
+function closeS(){$('sheet').classList.remove('on');dr=null;td=null;cust=false;document.activeElement&&document.activeElement.blur();rcSoon();if(askCb){const c=askCb;askCb=null;c(null)}}
 let askCb=null,askVals=[];
 function ask(title,msg,opts){
  if(askCb){const c=askCb;askCb=null;c(null)}
@@ -5025,7 +5114,7 @@ function health(){
  const d=document.createElement('div');d.className='ios-tip';
  d.innerHTML='<div style="flex:1"><b>'+(bad?'الحفظ لا يعمل':'مفتوح من ملف مباشرة')+'</b><p>'+(bad?'المتصفح يمنع تخزين البيانات، لذا قد تضيع الصور والمبالغ. افتحه من رابط (https) وثبّته على الشاشة الرئيسية.':'عند فتح الملف من واتساب أو تطبيق الملفات قد لا تعمل الصور والحفظ. ارفعه على رابط وافتحه في Safari.')+'</p></div><button aria-label="إغلاق">✕</button>';
  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
-function start(){log('app','بدأ التطبيق في '+Math.round(performance.now())+' ms');buildNav();resetPrev();ready=true;snapDay();introPlay(pxLevel());render(!cov());/* the entrance plays when the opening leaves */introOut();push();if(!window.TajmiAndroid)outIcon();try{health()}catch(e){}
+function start(){log('app','بدأ التطبيق في '+Math.round(performance.now())+' ms');buildNav();resetPrev();ready=true;snapDay();introPlay(pxLevel());if(isTV())document.documentElement.classList.add('rc');render(!cov());/* the entrance plays when the opening leaves */introOut();push();if(!window.TajmiAndroid)outIcon();try{health()}catch(e){}
  setTimeout(()=>window.pullWatch(),300);setTimeout(()=>acSync(false),1200);
  setTimeout(()=>updSoon(60e3),2500);setTimeout(visitDay,4000);setTimeout(perfProbe,$('intro')?5200:2500);
  try{const m=localStorage.getItem(TRK+'_msg');if(m){localStorage.removeItem(TRK+'_msg');setTimeout(()=>toast('لم تعمل النسخة التجريبية، فعُدنا إلى النسخة العادية'),900)}}catch(e){}
