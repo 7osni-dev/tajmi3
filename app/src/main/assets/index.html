@@ -3673,8 +3673,8 @@ function statsCard(){
  <span class="mute" style="display:block;margin-top:12px;line-height:1.8">أعداد فقط، بدون أسماء أو مبالغ. أعداد الحسابات والصفحات تشمل من سجّلوا الدخول.${d&&d.visits?' أما الزيارات فتشمل الجميع، وكل جهاز يُحسب مرة واحدة في اليوم، وهي تقديرية.':''}</span></div>`}
 /* visits: [today, the last 7 days added up] for each kind */
 function visitCard(v){
- const x=(k,p)=>Math.max(0,+(v[k]&&v[k][p])||0),row=(t,...K)=>{const s=p=>fmt(K.reduce((a,k)=>a+x(k,p),0));return `<div class="kv"><span>${t}</span><b class="num">${s('day')} / ${s('week')}</b></div>`};
- return `<h2 style="margin:18px 0 4px">الزيارات: اليوم / 7 أيام</h2>${row('الموقع','site')}${row('التطبيق على أندرويد','android')}${row('التطبيق على ويندوز','windows')}${row('إضافة كروم','chrome')}${x('web','week')?row('التطبيق في المتصفح','web'):''}${row('أجهزة فتحته لأول مرة','new')}${row('أجهزة حصل فيها عطل','crash')}`}
+ const x=(k,p)=>Math.max(0,+(v[k]&&v[k][p])||0),row=(t,...K)=>{const s=p=>fmt(K.reduce((a,k)=>a+x(k,p),0));return `<div class="kv"><span>${t}</span><b>اليوم <span class="num">${s('day')}</span> · الأسبوع <span class="num">${s('week')}</span></b></div>`};
+ return `<h2 style="margin:18px 0 4px">الزيارات</h2>${row('الموقع','site')}${row('التطبيق على أندرويد','android')}${row('التطبيق على ويندوز','windows')}${row('إضافة كروم','chrome')}${x('web','week')?row('التطبيق في المتصفح','web'):''}${row('أجهزة فتحته لأول مرة','new')}${row('أجهزة حصل فيها عطل','crash')}`}
 const devInfo=()=>red([verLine().replace(/<[^>]*>/g,''),navigator.userAgent,innerWidth+'x'+innerHeight,'errors '+logErr].join(' | '));
 
 /* live log */
