@@ -16,7 +16,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections import deque
+from collections import OrderedDict, deque
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
 
@@ -24,7 +24,7 @@ import requests
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 BASE = Path(__file__).resolve().parent
 DB_PATH = os.environ.get("TAJMI3_DB", str(BASE / "data" / "tajmi3.db"))
@@ -136,6 +136,10 @@ def init_db():
               token TEXT PRIMARY KEY, exp INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS visits(
               day INTEGER NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(day, kind));
+            CREATE TABLE IF NOT EXISTS api_keys(
+              id TEXT PRIMARY KEY, hash TEXT NOT NULL UNIQUE, sub TEXT NOT NULL, name TEXT NOT NULL,
+              created INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0);
+            CREATE INDEX IF NOT EXISTS api_keys_sub ON api_keys(sub);
             """
         )
         # databases made before rev existed
@@ -433,13 +437,22 @@ class Gate:
 
 app.add_middleware(Gate)
 # added last, so it is outermost: the app can read a refusal from Gate too
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=ORIGINS,
-    allow_methods=["GET", "POST", "PUT"],
-    allow_headers=["Authorization", "Content-Type"],
-    max_age=3600,
-)
+class Cors:
+    """Only our own apps may call the server from a page, except the public API (/v1): people build their own pages
+    with it. That is safe, because a page gets nothing there without a key that its owner typed into it."""
+
+    def __init__(self, app):
+        self.ours = CORSMiddleware(app, allow_origins=ORIGINS, allow_methods=["GET", "POST", "PUT"],
+                                   allow_headers=["Authorization", "Content-Type"], max_age=3600)
+        self.anyone = CORSMiddleware(app, allow_origins=["*"], allow_methods=["GET"],
+                                     allow_headers=["Authorization"], expose_headers=["Retry-After"], max_age=3600)
+
+    async def __call__(self, scope, receive, send):
+        public = scope["type"] == "http" and scope["path"].startswith("/v1/")
+        await (self.anyone if public else self.ours)(scope, receive, send)
+
+
+app.add_middleware(Cors)
 
 
 # ---------- is everything all right ----------
@@ -641,7 +654,7 @@ def erase_account(sub: str, email: str):
         con.execute("BEGIN IMMEDIATE")
         for r in con.execute("SELECT gid FROM friend_members WHERE sub=?", (sub,)).fetchall():
             friend_leave(con, sub, {"id": r["gid"]})  # hands a challenge they made to the next person
-        for table in ("blobs", "gift_levels", "users"):
+        for table in ("blobs", "gift_levels", "api_keys", "users"):
             con.execute(f"DELETE FROM {table} WHERE sub=?", (sub,))
         con.execute("DELETE FROM roles WHERE email=?", (email,))
         # today's AI questions stay counted for everyone together, no longer tied to the account
@@ -650,6 +663,8 @@ def erase_account(sub: str, email: str):
     SEEN.pop(sub, None)
     with COUNTS_LOCK:
         COUNTS.pop(sub, None)
+    with GOALS_LOCK:
+        GOALS.pop(sub, None)
 
 
 # Every saved copy has a revision number. A client sends back, as "base", the revision it started from; if
@@ -1106,6 +1121,218 @@ async def friends_do(action: str, request: Request, authorization: str | None = 
         CODE_LIMIT.check(u["sub"])
     body = await read_json(request, 8 * 1024)
     return await run_in_threadpool(friend_do, u["sub"], action, body)
+
+
+# ---------- public API: a person's own goals in their own projects ----------
+# A signed-in person makes a key in the app (/keys) and puts it in a small device or a page of their own, which then
+# reads /v1. What a key can do is fixed here: read the goals of the account that made it. It is not a session, so it
+# opens nothing else (no sync, no records, notes, salary, spending or email), and a session does not open /v1.
+# Only a hash of the key is stored: it is shown once, and nobody can read it from the database or a backup.
+# The page for the people who use it is docs/api.html. Programs depend on these answers: add fields, never change one.
+KEYS_MAX = 5                        # per account
+KEYS_LIMIT = RateLimit(30, 60)      # per account: making, listing and cancelling
+API_LIMIT = RateLimit(60, 60)       # per account, all its keys together
+API_IMAGE_LIMIT = RateLimit(30, 60)  # per account
+API_GOALS = 200
+API_IMAGE = re.compile(r"data:(image/(?:jpeg|png|webp|gif));base64,", re.I)
+GOALS: OrderedDict[str, tuple[int, list[dict]]] = OrderedDict()  # account -> (revision, its goals), without pictures
+GOALS_LOCK = threading.Lock()
+
+
+def key_list(con, sub: str) -> dict:
+    return {"keys": [dict(r) for r in con.execute(
+        "SELECT id, name, created, used FROM api_keys WHERE sub=? ORDER BY created, rowid", (sub,))], "max": KEYS_MAX}
+
+
+@app.get("/keys")
+def keys(authorization: str | None = Header(default=None)):
+    u = current_user(authorization)
+    KEYS_LIMIT.check(u["sub"])
+    with closing(db()) as con:
+        return key_list(con, u["sub"])
+
+
+@app.post("/keys")
+async def new_key(request: Request, authorization: str | None = Header(default=None)):
+    """{"name"}: a new key. This answer is the only time the key itself is shown."""
+    u = current_user(authorization)
+    KEYS_LIMIT.check(u["sub"])
+    name = clean_text((await read_json(request, 1024)).get("name"), 40)
+    return await run_in_threadpool(make_key, u["sub"], name)
+
+
+def make_key(sub: str, name: str) -> dict:
+    key = "tj3_" + secrets.token_urlsafe(24)
+    with closing(db()) as con:
+        con.execute("BEGIN IMMEDIATE")
+        if not con.execute("SELECT 1 FROM users WHERE sub=?", (sub,)).fetchone():
+            raise HTTPException(401, "unknown user")
+        if con.execute("SELECT COUNT(*) FROM api_keys WHERE sub=?", (sub,)).fetchone()[0] >= KEYS_MAX:
+            raise HTTPException(409, "too many keys")
+        con.execute("INSERT INTO api_keys(id,hash,sub,name,created) VALUES(?,?,?,?,?)",
+                    (secrets.token_hex(6), token_hash(key), sub, name, int(time.time())))
+        con.commit()
+        return {"key": key, **key_list(con, sub)}
+
+
+@app.post("/keys/cancel")
+async def cancel_key(request: Request, authorization: str | None = Header(default=None)):
+    """{"id"}: the key stops working at once."""
+    u = current_user(authorization)
+    KEYS_LIMIT.check(u["sub"])
+    kid = (await read_json(request, 1024)).get("id")
+    if not isinstance(kid, str):
+        raise HTTPException(400, "bad body")
+    return await run_in_threadpool(drop_key, u["sub"], kid)
+
+
+def drop_key(sub: str, kid: str) -> dict:
+    with closing(db()) as con:
+        con.execute("DELETE FROM api_keys WHERE id=? AND sub=?", (kid, sub))
+        con.commit()
+        return key_list(con, sub)
+
+
+def key_owner(authorization: str | None) -> str:
+    """The account a key belongs to. Read again on every request, so a cancelled key stops at once."""
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(401, "missing key")
+    now = int(time.time())
+    with closing(db()) as con:
+        r = con.execute("""SELECT k.id, k.sub, k.used, u.email FROM api_keys k JOIN users u ON u.sub=k.sub
+                           WHERE k.hash=?""", (token_hash(authorization[7:].strip()),)).fetchone()
+        if not r:
+            raise HTTPException(401, "invalid key")
+        if ALLOWED and (r["email"] or "").lower() not in ALLOWED:
+            raise HTTPException(403, "email not allowed")
+        API_LIMIT.check(r["sub"])
+        if now - r["used"] >= 3600:  # so that the person sees which key is in use; once an hour is enough
+            con.execute("UPDATE api_keys SET used=? WHERE id=?", (now, r["id"]))
+            con.commit()
+    return r["sub"]
+
+
+def number(v) -> float:
+    """A saved amount as the app reads it; anything that is not a usable number counts as 0."""
+    try:
+        v = float(v or 0)
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+    return v if abs(v) < 1e15 else 0.0  # also false for "not a number"
+
+
+def plain(v, limit: int) -> str:
+    """Text that can always be sent: half of an emoji, left by something that cut it in two, becomes a question mark."""
+    return str(v or "")[:limit].encode("utf-8", "replace").decode()
+
+
+def goal_picture(p: dict) -> str:
+    """The picture the app shows for this goal: the small one if there is one, or else the first."""
+    imgs = p.get("imgs") if isinstance(p.get("imgs"), list) else []
+    return next((x for x in [p.get("avatar"), *[i for i in imgs if isinstance(i, str)][:1]]
+                 if isinstance(x, str) and x), "")
+
+
+def goal_pages(data: str) -> tuple[list[dict], str]:
+    try:
+        d = json.loads(data)
+    except (ValueError, RecursionError):
+        return [], ""
+    if not isinstance(d, dict):
+        return [], ""
+    pages = d.get("pages") if isinstance(d.get("pages"), list) else []
+    good = [g for g in pages if isinstance(g, dict) and isinstance(g.get("p"), dict)
+            and type(g.get("id")) is int and abs(g["id"]) < 2**53]
+    return good[:API_GOALS], plain(d.get("cur"), 12).strip() or "₪"  # no currency saved = shekels, as in the app
+
+
+def read_goals(data: str) -> list[dict]:
+    out = []
+    pages, cur = goal_pages(data)
+    for g in pages:
+        p, tx = g["p"], g["tx"] if isinstance(g.get("tx"), list) else []
+        saved = max(0.0, round(sum(number(t.get("a")) for t in tx if isinstance(t, dict)), 2))
+        price = max(0.0, round(number(p.get("price")), 2))
+        done = price > 0 and saved >= price
+        # rounded down: 100 appears only when the goal is really reached
+        percent = 100.0 if done else int(saved * 1000 / price + 1e-9) / 10 if price else 0.0
+        pic = goal_picture(p)
+        inside = bool(API_IMAGE.match(pic))
+        out.append({
+            "id": g["id"], "name": plain(p.get("name"), 200),
+            "kind": p.get("kind") if p.get("kind") in KINDS else "item",
+            "percent": percent, "saved": saved, "price": price, "remaining": max(0.0, round(price - saved, 2)),
+            "done": done, "currency": cur,
+            # the path changes with the picture, so a device downloads it again only when it is a new one
+            "image": f"/v1/goals/{g['id']}/image?v={hashlib.sha256(pic.encode("utf-8", "replace")).hexdigest()[:12]}" if inside else None,
+            # a picture that is only a link to another site: the key must not be sent there
+            "image_link": plain(pic, 2000) if re.match(r"https?://", pic, re.I) else None,
+        })
+    return out
+
+
+def blob_of(sub: str) -> tuple[str, int]:
+    with closing(db()) as con:
+        r = con.execute("SELECT data, rev FROM blobs WHERE sub=?", (sub,)).fetchone()
+    return (r["data"], r["rev"]) if r else ("{}", 0)
+
+
+def load_goals(sub: str) -> list[dict]:
+    data, rev = blob_of(sub)
+    goals = read_goals(data)
+    with GOALS_LOCK:
+        GOALS[sub] = (rev, goals)
+        GOALS.move_to_end(sub)
+        while len(GOALS) > 500:
+            GOALS.popitem(last=False)
+    return goals
+
+
+def saved_at(sub: str) -> tuple[int, int]:
+    with closing(db()) as con:
+        r = con.execute("SELECT rev, updated FROM blobs WHERE sub=?", (sub,)).fetchone()
+    return (r["rev"], r["updated"]) if r else (0, 0)
+
+
+def find_picture(sub: str, gid: int) -> tuple[str, bytes] | None:
+    for g in goal_pages(blob_of(sub)[0])[0]:
+        if g["id"] == gid:
+            pic = goal_picture(g["p"])
+            m = API_IMAGE.match(pic)
+            try:
+                return (m[1].lower(), base64.b64decode(pic[m.end():])) if m else None
+            except ValueError:
+                return None
+    return None
+
+
+PRIVATE = {"Cache-Control": "private, no-cache"}
+
+
+@app.get("/v1/goals")
+async def api_goals(authorization: str | None = Header(default=None)):
+    """{"goals": [...], "updated": when the app last saved to the server, in Unix seconds (0 = never)}"""
+    sub = await run_in_threadpool(key_owner, authorization)
+    rev, updated = await run_in_threadpool(saved_at, sub)
+    have = GOALS.get(sub)
+    if have and have[0] == rev:
+        goals = have[1]
+    else:
+        async with BIG_TURNS:  # the whole copy is read, and it can be big
+            goals = await run_in_threadpool(load_goals, sub)
+    return JSONResponse({"goals": goals, "updated": updated}, headers=PRIVATE)
+
+
+@app.get("/v1/goals/{gid}/image")
+async def api_image(gid: int, authorization: str | None = Header(default=None)):
+    sub = await run_in_threadpool(key_owner, authorization)
+    API_IMAGE_LIMIT.check(sub)
+    async with BIG_TURNS:
+        pic = await run_in_threadpool(find_picture, sub, gid)
+    if not pic:
+        raise HTTPException(404, "no picture")
+    return Response(pic[1], media_type=pic[0], headers={
+        **PRIVATE, "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox"})
 
 
 # ---------- trial versions for developer mode ----------

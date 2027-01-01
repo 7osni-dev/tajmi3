@@ -1528,7 +1528,7 @@ const red=s=>String(s==null?'':s).slice(0,4000)
  .replace(/data:[\w\/+.-]*;base64,[\w+\/=]+/g,'[صورة]')
  .replace(/(?<![a-z])(["']?(?:token|id_token|idt|peer|ps|key|secret|password|authorization|x-api-key)["']?\s*[:=]\s*["']?)(?!\[)[^"'\s,;&}]+/gi,'$1[مخفي]')
  .replace(/Bearer\s+(?!\[)\S+/gi,'Bearer [مخفي]')
- .replace(/\b(?:gsk_|sk-|AIza)[\w-]+/g,'[مخفي]')
+ .replace(/\b(?:gsk_|sk-|AIza|tj3_)[\w-]+/g,'[مخفي]')
  .replace(/\b(?=[\w-]*\d)[\w-]{32,}={0,2}/g,'[مخفي]')
  .replace(/([\w.+-])[\w.+-]*@([\w-]+\.[\w.-]+)/g,'$1***@$2');
 function log(k,m){LOG.push({t:Date.now(),k,m:red(m).slice(0,600)});if(LOG.length>400)LOG.shift();if(k==='err')logErr++;devTick()}
@@ -1784,6 +1784,42 @@ async function delAcc(){
   if(g.ok||g.status===401&&g.j.detail==='unknown user'){acOut();try{localStorage.removeItem(KEY+'_r')}catch(e){}syncMsg='';render();return say('حُذف حسابك','حُذفت بياناتك من الخادم. قد تبقى في نسخه الاحتياطية حتى 14 يوماً ثم تزول. بياناتك على هذا الجهاز كما هي.')}
   say('لم يُحذف الحساب',g.status===404?'الخادم يعمل بنسخة قديمة لا تدعم الحذف بعد. حاول بعد تحديثه.':g.status===429?'محاولات كثيرة، انتظر بضع دقائق.':'لم ينجح الطلب ('+g.status+'). لم يُحذف شيء.');
  }finally{delB=false}}
+/* API keys: the person's own goals in their own projects (server: /keys and /v1, explained in docs/api.html). A key only
+   reads the goals. The server keeps no readable copy of it, so it is shown once, right after it is made. */
+const API_DOC='https://7osni-dev.github.io/tajmi3/api.html',SIGN_URL='https://7osni-dev.github.io/tajmi3/sign.html';
+let KY=null,kyB=false;
+const kyHead=t=>`<div class="row sp" style="margin-bottom:6px"><b style="font-size:19px;font-weight:900">${t}</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>`;
+const kyLink=(u,ic,c,t,sub)=>`<a class="srow" style="text-decoration:none" target="_blank" rel="noopener" href="${u}"><i class="sic" style="--c:${c}">${svg(ic)}</i><span class="stx"><b>${t}</b><small>${sub}</small></span>${svg('ext','chev')}</a>`;
+const kyLinks=()=>`<div class="card grp" style="margin-top:14px">${kyLink(SIGN_URL,'img','#f97316','لافتة جاهزة','افتحها على أي شاشة وضع فيها المفتاح')}${kyLink(API_DOC,'doc','#0f766e','شرح للمبرمجين','العناوين والأمثلة')}</div>`;
+function kySheet(err){
+ const L=KY&&KY.keys||[],used=k=>k.used?'آخر استعمال: '+dstr(new Date(k.used*1000)):'لم يُستعمل بعد';
+ sheet(`<div id="kyw">${kyHead('أهدافك في مشاريعك')}<p class="mute" style="line-height:1.8;margin:4px 0 12px">أنشئ مفتاحاً وضعه في مشروعك، مثل لافتة راسبيري باي، فيقرأ أهدافك: الاسم والنسبة والمبالغ والصورة. المفتاح يقرأ فقط ولا يغيّر شيئاً، ولا يرى سجلّك أو راتبك أو مصاريفك.</p>
+ ${err?`<div class="warn" role="alert"><span>${err}</span></div><button class="btn g w" style="margin-top:12px" data-a="keys">حاول مرة أخرى</button>`
+  :!KY?`<div role="status" style="display:flex;gap:12px;align-items:center;padding:14px 0"><span class="spin"></span><b>جارٍ التحميل…</b></div>`
+  :`${L.length?`<div class="card grp">${L.map(k=>`<div class="srow" style="cursor:default"><i class="sic" style="--c:#6366f1">${svg('key')}</i><span class="stx"><b style="overflow-wrap:anywhere">${esc(k.name)}</b><small>${used(k)}</small></span><button class="btn s d" style="margin-inline-start:auto;flex:none" data-a="kydel" data-v="${esc(k.id)}" aria-label="إلغاء المفتاح ${esc(k.name)}">إلغاء</button></div>`).join('')}</div>`:''}
+  ${L.length<KY.max?`<button class="btn w" style="margin-top:12px" data-a="kynew">${svg('plus')}مفتاح جديد</button>`:`<p class="mute" style="margin:12px 0 0">وصلت إلى الحد، وهو ${KY.max} مفاتيح. ألغِ مفتاحاً لا تحتاجه لتنشئ غيره.</p>`}`}
+ ${kyLinks()}</div>`)}
+const kyErr=g=>!g?'الخادم لا يستجيب الآن. حاول بعد قليل.':g.status===404?'الخادم يعمل بنسخة قديمة لا تدعم المفاتيح بعد. حاول بعد تحديثه.':g.status===429?'محاولات كثيرة، انتظر دقيقة.':g.status===409?'وصلت إلى الحد الأقصى من المفاتيح.':g.status===401?'انتهت الجلسة، سجّل الدخول من جديد.':'لم ينجح الطلب ('+g.status+').';
+/* one request about the keys, with the window open; the answer is dropped if the person closed it meanwhile */
+async function kyDo(path,body){
+ if(kyB)return null;kyB=true;KY=null;kySheet();let g=null;
+ try{if(!AC.local)g=await api(path,body?{method:'POST',body:JSON.stringify(body)}:undefined)}catch(e){}
+ finally{kyB=false}
+ const open=!!$('kyw')&&$('sheet').classList.contains('on');
+ if(g&&g.ok&&Array.isArray(g.j.keys)){KY={keys:cObj(g.j.keys),max:+g.j.max||5};if(open&&!g.j.key)kySheet();return g.j}
+ if(open)kySheet(kyErr(g));return null}
+const kyOpen=()=>{if(TEST)return toast('غير متاح أثناء وضع التجربة');if(!AC.token)return;return kyDo('/keys')};
+async function kyNew(){
+ const n=await ask('مفتاح جديد','اكتب اسماً يذكّرك أين وضعته، لتعرف أي مفتاح تلغي لاحقاً.',[{h:`<input id="askin" maxlength="40" autocomplete="off" aria-label="اسم المفتاح" placeholder="مثلاً: لافتة الغرفة" style="margin-top:6px">`},{t:'أنشئ المفتاح',v:()=>{const e=$('askin');return e?e.value.trim()||'مشروعي':''}},{t:'إلغاء',v:0,c:'g'}]);
+ if(n===0)return kySheet();if(!n)return;
+ const j=await kyDo('/keys',{name:n.slice(0,40)});if(!j||!j.key)return;
+ // shown even if the window was closed while waiting: there is no second chance to see it
+ sheet(`<div>${kyHead('مفتاحك جاهز')}<p class="mute" style="line-height:1.8;margin:4px 0 10px">انسخه الآن، لأنه لن يظهر مرة أخرى. من يملك هذا المفتاح يرى أهدافك ومبالغها، فلا تنشره. وإن ضاع، ألغِه وأنشئ غيره.</p>
+ <div id="kyk" dir="ltr" style="user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;text-align:center;font-weight:800;font-size:17px;line-height:1.7;padding:16px 12px;border-radius:16px;background:rgba(var(--acc-r),.13)">${esc(j.key)}</div>
+ <button class="btn w" style="margin-top:12px" data-a="kycopy">${svg('doc')}انسخ المفتاح</button><button class="btn g w" style="margin-top:10px" data-a="kylist">تم</button>${kyLinks()}</div>`)}
+async function kyDel(id){const k=KY&&KY.keys.find(x=>x.id===id);if(!k)return;
+ const y=await okAsk('إلغاء المفتاح','يتوقف «'+k.name+'» فوراً، ولا يمكن إرجاعه. كل جهاز يستعمله لن يقرأ أهدافك بعدها.','ألغِ المفتاح',true);
+ if(!y)return KY&&kySheet();if(await kyDo('/keys/cancel',{id}))toast('أُلغي المفتاح')}
 function schedSync(){if(!AC.token)return;clearTimeout(acT);acT=setTimeout(()=>acSync(false),2500)}
 // the Google ID token's own content (name, email, account id). Google signed it and handed it straight to this device.
 function jwt(t){try{return JSON.parse(new TextDecoder().decode(b64d(String(t).split('.')[1])))}catch(e){return null}}
@@ -1958,6 +1994,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:32,d:'1/1/2027',t:'أهدافك في مشاريعك',new:['أنشئ مفتاح API خاصاً بك من الإعدادات ← الحساب والمزامنة، واعرض نسبة هدفك وصورته على لافتة راسبيري باي أو أي جهاز تصنعه','لافتة جاهزة تفتحها على أي شاشة بدون برمجة','المفتاح يقرأ أهدافك فقط، وتلغيه متى أردت']},
  {n:30,d:'1/1/2027',t:'نافذة تعديل الهدف بشكل جديد',new:['الاسم والصورة والسعر أولاً، وكل الباقي مرتّب في أقسام تفتحها عند الحاجة','الأسماء تناسب هدفك: منتج أو سيارة أو رحلة','زر الحفظ ظاهر دائماً'],fix:['نافذة الهدف الجديد تكمل الحركة من النافذة التي قبلها','الصفحة في الخلف لا تتحرك عند فتح نافذة']},
  {n:29,d:'1/1/2027',t:'حركة أجمل 9.0',new:['على الكمبيوتر: الأزرار تكبر قليلاً تحت الماوس، والقوائم يمرّ عليها مربع أبيض خفيف','كل نافذة تكبر من الزر الذي ضغطته وترجع إليه، ومن قائمة + تتحوّل القائمة نفسها إلى النافذة'],fix:['الشريط العلوي يبقى ظاهراً تحت شريط النافذة على ويندوز','البطاقات الداكنة أوضح فوق خلفية فاتحة','شريط تمرير رفيع على الكمبيوتر بدل الأبيض العريض']},
  {n:28,d:'1/1/2027',t:'تحسينات 9.0',new:['المربع المضيء يتبع إصبعك في الشريط السفلي أيضاً: اسحب واترك فوق الصفحة التي تريدها','زر الرجوع في التلفون يعيدك خطوة واحدة إلى ما كان قبلها، في الصفحات والإعدادات والنوافذ'],fix:['أزرار «سجّل بضغطة» تظهر كاملة داخل البطاقة مهما كان عددها']},
@@ -2098,6 +2135,7 @@ const IC={play:'<path d="M7 4.5l12 7.5-12 7.5z"/>',
  book:'<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .500 8 2 2-1.500 5-2 8-2V4c-3 0-6 .500-8 2zM12 6v14"/>',
  card:'<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M3 10h18M7 15h4"/>',
  dots:'<path d="M5.500 12h.010M12 12h.010M18.500 12h.010" stroke-width="4"/>',
+ key:'<circle cx="8" cy="15" r="4.500"/><path d="M11.500 11.500L20 3M16 7l3 3M13.500 9.500l2 2"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  gift:'<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4.500S9.500 2.500 12 7zM12 7c3 0 5-1 5-2.500S14.500 2.500 12 7z"/>',
  brush:'<path d="M18 3l3 3-9 9-3-3zM9 12c-3 0-4 2-4 4 0 2-1 3-2 4 3 1 7 0 7-4 0-1 0-2-1-4"/>'
@@ -4169,7 +4207,7 @@ function acct(){
    ${gbtn(A||D||X)}${A||D||X?'':'<span class="mute" style="display:block;margin-top:8px;text-align:center">متوفر حالياً في تطبيق أندرويد</span>'}`;
  return `<div class="top"><div class="logo">الحساب والمزامنة</div><button class="btn s g back" data-a="tab" data-v="set">${svg('chev')}الإعدادات</button></div>
  <div class="card"><h2>${AC.token&&u?'حسابك':'تسجيل الدخول'}</h2>${login}</div>
- <div class="card grp">${privRow()}${AC.token&&u?`<button class="srow dz" data-a="delacc"><i class="sic" style="--c:#e5484d">${svg('trash')}</i><span class="stx"><b>حذف الحساب</b><small>يحذف حسابك وبياناتك من الخادم نهائياً</small></span></button>`:''}</div>
+ <div class="card grp">${AC.token&&u?lrow('data-a="keys"','key','#6366f1','أهدافك في مشاريعك (API)','نسبة هدفك وصورته على أي شاشة'):''}${privRow()}${AC.token&&u?`<button class="srow dz" data-a="delacc"><i class="sic" style="--c:#e5484d">${svg('trash')}</i><span class="stx"><b>حذف الحساب</b><small>يحذف حسابك وبياناتك من الخادم نهائياً</small></span></button>`:''}</div>
  <div class="mute" style="text-align:center;font-size:13px;margin:4px 0 10px">${verLine()}</div>`;
 }
 const PRIVACY='https://7osni-dev.github.io/tajmi3/privacy.html';
@@ -5162,6 +5200,7 @@ const A={
  signin:()=>{if(!srvUrl()){toast('أدخل عنوان الخادم أولاً');return}if(window.TajmiExt){TajmiExt.signIn(WEB_CID);return}if(window.TajmiDesktop){TajmiDesktop.signIn(WEB_CID);toast('أكمل تسجيل الدخول في المتصفح');return}try{TajmiAndroid.signIn(WEB_CID)}catch(e){toast('متوفر في أندرويد فقط')}},
  signout:()=>okAsk('تسجيل الخروج','هل تريد تسجيل الخروج؟ ستبقى البيانات على جهازك وعلى الخادم.','تسجيل الخروج').then(y=>{if(!y)return;acBye();acOut();render()}),
  delacc:()=>delAcc(),
+ keys:()=>kyOpen(),kynew:()=>kyNew(),kydel:d=>kyDel(d.v),kylist:()=>kySheet(),kycopy:()=>{const e=$('kyk');if(e)copyText(e.textContent,'نُسخ المفتاح')},
  syncnow:()=>acSync(true),
  updchk:()=>updCheck(true),
  news:()=>newsSheet(NEWS.slice(0,3),false),
