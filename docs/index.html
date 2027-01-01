@@ -174,11 +174,11 @@ footer{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px
 .new8 b{font:700 18px/1.2 Alexandria,Tahoma,sans-serif;padding:5px 10px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .w .s,.js .chat:not(.in) .bot{opacity:1}.lines{height:auto;padding:60px 0}.lines .stick{position:static;height:auto}.lines #wink{opacity:1}.lines .stick{padding:40px 0}.try{margin-top:0}}
 .ph img{aspect-ratio:290/420;object-fit:cover;object-position:top}.br{height:250px}
-/* the light that follows the mouse (drawn by mouseLight) */
-#hv{position:fixed;inset:0;width:100%;height:100%;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .16s;overflow:hidden;--hc:#f5a400}
-#hv.on{opacity:1}#hv.w{--hc:#fff}
-#hv path{stroke:var(--hc);stroke-opacity:.85;stroke-width:2}#hv .a{stop-color:var(--hc);stop-opacity:.34}#hv .b{stop-color:var(--hc);stop-opacity:.1}
+/* the soft white box under the mouse (mouseLight) */
+#hv{position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .15s;overflow:hidden}#hv.on{opacity:1}
+#hv i{position:absolute;left:0;top:0;background:rgba(255,255,255,.12)}#hv.f i,#hv.l i{background:rgba(255,255,255,.24)}
 @media print{#hv{display:none}}
+#hv.l i{background:rgba(255,255,255,.25)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="11"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter><defs>
 <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h8l-1 8 9-12h-8l1-8z"/></symbol>
@@ -644,13 +644,12 @@ if(!gl)q('zhint').hidden=true;
 wk.onclick=()=>{tapW=still?-9:performance.now()/1000;wake()};
 size();document.fonts&&document.fonts.ready.then(()=>{rays();seaSize();winkSize();wake()});
 }
-/* ----- the light that follows the mouse -----
-   Only a real mouse (pointerType "mouse"): it glides from one thing that can be pressed to the next and stretches like a
-   drop on the way. It is drawn on top, never takes a click and never opens anything. A finger never shows it. */
+/* ----- a soft white box under the mouse, the one the goals menu has -----
+   Only a real mouse (pointerType "mouse"): it slides from one thing that can be pressed to the next. It never takes a
+   click and never opens anything. A finger never shows it. */
 function mouseLight(C){
- const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.id='hv';s.setAttribute('aria-hidden','true');
- s.innerHTML='<defs><radialGradient id="hvg" gradientUnits="userSpaceOnUse" r="130"><stop offset="0" class="a"/><stop offset="1" class="b"/></radialGradient></defs><path fill="url(#hvg)"/>';
- const g=s.querySelector('radialGradient'),P=s.querySelector('path'),SEL='button,a[href],summary,select,textarea,input:not([type=range]):not([type=hidden]):not([type=file]),[role=button],[role=tab],[role=menuitem]'+(C.more?','+C.more:'');
+ const s=document.createElement('div'),P=document.createElement('i');s.id='hv';s.setAttribute('aria-hidden','true');s.append(P);
+ const SEL=C.only||'button,a[href],summary,select,textarea,input:not([type=range]):not([type=hidden]):not([type=file]),[role=button],[role=tab],[role=menuitem]'+(C.more?','+C.more:'');
  let mx=-1,my=-1,T=null,tr=null,rad=0,own=0,ax=0,ay=0,q=null,v=[0,0,0,0],on=false,out=0,run=false,last=0,till=0,down=null,box=null;
  const shown=()=>C.on()&&!(down&&down.m),
  pick=()=>{if(mx<0||!shown())return null;let e=document.elementFromPoint(mx,my);e=e&&e.closest&&e.closest(SEL);if(!e||e.disabled||C.skip&&e.closest(C.skip))return null;const r=e.getBoundingClientRect();return r.width<12||r.height<12||r.width*r.height>innerWidth*innerHeight*.5?null:e},
@@ -658,8 +657,8 @@ function mouseLight(C){
  rect=e=>{const r=e.getBoundingClientRect(),k=down?2:0;return[r.left-ax+k,r.top-ay+k,r.right+ax-k,r.bottom+ay-k]},
  look=e=>{const c=getComputedStyle(e),w=e.getBoundingClientRect(),m=Math.min(w.width,w.height)/2,x=parseFloat(c.borderTopLeftRadius)||0,bg=(c.backgroundColor.match(/[\d.]+/g)||[]).map(Number),al=bg.length>3?bg[3]:1;
   own=x>0||al>.1||c.backgroundImage!=='none';ax=own||parseFloat(c.paddingLeft)>7||w.height>=56?0:w.width>innerWidth*.3?4:9;ay=own||w.height>=34?0:5;rad=C.sq&&C.sq()?0:Math.min(m+5,/%/.test(c.borderTopLeftRadius)?m*Math.min(1,x/50):x||(own?C.r||14:10));
-  // on something already in the accent colour the light is white, or it would not show
-  const ac=C.acc();s.classList.toggle('w',al>.6&&c.backgroundImage==='none'&&!!ac&&Math.abs(bg[0]-ac[0])+Math.abs(bg[1]-ac[1])+Math.abs(bg[2]-ac[2])<110||/gradient/.test(c.backgroundImage)&&!!C.grad);
+  // dark text = a light surface, where white has to be stronger to show; on a filled colour too
+  const tc=(c.color.match(/[\d.]+/g)||[255,255,255]).map(Number);s.classList.toggle('l',tc[0]+tc[1]+tc[2]<330);s.classList.toggle('f',al>.6&&Math.max(bg[0],bg[1],bg[2])-Math.min(bg[0],bg[1],bg[2])>110);
   // what scrolls or stays on top cuts it, as it cuts the thing itself
   box=[0,0,innerWidth,innerHeight];for(let n=e.parentElement;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n);if(/auto|scroll|hidden|clip/.test(o.overflowX+o.overflowY)){const b=n.getBoundingClientRect();box=[Math.max(box[0],b.left-6),Math.max(box[1],b.top-6),Math.min(box[2],b.right+6),Math.min(box[3],b.bottom+6)]}}
   for(const[sel,side]of C.bars||[])for(const b of document.querySelectorAll(sel)){if(b.contains(e))continue;if(C.over&&e.closest(C.over))continue;const z=b.getBoundingClientRect();if(!z.height)continue;if(side==='t'&&z.top<60&&w.bottom>z.bottom)box[1]=Math.max(box[1],z.bottom);if(side==='b'&&z.bottom>innerHeight-60&&w.top<z.top)box[3]=Math.min(box[3],z.top)}},
@@ -672,33 +671,33 @@ function mouseLight(C){
   // far away it does not fly across the page: it grows where the mouse is
   if(gap>150||!C.move()){const k=C.move()?.12:0,w=(tr[2]-tr[0])*k,h=(tr[3]-tr[1])*k;q=[tr[0]+w,tr[1]+h,tr[2]-w,tr[3]-h];v=[0,0,0,0]}
   if(!s.isConnected)document.body.appendChild(s);on=true;s.classList.add('on');till=performance.now()+400;go()},
- path=()=>{const Q=C.px&&C.px()?4:0,f=x=>Q?Math.round(x/Q)*Q:x,[L,U,R,B]=q.map(f),w=R-L,h=B-U,r=Math.max(0,Math.min(rad,w/2,h/2)),n=x=>x.toFixed(1);
-  if(Q)return`M${L+Q} ${U}H${R-Q}v${Q}h${Q}V${B-Q}h${-Q}v${Q}H${L+Q}v${-Q}h${-Q}V${U+Q}h${Q}z`;
-  const tw=tr[2]-tr[0],th=tr[3]-tr[1],X=w>tw*1.12&&w>h,Y=!X&&h>th*1.12&&h>w,dx=X?Math.min(h*.3,(w-tw)*.28):0,dy=Y?Math.min(w*.3,(h-th)*.28):0,
-  cx=(L+R)/2,cy=(U+B)/2,kx=(w/2-r)/2,ky=(h/2-r)/2,a=r*.45; // a = how round the corner is drawn
-  const H=(x1,x2,y,d)=>d?`C${n(x1+(x2>x1?kx:-kx))} ${n(y)} ${n(cx-(x2>x1?kx:-kx))} ${n(y+d)} ${n(cx)} ${n(y+d)}S${n(x2-(x2>x1?kx:-kx))} ${n(y)} ${n(x2)} ${n(y)}`:`H${n(x2)}`,
-  W=(y1,y2,x,d)=>d?`C${n(x)} ${n(y1+(y2>y1?ky:-ky))} ${n(x+d)} ${n(cy-(y2>y1?ky:-ky))} ${n(x+d)} ${n(cy)}S${n(x)} ${n(y2-(y2>y1?ky:-ky))} ${n(x)} ${n(y2)}`:`V${n(y2)}`;
-  return`M${n(L+r)} ${n(U)}${H(L+r,R-r,U,dx)}C${n(R-a)} ${n(U)} ${n(R)} ${n(U+a)} ${n(R)} ${n(U+r)}${W(U+r,B-r,R,-dy)}C${n(R)} ${n(B-a)} ${n(R-a)} ${n(B)} ${n(R-r)} ${n(B)}${H(R-r,L+r,B,-dx)}C${n(L+a)} ${n(B)} ${n(L)} ${n(B-a)} ${n(L)} ${n(B-r)}${W(B-r,U+r,L,dy)}C${n(L)} ${n(U+a)} ${n(L+a)} ${n(U)} ${n(L+r)} ${n(U)}z`},
+ draw=()=>{const Q=C.px&&C.px()?4:1,f=x=>Math.round(x/Q)*Q,L=Q>1?f(q[0]):q[0],U=Q>1?f(q[1]):q[1];P.style.transform=`translate(${L}px,${U}px)`;P.style.width=Math.max(0,Q>1?f(q[2]-L):q[2]-L)+'px';P.style.height=Math.max(0,Q>1?f(q[3]-U):q[3]-U)+'px';P.style.borderRadius=rad+'px'},
  step=t=>{
   if(!on&&t>till){run=false;return}
   const dt=Math.min(.034,Math.max(.001,(t-last)/1000));last=t;let busy=t<till;
   if(T&&!T.isConnected){T=null;check();if(!T){if(!out)hide();run=false;return}}
   if(T&&tr){const n=rect(T);/* scrolling carries it along, it does not lag behind */for(let i=0;i<4;i++){const d=n[i]-tr[i];if(d&&t>till-340&&!down)q[i]+=d;tr[i]=n[i]}}
   if(!C.move())q=tr.slice();
-  else for(let m=0;m<2;m++)for(let i=0;i<4;i++){ // the edge in front runs, the edge behind follows: that is the stretch
-   const d=tr[i]-q[i],f=i<2?d<0:d>0,k=f?620:210,c=2*Math.sqrt(k)*(f?.86:.92);v[i]+=(d*k-v[i]*c)*dt/2;q[i]+=v[i]*dt/2;if(Math.abs(d)>.25||Math.abs(v[i])>6)busy=true}
-  P.setAttribute('d',path());g.setAttribute('cx',mx);g.setAttribute('cy',my);
+  else for(let m=0;m<2;m++)for(let i=0;i<4;i++){
+   const d=tr[i]-q[i],k=520,c=2*Math.sqrt(k)*.9;v[i]+=(d*k-v[i]*c)*dt/2;q[i]+=v[i]*dt/2;if(Math.abs(d)>.25||Math.abs(v[i])>6)busy=true}
+  draw();
   s.style.clipPath=box?`inset(${Math.max(0,box[1])}px ${Math.max(0,innerWidth-box[2])}px ${Math.max(0,innerHeight-box[3])}px ${Math.max(0,box[0])}px)`:'';
   if(busy)requestAnimationFrame(step);else run=false},
  again=()=>{for(const m of[60,260,620])setTimeout(()=>{if(mx>=0){till=performance.now()+200;check();if(on)go()}},m)};
- addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){if(mx>=0){mx=-1;hide()}return}mx=e.clientX;my=e.clientY;if(down&&!down.m&&Math.hypot(mx-down.x,my-down.y)>9){down.m=1;hide();return}if(!down)check();if(on)go()},{passive:true,capture:true});
- addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){mx=-1;hide();return}down={x:e.clientX,y:e.clientY,m:0};if(on){till=performance.now()+300;go()}},{passive:true,capture:true});
- const up=()=>{if(!down)return;down=null;again()};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+ // the buttons for money grow a little as the mouse comes near, the nearest the most
+ let big=[],nt=0;const near=()=>{nt=0;const L=C.grow&&C.move()&&mx>=0&&C.on()?[...document.querySelectorAll(C.grow)]:[],n=[];
+  for(const b of L){if(b.disabled||C.cover&&C.cover(b))continue;const w=b.offsetWidth,h=b.offsetHeight,r=b.getBoundingClientRect(),d=Math.hypot(Math.max(0,Math.abs(mx-r.left-r.width/2)-w/2),Math.max(0,Math.abs(my-r.top-r.height/2)-h/2));if(!w||d>70)continue;
+   const g=Math.min(.08,10/w)*(1-d/70)**1.5*(down&&d<1?.2:1);b.style.transition='scale .2s cubic-bezier(.3,1.25,.5,1)';b.style.scale=(1+g).toFixed(4);n.push(b)}
+  for(const b of big)if(!n.includes(b))b.style.scale='';big=n;if(on&&n.length){till=performance.now()+260;go()}},
+ soon=()=>{if(C.grow&&!nt)nt=requestAnimationFrame(near)};
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){if(mx>=0){mx=-1;hide();soon()}return}mx=e.clientX;my=e.clientY;soon();if(down&&!down.m&&Math.hypot(mx-down.x,my-down.y)>9){down.m=1;hide();return}if(!down)check();if(on)go()},{passive:true,capture:true});
+ addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){mx=-1;hide();return}down={x:e.clientX,y:e.clientY,m:0};soon();if(on){till=performance.now()+300;go()}},{passive:true,capture:true});
+ const up=()=>{if(!down)return;down=null;soon();again()};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
  addEventListener('scroll',()=>{if(mx<0)return;if(T){look(T);till=performance.now()+120}check();if(on)go()},{passive:true,capture:true});
  addEventListener('keydown',()=>{if(on)hide()},true);addEventListener('blur',hide);addEventListener('resize',hide);
- document.documentElement.addEventListener('mouseleave',()=>{mx=-1;hide()})}
+ document.documentElement.addEventListener('mouseleave',()=>{mx=-1;hide();soon()})}
 {const calm=matchMedia('(prefers-reduced-motion: reduce)');
-mouseLight({more:'.sw,[data-v]',skip:'.nohv,#faq summary,.down>a',r:16,on:()=>true,move:()=>!calm.matches,acc:()=>[245,164,0],bars:[]})}
+mouseLight({skip:'.nohv,#faq summary,.down>a,.btn,#wink,.chip3',grow:'.amts button,#plus',r:16,on:()=>true,move:()=>!calm.matches,bars:[]})}
 </script><script>
 /* one visit a day for each browser: a number on the app's server goes up by one, with nothing about the visitor */
 (function(){try{var d=String(Math.floor(Date.now()/864e5));if(navigator.webdriver||location.hostname!=='7osni-dev.github.io'||localStorage.getItem('tajmi3-visit')===d)return;
