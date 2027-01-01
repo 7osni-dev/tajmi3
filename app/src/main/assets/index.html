@@ -742,6 +742,7 @@ html.ui2 body.wide:not(.flex) .h2bar{height:16px}
 html.ui2 body.wide .hd{margin-bottom:20px}
 html.ui2 body.wide .hsw{flex:0 1 380px;margin-inline-end:auto}
 html.ui2 body.wide .hpn{inset-inline:auto;inset-inline-start:52px;width:min(640px,calc(100vw - 180px))}
+html.ui2 .qrow{flex-wrap:wrap;margin-inline:0;padding-inline:0;overflow:visible}html.ui2 .qrow button{flex:1 0 calc((100% - (var(--q,4) - 1)*8px)/var(--q,4) - .5px);min-width:0;padding-inline:2px}
 html.ui2 body.wide .qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin-inline:0;padding-inline:0}
 html.ui2 body.wide .qrow button{min-width:0}
 
@@ -1319,6 +1320,9 @@ html.xpg.xpg.xpg #app.enter :is(.col>*,.ringc>*,.hero::after){animation:none!imp
 @keyframes xin{from{opacity:0;transform:scale(var(--xs,.955))}38%{opacity:1}to{opacity:1;transform:none}}
 .xgh{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;animation:xout .09s linear both}.xgh.same{animation-duration:.15s}
 @keyframes xout{to{opacity:0}}
+/* the bottom bar: the box goes with the finger, letting go opens what is under it */
+nav{touch-action:none}nav button{touch-action:none}nav.drag .ind{transition:transform .07s linear!important}nav button:not(.nadd) svg{transition:transform .25s cubic-bezier(.3,1.4,.5,1)}nav.drag button.hot:not(.nadd) svg{transform:scale(1.16)}nav.drag button.hot:not(.nadd){color:var(--ink)!important}nav.drag .nadd.hot i{transform:scale(1.1)}
+html.px nav.drag .ind{display:block;border-radius:0;clip-path:var(--st);background:var(--soft)}
 /* 1. gooey melt */
 .xgo{position:relative;height:216px;border-radius:24px;background:#0b0c0f;overflow:hidden;transition:height .4s var(--ease)}.xgo.in{height:178px}
 .xgo canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -1925,6 +1929,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:28,d:'1/1/2027',t:'تحسينات 9.0',new:['المربع المضيء يتبع إصبعك في الشريط السفلي أيضاً: اسحب واترك فوق الصفحة التي تريدها','زر الرجوع في التلفون يعيدك خطوة واحدة إلى ما كان قبلها، في الصفحات والإعدادات والنوافذ'],fix:['أزرار «سجّل بضغطة» تظهر كاملة داخل البطاقة مهما كان عددها']},
  {n:27,d:'1/1/2027',t:'tajmi3 9.0',new:['زر + يتمدّد إلى قائمة: سجّل مبلغاً، أو مصروفاً، أو انقل بين هدفين، أو أضف هدفاً جديداً','انقل المال من هدف إلى آخر بسحب صورته فوق صورة الهدف الثاني. النقل لا يغيّر نقاطك أو مستواك','اضغط اسم الهدف في الأعلى فتنفتح قائمة أهدافك من مكانها، ومربع مضيء يتبع إصبعك ويختار ما تحته عندما ترفعه','بعد تسجيل المبلغ تتحوّل الصفحة إلى إيصال صغير','مؤثرات جديدة أثناء بحث tajmi3 AI. يمكنك إطفاء أي مؤثر من الإعدادات ← المؤثرات الجديدة'],fix:['التنقل بين الصفحات أنعم، والشريط العلوي والأرقام تبقى ثابتة حتى مع الضغط السريع','لكل ثيم حركته الخاصة في الصفحات والقوائم','في ثيم البكسل لم تعد الصورة تغطي نسبة الهدف']},
  {n:26,d:'31/12/2026',t:'الخصوصية وحذف الحساب',new:['يمكنك حذف حسابك وبياناتك من خادم tajmi3 بنفسك، من صفحة الحساب ← حذف الحساب. تبقى بياناتك على جهازك','سياسة الخصوصية أصبحت داخل التطبيق، في الإعدادات وفي صفحة الحساب','نحسب عدد من يفتح التطبيق كل يوم: رقم فقط، بدون اسم أو حساب أو أي شيء عن جهازك'],fix:['التطبيق يفتح مباشرة حتى لو كان الإنترنت بطيئاً جداً','أول شاشة لمن يفتح التطبيق لأول مرة أصبحت كتابتها وزرّها واضحين','يظهر لك أن المزامنة أو تسجيل الدخول يعمل الآن، بدل الانتظار دون أي إشارة','تسجيل الخروج ينهي الجلسة على الخادم أيضاً، وليس على جهازك فقط']},
  {n:25,d:'31/12/2026',t:'التطبيق على التلفزيون',new:['التحكم بالريموت: الأسهم للتنقّل، وزر الموافقة للضغط، وزر الرجوع للعودة','وضع «الأخفّ» للتلفزيون والأجهزة الضعيفة جداً، ويعمل عليها تلقائياً. تجده في الإعدادات ← الحركات والعرض'],fix:['فتح الصفحات أسرع على الشاشات العريضة']},
@@ -2197,7 +2202,7 @@ function homeNew(st){
  // the plan row carries the message that matters most now: a date that needs attention, then the expected date
  const ins=insights(st),w=ins.find(r=>r[0]==='flag'&&st.pr)||ins.find(r=>r[0]==='clock'),nfr=frD().g.length;
  return `<div class="card qk"><div class="row sp"><h2 style="margin:0">سجّل بضغطة</h2><button class="lnk" data-a="kpad">مبلغ آخر</button></div>
-  <div class="qrow${S.quick.length%4?'':' q4'}">${S.quick.map(q=>`<button data-a="qadd" data-v="${q}"><small>+</small>${fmt(q)}</button>`).join('')}</div></div>
+  <div class="qrow${S.quick.length%4?'':' q4'}" style="--q:${(n=>n<=4?n:n%4===0||n%3===1?4:3)(S.quick.length||1)}">${S.quick.map(q=>`<button data-a="qadd" data-v="${q}"><small>+</small>${fmt(q)}</button>`).join('')}</div></div>
  ${chCard(v,true)}
  <div class="card rec"><div class="row sp"><h2 style="margin:0">آخر العمليات</h2>${S.tx.length?'<button class="lnk" data-a="tab" data-v="hist">عرض الكل</button>':''}</div>
   ${rec.length?rec.map(t=>`<div class="tx${t.id===lastNew?' new':''}" data-a="etx" data-v="${t.id}"><div class="av ${t.a>0?'p':'m'}">${svg(t.a>0?'plus':'minus')}</div>
@@ -2620,7 +2625,7 @@ function pxHome(){
   <p class="k2">${st.pr?`<span>جمعت <b class="num"><span class="cnt" data-k="s">${fmt(prev.s)}</span></b> من <b class="num">${fmt(st.pr)}</b></span><span class="tp"><b class="num"><span class="cnt" data-k="pc">${pcI(prev.pc)}</span>%</b> ${timeOf(st.pc)}</span>`:'<button class="btn s" data-a="editp">أدخل السعر</button>'}</p></section>
  ${pxQuick(homeNew(st))}`}
 const pxQuick=h=>{const n=S.quick.length;
- return h.replace('class="card qk"','class="qk"').replace('<h2 style="margin:0">سجّل بضغطة</h2>','<h2 style="margin:0">أضف مبلغاً</h2>').replace(/class="qrow[^"]*"/,`class="qrow" style="--q:${n<=4?n:n%3===0?3:4}"`)};
+ return h.replace('class="card qk"','class="qk"').replace('<h2 style="margin:0">سجّل بضغطة</h2>','<h2 style="margin:0">أضف مبلغاً</h2>').replace(/class="qrow[^"]*" style="[^"]*"/,`class="qrow" style="--q:${n<=4?n:n%3===0?3:4}"`)};
 /* the page colour is used as chosen for blocks; text has its own darker shade (--acc-t) */
 function pxAcc(){const c=S.acc==='custom'?hx(S.accHex):hx((ACC[S.acc]||ACC.amber)[0]),r=document.documentElement.style;r.setProperty('--acc',hexc(c));r.setProperty('--acc-r',c.join(','));r.setProperty('--ai',cr([20,16,10],c)>=4?'#14100a':'#fff')}
 /* numbers count from what was on screen, so going back to Home does not replay them */
@@ -5485,6 +5490,39 @@ A.x10t=d=>{const k=d.v;if(!xOn(k))x10Set(k,true);if(!fx()&&!MIN&&!RM){S.anim=tru
 {const f=window.onBack;window.onBack=()=>{if(vx){vxClose();return true}if(crmOpen()){crmHide();return true}if(swOpen()){swHide();return true}return f?f():false}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(vx)vxClose();else if(crmOpen())crmHide();else if(swOpen())swHide()}});
 
+/* ----- the bottom bar: the light box goes wherever the finger goes; letting go opens that page (or the + menu) ----- */
+{const n=$('nav');let id=null,mv=0,x0=0,y0=0,hot=null,off=0;
+ const V=()=>document.body.classList.contains('wide'),B=()=>[...n.querySelectorAll('button')],mark=b=>{if(b===hot)return;if(hot)hot.classList.remove('hot');hot=b;if(b){b.classList.add('hot');hap(4)}},
+ rest=()=>{id=null;mv=0;mark(null);n.classList.remove('drag');navSet()},
+ at=e=>{const L=B(),v=V(),c=L.map(b=>{const q=b.getBoundingClientRect();return v?q.top+q.height/2:q.left+q.width/2}),p=v?e.clientY:e.clientX,w=Math.abs(c[1]-c[0])||1,d=v||c[1]>c[0]?1:-1,f=Math.max(0,Math.min(L.length-1,(p-c[0])*d/w)),r=n.getBoundingClientRect();
+  off=e.clientX<r.left-50||e.clientX>r.right+50||e.clientY<r.top-70||e.clientY>r.bottom+70;if(off){mark(null);n.classList.remove('drag');navSet();return}n.classList.add('drag');n.style.setProperty('--n',f);mark(L[Math.round(f)])};
+ n.addEventListener('pointerdown',e=>{if(e.button||id!==null)return;id=e.pointerId;mv=0;off=0;x0=e.clientX;y0=e.clientY});
+ window.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(!mv&&Math.hypot(e.clientX-x0,e.clientY-y0)>9)mv=1;if(mv)at(e)});
+ window.addEventListener('pointercancel',e=>{if(e.pointerId===id)rest()});
+ window.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;const b=hot,go=mv&&!off&&b,was=mv;if(!was){id=null;return}
+  const stop=c=>{c.stopPropagation();c.preventDefault()};window.addEventListener('click',stop,true);
+  id=null;mv=0;mark(null);n.classList.remove('drag');if(go&&b.dataset.a==='tab')n.style.setProperty('--n',B().indexOf(b));else navSet();
+  setTimeout(()=>{window.removeEventListener('click',stop,true);if(go)b.click();if(go&&b.classList.contains('on'))navSet()},0)})}
+
+/* ----- Android's back button goes to what was there before, one step at a time: pages, settings inside settings, a chat, a sheet over a sheet ----- */
+const BK=[];let bkY=null;
+const bkAt=()=>({t:tab,s:tab==='set'?ss:'',d:tab==='set'&&ss==='dev'?dv:'',c:tab==='ai'?aiConv:0}),bkSame=(a,b)=>!!a&&!!b&&a.t===b.t&&a.s===b.s&&a.d===b.d&&a.c===b.c;
+{const f=render;render=function(e){const y=scrollY;f(e);if(!S.pages.length){BK.length=0;return}const n=bkAt(),l=BK[BK.length-1];if(bkSame(l,n))return;if(l&&bkY===null)l.y=y;if(n.t==='home')BK.length=0;
+ if(bkSame(BK[BK.length-2],n))BK.pop();else BK.push(n);if(BK.length>40)BK.splice(1,1)}}
+const SHB=[];let shK='',shS=null,shOff=false;
+const shT=()=>{const b=$('sc').firstElementChild;return b&&b.classList.contains('row')&&b.querySelector('[data-a=close]')&&b.querySelector('b')?b.querySelector('b').textContent:''},shSt=()=>({dr,td,cust});
+{const f=sheet;sheet=function(h){const c=$('sc'),on=$('sheet').classList.contains('on'),k=shK;let o=null;if(!on)SHB.length=0;
+  else if(k&&!askCb&&!mv&&!rcp){o={k,s:shS,y:c.scrollTop,n:document.createDocumentFragment()};o.n.append(...c.childNodes)}
+  f(h);shK=shT();shS=shSt();if(o&&shK&&shK!==o.k){const l=SHB[SHB.length-1];if(l&&l.k===shK)SHB.pop();else{SHB.push(o);$('sc').scrollTop=0}}}}
+{const f=closeS;closeS=function(){if(!shOff){SHB.length=0;shK=''}f()}}
+{const f=window.onBack;window.onBack=()=>{
+ if(vx||crmOpen()||swOpen()||lvR||$('lb').classList.contains('on'))return f();
+ if(deckO){deckEnd();return true}
+ if(document.body.classList.contains('pgo')){document.body.classList.remove('pgo');return true}
+ if($('sheet').classList.contains('on')){const o=SHB.pop();if(!o){closeS();return true}const q=!!askCb;shOff=true;closeS();shOff=false;
+  const put=()=>{if(q&&$('sheet').classList.contains('on'))return;const c=$('sc');c.replaceChildren(o.n);shK=o.k;shS=o.s;({dr,td,cust}=o.s);$('sheet').classList.add('on');c.scrollTop=o.y;rcSoon()};q?setTimeout(put,20):put();return true}
+ if(S.pages.length&&BK.length>1){const p=BK[BK.length-2];tab=p.t;if(p.t==='set'){ss=p.s;dv=p.d}if(p.t==='ai')aiConv=aiC(p.c)?p.c:0;if(p.t==='home')resetPrev();navSet();hap(6);const n=BK.length;bkY=p.y||0;render(true);if(BK.length>=n)BK.splice(n-2,BK.length,bkAt());window.scrollTo(0,bkY);bkY=null;return true}
+ return f()}}
 function start(){log('app','بدأ التطبيق في '+Math.round(performance.now())+' ms');buildNav();resetPrev();ready=true;snapDay();introPlay(pxLevel());if(isTV())document.documentElement.classList.add('rc');render(!cov());/* the entrance plays when the opening leaves */introOut();push();if(!window.TajmiAndroid)outIcon();try{health()}catch(e){}
  setTimeout(()=>window.pullWatch(),300);setTimeout(()=>acSync(false),1200);
  setTimeout(()=>updSoon(60e3),2500);setTimeout(visitDay,4000);setTimeout(perfProbe,$('intro')?5200:2500);
