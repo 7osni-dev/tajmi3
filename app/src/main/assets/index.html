@@ -1569,19 +1569,50 @@ const NB=()=>({t:'none',v:'',dim:.6});
    default was in shekels and must stay so: saved data without a currency means ₪ (see norm), and when two copies
    meet, a currency nobody chose never replaces the one the person's other data is in (see curKeep). */
 let S={app:'tajmi3',theme:'dark',acc:'amber',accHex:'#f5a300',cur:'$',cd:1,quick:[200,100,50,10,5,1],anim:true,haptic:true,notif:true,pages:[],pid:0,ai:[],ch:[],old:[],ex:[],fx:[],exs:{}};
+let psG=null;/* a new goal whose window is still open: on screen only, not saved until «حفظ» */
 /* deleted records/pages are remembered (id -> time) so a sync can merge two devices without bringing them back */
 function goneClean(g){const o={},now=Date.now();if(g&&typeof g==='object')Object.keys(g).map(k=>[k,+g[k]||0]).filter(x=>x[1]>now-1296e7).sort((a,b)=>b[1]-a[1]).slice(0,3000).forEach(x=>{o[x[0]]=x[1]});return o}
 const gone=k=>{(S.gone||(S.gone={}))[k]=Date.now()};
-/* nw = the newer copy, od = the older one. The newer copy wins for names, prices and settings; records (tx),
-   AI chats and pages that exist only in the older copy are added, unless they were deleted on the other side. */
+/* When something was last edited, so that a device which was only opened earlier cannot bring an old price back:
+   on a page p.u (name, price, pictures…), p.ul (colours and background) and p.ut (target date), on a record t.u, and
+   S.su for the currency, the quick amounts and the app's name. They sit inside p and the record because versions
+   from before them keep unknown fields there and send them back. stamp() finds by itself what changed since seen(),
+   so no edit has to remember it. seen() must follow every load or merge, or the other device's edit counts as ours. */
+let SEEN={g:new Map(),s:{}};
+/* long texts (pictures) are compared as they are, not copied */
+const sgOf=o=>{const b=[];return{j:JSON.stringify(o,(k,v)=>typeof v==='string'&&v.length>400?(b.push(v),'#'+v.length):v),b}},sgEq=(x,y)=>x.j===y.j&&x.b.every((v,i)=>v===y.b[i]);
+const sgT=t=>({j:t.a+'|'+t.d+'|'+(t.c||'')+'|'+(t.imgs||[]).length+'|'+(t.n||''),b:t.imgs?t.imgs.slice():[]});
+const SUK=[['cur',['cur','cd']],['quick',['quick']],['app',['app']]],UKS=['u','ul','ut'];
+const pSig=g=>({u:sgOf(Object.assign({},g.p,{u:0,ul:0,ut:0})),ul:sgOf([g.acc,g.accHex,g.theme,g.bg]),ut:sgOf(g.target||'')}),sSig=k=>({j:JSON.stringify(k==='cur'?S.cur:S[k]),b:[]});
+function seen(){SEEN={g:new Map(S.pages.map(g=>[g.id,{s:pSig(g),p:{u:g.p.u,ul:g.p.ul,ut:g.p.ut},t:new Map(g.tx.map(t=>[t.id,{s:sgT(t),u:t.u}]))}])),s:{}};SUK.forEach(([k])=>{SEEN.s[k]=sSig(k)})}
+function stamp(){
+ const now=Date.now(),mark=(o,k,same,was)=>{const u=Math.max(+o[k]||0,+was||0);if(!same)o[k]=Math.max(now,u+1);else if(u)o[k]=u};
+ S.pages.forEach(g=>{const w=SEEN.g.get(g.id);if(!w)return;const n=pSig(g);UKS.forEach(k=>mark(g.p,k,sgEq(n[k],w.s[k]),w.p[k]));
+  g.tx.forEach(t=>{const h=w.t.get(t.id);if(h)mark(t,'u',sgEq(sgT(t),h.s),h.u)})});
+ SUK.forEach(([k])=>{if(!sgEq(sSig(k),SEEN.s[k]))mark(S.su||(S.su={}),k,false)});seen()}
+/* "keep this device's copy" was chosen: what is here must also win over newer edits in v */
+function outrank(v){const P=new Map(v.pages.map(g=>[g.id,g])),up=(o,x,k)=>{if((+x[k]||0)>(+o[k]||0))o[k]=x[k]+1};
+ S.pages.forEach(g=>{const x=P.get(g.id);if(!x)return;UKS.forEach(k=>up(g.p,x.p,k));const m=new Map(x.tx.map(t=>[t.id,t]));g.tx.forEach(t=>{const y=m.get(t.id);if(y)up(t,y,'u')})});
+ SUK.forEach(([k])=>up(S.su||(S.su={}),v.su||{},k));seen()}
+/* this device's side of a merge */
+const mine=()=>{flush();return{app:S.app,cur:S.cur,cd:S.cd,quick:S.quick,su:S.su,pages:S.pages.filter(g=>g!==psG),gone:S.gone,pid:S.pid,ai:S.ai,ch:S.ch,old:S.old,ex:S.ex,fx:S.fx,exs:S.exs}};
+/* after a merge: stay on the goal that is open here (the other device may be on another one), and keep a new goal that is still being filled in */
+function backTo(id){if(psG&&!S.pages.includes(psG))S.pages.push(psG);useP(S.pages.some(g=>g.id===id)?id:S.pid)}
+/* nw = the newer copy, od = the older one. What was edited last wins, and without an edit time on either side the
+   newer copy does; records (tx), AI chats and pages that exist only in the older copy are added, unless they were
+   deleted on the other side. */
 const curKeep=(nw,od)=>!!(nw.cd&&od.cur&&!od.cd&&[od.pages,od.ex,od.fx].some(L=>L&&L.length));
 function mergeSt(nw,od){
  const G=Object.assign({},od.gone||{});Object.keys(nw.gone||{}).forEach(k=>{G[k]=Math.max(G[k]||0,nw.gone[k])});
  const dead=(k,t)=>(G[k]||0)>((t&&t.r)||0);
  let ch=false;const op=new Map((od.pages||[]).map(g=>[g.id,g])),pages=[];
  (nw.pages||[]).forEach(g=>{if(dead('p'+g.id,g)){ch=true;return}
-  const tx=g.tx.filter(t=>{if(dead(t.id,t)){ch=true;return false}return true}),o=op.get(g.id);
-  if(o){const have=new Set(tx.map(t=>t.id));o.tx.forEach(t=>{if(!have.has(t.id)&&!dead(t.id,t)){tx.push(t);ch=true}})}
+  let tx=g.tx.filter(t=>{if(dead(t.id,t)){ch=true;return false}return true});const o=op.get(g.id);
+  if(o){const ot=new Map(o.tx.map(t=>[t.id,t])),late=k=>(+o.p[k]||0)>(+g.p[k]||0),L=UKS.map(late),g0=g;
+   tx=tx.map(t=>{const x=ot.get(t.id);if(!x||!((+x.u||0)>(+t.u||0)))return t;ch=true;const r=Math.max(+x.r||0,+t.r||0);return Object.assign({},x,r?{r}:{})});
+   if(L.some(x=>x)){ch=true;g=Object.assign({},g,L[1]?{acc:o.acc,accHex:o.accHex,theme:o.theme,bg:o.bg}:{},L[2]?{target:o.target}:{},{p:Object.assign({},L[0]?o.p:g.p)});
+    UKS.forEach((k,i)=>{const u=+(L[i]?o:g0).p[k]||0;if(u)g.p[k]=u;else delete g.p[k]})}
+   const have=new Set(tx.map(t=>t.id));o.tx.forEach(t=>{if(!have.has(t.id)&&!dead(t.id,t)){tx.push(t);ch=true}})}
   tx.sort((x,y)=>tm(y)-tm(x));pages.push(Object.assign({},g,{tx}))});
  (od.pages||[]).forEach(g=>{if(!pages.some(x=>x.id===g.id)&&!dead('p'+g.id,g)){pages.push(Object.assign({},g,{tx:g.tx.filter(t=>!dead(t.id,t))}));ch=true}});
  // AI chats: the same chat on both sides keeps the longer one
@@ -1596,14 +1627,16 @@ function mergeSt(nw,od){
  const rec=(k,p)=>{const m=new Map();[nw[k],od[k]].forEach(L=>(L||[]).forEach(x=>{if(dead(p+x.id,x)||(G['e*']||0)>=Math.max(x.u||0,x.r||0))return;const h=m.get(x.id);if(!h||(x.u||0)>(h.u||0))m.set(x.id,x)}));
   const L=[...m.values()],z=L=>(L||[]).map(x=>x.id+':'+(x.u||0)).sort().join();if(z(L)!==z(nw[k]))ch=true;return L};
  const ex=rec('ex','e'),fx=rec('fx','x');let exs=nw.exs||{};if(((od.exs||{}).u||0)>(exs.u||0)){exs=od.exs;ch=true}
- const st=Object.assign({},nw,{pages,ai:chats,ch:chs,old,ex,fx,exs,gone:goneClean(G)});if(curKeep(nw,od)){st.cur=od.cur;st.cd=0;ch=true}if(!pages.some(x=>x.id===st.pid))st.pid=pages[0]?pages[0].id:0;
+ const st=Object.assign({},nw,{pages,ai:chats,ch:chs,old,ex,fx,exs,gone:goneClean(G)});
+ SUK.forEach(([k,F])=>{const a=+(nw.su||{})[k]||0,b=+(od.su||{})[k]||0;if(b>a&&od[k]!==undefined){F.forEach(f=>{st[f]=od[f]});st.su=Object.assign({},st.su,{[k]:b});ch=true}});
+ if(curKeep(st,od)){st.cur=od.cur;st.cd=0;ch=true}if(!pages.some(x=>x.id===st.pid))st.pid=pages[0]?pages[0].id:0;
  return{st,ch}}
 function mergeOld(a,b){const m=new Map();[a,b].forEach(L=>(L||[]).forEach(o=>{const h=m.get(o.k);if(!h||o.u>h.u)m.set(o.k,o)}));return [...m.values()]}
 /* saved data can come from a backup file or another device: ids and amounts must be numbers and colours real
    colours before they reach the page's HTML */
 const cId=(o,i)=>+o.id||+o.d||+o.ts||i+1,cHex=v=>/^#[0-9a-f]{3,8}$/i.test(v)?v:'#f5a300',cStr=a=>(Array.isArray(a)?a:[]).filter(x=>typeof x==='string'),cObj=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object');
-const cTx=(t,i)=>Object.assign({},t,{id:cId(t,i),a:+t.a||0},t.d!==undefined?{d:+t.d||0}:{},t.imgs!==undefined?{imgs:cStr(t.imgs)}:{},t.c!==undefined?{c:String(t.c)}:{});
-function cP(p){p=Object.assign(NP(),p||{});p.imgs=cStr(p.imgs);p.links=cObj(p.links);p.costs=cObj(p.costs);if(!/^(item|car|trip)$/.test(p.kind))p.kind='item';return p}
+const cTx=(t,i)=>Object.assign({},t,{id:cId(t,i),a:+t.a||0},t.d!==undefined?{d:+t.d||0}:{},t.imgs!==undefined?{imgs:cStr(t.imgs)}:{},t.c!==undefined?{c:String(t.c)}:{},t.u!==undefined?{u:+t.u||0}:{});
+function cP(p){p=Object.assign(NP(),p||{});p.imgs=cStr(p.imgs);p.links=cObj(p.links);p.costs=cObj(p.costs);if(!/^(item|car|trip)$/.test(p.kind))p.kind='item';UKS.forEach(k=>{if(p[k]!==undefined&&!(p[k]=+p[k]||0))delete p[k]});return p}
 const cMsg=x=>x.r&&typeof x.r==='object'?Object.assign({},x,{r:Object.assign({},x.r,{costs:cObj(x.r.costs),stores:cObj(x.r.stores).map(k=>Object.assign({},k,{phone:String(k.phone||'')})),details:cStr(x.r.details),tips:cStr(x.r.tips),steps:cObj(x.r.steps),colors:cStr(x.r.colors),specs:cObj(x.r.specs),src:cObj(x.r.src)})}):x;
 const cCh=L=>cObj(L).map(c=>({id:+c.id||0,pid:+c.pid||0,n:+c.n===100?100:30,m:c.m==='up'?'up':'fix',a:+c.a||0,d0:Math.floor(+c.d0)||0,z:c.z?1:0,r:+c.r||0})).filter(c=>c.id&&c.a>0&&c.d0).slice(-200);
 const cOld=L=>cObj(L).map(o=>({k:String(o.k||''),pid:+o.pid||0,pr:+o.pr||0,u:+o.u||0,tx:(Array.isArray(o.tx)?o.tx:[]).filter(Array.isArray).map(t=>[+t[0]||0,+t[1]||0,+t[2]||0,typeof t[3]==='string'?t[3]:''])})).filter(o=>/^[pr]\d/.test(o.k)&&o.tx.length);
@@ -1621,6 +1654,7 @@ function norm(r){
  o.pages=pages.map((g,i)=>({id:+g.id||Date.now()+i,p:cP(g.p),tx:cObj(g.tx).map(cTx),target:g.target||'',acc:g.acc||'amber',accHex:cHex(g.accHex),theme:g.theme||r.theme||'dark',bg:Object.assign(NB(),g.bg||{}),r:+g.r||0}));
  o.ai=Array.isArray(r.ai)?r.ai.filter(c=>c&&Array.isArray(c.m)).map((c,i)=>Object.assign({},c,{id:cId(c,i),m:cObj(c.m).map(cMsg)})).slice(-50):[];
  o.gone=goneClean(r.gone);o.ch=cCh(r.ch);o.old=cOld(r.old);
+ if(r.su&&typeof r.su==='object'){o.su={};SUK.forEach(([k])=>{if(+r.su[k]>0)o.su[k]=+r.su[k]})}
  // absent in copies made before expenses existed: then what this device has is kept
  if(r.ex)o.ex=cEx(r.ex);if(r.fx)o.fx=cEx(r.fx,true);if(r.exs)o.exs=cExs(r.exs);
  o.pid=+r.pid||0;return o}
@@ -1633,8 +1667,8 @@ function flush(){const g=S.pages.find(x=>x.id===S.pid);if(g){g.p=S.p;g.tx=S.tx;g
    real data and save(), push() and every sync path do nothing, so the made-up amounts live in memory only.
    Closing the app in the middle simply ends the test. */
 let TEST=null;
-const dump=()=>{if(TEST)return TEST.real;flush();return JSON.stringify({app:S.app,theme:S.theme,cur:S.cur,cd:S.cd?1:0,quick:S.quick,anim:S.anim,haptic:S.haptic,notif:S.notif,pages:S.pages,pid:S.pid,ai:S.ai||[],ch:S.ch||[],old:S.old||[],ex:S.ex||[],fx:S.fx||[],exs:S.exs||{},gone:S.gone||{}})};
-useP(S.pid);
+const dump=()=>{if(TEST)return TEST.real;flush();return JSON.stringify({app:S.app,theme:S.theme,cur:S.cur,cd:S.cd?1:0,quick:S.quick,anim:S.anim,haptic:S.haptic,notif:S.notif,su:S.su||{},pages:psG?S.pages.filter(g=>g!==psG):S.pages,pid:S.pid,ai:S.ai||[],ch:S.ch||[],old:S.old||[],ex:S.ex||[],fx:S.fx||[],exs:S.exs||{},gone:S.gone||{}})};
+useP(S.pid);seen();
 
 /* ---------- account + sync ---------- */
 const WEB_CID='194654000626-2efd9v4gtctt20k1pco63si2iuldnd7v.apps.googleusercontent.com';
@@ -1642,6 +1676,7 @@ const DEFAULT_SRV='https://hosni-server-h-cloud.tailac190.ts.net';
 const AK='tajmi3_acct';
 let AC={token:'',user:null,srv:'',last:0};
 try{Object.assign(AC,JSON.parse(localStorage.getItem(AK))||{})}catch(e){}
+if(!AC.ps)AC.peer='';/* an older version made a key without the server's secret: not used any more */
 if(!AC.srv)AC.srv=DEFAULT_SRV;
 const saveAC=()=>{try{localStorage.setItem(AK,JSON.stringify(AC))}catch(e){}};
 /* How many people use the app: once a day each kind adds one to a number on our server (POST /visit). Nothing about the
@@ -1682,11 +1717,11 @@ async function putData(rev,force){
   if(localTs()<=g.j.ts){setTs(g.j.ts);save()}}
  return false}
 /* add what only the server's copy has to this device's copy -> true if something was added */
-function mergeIn(sv){
+function mergeIn(sv,msg){
  if(TEST)return false;
- try{flush();const m=mergeSt({cur:S.cur,cd:S.cd,pages:S.pages,gone:S.gone,pid:S.pid,ai:S.ai,ch:S.ch,old:S.old,ex:S.ex,fx:S.fx,exs:S.exs},norm(JSON.parse(sv)));
+ try{const id=S.pid,m=mergeSt(mine(),norm(JSON.parse(sv)));
   if(!m.ch)return false;
-  S.cur=m.st.cur;S.cd=m.st.cd;S.pages=m.st.pages;S.gone=m.st.gone;S.pid=m.st.pid;S.ai=m.st.ai;S.ch=m.st.ch;S.old=m.st.old;S.ex=m.st.ex;S.fx=m.st.fx;S.exs=m.st.exs;useP(S.pid);save();render();toast('تم دمج تعديلات من جهاز آخر مع تعديلاتك');return true}catch(e){return false}}
+  Object.assign(S,m.st);backTo(id);seen();save();render();toast(msg||'تم دمج تعديلات من جهاز آخر مع تعديلاتك');return true}catch(e){return false}}
 async function api(path,opt){
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000),t0=performance.now();
  try{
@@ -1701,11 +1736,11 @@ async function api(path,opt){
 function applyRemote(data,ts,exact){
  if(TEST)return;
  log('sync','وصلت نسخة أحدث وطُبِّقت على هذا الجهاز');
- const r=norm(JSON.parse(data));
- if(!exact&&S.pages.length){flush();const m=mergeSt(r,{cur:S.cur,cd:S.cd,pages:S.pages,gone:S.gone,ai:S.ai,ch:S.ch,old:S.old,ex:S.ex,fx:S.fx,exs:S.exs});
+ const r=norm(JSON.parse(data)),id=S.pid;
+ if(!exact){const m=mergeSt(r,mine());
   // this device had records the other copy lacks: keep both, save as a new copy and send it on
-  if(m.ch){Object.assign(S,m.st);useP(S.pid);setTs(ts);save();resetPrev();theme();render();return}}
- Object.assign(S,{ex:[],fx:[],exs:{}},r);useP(S.pid);
+  if(m.ch){Object.assign(S,m.st);backTo(id);seen();setTs(ts);save();resetPrev();theme();render();return}}
+ Object.assign(S,{ex:[],fx:[],exs:{},su:{}},r);if(exact&&!psG)useP(S.pid);else backTo(id);seen();
  try{localStorage.setItem(KEY,data);localStorage.setItem(KEY+'_t',String(ts))}catch(e){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_t')}catch(x){}}
  try{localStorage.setItem(KEY+'_m',String(ts))}catch(e){}
  idbPut({ts,d:data}).catch(()=>{});
@@ -1715,9 +1750,10 @@ function applyRemote(data,ts,exact){
    on the device, so the app knows who you are and the backup sync between your devices works. When the server
    is back we hand it the same Google token (valid ~1 hour) or ask for one tap on "sign in" to finish. */
 let needRelogin=false;
+const offMsg=()=>AC.peer?'الخادم متوقف، وأجهزتك تتزامن مع بعضها مباشرة':'الخادم متوقف، وتبدأ المزامنة عندما يعود';
 async function localSync(manual){
  let up=false;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);const h=await fetch(srvUrl()+'/health',{signal:ac.signal});clearTimeout(to);up=h.ok}catch(e){}
- if(!up){needRelogin=false;syncMsg='الخادم متوقف، وأجهزتك تتزامن مع بعضها مباشرة';srvMark(false);if(manual)toast('الخادم ما زال متوقفاً');return false}
+ if(!up){needRelogin=false;syncMsg=offMsg();srvMark(false);if(manual)toast('الخادم ما زال متوقفاً');return false}
  if(AC.idt&&(AC.idtExp||0)*1000>Date.now()+60000){
   try{const r=await fetch(srvUrl()+'/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id_token:AC.idt})});
    const j=await r.json().catch(()=>({}));
@@ -1725,7 +1761,7 @@ async function localSync(manual){
  }
  needRelogin=true;syncMsg='عاد الخادم للعمل! اضغط «تسجيل الدخول» مرة واحدة للمتابعة';srvUI();if(manual)toast(syncMsg);return false}
 /* show on the open page that signing in or syncing is under way: on slow internet it can take many seconds */
-const acPaint=()=>{if((tab==='acct'||tab==='ai')&&!cust&&!$('sheet').classList.contains('on'))render()};
+const acPaint=()=>{if((tab==='acct'||tab==='ai'||!S.pages.length)&&!cust&&!$('sheet').classList.contains('on'))render()};
 async function acSync(manual){
  if(TEST||!ready||!AC.token||!srvUrl())return;
  if(syncBusy){if(manual)toast('المزامنة تعمل الآن');return}
@@ -1734,7 +1770,7 @@ async function acSync(manual){
   if(AC.local){const ok=await localSync(manual);if(!ok)return}
   const g=await api('/sync');
   if(!g.ok){syncMsg='تعذّر الاتصال بالخادم';if(g.status!==401&&g.status!==403)srvMark(false);if(manual)toast(syncMsg);return}
-  const lt=localTs(),has=S.pages.length>0,sv=g.j.data,st=g.j.ts||0;setRev(g.j.rev);lvGift(g.j.lv);
+  const lt=localTs(),has=S.pages.some(x=>x!==psG),any=has||['ex','fx','ai','ch','old'].some(k=>(S[k]||[]).length)||(S.exs||{}).sal>0,sv=g.j.data,st=g.j.ts||0;setRev(g.j.rev);lvGift(g.j.lv);
   if(sv&&!AC.last&&has&&lt){
    // first sync on this device and both sides have data: ask which copy to keep
    if(!manual&&syncSkip){syncMsg='المزامنة بانتظار اختيارك، اضغط «زامن الآن»';return}
@@ -1742,10 +1778,15 @@ async function acSync(manual){
    if(!ch){syncSkip=true;syncMsg='المزامنة بانتظار اختيارك، اضغط «زامن الآن»';return}
    if(!await snapFirst(ch==='srv'?'sync':'server',ch==='srv'?null:sv)){syncSkip=true;syncMsg='المزامنة بانتظار اختيارك، اضغط «زامن الآن»';return}
    if(ch==='srv')applyRemote(sv,st,true);
-   else{try{const v=norm(JSON.parse(sv));if(curKeep(S,v)){S.cur=v.cur;S.cd=0;save();render()}}catch(e){}
+   else{try{const v=norm(JSON.parse(sv));outrank(v);if(curKeep(S,v)){S.cur=v.cur;S.cd=0;save();render()}}catch(e){}
     setTs(Math.max(Date.now(),st+1));if(!await putData(g.j.rev,true)){syncMsg='فشل رفع البيانات';return}}
-  }else if(sv&&st>lt){applyRemote(sv,st);if(manual)toast('تم تحديث البيانات من الخادم')}
-  else if(has){
+  }else if(sv&&(st>lt||!AC.last&&!has)){
+   // a device without goals that signs in gets everything back, also what was deleted here while signed out
+   if(!AC.last&&!has)S.gone={};
+   applyRemote(sv,st);if(manual)toast('تم تحديث البيانات من الخادم')}
+  else if(any||sv&&AC.last){
+   // no goals here any more is also news: the last one was deleted, and the others must hear of it (S.gone). An empty
+   // copy without that mark deletes nothing: mergeIn brings the goals back.
    // same time on both sides normally means the same data, unless two devices saved in the same moment
    const added=sv?mergeIn(sv):false;
    if((!sv||lt>st||added)&&!await putData(g.j.rev)){syncMsg='فشل رفع البيانات';return}
@@ -1789,13 +1830,11 @@ function schedSync(){if(!AC.token)return;clearTimeout(acT);acT=setTimeout(()=>ac
 function jwt(t){try{return JSON.parse(new TextDecoder().decode(b64d(String(t).split('.')[1])))}catch(e){return null}}
 /* key for the backup sync between devices. AC.ps is a secret only our server gives, and only to a device signed in
    to this account, so nobody can make the key from an email address. A device that has not reached the server since
-   signing in has no secret yet and uses the older key made from the Google account; it finds devices like itself,
-   and all the others once the server is back. */
+   signing in has no secret yet: then there is no key, and nothing leaves it (Wi-Fi or relay) until the server is back. */
 let meAsked=false;
 async function setPeerKey(){
  const u=AC.user;if(!u||!u.sub||!window.crypto||!crypto.subtle)return;
- const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(AC.ps?'tajmi3-peer-v2|'+u.sub+'|'+AC.ps:'tajmi3-peer-v1|'+u.sub+'|'+String(u.email||'').toLowerCase())));
- const k=b64e(h);if(AC.peer!==k){AC.peer=k;saveAC();if(srvDown){peerDown();srvDown=false;srvMark(false)}}}
+ const k=AC.ps?b64e(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tajmi3-peer-v2|'+u.sub+'|'+AC.ps)))):'';if((AC.peer||'')!==k){AC.peer=k;saveAC();if(srvDown){peerDown();srvDown=false;srvMark(false)}}}
 let signB=false;
 window.onGoogleToken=async t=>{if(signB)return;signB=true;acPaint();try{await googleIn(t)}finally{signB=false;acPaint()}};
 async function googleIn(t){
@@ -1812,8 +1851,8 @@ async function googleIn(t){
  const same=AC.user&&AC.user.sub===info.sub;
  AC.token='local';AC.local=true;AC.idt=t;AC.idtExp=+info.exp||0;AC.user=user;if(!same){AC.last=0;AC.ps='';AC.dev=false;AC.role=''}saveAC();needRelogin=false;
  await setPeerKey();
- toast('أهلاً '+user.name+'. الخادم متوقف حالياً، لذلك ستتزامن أجهزتك مع بعضها مباشرة');
- syncMsg='الخادم متوقف، وأجهزتك تتزامن مع بعضها مباشرة';srvMark(false);render()}
+ toast('أهلاً '+user.name+'. '+offMsg());
+ syncMsg=offMsg();srvMark(false);render()}
 window.tajmiRefresh=()=>{try{if((tab==='acct'||tab==='set'&&ss==='notif')&&!cust)render()}catch(e){}};
 window.onGoogleError=m=>toast(m==='cancel'?'تم إلغاء تسجيل الدخول':m==='busy'?'نافذة جوجل مفتوحة بالفعل، أكمل فيها أو أغلقها وحاول مرة أخرى':'لم يتم تسجيل الدخول');
 
@@ -1905,7 +1944,7 @@ function srvBanner(){
  const off=navigator.onLine===false,can=!!AC.peer;
  const t=off?'الجهاز غير متصل بالإنترنت':'توجد مشكلة في الخادم (قاعدة البيانات)';
  const how=[];if(PB())how.push('مباشرةً عبر شبكة الواي فاي نفسها'+(peerN?` (تم العثور على ${peerN===1?'جهاز واحد':peerN+' أجهزة'})`:''));if(relayOk&&!off)how.push('عبر وسيط مشفّر على الإنترنت');
- const m=!can?'بياناتك محفوظة على هذا الجهاز. سجّل الخروج ثم الدخول مرة واحدة لتفعيل المزامنة الاحتياطية بين أجهزتك.'
+ const m=!can?'بياناتك محفوظة على هذا الجهاز، وتبدأ المزامنة بين أجهزتك عندما يعود الخادم.'
   :`مؤقتاً، تتزامن أجهزتك مع بعضها ${how.length?how.join(' و'):'عند عودة الاتصال'}${peerFrom?' (آخر تحديث من '+esc(peerFrom)+')':''}. وعند عودة الخادم سنرفع إليه آخر نسخة تلقائياً.`;
  return `<div id="srvw" role="status"><span class="d"></span><div style="flex:1;min-width:0"><b>${t}</b><p>${m}</p></div></div>`}
 // the server notice lives on the Account page only (inside the account card)
@@ -1937,7 +1976,7 @@ const busy=()=>$('sheet').classList.contains('on')||/^(INPUT|TEXTAREA)$/.test((d
 function webAuto(){
  if(document.hidden||((updManual||performance.now()<20000)&&!busy())){toast('جارٍ تطبيق التحديث…');webGo();return}
  toast('تم تنزيل تحديث جديد، سيُطبَّق تلقائياً')}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&webReady)webGo()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&webReady&&!psG)webGo()});
 async function webAsk(){
  const ch=await ask('يوجد تحديث جديد جاهز','سيُغلق التطبيق ويُعاد فتحه بالنسخة الجديدة خلال ثانية. ستبقى بياناتك كما هي.',[{t:'أعد التشغيل الآن',v:'go'},{t:'لاحقاً (يُطبَّق تلقائياً عند فتح التطبيق في المرة القادمة)',v:'no',c:'g'}]);
  if(ch==='go')webGo()}
@@ -1958,6 +1997,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:31,d:'1/1/2027',t:'بياناتك أدق بين أجهزتك',new:['من يغيّر جهازه يجد زر تسجيل الدخول في أول شاشة، فتعود أهدافه ومبالغه','زر Esc يغلق النوافذ على الكمبيوتر'],fix:['تعديل السعر أو الاسم أو اللون أو المبلغ على جهاز لا يضيع عندما تسجّل مبلغاً من جهاز آخر','لا يمكن حذف مبلغ سحبته من قبل، كي لا يختفي ما تضيفه بعده','التاريخ الذي اخترته ثم أغلقت النافذة لا يبقى للمبلغ التالي','حذف آخر هدف يصل إلى كل أجهزتك','التطبيق ينتظر بياناتك حتى تُفتح كاملة مهما كثرت الصور','الهدف الجديد لا يُحفظ إلا عندما تضغط حفظ','المعدل لا يحسب الشهر أو الأسبوع الذي لم ينتهِ بعد','خلفية الصور الشفافة بيضاء بدل السوداء']},
  {n:30,d:'1/1/2027',t:'نافذة تعديل الهدف بشكل جديد',new:['الاسم والصورة والسعر أولاً، وكل الباقي مرتّب في أقسام تفتحها عند الحاجة','الأسماء تناسب هدفك: منتج أو سيارة أو رحلة','زر الحفظ ظاهر دائماً'],fix:['نافذة الهدف الجديد تكمل الحركة من النافذة التي قبلها','الصفحة في الخلف لا تتحرك عند فتح نافذة']},
  {n:29,d:'1/1/2027',t:'حركة أجمل 9.0',new:['على الكمبيوتر: الأزرار تكبر قليلاً تحت الماوس، والقوائم يمرّ عليها مربع أبيض خفيف','كل نافذة تكبر من الزر الذي ضغطته وترجع إليه، ومن قائمة + تتحوّل القائمة نفسها إلى النافذة'],fix:['الشريط العلوي يبقى ظاهراً تحت شريط النافذة على ويندوز','البطاقات الداكنة أوضح فوق خلفية فاتحة','شريط تمرير رفيع على الكمبيوتر بدل الأبيض العريض']},
  {n:28,d:'1/1/2027',t:'تحسينات 9.0',new:['المربع المضيء يتبع إصبعك في الشريط السفلي أيضاً: اسحب واترك فوق الصفحة التي تريدها','زر الرجوع في التلفون يعيدك خطوة واحدة إلى ما كان قبلها، في الصفحات والإعدادات والنوافذ'],fix:['أزرار «سجّل بضغطة» تظهر كاملة داخل البطاقة مهما كان عددها']},
@@ -2032,7 +2072,14 @@ function pckCard(P){if(P.kind==='trip'||P.kind==='car'||!(P.name||'').trim())ret
 const r2=n=>Math.round((+n||0)*100)/100;
 /* percent as shown: rounded down like the widgets, so 100% appears only when the goal is really reached */
 const pcI=v=>Math.floor((+v||0)+1e-9);
-const saved=()=>Math.max(0,r2(S.tx.reduce((s,t)=>s+t.a,0)));
+const net=L=>r2(L.reduce((s,t)=>s+t.a,0));
+const saved=()=>Math.max(0,net(S.tx));
+/* a change may not leave less than nothing: an addition that was already withdrawn stays until the withdrawal goes */
+function lowNo(L,o,a){const b=net(L),n=r2(b-o.a+a);if(n>=0||n>=b)return false;hap(30);toast('لا يمكن ذلك، لأنك سحبت من هذا المبلغ. احذف السحب أو عدّله أولاً');return true}
+/* find a record again by its number: a sync may have replaced the lists since */
+const txOf=(pid,id)=>{flush();const g=S.pages.find(x=>x.id===pid);return{g,t:g&&g.tx.find(t=>t.id===id)}};
+function txBack(pid,o){const{g,t}=txOf(pid,o.id);if(!g||t)return;const b=net(g.tx),n=r2(b+o.a);if(n<0&&n<b)return setTimeout(()=>toast('لا يمكن التراجع، لم يعد في الرصيد ما يكفي'),60);
+ o.r=Date.now();if(S.gone)delete S.gone[o.id];g.tx.push(o);g.tx.sort((x,y)=>tm(y)-tm(x));if(g.id===S.pid)S.tx=g.tx;save();render()}
 const p2=n=>('0'+n).slice(-2);
 const APP_REL='9.0';
 const dys=n=>n===1?'يوم واحد':n===2?'يومين':n+' '+(k=>k>=3&&k<=10?'أيام':k>10?'يوماً':'يوم')(n%100);
@@ -2044,7 +2091,7 @@ const hap=ms=>{if(S.haptic!==false)try{navigator.vibrate&&navigator.vibrate(ms)}
 const getdb=(()=>{let p=null;return()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('tajmi3',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))})();
 const idbPut=v=>getdb().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,'state');t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error)}));
 const idbGet=()=>getdb().then(db=>new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
-function save(){if(TEST)return;const d=dump(),ts=Math.max(Date.now(),localTs()+1);let ok=false;
+function save(){if(TEST||!ready)return;lvM=null;flush();stamp();const d=dump(),ts=Math.max(Date.now(),localTs()+1);let ok=false;
  try{localStorage.setItem(KEY,d);localStorage.setItem(KEY+'_t',String(ts));ok=true}catch(e){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_t')}catch(x){}}
  try{localStorage.setItem(KEY+'_m',String(ts))}catch(e){}
  log('app','حُفظت البيانات ('+kb(d.length)+')');
@@ -2342,7 +2389,7 @@ function statCard(){
  const hi=Math.max(0,...L.map(b=>b.net)),lo=Math.min(0,...L.map(b=>b.net)),R=hi-lo||1,z=hi/R*100||(lo<0?0:100);
  const s=L.find(b=>b.i===sSel)||L[L.length-1];
  // the average starts at the first saved amount, so a new page is not dragged down by empty weeks before it
- const first=tx.length?Math.min(...tx.map(tm)):Date.now(),act=L.filter(b=>b.t1>first),tot=r2(L.reduce((a,b)=>a+b.net,0)),avg=act.length?r2(tot/act.length):0;
+ const first=tx.length?Math.min(...tx.map(tm)):Date.now(),act=(A=>A.length>1?A.filter(b=>b.i>0):A)(L.filter(b=>b.t1>first))/* the period that is not over yet would pull it down */,tot=r2(L.reduce((a,b)=>a+b.net,0)),avg=act.length?r2(act.reduce((a,b)=>a+b.net,0)/act.length):0;
  const best=L.reduce((a,b)=>b.net>a.net?b:a,L[0]);
  return `<div class="card" id="stc"><div class="row sp"><h2 style="margin:0">إحصائيات التوفير</h2>${S.pages.length>1?`<button class="lnk" data-a="sall">${sAll?'كل الصفحات':'هذه الصفحة'} ⇄</button>`:''}</div>
   <div class="seg sg3" style="--m:${'dwm'.indexOf(sk)};margin:12px 0 0"><i class="thumb"></i>${['d','w','m'].map(k=>`<button data-a="sk" data-v="${k}" class="${sk===k?'on':''}">${PER[k].t}</button>`).join('')}</div>
@@ -2485,7 +2532,9 @@ PXW.forEach(w=>{const c=w.c.map(r=>r.split(' ').map(v=>hx('#'+v))),m=(a,b,t)=>a.
  // the page colours: [page, card, line, quiet text, text], dark and light
  const H=(s,l)=>hslx(w.h[0],w.h[1]*s,l);
  w.d=[H(1,7.5),H(1,12),H(.85,21),H(.45,70),H(.7,95)];w.l=[H(.8,94),H(.6,99.4),H(.6,85),H(.6,33),H(1,10)]});
-const pxLevel=()=>lvCalc().L;
+/* the pictures ask for it on every frame: worked out again after a save or a new drawing of the page, or after a second */
+let lvM=null;
+const pxLevel=()=>{const t=performance.now();if(!lvM||t-lvM.t>1000)lvM={t,L:lvCalc().L};return lvM.L};
 /* the theme works in the new interface only, and not in stand mode */
 const PXL=()=>UI2()&&skinK()==='pixel'&&!FX&&S.pages.length>0;
 const tone=(w,p)=>{const D=PXW[w].day,k=Math.max(0,Math.min(3.999,p/25)),i=k|0;return D[i].map((c,j)=>mixc(c,D[i+1][j],k-i))};
@@ -3635,6 +3684,7 @@ function hist(){
    <button class="ib d q" data-a="del" data-v="${t.id}" aria-label="حذف">${svg('trash')}</button></div>`})}
  return `<div class="top"><div class="logo">السجل</div><button class="ib" data-a="cust" aria-label="تخصيص">${svg('brush')}</button></div>${pbar()}
  ${vtabs('h',hT,[['ops','العمليات'],['stat','الإحصائيات'],['plan','خطة الوصول']])}
+ ${net(S.tx)<0?`<div class="card"><div class="warn"><b>السحوبات أكثر من الإضافات بـ <span class="num">${fmt(-net(S.tx))}</span> ${esc(S.cur)}</b><span class="mute">لذلك لا يظهر ما تضيفه حتى يغطي هذا الفرق. إذا كان رصيدك الحقيقي صفراً الآن فاضغط الزر.</span><button class="btn w s" style="margin-top:10px" data-a="fixneg">ابدأ من الصفر</button></div></div>`:''}
  ${hT==='plan'?planCard(st):hT==='stat'?statCard()+chart(st):`<div class="card"><div class="g3"><div class="stat"><span>إضافات</span><b class="pos">${fmt(add)}</b></div><div class="stat"><span>سحوبات</span><b class="neg">${fmt(sub)}</b></div><div class="stat"><span>عمليات</span><b>${S.tx.length}</b></div></div></div>
  <div class="card">${S.tx.length?'<h2>العمليات <span class="mute" style="font-weight:700;font-size:12px">· اضغط على عملية لتعديلها</span></h2>':''}${list}</div>`}`;
 }
@@ -4211,6 +4261,8 @@ function welcome(){
   <h1>أهلاً بك في ${esc(S.app)}</h1>
   <p>سجّل كل مبلغ تدّخره واعرف كم تبقّى لشراء ما تريد. لكل منتج صفحة خاصة بلونها وخلفيتها وصورها.</p>
   <button class="btn w" style="padding:15px;font-size:16px" data-a="addpage">${svg('plus')}أنشئ أول صفحة</button></div>
+ ${AC.token&&AC.user?`<div class="card"><div class="row sp"><span class="stx"><b>${esc(AC.user.name||AC.user.email||'')}</b><small class="mute" style="display:block">لا توجد أهداف في حسابك بعد</small></span><button class="btn s g" data-a="syncnow">زامن الآن</button></div></div>`
+ :window.TajmiAndroid||window.TajmiDesktop||window.TajmiExt?`<div class="card"><b>عندك حساب من قبل؟</b><span class="mute" style="display:block;line-height:1.7;margin-top:4px">سجّل الدخول لتعود أهدافك ومبالغك إلى هذا الجهاز.</span>${gbtn(true)}</div>`:''}
  <div class="card"><div class="ins"><div class="ic">${svg('flag')}</div><div><b>تتبّع تقدّمك</b><span class="mute">حلقة تمتلئ مع توقّع لتاريخ الوصول للهدف</span></div></div>
   <div class="ins"><div class="ic">${svg('brush')}</div><div><b>صفحة لكل منتج</b><span class="mute">لون وخلفية وصورة مستقلة لكل منتج</span></div></div>
   <div class="ins"><div class="ic">${svg('check')}</div><div><b>بياناتك في أمان</b><span class="mute">تُحفظ على جهازك، مع نسخة احتياطية</span></div></div></div>
@@ -4295,7 +4347,7 @@ function masonry(){
  G.forEach((g,i)=>{const h=T[i+1]-T[i];if(a<=b)a+=h;else{b+=h;R.push(...g)}});c2.append(...R);
 }
 function render(enter){
- theme();
+ lvM=null;theme();
  const el=$('app');
  document.body.classList.toggle('fh',tab==='home'&&!!S.pages.length);
  document.body.classList.remove('pgo');
@@ -4524,7 +4576,7 @@ if(RCA){
 
 /* ---------- sheet ---------- */
 function sheet(h){const c=$('sc'),st=c.scrollTop;c.innerHTML=h;c.scrollTop=st;$('sheet').classList.add('on');rcSoon()}
-function closeS(){$('sheet').classList.remove('on');dr=null;td=null;cust=false;document.activeElement&&document.activeElement.blur();rcSoon();if(askCb){const c=askCb;askCb=null;c(null)}}
+function closeS(){if(psG){const g=psG;setTimeout(()=>psGone(g),300)}$('sheet').classList.remove('on');dr=null;td=null;cust=false;document.activeElement&&document.activeElement.blur();rcSoon();if(askCb){const c=askCb;askCb=null;c(null)}}
 let askCb=null,askVals=[];
 function ask(title,msg,opts){
  if(askCb){const c=askCb;askCb=null;c(null)}
@@ -4558,20 +4610,24 @@ function decode(f){
  const rd=()=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('read'));r.readAsDataURL(f)});
  return T('blob',viaBlob)().catch(T('small',viaSmall)).catch(T('bmp',viaBitmap)).catch(T('rd',()=>rd().then(viaImg))).catch(()=>{const e=new Error('decode');e.diag=E.join(' ');throw e})}
 function sniff(f){return new Promise(res=>{try{const r=new FileReader();r.onload=()=>{const b=new Uint8Array(r.result),a=(i,t)=>t.split('').every((c,k)=>b[i+k]===c.charCodeAt(0));
-  res((b[0]===255&&b[1]===216)||(b[0]===137&&a(1,'PNG'))||a(0,'GIF8')||(a(0,'RIFF')&&a(8,'WEBP'))||a(4,'ftyp'))};r.onerror=()=>res(false);r.readAsArrayBuffer(f.slice(0,16))}catch(e){res(false)}})}
+  res((b[0]===255&&b[1]===216)||(b[0]===137&&a(1,'PNG'))||a(0,'GIF8')||(a(0,'RIFF')&&a(8,'WEBP'))||a(4,'ftyp')&&'heic')};r.onerror=()=>res(false);r.readAsArrayBuffer(f.slice(0,16))}catch(e){res(false)}})}
 function rawAccept(f,cb,err){
  const code=err&&err.diag?' ['+err.diag+']':'';
  sniff(f).then(ok=>{
+  // this device could not open it, so keeping the whole file would only take space and never show
+  if(ok==='heic'&&err){toast('هذا الجهاز لا يفتح صور HEIC. اختر صورة JPG أو خذ لها لقطة شاشة');return}
   if(!ok||f.size<2000||f.size>14e6){toast('تعذّر فتح الصورة، جرّب صورة أخرى أو لقطة شاشة لها'+code);return}
   const r=new FileReader();
   r.onload=()=>{const v=String(r.result||'');if(v.length>20)cb(v);else toast('تعذّر فتح الصورة'+code)};
   r.onerror=()=>toast('لم يسمح الجهاز بقراءة الصورة. افتح التطبيق من Safari'+code);r.readAsDataURL(f)})}
+/* saved as JPEG, which has no see-through parts: without this they turn black */
+const jpx=c=>{const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return x};
 function procImg(f,max,q,cb){toast('جارٍ تجهيز الصورة...');
- decode(f).then(o=>{let u;try{const k=Math.min(1,max/Math.max(o.w,o.h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(o.w*k));c.height=Math.max(1,Math.round(o.h*k));c.getContext('2d').drawImage(o.d,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q)}catch(e){u=null}
+ decode(f).then(o=>{let u;try{const k=Math.min(1,max/Math.max(o.w,o.h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(o.w*k));c.height=Math.max(1,Math.round(o.h*k));jpx(c).drawImage(o.d,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q)}catch(e){u=null}
   if(o.d.close)try{o.d.close()}catch(e){}
   if(u)cb(u);else rawAccept(f,cb)},e=>rawAccept(f,cb,e))}
 function procSq(f,max,q,cb){toast('جارٍ تجهيز الصورة...');
- decode(f).then(o=>{let u;try{const k=Math.min(o.w,o.h),z=Math.min(max,k),c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(o.d,(o.w-k)/2,(o.h-k)/2,k,k,0,0,z,z);u=c.toDataURL('image/jpeg',q)}catch(e){u=null}
+ decode(f).then(o=>{let u;try{const k=Math.min(o.w,o.h),z=Math.min(max,k),c=document.createElement('canvas');c.width=c.height=z;jpx(c).drawImage(o.d,(o.w-k)/2,(o.h-k)/2,k,k,0,0,z,z);u=c.toDataURL('image/jpeg',q)}catch(e){u=null}
   if(o.d.close)try{o.d.close()}catch(e){}
   if(u)cb(u);else rawAccept(f,cb)},e=>rawAccept(f,cb,e))}
 function bkName(){const d=new Date();return 'tajmi3-backup-'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.json'}
@@ -4613,7 +4669,7 @@ function costEd(){
  ${dr.costs.length?`<div class="csum" id="csum">${costSum(dr)}</div>`:''}`}
 function costLive(){sync();const t=costT(dr),p=$('pp');if($('csum'))$('csum').innerHTML=costSum(dr);if(p){if(t)p.value=Math.round(t.need*100)/100;p.readOnly=!!t;$('ppn').hidden=!t}}
 /* the edit window: name, picture and price first; everything else waits folded, with what is in it written under its title */
-let psO={},psNew=0;
+let psO={},psNew=0,psId=0,psWas={};
 const PSW={item:{d:'منتج',e:'تعديل المنتج',n:'منتج جديد',nm:'اسم المنتج',ex:'مثلاً: بلايستيشن 5',st:'المتجر',sp:'أين ستشتريه؟',ic:'prod'},
  car:{d:'سيارة',e:'تعديل السيارة',n:'سيارة جديدة',nm:'اسم السيارة',ex:'مثلاً: كيا بيكانتو 2022',st:'البائع',sp:'المعرض أو صاحب السيارة',ic:'car'},
  trip:{d:'رحلة',e:'تعديل الرحلة',n:'رحلة جديدة',nm:'اسم الرحلة',ex:'مثلاً: رحلة إسطنبول',st:'مكان الحجز',sp:'الموقع أو مكتب السفر',ic:'plane'}};
@@ -4650,7 +4706,10 @@ function psheet(){
  <div class="pef"><button class="btn w" data-a="savep">${svg('check')}حفظ</button></div>`);
 }
 
-function newPage(fill,edit){flush();const g={id:Date.now(),p:NP(),tx:[],target:'',acc:S.acc,accHex:S.accHex,theme:S.theme,bg:NB()};fill(g.p);S.pages.push(g);useP(g.id);save();const o=edit&&$('sheet').classList.contains('on');closeS();tab='prod';navSet();resetPrev();pgStill=o;render(true);pgStill=false;if(o)window.scrollTo({top:0,behavior:'instant'});if(edit){dr=JSON.parse(JSON.stringify(S.p));psO={};psNew=g.id;psheet()}}
+function newPage(fill,edit){flush();if(psG){const d=psG;psG=null;S.pages=S.pages.filter(x=>x!==d)}const g={id:Date.now(),p:NP(),tx:[],target:'',acc:S.acc,accHex:S.accHex,theme:S.theme,bg:NB()};fill(g.p);const was={pid:S.pid,tab};S.pages.push(g);useP(g.id);if(edit)psG=g;else save();const o=edit&&$('sheet').classList.contains('on');closeS();tab='prod';navSet();resetPrev();pgStill=o;render(true);pgStill=false;if(o)window.scrollTo({top:0,behavior:'instant'});if(edit){dr=JSON.parse(JSON.stringify(S.p));psO={};psNew=psId=g.id;psWas=was;psheet()}}
+/* the window of a new goal was closed without «حفظ»: nothing was saved, so only go back. A question on top of the window
+   closes it for a moment too, that is why it looks again a little later. */
+function psGone(g){if(g!==psG||psG===null||dr&&$('sheet').classList.contains('on')||askCb)return;psG=null;flush();S.pages=S.pages.filter(x=>x!==g);useP(psWas.pid);tab=S.pages.length?psWas.tab:'home';navSet();resetPrev();render(true);toast('لم يُحفظ الهدف الجديد')}
 
 /* ---------- tajmi3 AI (price lookup) ----------
    Questions go to our own server (POST /ai), which holds the provider key: no key ships in the app. Someone can
@@ -4679,14 +4738,16 @@ function aiSave(v,msg){AI.key=String(v||'').trim();aiStore();if(msg||AI.key)toas
 function aiCard(){
  return `<div class="card aicard"><div class="aihd">${AI_BADGE}</div>
  <b style="display:block;font-size:17px;margin-top:10px">مساعدك لمعرفة التكلفة</b>
- <span class="mute" style="display:block;line-height:1.8;margin-top:4px">اكتب اسم منتج أو سيارة أو رحلة، فيبحث لك عن السعر الحالي وأين تشتري، ويقارن ذلك بما جمعته. تُحفظ محادثاتك في حسابك.</span>
+ <span class="mute" style="display:block;line-height:1.8;margin-top:4px">اكتب اسم منتج أو سيارة أو رحلة، فيعطيك ${aiWeb()?'السعر الحالي':'سعراً تقريبياً'} وأين تشتري، ويقارن ذلك بما جمعته. تُحفظ محادثاتك في حسابك.</span>
  <button class="btn w" style="margin-top:14px" data-a="ai">${svg('spark')}افتح tajmi3 AI</button>
  <details style="margin-top:12px"><summary class="mute" style="cursor:pointer">متقدم</summary>
   <span class="mute" style="display:block;line-height:1.8;margin-top:8px">يعمل tajmi3 AI عبر خادم التطبيق دون أي إعداد. وإذا أردت استخدام مفتاحك الخاص بدلاً منه فضعه هنا. يمكنك إنشاء مفتاح مجاني دون بطاقة من <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:var(--acc-t)">Groq</a> أو <a href="https://openrouter.ai/keys" target="_blank" rel="noopener" style="color:var(--acc-t)">OpenRouter</a>.</span>
   <label>مفتاح خاص (اختياري)</label><input id="aik" type="password" dir="ltr" autocomplete="off" spellcheck="false" value="${esc(AI.key)}">
   <span class="mute" style="display:block;font-size:12.5px;margin-top:6px;line-height:1.7">يُحفظ على هذا الجهاز فقط، ولا يُرفع مع المزامنة ولا مع النسخة الاحتياطية.</span>
   <label>النموذج (اتركه فارغاً للافتراضي)</label><input id="aim" dir="ltr" value="${esc(AI.model)}"></details></div>`}
-const aiSt=()=>(aiC(aiConv)||{}).k==='plan'?AI_PSTEPS:AI_STEPS;
+/* only a personal Gemini or Claude key can look things up on the internet; our server's model answers from what it knows */
+const aiWeb=()=>/^(gemini|claude)$/.test(aiProv()),AI_STEPS0=['أفكّر في سؤالك…','أقدّر السعر…','أحسب التكلفة كاملة…','أقارنها بما جمعته…'];
+const aiSt=()=>(aiC(aiConv)||{}).k==='plan'?AI_PSTEPS:aiWeb()?AI_STEPS:AI_STEPS0;
 function aiLoading(){return `<div class="card aiload"><div class="aiorb">${svg('spark')}</div><b id="aistep">${aiSt()[0]}</b><span class="mute">قد يستغرق ذلك حتى دقيقة.</span>
  <div class="sk"><i></i><i style="width:70%"></i><i style="width:85%"></i></div></div>`}
 function aiBox(ph){return `<div class="aibox"><textarea id="aiq" rows="2" placeholder="${ph}">${esc(aiQ)}</textarea>
@@ -4706,7 +4767,7 @@ function aiTab(){
   ${aiBusy?aiLoading():''}${err}
   <div class="card" style="margin-top:12px">${aiBox(c.k==='plan'?'عدّل الخطة، مثلاً: لا أستطيع أكثر من 300 في الشهر':'اسأل سؤالاً آخر عن هذا، مثلاً: هل يوجد أرخص منه؟')}${c.k==='plan'?'':wh}</div></div>`}
  const L=(S.ai||[]).slice().sort((a,b)=>b.ts-a.ts);
- return top+`<div class="card aicard"><div class="aihi" style="margin-top:4px"><b>ماذا تريد أن تجمع له؟</b><span class="mute">أخبرني باسم المنتج أو السيارة أو الرحلة، وسأبحث لك عن التكلفة وأين تشتري، ثم أحسب كم ينقصك.</span></div>
+ return top+`<div class="card aicard"><div class="aihi" style="margin-top:4px"><b>ماذا تريد أن تجمع له؟</b><span class="mute">أخبرني باسم المنتج أو السيارة أو الرحلة، وسأعطيك ${aiWeb()?'التكلفة':'تكلفة تقريبية'} وأين تشتري، ثم أحسب كم ينقصك.</span></div>
  ${aiBox('اكتب هنا…')}${aiBusy?'':`<div class="aiex">${aiEx().map(x=>`<button data-a="aiex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}${wh}</div>
  ${aiBusy?aiLoading():''}${err}
  <div class="card"><h2>محادثاتك السابقة</h2>${L.length?L.map(c=>{const r=(c.m.slice().reverse().find(x=>x.r)||{}).r;
@@ -4737,7 +4798,7 @@ function aiView(r,cid,i){
  ${r.details.length?`<div class="card"><h2>${r.kind==='trip'?'تفاصيل الرحلة':'معلومات مفيدة'}</h2>${li(r.details)}</div>`:''}
  ${r.tips.length?`<div class="card"><h2>نصائح للتوفير</h2>${li(r.tips)}</div>`:''}
  ${r.src&&r.src.length?`<div class="mute" style="font-size:12.5px;line-height:1.9;margin:0 4px 8px">المصادر: ${r.src.slice(0,6).map(s=>`<a href="${esc(url(s.u))}" target="_blank" rel="noopener" style="color:inherit">${esc(s.t||host(s.u))}</a>`).join(' · ')}</div>`:''}
- <span class="mute" style="display:block;font-size:12px;margin:0 4px 10px;line-height:1.7">الأسعار تقديرية من الإنترنت وقد تتغيّر، فتأكّد منها قبل الشراء.</span>
+ <span class="mute" style="display:block;font-size:12px;margin:0 4px 10px;line-height:1.7">الأسعار تقديرية${r.live===false?'':' من الإنترنت'} وقد تتغيّر، فتأكّد منها قبل الشراء.</span>
  <div class="pick2"><button class="btn s" data-a="aimk" data-v="${ref}">${svg('plus')}صفحة جديدة بهذا</button>${P?`<button class="btn g s" data-a="aiap" data-v="${ref}">ضعها في «${esc(P.name)}»</button>`:''}</div></div>`}
 /* put the result into a page: name, cost lines (so the goal is their sum), store links and notes */
 /* product photo: the link from the AI if it loads, else the Wikipedia picture for that product */
@@ -5078,7 +5139,7 @@ const A={
   closeS();aiKind='plan';aiPage=S.pid;aiConv=0;aiErr='';const e=$('aiq');if(e)e.value=aiQ;if(tab!=='ai')setTab('ai');aiRun()},
  pluse:d=>{const [p,t]=d.v.split(':'),g=S.pages.find(x=>x.id===+p);if(!g)return;flush();if(g.id!==S.pid)useP(g.id);S.target=t;save();toast('أصبح موعدك '+dstr(new Date(t+'T12:00:00')));A.plan()},
  kpad:()=>{document.body.classList.remove('pgo');hap(10);kpad()},
- qadd:(d,ev)=>{const b=ev&&ev.target.closest('button');if(b&&fx()){const r=b.getBoundingClientRect();b.animate([{transform:'scale(1)'},{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:260})}tx(+d.v,'')},
+ qadd:(d,ev)=>{const b=ev&&ev.target.closest('button');if(b&&fx()){const r=b.getBoundingClientRect();b.animate([{transform:'scale(1)'},{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:260})}adate='';aimgs=[];/* chosen in the keypad and never used */tx(+d.v,'')},
  km:d=>{km=+d.v;const g=$('kseg');if(g){g.dataset.m=km===1?0:1;g.style.setProperty('--m',km===1?0:1);g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===km))}const b=$('kgo');if(b)b.querySelector('span').textContent=km===1?'تسجيل':'سحب';hap(8)},
  kk:d=>{const k=d.v;if(k[0]==='=')kv=k.slice(1);else if(k==='<')kv=kv.slice(0,-1);else if(k==='.'){if(kv.indexOf('.')<0)kv=(kv||'0')+'.'}else if(kv.length<9&&!(kv.split('.')[1]||'').match(/^\d{2}$/))kv=(kv==='0'?'':kv)+k;hap(6);kshow()},
  kgo:()=>{const v=parseFloat(kv);if(!(v>0)){hap(30);const e=document.querySelector('.kd');if(e)e.animate([{transform:'translateX(0)'},{transform:'translateX(8px)'},{transform:'translateX(-8px)'},{transform:'translateX(0)'}],{duration:300});return toast('أدخل مبلغاً')}
@@ -5103,7 +5164,7 @@ const A={
   <div class="tpl"><button class="btn g" data-a="newp" data-v="item">${svg('prod')}<span>منتج<small>جهاز أو غرض بسعر واحد</small></span></button>
   <button class="btn g" data-a="newp" data-v="car">${svg('car')}<span>سيارة<small>السعر والتأمين والترخيص ونقل الملكية، مع حاسبة للقرض</small></span></button>
   <button class="btn g" data-a="newp" data-v="trip">${svg('plane')}<span>رحلة<small>الطيران والفندق والأكل والتنقل</small></span></button>
-  <button class="btn" data-a="ai">${svg('spark')}<span>اسأل tajmi3 AI<small>اكتب اسم المنتج أو الرحلة ليبحث لك عن السعر وأين تشتري</small></span></button></div>`),
+  <button class="btn" data-a="ai">${svg('spark')}<span>اسأل tajmi3 AI<small>اكتب اسم المنتج أو الرحلة لتعرف السعر التقريبي وأين تشتري</small></span></button></div>`),
  newp:d=>{const k=TPL[d.v]?d.v:'item';newPage(p=>{p.kind=k;p.name=TPL[k].name;p.costs=TPL[k].costs.map(l=>({l,v:''}));if(k==='car')p.loan=LOAN0()},true)},
  acost:()=>{sync();dr.costs.push({l:'',v:''});psheet();const e=$('cl'+(dr.costs.length-1));if(e){psNewLine(e.parentElement);setTimeout(()=>e.focus({preventScroll:true}),50)}},
  dcost:d=>{sync();dr.costs.splice(+d.v,1);psheet()},
@@ -5120,7 +5181,7 @@ const A={
  aimk:d=>aiUse(true,d.v),
  aiap:d=>aiUse(false,d.v),
 
- delpage:()=>okAsk('حذف الصفحة','هل تريد حذف صفحة «'+S.p.name+'» مع كامل سجلها؟ يبقى مستواك وشاراتك. نحفظ نسخة من بياناتك قبل الحذف في سجل النسخ.','حذف الصفحة',true).then(y=>y&&snapFirst('delete')).then(y=>{if(!y)return;lvKeep('p');S.ch=(S.ch||[]).filter(c=>{const x=c.pid!==S.pid||c.z||chState(c).done>=c.n;if(!x)gone('h'+c.id);return x});gone('p'+S.pid);S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('تم حذف الصفحة')}),
+ delpage:()=>{if(psG&&S.pid===psG.id)return closeS();const id=S.pid;okAsk('حذف الصفحة','هل تريد حذف صفحة «'+S.p.name+'» مع كامل سجلها؟ يبقى مستواك وشاراتك. نحفظ نسخة من بياناتك قبل الحذف في سجل النسخ.','حذف الصفحة',true).then(y=>y&&snapFirst('delete')).then(y=>{if(!y||!S.pages.some(g=>g.id===id))return;flush();useP(id);lvKeep('p');S.ch=(S.ch||[]).filter(c=>{const x=c.pid!==S.pid||c.z||chState(c).done>=c.n;if(!x)gone('h'+c.id);return x});gone('p'+S.pid);S.pages=S.pages.filter(g=>g.id!==S.pid);useP(S.pages[0]&&S.pages[0].id);tab='home';navSet();save();closeS();resetPrev();window.scrollTo(0,0);render(true);toast('تم حذف الصفحة')})},
  avf:()=>{sync();pickSq(400,.8,u=>{dr.avatar=u;psheet()})},
  avu:()=>{sync();askText('صورة من رابط','الصق رابط الصورة ثم اضغط إضافة.','https://...','إضافة',true).then(u=>{if(u&&dr){dr.avatar=url(u);psheet()}})},
  avx:()=>{sync();dr.avatar='';psheet()},
@@ -5134,9 +5195,11 @@ const A={
  dtimg:d=>{syncT();td.imgs.splice(+d.v,1);tsheet()},
  savet:()=>{syncT();if(!(td.amt>0)){hap(30);return toast('أدخل مبلغاً صحيحاً')}
   const o=S.tx.find(t=>t.id===td.id);if(!o){closeS();return}
+  if(lowNo(S.tx,o,td.s*td.amt))return;
   o.a=td.s*td.amt;o.d=td.d;if(td.n)o.n=td.n;else delete o.n;if(td.imgs.length)o.imgs=td.imgs;else delete o.imgs;
   S.tx.sort((x,y)=>tm(y)-tm(x));save();closeS();render();hap(12);toast('تم تعديل العملية')},
- delt:()=>{const arr=S.tx,i=arr.findIndex(t=>t.id===td.id);if(i<0)return;const o=arr[i];arr.splice(i,1);gone(o.id);save();closeS();render();hap(15);toast('تم حذف العملية',()=>{o.r=Date.now();if(S.gone)delete S.gone[o.id];arr.push(o);arr.sort((x,y)=>tm(y)-tm(x));save();render()})},
+ delt:()=>{const arr=S.tx,pid=S.pid,i=arr.findIndex(t=>t.id===td.id);if(i<0)return;const o=arr[i];if(lowNo(arr,o,0))return;arr.splice(i,1);gone(o.id);save();closeS();render();hap(15);toast('تم حذف العملية',()=>txBack(pid,o))},
+ fixneg:()=>{const n=net(S.tx),now=Date.now();if(!(n<0))return;S.tx.unshift({id:now*1000,a:-n,d:now,n:'تصحيح الرصيد',mv:1});S.tx.sort((x,y)=>tm(y)-tm(x));save();render();toast('أصبح الرصيد صفراً، وما تضيفه الآن يظهر كاملاً')},
  mode:d=>setMode(+d.v),
  add:(d,ev)=>{const b=FX&&ev&&ev.target.closest('button'),r=b&&b.getBoundingClientRect();tx(+d.v*mode,($('note').value||'').trim());if(r)flyUp(r,(mode===1?'+':'−')+d.v)},
  addc:()=>{const v=parseFloat($('amt').value);if(!(v>0)){hap(30);const b=$('amt').closest('.amtbox');b.animate([{transform:'translateX(0)'},{transform:'translateX(8px)'},{transform:'translateX(-8px)'},{transform:'translateX(0)'}],{duration:300});return toast('أدخل مبلغاً صحيحاً')}
@@ -5144,12 +5207,12 @@ const A={
  tt:()=>{S.theme=S.theme==='dark'?'light':'dark';save();theme();document.querySelectorAll('[data-a=tt]').forEach(b=>b.innerHTML=svg(S.theme==='dark'?'sun':'moon'));if(skyOn)skyFit(true)},
  del:(d,e)=>{
   const row=e.target.closest('.tx'),i=S.tx.findIndex(t=>t.id==d.v);if(i<0)return;
-  const arr=S.tx,o=arr[i],pid=S.pid,go=()=>{const j=arr.indexOf(o);if(j<0)return;arr.splice(j,1);gone(o.id);save();render();hap(15);toast('تم حذف العملية',()=>{flush();const g=S.pages.find(x=>x.id===pid);if(!g||g.tx.some(t=>t.id===o.id))return;o.r=Date.now();if(S.gone)delete S.gone[o.id];g.tx.push(o);g.tx.sort((x,y)=>tm(y)-tm(x));if(g.id===S.pid)S.tx=g.tx;save();render()})};
+  const o=S.tx[i],pid=S.pid,go=()=>{const{g,t}=txOf(pid,o.id);if(!t)return;g.tx.splice(g.tx.indexOf(t),1);gone(o.id);save();render();hap(15);toast('تم حذف العملية',()=>txBack(pid,t))};if(lowNo(S.tx,o,0))return;
   if(row&&fx()){row.classList.add('out');setTimeout(go,300)}else go()},
- editp:()=>{dr=JSON.parse(JSON.stringify(S.p));psO={};psNew=0;psheet()},
+ editp:()=>{dr=JSON.parse(JSON.stringify(S.p));psO={};psNew=0;psId=S.pid;psheet()},
  avt:()=>{psO.av=!psO.av;const e=$('pea');if(e)psFold(e,psO.av)},
  close:closeS,
- savep:()=>{sync();dr.costs=dr.costs.map(k=>({l:String(k.l||'').trim(),v:parseFloat(k.v)||0})).filter(k=>k.l||k.v);if(dr.loan)['down','months','rate'].forEach(k=>dr.loan[k]=parseFloat(dr.loan[k])||0);{const t=costT(dr);if(t)dr.price=Math.round(t.need*100)/100}dr.price=parseFloat(dr.price)||0;dr.name=dr.name.trim()||psW().d;dr.links=dr.links.filter(k=>k.u.trim());S.p=dr;save();closeS();resetPrev();render();toast('تم الحفظ')},
+ savep:()=>{sync();dr.costs=dr.costs.map(k=>({l:String(k.l||'').trim(),v:parseFloat(k.v)||0})).filter(k=>k.l||k.v);if(dr.loan)['down','months','rate'].forEach(k=>dr.loan[k]=parseFloat(dr.loan[k])||0);{const t=costT(dr);if(t)dr.price=Math.round(t.need*100)/100}dr.price=parseFloat(dr.price)||0;dr.name=dr.name.trim()||psW().d;dr.links=dr.links.filter(k=>k.u.trim());flush();if(!S.pages.some(g=>g.id===psId)){closeS();return toast('حُذف هذا الهدف من جهاز آخر')}useP(psId);psG=null;S.p=dr;save();closeS();resetPrev();render();toast('تم الحفظ')},
  alink:()=>{sync();dr.links.push({l:'',u:''});psheet();const e=$('ll'+(dr.links.length-1));if(e)psNewLine(e.closest('.pel'))},
  dlink:d=>{sync();dr.links.splice(+d.v,1);psheet()},
  dimg:d=>{sync();dr.imgs.splice(+d.v,1);psheet()},
@@ -5215,7 +5278,7 @@ function tx(a,n,c,at){
  S.tx.unshift(o);S.tx.sort((x,y)=>tm(y)-tm(x));lastNew=o.id;if(!at){adate='';aimgs=[];note=''}save();
  fxPending={a,before,after:saved()};hap(a>0?14:[10,30,10]);
  render();const pr=+S.p.price||0;lvNews(lv0,!fx()?0:pr&&before<pr&&saved()>=pr?5400:900);
- const arr=S.tx,rem=()=>{const i=arr.indexOf(o);if(i>=0)arr.splice(i,1);gone(o.id);save();render()};
+ const pid=S.pid,rem=()=>{const{g,t}=txOf(pid,o.id);if(!t||lowNo(g.tx,t,0))return;g.tx.splice(g.tx.indexOf(t),1);gone(o.id);save();render()};
  toast((a>0?'تمت إضافة ':'تم سحب ')+fmt(Math.abs(a))+' '+S.cur,rem);
 }
 
@@ -5546,7 +5609,10 @@ A.x10t=d=>{const k=d.v;if(!xOn(k))x10Set(k,true);if(!fx()&&!MIN&&!RM){S.anim=tru
  ({pop:()=>to('home',()=>A.kpad()),hv:()=>to('home',()=>toast('حرّك الماوس فوق الأزرار')),goo:()=>to('home',()=>A.mvs()),pg:()=>{setTab(tab==='hist'?'home':'hist');setTimeout(()=>setTab('home'),1100)},beam:()=>chat(()=>toast('اكتب سؤالك واضغط زر الإرسال لترى الشعاع')),menu:()=>to('home',()=>crmShow()),
   ring:()=>{const c=(S.ai||[]).find(c=>c.k!=='plan'&&c.m.some(x=>x.r));if(!c)return chat(()=>toast('اسأل سؤالاً أولاً، ثم اضغط «استمع إلى الجواب»'));aiConv=c.id;aiErr='';to('ai',()=>A.vsay({v:c.id+':'+c.m.findIndex(x=>x.r)}))},orb:()=>chat(()=>toast('اكتب سؤالك، وستتحرك النقاط أثناء البحث')),sw:()=>to('home',()=>swShow()),wave:()=>to('home',()=>{A.kpad();setTimeout(()=>toast('اكتب مبلغك واضغط «تسجيل»'),350)})})[k]()};
 {const f=window.onBack;window.onBack=()=>{if(vx){vxClose();return true}if(crmOpen()){crmHide();return true}if(swOpen()){swHide();return true}return f?f():false}}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(vx)vxClose();else if(crmOpen())crmHide();else if(swOpen())swHide()}});
+/* Esc closes what is on top, one step at a time, like the back button; it never leaves the page you are on. The goals
+   deck and the new-level screen have their own. It listens first, before anything it closes is gone. */
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||deckO||lvR)return;
+ if(vx||crmOpen()||swOpen()||document.body.classList.contains('pgo')||$('lb').classList.contains('on')||$('sheet').classList.contains('on')){e.preventDefault();window.onBack()}},true);
 
 /* ----- the bottom bar: the light box goes wherever the finger goes; letting go opens that page (or the + menu) ----- */
 {const n=$('nav');let id=null,mv=0,x0=0,y0=0,hot=null,off=0;
@@ -5679,9 +5745,19 @@ function start(){log('app','بدأ التطبيق في '+Math.round(performance.
 function updSoon(gap){let t=0;try{t=+localStorage.getItem('tajmi3_updchk')||0}catch(e){}if(Date.now()-t>gap&&updPct<0&&!webReady)updCheck(false)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){updSoon(20*60e3);visitDay()}});
 let lsT=0;try{lsT=+localStorage.getItem(KEY+'_t')||0}catch(e){}
-Promise.race([idbGet(),new Promise(r=>setTimeout(()=>r(null),1500))]).then(rec=>{
- if(rec&&rec.d&&rec.ts>lsT){const n=norm(JSON.parse(rec.d));Object.assign(S,n);useP(n.pid)}
-}).catch(()=>{}).then(start);
+/* Normally the quick store (localStorage) has the newest copy and the big one (IndexedDB) only confirms it, so the app
+   does not wait for it long. When the pictures no longer fit in the quick one, save() empties it and only the big one has
+   the data: then the app waits as long as it takes. Starting empty would save the emptiness over the data. */
+const onlyDb=(()=>{try{return localStorage.getItem(KEY)===null&&+localStorage.getItem(KEY+'_m')>0}catch(e){return false}})();
+const bootMsg=(t,m,b)=>{try{theme()}catch(e){}$('app').innerHTML=`<div class="card" style="margin-top:22vh;text-align:center;padding:28px 20px" role="status">${b?'':'<span class="spin" style="display:inline-block;margin-bottom:12px"></span>'}<b style="display:block;font-size:19px;font-weight:900">${t}</b><p class="mute" style="line-height:1.8;margin:8px 0 0">${m}</p>${b||''}</div>`;const i=$('intro');if(i)i.remove();$('nav').style.display='none'};
+const useRec=rec=>{if(rec&&rec.d&&rec.ts>lsT){const n=norm(JSON.parse(rec.d));Object.assign(S,n);useP(n.pid);seen()}};
+A.bootre=()=>location.reload();A.bootgo=()=>{if(!ready){setTs(0);$('nav').style.display='';start()}};
+if(onlyDb){const w=setTimeout(()=>bootMsg('جارٍ فتح بياناتك…','صورك كثيرة، لذلك يحتاج فتحها إلى لحظات.'),1500);
+ idbGet().then(rec=>{useRec(rec);clearTimeout(w);$('nav').style.display='';return 1},e=>{clearTimeout(w);log('err','تعذّر فتح البيانات: '+(e&&e.message||e));
+  bootMsg('تعذّر فتح بياناتك','لم يُحذف شيء. أغلق التطبيق وافتحه من جديد، أو اضغط الزر.'+(AC.token&&!AC.local?' ويمكنك أيضاً أن تأخذ آخر نسخة من الخادم.':''),'<button class="btn w" style="margin-top:16px" data-a="bootre">حاول مرة أخرى</button>'+(AC.token&&!AC.local?'<button class="btn g w" style="margin-top:10px" data-a="bootgo">افتح نسخة الخادم</button>':''))}).then(k=>k&&start())}
+else{let late=false;const rd=idbGet();Promise.race([rd,new Promise(r=>setTimeout(()=>{late=true;r(null)},1500))]).then(useRec).catch(()=>{}).then(()=>{start();
+ // it answered after all, and with something newer than what the app opened with: add it
+ if(late)rd.then(rec=>{if(rec&&rec.d&&rec.ts>lsT)mergeIn(rec.d,'اكتمل فتح بياناتك')}).catch(()=>{})})}
 try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
 try{
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
