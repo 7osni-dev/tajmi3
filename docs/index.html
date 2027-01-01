@@ -174,6 +174,9 @@ footer{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px
 .new8 b{font:700 18px/1.2 Alexandria,Tahoma,sans-serif;padding:5px 10px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .w .s,.js .chat:not(.in) .bot{opacity:1}.lines{height:auto;padding:60px 0}.lines .stick{position:static;height:auto}.lines #wink{opacity:1}.lines .stick{padding:40px 0}.try{margin-top:0}}
 .ph img{aspect-ratio:290/420;object-fit:cover;object-position:top}.br{height:250px}
+/* the soft white box under the mouse (mouseLight) */
+.hvb{position:absolute!important;left:0!important;right:auto!important;top:0!important;margin:0!important;padding:0!important;z-index:-1;pointer-events:none;border-radius:18px;background:rgba(255,255,255,.1);opacity:0;transition:transform .24s cubic-bezier(.3,1.2,.5,1),width .2s,height .2s,opacity .15s}.hvb.on{opacity:1}
+.links .hvb{border-radius:14px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="11"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter><defs>
 <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h8l-1 8 9-12h-8l1-8z"/></symbol>
@@ -457,7 +460,7 @@ function grow(btn,o){const r=btn.getBoundingClientRect(),n=o.rows.length,rh=o.rh
  const x=clamp(r.left+r.width/2-W/2,12,innerWidth-12-W),y=clamp(o.up?r.bottom-H:r.top,12,innerHeight-12-H);
  d.innerHTML=`<div class="grb" role="menu" aria-label="${o.label}"><span class="grf">${o.face||''}</span><div class="grl" style="--w:${W}px;--rh:${rh}px"><i class="grh"></i>${o.rows.map((q,k)=>`<button type="button" role="menuitem" style="--k:${k}" class="${q.on?'cur':''}">${q.h}</button>`).join('')}</div></div>`;
  const m=d.firstChild,l=m.lastChild,h=l.firstChild,R=[...l.querySelectorAll('button')],cur=R.find(b=>b.className==='cur'),long=n*rh+16>H;if(long)l.classList.add('long');
- const set=(a,b,w,z,rad,bg)=>Object.assign(m.style,{left:a+'px',top:b+'px',width:w+'px',height:z+'px',borderRadius:rad,background:bg,color:o.fg}),cs=getComputedStyle(btn);set(r.left,r.top,r.width,r.height,Math.min(r.height/2,32)+'px',o.from||cs.backgroundColor);document.body.append(d);btn.classList.add('gone');btn.setAttribute('aria-expanded','true');void m.offsetWidth;d.classList.add('on');set(x,y,W,H,'28px',o.bg);R[0].focus({preventScroll:true});
+ const ox=document.documentElement.getBoundingClientRect().left,/* a scroll bar on the left moves what is fixed */set=(a,b,w,z,rad,bg)=>Object.assign(m.style,{left:a-ox+'px',top:b+'px',width:w+'px',height:z+'px',borderRadius:rad,background:bg,color:o.fg}),cs=getComputedStyle(btn);set(r.left,r.top,r.width,r.height,Math.min(r.height/2,32)+'px',o.from||cs.backgroundColor);document.body.append(d);btn.classList.add('gone');btn.setAttribute('aria-expanded','true');void m.offsetWidth;d.classList.add('on');set(x,y,W,H,'28px',o.bg);R[0].focus({preventScroll:true});
  let done=false;const hide=f=>{if(done)return;done=true;removeEventListener('scroll',gone);removeEventListener('resize',gone);const q=btn.getBoundingClientRect();d.classList.remove('on');set(q.left,q.top,q.width,q.height,Math.min(q.height/2,32)+'px',o.from||cs.backgroundColor);btn.setAttribute('aria-expanded','false');if(f)setTimeout(f,still?0:110);setTimeout(()=>{d.remove();btn.classList.remove('gone');if(!f)btn.focus({preventScroll:true})},still?0:300)},gone=()=>hide();
  setTimeout(()=>{if(!done){addEventListener('scroll',gone,{passive:true});addEventListener('resize',gone)}},250);
  let dn=0,mv=0,x0=0,y0=0,hot=null,off=0;const put=t=>{h.style.opacity=1;h.style.transform=`translateY(${t}px)`},mark=b=>{if(hot)hot.classList.remove('hot');hot=b;if(b)b.classList.add('hot')},rest=()=>{l.classList.remove('drag');mark(null);if(cur)put(cur.offsetTop);else h.style.opacity=0},
@@ -639,6 +642,39 @@ if(!gl)q('zhint').hidden=true;
 wk.onclick=()=>{tapW=still?-9:performance.now()/1000;wake()};
 size();document.fonts&&document.fonts.ready.then(()=>{rays();seaSize();winkSize();wake()});
 }
+/* ----- the mouse: a button grows a little, a line of a list gets a soft white box (the one the goals menu has) -----
+   Only a real mouse (pointerType "mouse"). Nothing here takes a click or opens anything. A finger never sees it.
+   The box lives inside the card, behind its text: it moves with the card whatever scrolls or animates, slides between the
+   lines of one card, and is gone as soon as the mouse is off the lines. */
+function mouseLight(C){
+ const SEL='button,a[href],summary,[role=button],[role=tab],[role=menuitem]'+(C.more?','+C.more:''),clear=e=>/^rgba\(.*, ?0?\.?0\)$|^transparent$/.test(getComputedStyle(e).backgroundColor)&&getComputedStyle(e).backgroundImage==='none';
+ let mx=-1,my=-1,box=null,row=null,hot=null,down=false,big=[],nt=0;
+ const off=()=>{row=null;if(!box)return;const b=box;box=null;b.classList.remove('on');setTimeout(()=>b.remove(),180)},
+ // a line of a list = named so, or wide and without a shape of its own; everything else that can be pressed is a button
+ line=e=>!(C.grow&&e.matches(C.grow))&&(C.rows&&e.matches(C.rows)||!!C.auto&&e.offsetWidth>200&&!parseFloat(getComputedStyle(e).borderTopLeftRadius))&&clear(e),
+ card=e=>{const h=C.hold&&e.closest(C.hold);if(h)return h;let n=e.parentElement;while(n&&n!==document.body&&clear(n))n=n.parentElement;return n&&n!==document.body?n:e.parentElement},
+ on=e=>{if(e===row&&box&&box.isConnected)return;const c=card(e),k=c.getBoundingClientRect(),z=k.width/c.offsetWidth||1,r=e.getBoundingClientRect(),w={l:(r.left-k.left)/z,r:(r.right-k.left)/z,t:(r.top-k.top)/z,b:(r.bottom-k.top)/z},W=c.offsetWidth;
+  // the same air at both sides as in the goals menu, but never over a neighbour or the edge of the card
+  const p=parseFloat(getComputedStyle(e).paddingLeft)||0;const free=clear(c)?99:0;let L=Math.max(0,Math.min(12-p,w.l-6+free)),R=Math.max(0,Math.min(12-p,W-w.r-6+free));
+  for(const q of e.parentElement.children){if(q===e||q===box)continue;const b=q.getBoundingClientRect();if(!b.width||b.bottom<r.top+4||b.top>r.bottom-4)continue;if(b.right<=r.left+1)L=Math.min(L,Math.max(0,(r.left-b.right)/z-2));if(b.left>=r.right-1)R=Math.min(R,Math.max(0,(b.left-r.right)/z-2))}
+  const fresh=!box||box.parentNode!==c;if(fresh){off();const s=getComputedStyle(c);if(s.position==='static')c.style.position='relative';c.style.isolation='isolate';box=document.createElement('i');box.className='hvb';box.setAttribute('aria-hidden','true');c.prepend(box)}
+  row=e;box.style.transition=fresh||!C.move()?'opacity .15s':'';box.style.width=w.r-w.l+L+R+'px';box.style.height=w.b-w.t+'px';box.style.transform=`translate(${w.l-L-c.clientLeft+c.scrollLeft}px,${w.t-c.clientTop+c.scrollTop}px)`;
+  if(fresh)void box.offsetWidth;box.classList.add('on')},
+ // the button under the mouse grows a little; the ones for money start as the mouse comes near
+ near=()=>{nt=0;const ok=C.move()&&mx>=0&&C.on(),n=[],L=new Set(ok&&C.grow?document.querySelectorAll(C.grow):[]);if(ok&&hot&&hot.isConnected)L.add(hot);
+  for(const b of L){if(b.disabled||b!==hot&&C.cover&&C.cover(b))continue;const w=b.offsetWidth,h=b.offsetHeight,r=b.getBoundingClientRect(),d=b===hot?0:Math.hypot(Math.max(0,Math.abs(mx-r.left-r.width/2)-w/2),Math.max(0,Math.abs(my-r.top-r.height/2)-h/2));if(!w||d>60)continue;
+   const g=Math.min(.08,12/w)*(d?.6*(1-d/60):1)*(down&&!d?.2:1);if(!b._ht)b._ht=getComputedStyle(b).transition;b.style.transition=b._ht+',scale .2s cubic-bezier(.3,1.25,.5,1)';b.style.scale=(1+g).toFixed(4);n.push(b)}
+  for(const b of big)if(!n.includes(b)){b.style.scale='';setTimeout(()=>{if(!big.includes(b)){b.style.transition='';b._ht=''}},230)}big=n},
+ soon=()=>{if(!nt)nt=requestAnimationFrame(near)},
+ see=t=>{let e=C.on()&&t&&t.closest?t.closest(SEL):null;if(e&&(e.disabled||C.skip&&e.closest(C.skip)||e.offsetWidth*e.offsetHeight>innerWidth*innerHeight*.5))e=null;const l=e&&line(e);if(l)on(e);else off();const h=l?null:e;if(h!==hot){hot=h;soon()}},
+ gone=()=>{mx=-1;off();hot=null;soon()},again=()=>{for(const m of[80,420])setTimeout(()=>{if(mx>=0)see(document.elementFromPoint(mx,my))},m)};
+ addEventListener('pointerover',e=>{if(e.pointerType==='mouse'){mx=e.clientX;my=e.clientY;see(e.target)}},{passive:true,capture:true});
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){if(mx>=0)gone();return}mx=e.clientX;my=e.clientY;if(row&&!row.isConnected)see(e.target);if(C.grow||hot)soon()},{passive:true,capture:true});
+ addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){if(mx>=0)gone();return}down=true;soon()},{passive:true,capture:true});
+ const up=()=>{if(!down)return;down=false;soon();again()};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+ addEventListener('blur',gone);document.documentElement.addEventListener('mouseleave',gone)}
+{const calm=matchMedia('(prefers-reduced-motion: reduce)');
+mouseLight({rows:'#sheet a,.links a',hold:'#sheet,.links',skip:'.nohv,#faq summary,.down>a,#wink,.gr',grow:'.amts button,#plus',on:()=>true,move:()=>!calm.matches})}
 </script><script>
 /* one visit a day for each browser: a number on the app's server goes up by one, with nothing about the visitor */
 (function(){try{var d=String(Math.floor(Date.now()/864e5));if(navigator.webdriver||location.hostname!=='7osni-dev.github.io'||localStorage.getItem('tajmi3-visit')===d)return;
