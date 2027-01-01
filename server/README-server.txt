@@ -19,7 +19,7 @@
                     git pull && .venv/bin/pip install -r requirements.txt && sudo systemctl restart tajmi3
 النسخ الاحتياطي:     يومياً الساعة 3:30 بمجلد backups (آخر 14 نسخة). كل نسخة بتنفتح وبتنفحص قبل ما تنحسب.
                     نسخة ثانية على قرص تاني (فلاشة مثلاً): BACKUP_COPY_DIR=/المسار بملف .env
-التنبيه عند العطل:   GitHub بيفحص كل ساعة (.github/watch.sh) وبيبعت إيميل إذا الخادم أو الموقع أو النسخ وقفت
+التنبيه عند العطل:   GitHub بيفحص كل شوي (بطلب كل 10 دقايق، وأحياناً بيتأخر) (.github/watch.sh) وبيبعت إيميل إذا الخادم أو الموقع أو النسخ وقفت
 
 إعدادات ملف .env (بعد أي تعديل: sudo systemctl restart tajmi3):
 - AI_KEY            مفتاح tajmi3 AI (من Groq أو OpenRouter). بيضل على هالجهاز بس، ومش موجود بالتطبيق.

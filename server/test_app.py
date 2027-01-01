@@ -79,7 +79,7 @@ def signin(sub, email=None):
 def user(monkeypatch):
     monkeypatch.setattr(A, "ALLOWED", set())
     monkeypatch.setattr(A, "MAX_USERS", 1000)
-    for lim in (A.LOGIN_LIMIT, A.SYNC_LIMIT, A.AI_LIMIT):
+    for lim in (A.LOGIN_LIMIT, A.BAD_LOGIN_LIMIT, A.ANY_LIMIT, A.SYNC_LIMIT, A.AI_LIMIT):
         lim.hits.clear()
     r = signin("u-" + os.urandom(4).hex())
     assert r.status_code == 200
@@ -153,6 +153,7 @@ def test_login_rate_limit(user):
     codes = [c.post("/auth/google", json={"id_token": "x"}).status_code for _ in range(25)]
     assert codes[-1] == 429 and 401 in codes
     A.LOGIN_LIMIT.hits.clear()
+    A.BAD_LOGIN_LIMIT.hits.clear()
 
 
 def test_bad_and_huge_bodies(user):
@@ -669,11 +670,13 @@ def test_visits_are_only_numbers(pair, monkeypatch):
 
 
 def test_health_tells_about_backups_and_the_database(monkeypatch, tmp_path):
+    for q in A.TROUBLE.values():
+        q.clear()
     monkeypatch.setattr(A, "BACKUPS", tmp_path)
-    assert c.get("/health").json() == {"ok": True, "backup": False, "disk": True}
+    assert c.get("/health").json() == {"ok": True, "backup": False, "disk": True, "errors": True, "speed": True}
     f = tmp_path / "tajmi3-20270101-0330.db"
     f.write_text("x")
-    assert c.get("/health").json() == {"ok": True, "backup": True, "disk": True}
+    assert c.get("/health").json() == {"ok": True, "backup": True, "disk": True, "errors": True, "speed": True}
     os.utime(f, (time.time() - 40 * 3600,) * 2)
     assert c.get("/health").json()["backup"] is False
     bad = tmp_path / "broken.db"
@@ -778,3 +781,138 @@ def test_only_this_user_can_read_the_files(tmp_path):
     assert run_backup(tmp_path, TAJMI3_DB=A.DB_PATH).returncode == 0
     copy, = (tmp_path / "b").iterdir()
     assert copy.stat().st_mode & 0o77 == 0
+
+
+# ---------- many people at once (the load itself: loadtest.py) ----------
+def test_a_hundred_people_behind_one_address_can_sign_in(user):
+    A.LOGIN_LIMIT.hits.clear()
+    assert {signin(f"crowd{i}").status_code for i in range(100)} == {200}
+
+
+def test_every_request_counts_against_its_address(user, monkeypatch):
+    monkeypatch.setattr(A.ANY_LIMIT, "n", 5)
+    one, two = (TestClient(A.app, client=(ip, 1)) for ip in ("9.9.9.1", "9.9.9.2"))
+    assert [one.get("/health").status_code for _ in range(6)] == [200] * 5 + [429]
+    r = one.get("/nowhere", headers={"Origin": "null"})
+    assert r.status_code == 429 and int(r.headers["retry-after"]) > 0
+    assert r.headers["access-control-allow-origin"] == "null"   # the app can read why
+    assert two.get("/health").status_code == 200                # nobody else is touched
+    here = TestClient(A.app, client=("127.0.0.1", 1))
+    assert {here.get("/health").status_code for _ in range(8)} == {200}
+
+
+def test_an_ipv6_block_is_one_visitor():
+    assert A.address("2001:db8:1:2::5") == A.address("2001:db8:1:2:ffff::9") != A.address("2001:db8:1:3::5")
+    assert A.address("::ffff:1.2.3.4") == "1.2.3.4" and A.address("testclient") == "testclient"
+
+
+class Keys:
+    """Google's page of public keys, counted."""
+    status, headers = 200, {"Cache-Control": "public, max-age=1000"}
+
+    def __init__(self, monkeypatch):
+        import google.auth.transport.requests as tr
+        from cryptography.hazmat.primitives import serialization as ser
+        from cryptography.hazmat.primitives.asymmetric import rsa
+        self.n, self.down, self.ser = 0, False, ser
+        self.key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        self.kid = "k1"
+        monkeypatch.setattr(tr, "Request", lambda: self)
+        monkeypatch.setattr(A, "GOOGLE_KEYS", A.GoogleKeys())
+
+    def __call__(self, url, method="GET", **kw):
+        from google.auth.exceptions import TransportError
+        self.n += 1
+        if self.down:
+            raise TransportError("no")
+        self.data = json.dumps({self.kid: self.key.public_key().public_bytes(
+            self.ser.Encoding.PEM, self.ser.PublicFormat.SubjectPublicKeyInfo).decode()}).encode()
+        return self
+
+    def token(self, sub="g1"):
+        from google.auth import crypt, jwt
+        pem = self.key.private_bytes(self.ser.Encoding.PEM, self.ser.PrivateFormat.PKCS8, self.ser.NoEncryption())
+        now = int(time.time())
+        return jwt.encode(crypt.RSASigner.from_string(pem, self.kid), {
+            "iss": "accounts.google.com", "aud": A.CLIENT_IDS[0], "sub": sub, "email": sub + "@gmail.com",
+            "email_verified": True, "iat": now, "exp": now + 600}).decode()
+
+
+def test_google_keys_are_fetched_once_and_renewed(user, monkeypatch):
+    k = Keys(monkeypatch)
+    go = lambda t: c.post("/auth/google", json={"id_token": t}).status_code
+    assert [go(k.token(f"g{i}")) for i in range(5)] == [200] * 5 and k.n == 1
+    assert go("junk") == 401 and k.n == 1
+    t = k.token()
+    assert go(t[:-8] + "AAAAAAAA") == 401                       # a wrong signature is still refused
+    k.kid = "k2"                                               # Google changed its keys early
+    assert go(k.token()) == 401 and k.n == 1                   # looked less than a minute ago: a bot cannot force it
+    A.GOOGLE_KEYS.at -= 61
+    assert go(k.token()) == 200 and k.n == 2
+
+
+def test_google_down_is_not_called_a_bad_sign_in(user, monkeypatch):
+    k = Keys(monkeypatch)
+    k.down = True
+    assert {c.post("/auth/google", json={"id_token": k.token()}).status_code for _ in range(25)} == {503}
+    k.down = False
+    assert c.post("/auth/google", json={"id_token": k.token()}).status_code == 200
+
+
+def test_max_users_holds_when_many_come_at_once(user, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    with A.closing(A.db()) as con:
+        monkeypatch.setattr(A, "MAX_USERS", con.execute("SELECT COUNT(*) FROM users").fetchone()[0] + 3)
+
+    def one(i):
+        try:
+            return bool(A.sign_in({"sub": f"max{i}"}, f"max{i}@gmail.com"))
+        except A.HTTPException as e:
+            return e.status_code
+    with ThreadPoolExecutor(20) as ex:
+        l = list(ex.map(one, range(20)))
+    assert l.count(True) == 3 and l.count(503) == 17
+
+
+def test_health_tells_about_errors_and_slowness(user, monkeypatch):
+    for q in A.TROUBLE.values():
+        q.clear()
+    monkeypatch.setattr(A, "SLOW", -1)
+    for _ in range(5):
+        c.get("/me", headers=user)
+    monkeypatch.setattr(A, "SLOW", 3.0)
+    h = c.get("/health").json()
+    assert h["speed"] is False and h["errors"] is True
+    bad = TestClient(A.app, raise_server_exceptions=False)
+    monkeypatch.setattr(A, "friend_list", lambda *a: 1 / 0)
+    for _ in range(3):
+        bad.get("/friends", headers=user)
+    assert c.get("/health").json()["errors"] is False
+    for q in A.TROUBLE.values():                               # it passes by itself
+        for i in range(len(q)):
+            q[i] -= A.TROUBLE_KEEP
+    h = c.get("/health").json()
+    assert h["speed"] is True and h["errors"] is True
+
+
+def test_a_body_that_never_comes_is_dropped(user, monkeypatch):
+    import asyncio
+    monkeypatch.setattr(A, "BODY_WAIT", 0.05)
+
+    class Hanging:
+        headers = {}
+
+        async def stream(self):
+            yield b"{"
+            await asyncio.sleep(5)
+    with pytest.raises(A.HTTPException) as e:
+        asyncio.run(A.read_json(Hanging(), 100))
+    assert e.value.status_code == 408
+
+
+def test_the_server_makes_a_missing_backup_itself(user, monkeypatch, tmp_path):
+    monkeypatch.setattr(A, "BACKUPS", tmp_path / "b")
+    assert A.backup_at() == 0
+    assert A.backup_now() and time.time() - A.backup_at() < 60
+    monkeypatch.setattr(A, "DB_PATH", str(tmp_path / "none.db"))
+    assert A.backup_now() is False

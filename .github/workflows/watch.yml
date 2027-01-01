@@ -1,9 +1,10 @@
 name: Is tajmi3 working
 
-# Every hour: the home server, its backups, the website and the update file (see .github/watch.sh).
+# Every ten minutes, as far as GitHub keeps to it: a check asked for once an hour really ran twice in twelve hours, so
+# this asks more often. Free only while the repository is public; on a private one go back to once an hour. The home server, its backups, the website and the update file (see .github/watch.sh).
 on:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '3-59/10 * * * *'
   workflow_dispatch:
 
 permissions:
