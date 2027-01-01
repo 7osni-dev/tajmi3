@@ -1,7 +1,9 @@
 """tajmi3 sync server: Google sign-in + one JSON blob per user (SQLite)."""
+import asyncio
 import base64
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import re
@@ -15,7 +17,7 @@ import tempfile
 import threading
 import time
 from collections import deque
-from contextlib import closing
+from contextlib import asynccontextmanager, closing
 from pathlib import Path
 
 import requests
@@ -147,15 +149,54 @@ keep_private()
 
 
 # ---------- Google ID token verification ----------
+class GoogleKeys:
+    """Google's public keys, kept for as long as Google says they are good (some hours). Without this every sign-in,
+    a bot's junk too, is a trip to Google, and nobody can sign in while Google is slow to answer."""
+
+    def __init__(self):
+        self.page, self.until, self.at, self.lock = None, 0.0, 0.0, threading.Lock()
+
+    def __call__(self, url, method="GET", **kw):
+        from google.auth.transport import requests as greq
+
+        with self.lock:  # a hundred people at once: one fetches, the others wait for it
+            if self.page is None or time.monotonic() >= self.until:
+                page = greq.Request()(url, method=method, timeout=8)
+                if page.status != 200:
+                    return page
+                m = re.search(r"max-age=(\d+)", page.headers.get("Cache-Control") or "")
+                self.at = time.monotonic()
+                self.page, self.until = page, self.at + min(int(m[1]) if m else 300, 86400)
+            return self.page
+
+    def renew(self) -> bool:
+        """Google changed its keys early? Look again, at most once a minute, whoever asks."""
+        with self.lock:
+            if self.page is None or time.monotonic() - self.at < 60:
+                return False
+            self.until = 0.0
+            return True
+
+
+GOOGLE_KEYS = GoogleKeys()
+
+
 def verify_google(id_token_str: str) -> dict:
     """Verify signature (Google public keys), issuer, expiry and audience."""
-    from google.auth.transport import requests as greq
+    from google.auth.exceptions import TransportError
     from google.oauth2 import id_token
 
     if not CLIENT_IDS:
         raise HTTPException(500, "GOOGLE_CLIENT_ID is not configured")
     try:
-        info = id_token.verify_oauth2_token(id_token_str, greq.Request(), audience=None)
+        try:
+            info = id_token.verify_oauth2_token(id_token_str, GOOGLE_KEYS, audience=None)
+        except ValueError as e:
+            if "key id" not in str(e) or not GOOGLE_KEYS.renew():
+                raise
+            info = id_token.verify_oauth2_token(id_token_str, GOOGLE_KEYS, audience=None)
+    except TransportError:  # Google did not answer: not the person's fault, the app tries again by itself
+        raise HTTPException(503, "google is not available")
     except Exception:  # bad signature, expired, wrong issuer...
         raise HTTPException(401, "invalid token")
     if info.get("aud") not in CLIENT_IDS:
@@ -261,12 +302,14 @@ class RateLimit:
     """At most `n` calls per `per` seconds for each key, kept in memory (the server is one process)."""
 
     def __init__(self, n: int, per: int):
-        self.n, self.per, self.hits, self.lock = n, per, {}, threading.Lock()
+        self.n, self.per, self.hits, self.lock, self.swept = n, per, {}, threading.Lock(), 0.0
 
-    def check(self, key: str):
+    def check(self, key: str, count: bool = True):
+        """count=False only asks whether the limit is reached; the caller counts later, when it matters."""
         now = time.monotonic()
         with self.lock:
-            if len(self.hits) > 10_000:
+            if len(self.hits) > 10_000 and now - self.swept > 5:  # not on every call while thousands of addresses come
+                self.swept = now
                 self.hits = {k: q for k, q in self.hits.items() if q and q[-1] > now - self.per}
             q = self.hits.setdefault(key, deque())
             while q and q[0] <= now - self.per:
@@ -274,10 +317,15 @@ class RateLimit:
             if len(q) >= self.n:
                 wait = int(q[0] + self.per - now) + 1
                 raise HTTPException(429, "too many requests", headers={"Retry-After": str(wait)})
-            q.append(now)
+            if count:
+                q.append(now)
 
 
-LOGIN_LIMIT = RateLimit(20, 300)   # per address
+# A school, an office or a phone company can be one address for very many people, so real sign-ins get plenty of room
+# and only refused ones are counted tightly.
+ANY_LIMIT = RateLimit(1200, 60)    # per address, every request together
+LOGIN_LIMIT = RateLimit(300, 300)  # per address
+BAD_LOGIN_LIMIT = RateLimit(20, 300)  # per address: tokens that Google did not sign
 SYNC_LIMIT = RateLimit(120, 60)    # per account
 AI_LIMIT = RateLimit(6, 60)        # per account
 STATS_LIMIT = RateLimit(30, 60)    # per account
@@ -287,7 +335,34 @@ LEVEL_LIMIT = RateLimit(30, 60)    # per account
 
 def client_ip(request: Request) -> str:
     # uvicorn already replaced this with the visitor's address from Tailscale (X-Forwarded-For via 127.0.0.1)
-    return request.client.host if request.client else "?"
+    return address(request.client.host if request.client else "?")
+
+
+def address(host: str) -> str:
+    """One home or phone has a whole block of IPv6 addresses (/64) and can change them at will: count the block."""
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return host
+    if ip.version == 6:
+        return str(ip.ipv4_mapped or ipaddress.ip_network((int(ip) >> 64 << 64, 64)))
+    return host
+
+
+BIG = 64 * 1024
+BIG_TURNS = asyncio.Semaphore(2)
+
+
+async def work(size: int, fn, *args):
+    """Reading a big copy takes a while: away from where everyone else is waiting, and two at a time, because each
+    one needs several times its own size in memory."""
+    if size <= BIG:
+        return fn(*args)
+    async with BIG_TURNS:
+        return await run_in_threadpool(fn, *args)
+
+
+BODY_WAIT = 30  # seconds without a single byte: someone is holding the line open on purpose, or is gone
 
 
 async def read_json(request: Request, limit: int) -> dict:
@@ -295,14 +370,21 @@ async def read_json(request: Request, limit: int) -> dict:
     cl = request.headers.get("content-length")
     if cl and cl.isdigit() and int(cl) > limit:
         raise HTTPException(413, "too large")
-    raw = bytearray()
-    async for chunk in request.stream():
+    raw, stream = bytearray(), request.stream()
+    while True:
+        try:
+            chunk = await asyncio.wait_for(anext(stream), BODY_WAIT)
+        except StopAsyncIteration:
+            break
+        except asyncio.TimeoutError:
+            raise HTTPException(408, "too slow")
         raw += chunk
         if len(raw) > limit:
             raise HTTPException(413, "too large")
     try:
-        body = json.loads(bytes(raw))
-    except ValueError:
+        # a big copy takes a while to read: not where everyone else is waiting
+        body = await work(len(raw), json.loads, raw)
+    except (ValueError, RecursionError):
         body = None
     if not isinstance(body, dict):
         raise HTTPException(400, "bad body")
@@ -310,7 +392,47 @@ async def read_json(request: Request, limit: int) -> dict:
 
 
 # ---------- app ----------
-app = FastAPI(title="tajmi3", docs_url=None, redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def running(_):
+    threading.Thread(target=backup_watch, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="tajmi3", docs_url=None, redoc_url=None, openapi_url=None, lifespan=running)
+
+
+class Gate:
+    """Every request passes here first: too many from one address are refused before any work is done for them, and
+    the quick ones are timed, so that the owner hears about a slow server before people complain."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        host = (scope.get("client") or ("?",))[0]
+        # this computer itself is not counted. Visitors never look like it: Tailscale writes their address
+        if host not in ("127.0.0.1", "::1"):
+            try:
+                ANY_LIMIT.check(address(host))
+            except HTTPException as e:
+                return await JSONResponse({"detail": e.detail}, e.status_code, e.headers)(scope, receive, send)
+        if (scope["method"], scope["path"]) not in TIMED:
+            return await self.app(scope, receive, send)
+        t0 = time.monotonic()
+
+        async def first(message):
+            # until the answer starts: how long it takes to arrive depends on the person's internet
+            if message["type"] == "http.response.start" and time.monotonic() - t0 > SLOW:
+                TROUBLE["slow"].append(time.monotonic())
+            await send(message)
+
+        await self.app(scope, receive, first)
+
+
+app.add_middleware(Gate)
+# added last, so it is outermost: the app can read a refusal from Gate too
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ORIGINS,
@@ -321,8 +443,19 @@ app.add_middleware(
 
 
 # ---------- is everything all right ----------
-# GET /health is asked by the apps and, every hour, by .github/workflows/watch.yml, which tells the owner when
+# GET /health is asked by the apps and, again and again, by .github/workflows/watch.yml, which tells the owner when
 # something is wrong. It is public, so it answers with yes or no only.
+TIMED = {("POST", "/auth/google"), ("GET", "/me"), ("GET", "/sync"), ("GET", "/friends"), ("GET", "/health")}
+SLOW = 3.0  # seconds; these normally take a few hundredths
+TROUBLE = {"slow": deque(maxlen=100), "errors": deque(maxlen=100)}  # when they happened, nothing else
+TROUBLE_KEEP = 3 * 3600  # GitHub often starts the check hours late: long enough for it to still see them
+
+
+def calm(what: str, n: int) -> bool:
+    """Fewer than n of them lately."""
+    return sum(t > time.monotonic() - TROUBLE_KEEP for t in list(TROUBLE[what])) < n
+
+
 BACKUP_LATE = 36 * 3600  # one copy a day, at 03:30
 ERRORS = {"n": 0, "last": 0, "what": ""}  # since the server started; shown to the owner only
 
@@ -339,6 +472,7 @@ def backup_at() -> int:
 async def unexpected(request: Request, e: Exception):
     # the kind of error and the route only: a message could hold someone's data
     route = request.scope.get("route")
+    TROUBLE["errors"].append(time.monotonic())
     ERRORS.update(n=ERRORS["n"] + 1, last=int(time.time()),
                   what=f"{type(e).__name__} {request.method} {getattr(route, 'path', '?')}")
     return JSONResponse({"detail": "server error"}, status_code=500)
@@ -351,7 +485,27 @@ def health():
             con.execute("SELECT COUNT(*) FROM users").fetchone()
     except sqlite3.Error:
         return JSONResponse({"ok": False}, status_code=503)
-    return {"ok": True, "backup": time.time() - backup_at() < BACKUP_LATE, "disk": not low_disk()}
+    return {"ok": True, "backup": time.time() - backup_at() < BACKUP_LATE, "disk": not low_disk(),
+            "errors": calm("errors", 3), "speed": calm("slow", 5)}
+
+
+def backup_watch():
+    """The daily copy is made by cron at 03:30. When that did not happen, for whatever reason, make it from here."""
+    time.sleep(60)
+    while True:
+        if time.time() - backup_at() > 26 * 3600:
+            backup_now()
+        time.sleep(1800)
+
+
+def backup_now() -> bool:
+    try:
+        run_cmd([sys.executable, str(BASE / "backup.py")], 600, "backup", cwd=BASE, env={
+            "TAJMI3_DB": DB_PATH, "TAJMI3_BACKUPS": str(BACKUPS),
+            "BACKUP_COPY_DIR": os.environ.get("BACKUP_COPY_DIR", "")})
+        return True
+    except UpdateError:  # run_cmd wrote why in the log; /health tells after 36 hours
+        return False
 
 
 # ---------- how many people use it ----------
@@ -397,15 +551,31 @@ def visit_totals() -> dict:
 
 @app.post("/auth/google")
 async def auth_google(request: Request):
-    LOGIN_LIMIT.check(client_ip(request))
+    ip = client_ip(request)
+    LOGIN_LIMIT.check(ip)
+    BAD_LOGIN_LIMIT.check(ip, count=False)
     body = await read_json(request, 16 * 1024)
-    # fetches Google's public keys over the network: keep it off the event loop
-    info = await run_in_threadpool(verify_google, str(body.get("id_token", "")))
+    try:
+        info = await run_in_threadpool(verify_google, str(body.get("id_token", "")))
+    except HTTPException as e:
+        if e.status_code == 401:
+            BAD_LOGIN_LIMIT.check(ip)
+        raise
     email = (info.get("email") or "").lower()
     if ALLOWED and email not in ALLOWED:
         raise HTTPException(403, "email not allowed")
+    # may wait for another write to finish: not where everyone else is waiting
+    return await run_in_threadpool(sign_in, info, email)
+
+
+SIGN_IN = threading.Lock()
+
+
+def sign_in(info: dict, email: str) -> dict:
     now = int(time.time())
-    with closing(db()) as con:
+    # SIGN_IN: waiting here is quicker than in SQLite, which looks again only now and then
+    with SIGN_IN, closing(db()) as con:
+        con.execute("BEGIN IMMEDIATE")  # count and add as one step, so that many at once cannot pass MAX_USERS
         known = con.execute("SELECT 1 FROM users WHERE sub=?", (info["sub"],)).fetchone()
         if not known and not ALLOWED and SIGNUP == "closed":
             raise HTTPException(403, "registration is closed")
@@ -508,7 +678,7 @@ async def put_sync(request: Request, authorization: str | None = Header(default=
         base = None if body.get("base") is None else int(body["base"])
         if not isinstance(data, str):
             raise ValueError
-        json.loads(data)  # must itself be valid JSON
+        await work(len(data), json.loads, data)  # must itself be valid JSON
     except Exception:
         raise HTTPException(400, "bad body")
     return await run_in_threadpool(save_blob, u["sub"], data, ts, base)

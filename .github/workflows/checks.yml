@@ -31,6 +31,8 @@ jobs:
           pip install pytest==8.4.2 httpx==0.28.1 pip-audit==2.9.0
       - name: Tests
         run: cd server && python -m pytest -q
+      - name: 100 people at once, bots, big uploads
+        run: python server/loadtest.py
       - name: Known holes in the server's packages
         run: pip-audit -r server/requirements.txt --disable-pip
 

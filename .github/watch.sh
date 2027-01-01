@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Is tajmi3 working? Run every hour by .github/workflows/watch.yml.
+# Is tajmi3 working? Run again and again by .github/workflows/watch.yml.
 # When something is wrong it opens ONE issue assigned to the owner, so GitHub sends them an email; it adds nothing
 # while the same thing stays broken, and closes the issue when everything works again.
 # The repository is public: say only what is broken, never an address, a name or an answer from the server.
@@ -16,15 +16,19 @@ file_ok() { get "$FILE" | jq -e '.v > 0' >/dev/null 2>&1; }
 server_ok() { get "$SERVER/health" | jq -e '.ok == true' >/dev/null 2>&1; }
 backup_ok() { ! get "$SERVER/health" | jq -e '.backup == false' >/dev/null 2>&1; }  # older servers do not say
 disk_ok() { ! get "$SERVER/health" | jq -e '.disk == false' >/dev/null 2>&1; }
+errors_ok() { ! get "$SERVER/health" | jq -e '.errors == false' >/dev/null 2>&1; }
+speed_ok() { ! get "$SERVER/health" | jq -e '.speed == false' >/dev/null 2>&1; }
 
 declare -A SAY=(
   [server]="الخادم لا يستجيب: المزامنة وtajmi3 AI والتحديات مع الأصحاب متوقفة. تأكد أن الجهاز يعمل ومتصل بالإنترنت."
   [backup]="لم تُحفظ نسخة احتياطية سليمة من بيانات الخادم منذ أكثر من 36 ساعة."
   [disk]="قرص الخادم شبه ممتلئ: لا تُقبل حسابات جديدة ولا نسخ كبيرة حتى تُفرّغ مساحة."
+  [errors]="تكررت أخطاء داخل الخادم في الساعات الأخيرة. نوع الخطأ يظهر في لوحة المطور ← الخادم."
+  [speed]="الخادم بطيء: تأخر الرد على عدد من الطلبات في الساعات الأخيرة."
   [site]="الموقع لا يفتح."
   [file]="ملف التحديث غير متاح: لن تصل التحديثات الجديدة إلى التطبيق."
 )
-bad=(server backup disk site file)
+bad=(server backup disk errors speed site file)
 for ((i = 1; i <= TRIES; i++)); do
   left=()
   for k in "${bad[@]}"; do "${k}_ok" || left+=("$k"); done
@@ -49,7 +53,7 @@ fi
 echo "broken: ${bad[*]}"
 body="<!-- ${bad[*]} -->"$'\n'
 for k in "${bad[@]}"; do body+="- ${SAY[$k]}"$'\n'; done
-body+=$'\n'"يُفحص كل ساعة، ويُغلق هذا التنبيه وحده عندما يعود كل شيء للعمل."
+body+=$'\n'"يُعاد الفحص تلقائياً، ويُغلق هذا التنبيه وحده عندما يعود كل شيء للعمل."
 if [ -z "$num" ]; then
   gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$TITLE" -f body="$body" -f "assignees[]=${GITHUB_REPOSITORY%%/*}" >/dev/null
 elif [ "$was" != "${bad[*]}" ]; then  # something else broke, or part of it was fixed
