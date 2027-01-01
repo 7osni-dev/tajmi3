@@ -60,6 +60,11 @@ AI_KEY = os.environ.get("AI_KEY", "").strip()
 AI_USER_DAILY = int(os.environ.get("AI_USER_DAILY", "40"))     # questions per account per day
 AI_TOTAL_DAILY = int(os.environ.get("AI_TOTAL_DAILY", "800"))  # questions per day for everyone together
 AI_MAX_CHARS = 60_000
+# Receipt photos: only Groq's model that can see. The free OpenRouter models may keep what they are sent, and a receipt
+# is personal, so with an OpenRouter key this stays off.
+AI_PHOTO_MODEL = "qwen/qwen3.8-27b"
+AI_PHOTO_MAX = 3_000_000  # characters of the photo as text, about 2 MB
+AI_PHOTO = re.compile(r"data:image/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}")
 AI_PROVIDERS = {
     "gsk_": ("https://api.groq.com/openai/v1/chat/completions",
              ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]),
@@ -1470,8 +1475,13 @@ def ai_count(sub: str):
         con.commit()
 
 
-def ai_ask(messages: list[dict]) -> str:
+def ai_ask(messages: list[dict], photo: bool = False) -> str:
     url, models = next((v for k, v in AI_PROVIDERS.items() if AI_KEY.startswith(k)), (None, []))
+    extra = {"temperature": 0.4, "max_tokens": 4000}
+    if photo:
+        models = [AI_PHOTO_MODEL] * 2  # it is often busy for a moment: one more try
+        extra = {"temperature": 0, "max_tokens": 700, "reasoning_effort": "none",
+                 "response_format": {"type": "json_object"}}
     if not url:
         raise HTTPException(503, "ai is not configured")
     status = 0
@@ -1480,7 +1490,7 @@ def ai_ask(messages: list[dict]) -> str:
             r = requests.post(
                 url,
                 headers={"Authorization": "Bearer " + AI_KEY},
-                json={"model": model, "messages": messages, "temperature": 0.4, "max_tokens": 4000},
+                json={"model": model, "messages": messages, **extra},
                 timeout=(10, 40),
             )
             status = r.status_code
@@ -1632,3 +1642,24 @@ async def ai(request: Request, authorization: str | None = Header(default=None))
         raise HTTPException(413, "too large")
     await run_in_threadpool(ai_count, u["sub"])
     return {"text": await run_in_threadpool(ai_ask, clean)}
+
+
+@app.post("/ai/photo")
+async def ai_photo(request: Request, authorization: str | None = Header(default=None)):
+    """One question about one photo (a receipt). The photo is passed on and never stored or logged here."""
+    u = current_user(authorization)
+    if not AI_KEY.startswith("gsk_"):
+        raise HTTPException(503, "ai is not configured")
+    AI_LIMIT.check(u["sub"])
+    body = await read_json(request, AI_PHOTO_MAX + 20_000)
+    ask, image = body.get("ask"), body.get("image")
+    if not isinstance(ask, str) or not 1 <= len(ask) <= 4000 or not isinstance(image, str):
+        raise HTTPException(400, "bad request")
+    if len(image) > AI_PHOTO_MAX:
+        raise HTTPException(413, "too large")
+    if not AI_PHOTO.fullmatch(image):  # only a photo itself, never an address for the provider to open
+        raise HTTPException(400, "bad image")
+    await run_in_threadpool(ai_count, u["sub"])
+    msgs = [{"role": "user", "content": [{"type": "text", "text": ask},
+                                         {"type": "image_url", "image_url": {"url": image}}]}]
+    return {"text": await run_in_threadpool(ai_ask, msgs, True)}

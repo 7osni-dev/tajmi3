@@ -202,6 +202,34 @@ def test_ai(user, monkeypatch):
     assert r.status_code == 502 and "gsk_" not in r.text
 
 
+def test_ai_photo(user, monkeypatch):
+    A.AI_LIMIT.hits.clear()
+    ask = {"ask": "read", "image": "data:image/jpeg;base64,/9j/4AAQ"}
+    post = lambda j, h=user: c.post("/ai/photo", headers=h, json=j)
+    assert post(ask, {}).status_code == 401
+    monkeypatch.setattr(A, "AI_KEY", "sk-or-secret")
+    assert post(ask).status_code == 503     # receipts never go to the free OpenRouter models
+    monkeypatch.setattr(A, "AI_KEY", "gsk_secret")
+    sent = []
+    def answer(url, headers, json, timeout):
+        sent.append(json)
+        return Reply(200, "{}")
+    monkeypatch.setattr(A.requests, "post", answer)
+    assert post(ask).json() == {"text": "{}"}
+    assert sent[0]["model"] == A.AI_PHOTO_MODEL
+    assert sent[0]["messages"][0]["content"][1]["image_url"]["url"] == ask["image"]
+    A.AI_LIMIT.hits.clear()
+    for bad in ("https://example.com/a.jpg", "data:text/html;base64,AAAA", ask["image"] + "\n", 5, None):
+        assert post({"ask": "read", "image": bad}).status_code == 400
+    assert len(sent) == 1
+    A.AI_LIMIT.hits.clear()
+    assert post({"ask": "", "image": ask["image"]}).status_code == 400
+    assert post({"ask": "read", "image": "data:image/jpeg;base64," + "A" * A.AI_PHOTO_MAX}).status_code == 413
+    monkeypatch.setattr(A, "AI_USER_DAILY", 1)
+    assert post(ask).status_code == 429     # counted with the other questions of the day
+    A.AI_LIMIT.hits.clear()
+
+
 def test_stats_only_for_developers(user, monkeypatch):
     A.COUNTS.clear(); A.SEEN.clear()
     assert c.get("/stats").status_code == 401
@@ -979,7 +1007,8 @@ def test_api_key_opens_only_its_owners_goals(pair):
     assert c.get("/v1/goals/1/image", headers=kb).status_code == 404
     # a key is not a session, and a session is not a key
     for m, path in (("GET", "/sync"), ("PUT", "/sync"), ("GET", "/me"), ("GET", "/keys"), ("POST", "/keys"),
-                    ("POST", "/keys/cancel"), ("POST", "/account/delete"), ("GET", "/friends"), ("POST", "/ai")):
+                    ("POST", "/keys/cancel"), ("POST", "/account/delete"), ("GET", "/friends"), ("POST", "/ai"),
+                    ("POST", "/ai/photo")):
         assert c.request(m, path, headers=ka, json={} if m != "GET" else None).status_code in (401,), path
     for H in (a, {}, {"Authorization": "Bearer "}, {"Authorization": "Bearer tj3_x"}):
         assert c.get("/v1/goals", headers=H).status_code == 401
