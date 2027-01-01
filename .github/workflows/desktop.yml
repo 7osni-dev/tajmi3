@@ -37,7 +37,7 @@ jobs:
         working-directory: desktop
         run: |
           npm ci --no-audit --no-fund
-          npm pkg set version=8.0.${{ github.run_number }}
+          npm pkg set version=9.0.${{ github.run_number }}
 
       - name: Reminder tests
         run: node --test desktop/reminder.test.js
@@ -52,7 +52,7 @@ jobs:
       - name: Version file
         shell: bash
         run: |
-          echo '{"version": "8.0.${{ github.run_number }}"}' > desktop/dist/tajmi3-windows.json
+          echo '{"version": "9.0.${{ github.run_number }}"}' > desktop/dist/tajmi3-windows.json
 
       # quick check: open the built app, take screenshots of the app and the widget, then quit
       - name: Smoke test
