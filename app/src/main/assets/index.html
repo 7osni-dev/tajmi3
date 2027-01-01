@@ -1319,7 +1319,7 @@ html.xpg.xpg.xpg #app.enter>*{animation:var(--xn,xin) var(--xt,.46s) var(--xe,cu
 html.xpg.xpg.xpg #app.enter>:is(.hd,.hpk,.sky,.xoff){animation:none!important}
 html.xpg.xpg.xpg #app.enter :is(.col>*,.ringc>*,.hero::after){animation:none!important}html.xpg.xpg.xpg #app.enter .hero::after{animation:none!important}
 @keyframes xin{from{opacity:0;transform:scale(var(--xs,.955))}38%{opacity:1}to{opacity:1;transform:none}}
-.xgh{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;animation:xout .09s linear both}.xgh.same{animation-duration:.15s}
+.xgh{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;animation:xout .09s linear both}.xgh.same{animation-duration:.15s}.xgh.still{animation-duration:.4s}@keyframes xstill{from{opacity:0}}
 @keyframes xout{to{opacity:0}}
 /* the bottom bar: the box goes with the finger, letting go opens what is under it */
 nav{touch-action:none}nav button{touch-action:none}nav.drag .ind{transition:transform .07s linear!important}nav button:not(.nadd) svg{transition:transform .25s cubic-bezier(.3,1.4,.5,1)}nav.drag button.hot:not(.nadd) svg{transform:scale(1.16)}nav.drag button.hot:not(.nadd){color:var(--ink)!important}nav.drag .nadd.hot i{transform:scale(1.1)}
@@ -1405,7 +1405,24 @@ html[data-t=light] .hvb{background:rgba(var(--ink-r),.07)}html[data-look=glass] 
 /* with a mouse: no white scroll bar that takes room and pushes the page sideways, but a thin one over the edge */
 @media (hover:hover) and (pointer:fine){html,#sc{scrollbar-width:none}html::-webkit-scrollbar,#sc::-webkit-scrollbar{display:none}}
 #sth{position:fixed;z-index:77;width:14px;left:0;top:0;opacity:0;transition:opacity .25s;touch-action:none}#sth::before{content:"";position:absolute;inset:0 4px;border-radius:9px;background:var(--mute);opacity:.55}#sth.on,#sth:hover,#sth.drag{opacity:1}#sth:not(.on,:hover,.drag){pointer-events:none}html.px #sth::before{border-radius:0}
-html.xpop #sc{transition:none!important}/* wide window over a page background: the header floats as one rounded piece, not a cut-off band */
+/* the edit window */
+#sc .pe{padding:16px;margin:0 0 12px}.pet{display:flex;align-items:center;gap:14px}.pen{flex:1;min-width:0}.pen label,.pep label{margin:0 0 6px}
+.peav{position:relative;width:76px;height:76px;flex:none;border:0;padding:0;border-radius:50%;background:rgba(var(--acc-r),.16);color:var(--acc-t);display:grid;place-items:center;cursor:pointer}.peav img{width:100%;height:100%;object-fit:cover;border-radius:50%}.peav>svg{width:32px;height:32px}
+.peav i{position:absolute;bottom:-2px;inset-inline-end:-2px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--ai);display:grid;place-items:center;border:3px solid var(--card)}.peav i svg{width:13px;height:13px}
+#pea{overflow:hidden}#pea>.pick3{padding-top:14px}#pea[hidden],#ppn[hidden],.peb[hidden]{display:none}
+.pep{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.pep label{margin:0;font-size:14px;flex:none;width:76px;text-align:center}.pep>div{flex:1;position:relative;min-width:0}.pep input{font-size:22px;font-weight:900;padding-block:9px;padding-inline-end:48px}.pep em{position:absolute;inset-inline-end:16px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:900;color:var(--mute)}.pep input[readonly]{opacity:.75}#ppn{display:block;margin:8px 0 0;padding-inline-start:90px;font-size:12.5px}
+#sc input[type=number]{-moz-appearance:textfield;appearance:textfield}#sc input[type=number]::-webkit-inner-spin-button{display:none}
+#sc .pel0{margin:0 0 12px}#sc .pe~.grp{padding:2px 16px}.pes+.pes{border-top:1px solid var(--line)}.pes>summary{list-style:none}.pes>summary::-webkit-details-marker{display:none}.pes>summary .chev{transform:rotate(90deg);transition:transform .25s}.pes[open]:not(.shut)>summary .chev{transform:rotate(-90deg)}
+.peb{overflow:hidden;margin:0 -6px;padding:0 6px}.peb>div{padding:2px 0 16px}.peb>div>label:first-child{margin-top:0}.pen0{margin:0 0 6px;font-size:13px;line-height:1.7}
+.pcl{display:grid;grid-template-columns:minmax(0,1fr) 110px 34px;gap:8px;align-items:center;padding:4px 0}.pcl input{min-width:0;padding-block:10px}html #sc .pcl input:first-child:not(:focus){background:none;border-color:transparent;box-shadow:none;padding-inline:2px;text-overflow:ellipsis}.pcl input+input{text-align:center;font-weight:800}
+.pcx{width:34px;height:34px;border:0;background:none;color:var(--mute);border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer}.pcx svg{width:16px;height:16px}
+.peq{display:flex;gap:8px;margin-top:8px}.peq .btn{flex:1}
+.pel{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:8px;align-items:center;margin-bottom:12px}.pel input:last-child{grid-column:1/-1}
+.peth{display:flex;gap:10px;flex-wrap:wrap;padding:8px 0 14px}.peth>div{position:relative;width:76px;height:76px}.peth img{width:100%;height:100%;object-fit:cover;border-radius:16px}.peth button{position:absolute;top:-7px;inset-inline-start:-7px;width:26px;height:26px;border-radius:50%;border:0;padding:0;background:var(--danger);color:#fff;display:grid;place-items:center}.peth button svg{width:13px;height:13px}
+#sc>.pef{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom));z-index:3;margin:0 -18px calc(-22px - env(safe-area-inset-bottom));padding:8px 18px calc(16px + env(safe-area-inset-bottom));background:inherit}body.wide #sc>.pef{bottom:-24px;margin:0 -24px -24px;padding:8px 24px 18px}.pef::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px;background:inherit;-webkit-mask:linear-gradient(#0000,#000);mask:linear-gradient(#0000,#000);pointer-events:none}
+html.px :is(.peav,.peav img,.peav i,.pcx,.peth img,.peth button){border-radius:0}html[data-look=glass] #sc>.pef{background:rgb(var(--card-r))}html.px #sc>.pef{margin-inline:-20px;padding-inline:20px}html.px body.wide #sc>.pef{margin-inline:-24px;padding-inline:24px}@media(max-width:430px){.pcl{grid-template-columns:minmax(0,1fr) 84px 30px;gap:6px}.pcl input:first-child{font-size:14px}}
+html.xpop #sc{transition:none!important}html.xpop body.sdeep #app{transform:none;opacity:1;will-change:auto}/* the page behind a window stays where it is, it only gets darker */
+/* wide window over a page background: the header floats as one rounded piece, not a cut-off band */
 html.ui2:where(:not(.px,[data-look])) body.wide.has-bg .hd::before{inset:-6px -10px;border-radius:99px;background:var(--glass);box-shadow:0 0 0 1px var(--glass-l) inset,0 10px 28px -14px #0009;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 </style>
 </head>
@@ -1941,6 +1958,7 @@ window.onUpdateProgress=p=>{
    Add an entry at the TOP for every update people should hear about (n goes up by one).
    After a quick update the app shows the entries the phone has not seen yet. new = جديد, fix = إصلاح */
 const NEWS=[
+ {n:30,d:'1/1/2027',t:'نافذة تعديل الهدف بشكل جديد',new:['الاسم والصورة والسعر أولاً، وكل الباقي مرتّب في أقسام تفتحها عند الحاجة','الأسماء تناسب هدفك: منتج أو سيارة أو رحلة','زر الحفظ ظاهر دائماً'],fix:['نافذة الهدف الجديد تكمل الحركة من النافذة التي قبلها','الصفحة في الخلف لا تتحرك عند فتح نافذة']},
  {n:29,d:'1/1/2027',t:'حركة أجمل 9.0',new:['على الكمبيوتر: الأزرار تكبر قليلاً تحت الماوس، والقوائم يمرّ عليها مربع أبيض خفيف','كل نافذة تكبر من الزر الذي ضغطته وترجع إليه، ومن قائمة + تتحوّل القائمة نفسها إلى النافذة'],fix:['الشريط العلوي يبقى ظاهراً تحت شريط النافذة على ويندوز','البطاقات الداكنة أوضح فوق خلفية فاتحة','شريط تمرير رفيع على الكمبيوتر بدل الأبيض العريض']},
  {n:28,d:'1/1/2027',t:'تحسينات 9.0',new:['المربع المضيء يتبع إصبعك في الشريط السفلي أيضاً: اسحب واترك فوق الصفحة التي تريدها','زر الرجوع في التلفون يعيدك خطوة واحدة إلى ما كان قبلها، في الصفحات والإعدادات والنوافذ'],fix:['أزرار «سجّل بضغطة» تظهر كاملة داخل البطاقة مهما كان عددها']},
  {n:27,d:'1/1/2027',t:'tajmi3 9.0',new:['زر + يتمدّد إلى قائمة: سجّل مبلغاً، أو مصروفاً، أو انقل بين هدفين، أو أضف هدفاً جديداً','انقل المال من هدف إلى آخر بسحب صورته فوق صورة الهدف الثاني. النقل لا يغيّر نقاطك أو مستواك','اضغط اسم الهدف في الأعلى فتنفتح قائمة أهدافك من مكانها، ومربع مضيء يتبع إصبعك ويختار ما تحته عندما ترفعه','بعد تسجيل المبلغ تتحوّل الصفحة إلى إيصال صغير','مؤثرات جديدة أثناء بحث tajmi3 AI. يمكنك إطفاء أي مؤثر من الإعدادات ← المؤثرات الجديدة'],fix:['التنقل بين الصفحات أنعم، والشريط العلوي والأرقام تبقى ثابتة حتى مع الضغط السريع','لكل ثيم حركته الخاصة في الصفحات والقوائم','في ثيم البكسل لم تعد الصورة تغطي نسبة الهدف']},
@@ -4587,26 +4605,52 @@ function costSum(P){const t=costT(P);if(!t)return '<span class="mute">اكتب �
   :`المجموع، وهو هدف الادخار: <b class="num">${fmt(Math.round(t.all*100)/100)}${c}</b>`}
 function costEd(){
  const L=dr.loan,car=dr.kind==='car';
- return `<label>بنود التكلفة</label><span class="mute" style="display:block;font-size:12.5px;line-height:1.7">${dr.costs.length?'عند كتابة مبالغ البنود يصبح السعر مجموعها.':'قسّم الهدف إلى بنود، مثل السعر والتأمين والترخيص، ليُحسب المجموع تلقائياً.'}</span>
- ${dr.costs.map((k,i)=>`<div class="crow"><input id="cl${i}" placeholder="اسم البند" value="${esc(k.l)}"><input id="cv${i}" type="number" inputmode="decimal" placeholder="0" value="${esc(k.v||'')}"><button class="ib d" data-a="dcost" data-v="${i}" aria-label="حذف البند">${svg('x')}</button></div>`).join('')}
- <div class="pick2" style="margin-top:10px"><button class="btn g s" data-a="acost">${svg('plus')}بند جديد</button>${dr.costs.length?'':`<button class="btn g s" data-a="ctpl" data-v="car">${svg('car')}بنود سيارة</button>`}</div>
- ${car||L?`<div class="tg" style="margin-top:12px"><div><b>شراء بالتقسيط (قرض)</b><span class="mute">القرض يغطي البند الأول${dr.costs[0]&&dr.costs[0].l?' («'+esc(dr.costs[0].l)+'»)':''} بعد الدفعة الأولى</span></div><button class="sw2${L&&L.on?' on':''}" data-a="loant" aria-label="شراء بالتقسيط"></button></div>
+ return `<p class="mute pen0">${dr.costs.length?'اكتب المبالغ التي تعرفها، ويُحسب السعر وحده.':'قسّم السعر إلى بنود، مثل التأمين والترخيص، ليُحسب المجموع وحده.'}</p>
+ ${dr.costs.map((k,i)=>`<div class="pcl"><input id="cl${i}" placeholder="اسم البند" aria-label="اسم البند" value="${esc(k.l)}"><input id="cv${i}" type="number" inputmode="decimal" placeholder="0" aria-label="المبلغ" value="${esc(k.v||'')}"><button class="pcx" data-a="dcost" data-v="${i}" aria-label="حذف البند">${svg('x')}</button></div>`).join('')}
+ <div class="peq"><button class="btn g s" data-a="acost">${svg('plus')}بند جديد</button>${dr.costs.length?'':`<button class="btn g s" data-a="ctpl" data-v="car">${svg('car')}بنود سيارة</button>`}</div>
+ ${car||L?`<div class="tg" style="margin-top:8px"><div><b>شراء بالتقسيط (قرض)</b><span class="mute">القرض يغطي البند الأول${dr.costs[0]&&dr.costs[0].l?' («'+esc(dr.costs[0].l)+'»)':''} بعد الدفعة الأولى</span></div><button class="sw2${L&&L.on?' on':''}" data-a="loant" aria-label="شراء بالتقسيط"></button></div>
  ${L&&L.on?`<div class="l3"><div><label>الدفعة الأولى %</label><input id="ld" type="number" inputmode="decimal" value="${esc(L.down)}"></div><div><label>عدد الأشهر</label><input id="lm" type="number" inputmode="numeric" value="${esc(L.months)}"></div><div><label>الفائدة السنوية %</label><input id="lr" type="number" inputmode="decimal" value="${esc(L.rate)}"></div></div>`:''}`:''}
  ${dr.costs.length?`<div class="csum" id="csum">${costSum(dr)}</div>`:''}`}
-function costLive(){sync();const t=costT(dr),p=$('pp');if($('csum'))$('csum').innerHTML=costSum(dr);if(p&&t)p.value=Math.round(t.need*100)/100}
+function costLive(){sync();const t=costT(dr),p=$('pp');if($('csum'))$('csum').innerHTML=costSum(dr);if(p){if(t)p.value=Math.round(t.need*100)/100;p.readOnly=!!t;$('ppn').hidden=!t}}
+/* the edit window: name, picture and price first; everything else waits folded, with what is in it written under its title */
+let psO={},psNew=0;
+const PSW={item:{d:'منتج',e:'تعديل المنتج',n:'منتج جديد',nm:'اسم المنتج',ex:'مثلاً: بلايستيشن 5',st:'المتجر',sp:'أين ستشتريه؟',ic:'prod'},
+ car:{d:'سيارة',e:'تعديل السيارة',n:'سيارة جديدة',nm:'اسم السيارة',ex:'مثلاً: كيا بيكانتو 2022',st:'البائع',sp:'المعرض أو صاحب السيارة',ic:'car'},
+ trip:{d:'رحلة',e:'تعديل الرحلة',n:'رحلة جديدة',nm:'اسم الرحلة',ex:'مثلاً: رحلة إسطنبول',st:'مكان الحجز',sp:'الموقع أو مكتب السفر',ic:'plane'}};
+const psW=()=>PSW[dr&&dr.kind]||PSW.item;
+const psSub={
+ cost:()=>{const t=costT(dr),n=dr.costs.filter(k=>String(k.l||'').trim()||+k.v).length;return t?`المجموع <span class="num">${fmt(Math.round(t.all))} ${esc(S.cur)}</span>`:n?esc(dr.costs.map(k=>k.l).filter(Boolean).join('، ')):'اختياري'},
+ notes:()=>esc(dr.notes.trim().split('\n')[0])||'اختياري',
+ shop:()=>esc(dr.store.trim())||(dr.url?'رابط محفوظ':'اختياري'),
+ imgs:()=>dr.imgs.length?dr.imgs.length+' من '+MAXP:'اختياري',
+ links:()=>dr.links.length?esc(dr.links.map(k=>k.l||'رابط').join('، ')):'اختياري'};
+const psSec=(k,ic,c,t,body)=>`<details class="pes" data-k="${k}"${psO[k]?' open':''}><summary class="srow"><i class="sic" style="--c:${c}">${svg(ic)}</i><span class="stx"><b>${t}</b><small>${psSub[k]()}</small></span>${svg('chev','chev')}</summary><div class="peb"><div>${body}</div></div></details>`;
+// opens and folds with its height, so nothing pops up at once
+function psFold(e,on,end){const h0=e.hidden||e.dataset.sh?0:e.offsetHeight;(e._an||[]).forEach(a=>a.cancel());e.hidden=false;const h=e.offsetHeight;e._an=[];const done=()=>{if(!on)e.hidden=true;e._an.forEach(a=>a.cancel());e._an=[];if(end)end()};
+ if(!fx()||!e.animate)return done();const o={duration:on?300:220,easing:typeof PXL==='function'&&PXL()?'steps(6)':'cubic-bezier(.25,.9,.3,1)',fill:'both'};
+ e._an=[e.animate([{height:h0+'px',opacity:on?0:1},{height:(on?h:0)+'px',opacity:on?1:0}],o)];e._an[0].onfinish=done}
+function psNewLine(e){if(e&&fx()&&e.animate){e.style.overflow='hidden';e.animate([{height:0,opacity:0},{height:e.offsetHeight+'px',opacity:1}],{duration:260,easing:'cubic-bezier(.25,.9,.3,1)'}).onfinish=()=>{e.style.overflow=''}}}
+$('sc').addEventListener('click',e=>{const m=e.target.closest('.pes>summary');if(!m)return;e.preventDefault();if(!dr)return;sync();
+ const d=m.parentElement,k=d.dataset.k,b=d.querySelector('.peb'),on=!psO[k];psO[k]=on;m.querySelector('small').innerHTML=psSub[k]();m.setAttribute('aria-expanded',on);d.classList.toggle('shut',!on);
+ if(on&&!d.open){d.open=true;b.hidden=true}psFold(b,on,()=>{if(!on){d.open=false;b.hidden=false}else{const c=$('sc'),r=d.getBoundingClientRect(),z=c.getBoundingClientRect(),x=Math.min(r.bottom-z.bottom+96,r.top-z.top-12);if(x>4)c.scrollBy({top:x,behavior:fx()?'smooth':'auto'})}})});
 function psheet(){
- sheet(`<div class="row sp" style="margin-bottom:4px"><b style="font-size:19px;font-weight:900">تعديل المنتج</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
- <label>صورة البروفايل</label><div class="avedit">${dr.avatar?`<img class="avbig" src="${esc(dr.avatar)}" alt="">`:`<div class="avbig">${svg('img')}</div>`}<div style="flex:1;display:grid;gap:8px"><div class="pick3"><label class="btn g s fpl">${svg('img')}المعرض<input type="file" accept="image/*" data-pick="avf"></label><label class="btn g s fpl">${svg('cam')}كاميرا<input type="file" accept="image/*" capture="user" data-pick="avf"></label><button class="btn g s" data-a="avu">${svg('link')}رابط</button></div>${dr.avatar?`<button class="btn d s" data-a="avx">إزالة الصورة</button>`:''}</div></div>
- <label>اسم المنتج</label><input id="pn" value="${esc(dr.name)}"><label>السعر</label><input id="pp" type="number" inputmode="decimal" value="${esc(costT(dr)?Math.round(costT(dr).need*100)/100:dr.price)}"${costT(dr)?' readonly':''}>${costT(dr)?'<span class="mute" style="display:block;margin-top:6px;font-size:12.5px">يُحسب تلقائياً من بنود التكلفة في الأسفل</span>':''}<label>المتجر</label><input id="ps" value="${esc(dr.store)}"><label>رابط الصفحة</label><input id="pu" value="${esc(dr.url||'')}" placeholder="https://..." style="direction:ltr">
- <label>ملاحظات / مواصفات</label><textarea id="pt">${esc(dr.notes)}</textarea>
- ${costEd()}
- <label>الصور</label><div class="thumbs" style="display:flex;gap:10px;flex-wrap:wrap">${dr.imgs.map((i,n)=>`<div style="position:relative;width:80px;height:80px"><img src="${esc(i)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px"><button data-a="dimg" data-v="${n}" style="position:absolute;top:-7px;inset-inline-start:-7px;width:26px;height:26px;border-radius:50%;border:0;background:var(--danger);color:#fff;font-weight:900">×</button></div>`).join('')}</div>
- <div class="pick3" style="margin-top:10px"><label class="btn g s fpl">${svg('img')}المعرض<input type="file" accept="image/*" data-pick="aimgf"></label><label class="btn g s fpl">${svg('cam')}كاميرا<input type="file" accept="image/*" capture="environment" data-pick="aimgf"></label><button class="btn g s" data-a="aimgu">${svg('link')}رابط</button></div>
- <label>الروابط</label>${dr.links.map((k,i)=>`<div class="card" style="padding:12px;margin-bottom:8px"><input id="ll${i}" placeholder="اسم الزر" value="${esc(k.l)}"><input id="lu${i}" placeholder="https://..." value="${esc(k.u)}" style="margin-top:8px;direction:ltr"><button class="btn s d" data-a="dlink" data-v="${i}" style="margin-top:8px">${svg('trash')}حذف الرابط</button></div>`).join('')}
- <button class="btn g s w" data-a="alink">${svg('plus')}رابط جديد</button><button class="btn w" style="margin-top:18px" data-a="savep">${svg('check')}حفظ</button><button class="btn d w" style="margin-top:10px" data-a="delpage">${svg('trash')}حذف هذه الصفحة</button>`);
+ const w=psW(),t=costT(dr),im=dr.avatar||dr.imgs[0]||'',own=psNew===S.pid,src=(k,cap)=>`<label class="btn g s fpl">${svg('img')}المعرض<input type="file" accept="image/*" data-pick="${k}"></label><label class="btn g s fpl">${svg('cam')}كاميرا<input type="file" accept="image/*" capture="environment" data-pick="${k}"></label>`;
+ sheet(`<div class="row sp" style="margin-bottom:10px"><b style="font-size:19px;font-weight:900">${(PSW[S.p.kind]||PSW.item)[own?'n':'e']}</b><button class="ib" data-a="close" aria-label="إغلاق">${svg('x')}</button></div>
+ <div class="card pe"><div class="pet"><button class="peav" data-a="avt" aria-label="تغيير الصورة">${im?`<img src="${esc(im)}" alt="">`:svg(w.ic)}<i>${svg('cam')}</i></button>
+  <div class="pen"><label for="pn">${w.nm}</label><input id="pn" autocomplete="off" placeholder="${w.ex}" value="${esc(own&&(dr.name===w.d||dr.name===w.n)?'':dr.name)}"></div></div>
+  <div id="pea"${psO.av?'':' hidden'}><div class="pick3">${src('avf')}<button class="btn g s" data-a="avu">${svg('link')}رابط</button></div>${dr.avatar?`<button class="btn d s w" style="margin-top:8px" data-a="avx">إزالة الصورة</button>`:''}</div>
+  <div class="pep"><label for="pp">السعر</label><div><input id="pp" type="number" inputmode="decimal" placeholder="0" value="${esc(t?Math.round(t.need*100)/100:+dr.price?dr.price:'')}"${t?' readonly':''}><em>${esc(S.cur)}</em></div></div>
+  <span class="mute" id="ppn"${t?'':' hidden'}>محسوب من بنود التكلفة</span></div>
+ <div class="card grp pel0">${psSec('cost','wallet','#f97316','بنود التكلفة',costEd())}
+ ${psSec('shop','cart','#3b82f6',w.st+' والرابط',`<label for="ps">${w.st}</label><input id="ps" placeholder="${w.sp}" value="${esc(dr.store)}"><label for="pu">رابط الصفحة</label><input id="pu" inputmode="url" value="${esc(dr.url||'')}" placeholder="https://..." style="direction:ltr">`)}
+ ${psSec('notes','edit','#8b5cf6','ملاحظات',`<textarea id="pt" aria-label="ملاحظات" placeholder="مواصفات، لون، أو أي شيء تريد تذكّره">${esc(dr.notes)}</textarea>`)}
+ ${psSec('imgs','img','#10b981','الصور',`${dr.imgs.length?`<div class="peth">${dr.imgs.map((i,n)=>`<div><img src="${esc(i)}" alt=""><button data-a="dimg" data-v="${n}" aria-label="حذف الصورة">${svg('x')}</button></div>`).join('')}</div>`:''}<div class="pick3">${src('aimgf')}<button class="btn g s" data-a="aimgu">${svg('link')}رابط</button></div>`)}
+ ${psSec('links','link','#ec4899','أزرار وروابط',`${dr.links.map((k,i)=>`<div class="pel"><input id="ll${i}" placeholder="اسم الزر" aria-label="اسم الزر" value="${esc(k.l)}"><button class="pcx" data-a="dlink" data-v="${i}" aria-label="حذف الرابط">${svg('x')}</button><input id="lu${i}" placeholder="https://..." aria-label="الرابط" value="${esc(k.u)}" style="direction:ltr"></div>`).join('')}<button class="btn g s w" data-a="alink">${svg('plus')}رابط جديد</button>`)}</div>
+ <div class="card grp"><button class="srow dz" data-a="delpage"><i class="sic" style="--c:#e5484d">${svg('trash')}</i><span class="stx"><b>حذف هذه الصفحة</b><small>مع كامل سجلها</small></span></button></div>
+ <div class="pef"><button class="btn w" data-a="savep">${svg('check')}حفظ</button></div>`);
 }
 
-function newPage(fill,edit){flush();const g={id:Date.now(),p:NP(),tx:[],target:'',acc:S.acc,accHex:S.accHex,theme:S.theme,bg:NB()};fill(g.p);S.pages.push(g);useP(g.id);save();closeS();tab='prod';navSet();resetPrev();render(true);if(edit){dr=JSON.parse(JSON.stringify(S.p));psheet()}}
+function newPage(fill,edit){flush();const g={id:Date.now(),p:NP(),tx:[],target:'',acc:S.acc,accHex:S.accHex,theme:S.theme,bg:NB()};fill(g.p);S.pages.push(g);useP(g.id);save();const o=edit&&$('sheet').classList.contains('on');closeS();tab='prod';navSet();resetPrev();pgStill=o;render(true);pgStill=false;if(o)window.scrollTo({top:0,behavior:'instant'});if(edit){dr=JSON.parse(JSON.stringify(S.p));psO={};psNew=g.id;psheet()}}
 
 /* ---------- tajmi3 AI (price lookup) ----------
    Questions go to our own server (POST /ai), which holds the provider key: no key ships in the app. Someone can
@@ -5061,7 +5105,7 @@ const A={
   <button class="btn g" data-a="newp" data-v="trip">${svg('plane')}<span>رحلة<small>الطيران والفندق والأكل والتنقل</small></span></button>
   <button class="btn" data-a="ai">${svg('spark')}<span>اسأل tajmi3 AI<small>اكتب اسم المنتج أو الرحلة ليبحث لك عن السعر وأين تشتري</small></span></button></div>`),
  newp:d=>{const k=TPL[d.v]?d.v:'item';newPage(p=>{p.kind=k;p.name=TPL[k].name;p.costs=TPL[k].costs.map(l=>({l,v:''}));if(k==='car')p.loan=LOAN0()},true)},
- acost:()=>{sync();dr.costs.push({l:'',v:''});psheet();setTimeout(()=>{const e=$('cl'+(dr.costs.length-1));if(e)e.focus()},50)},
+ acost:()=>{sync();dr.costs.push({l:'',v:''});psheet();const e=$('cl'+(dr.costs.length-1));if(e){psNewLine(e.parentElement);setTimeout(()=>e.focus({preventScroll:true}),50)}},
  dcost:d=>{sync();dr.costs.splice(+d.v,1);psheet()},
  ctpl:d=>{sync();const k=TPL[d.v]?d.v:'car';dr.kind=k;dr.costs=TPL[k].costs.map(l=>({l,v:''}));if(k==='car'&&!dr.loan)dr.loan=LOAN0();psheet()},
  loant:()=>{sync();if(!dr.loan)dr.loan=LOAN0();dr.loan.on=!dr.loan.on;psheet()},
@@ -5102,10 +5146,11 @@ const A={
   const row=e.target.closest('.tx'),i=S.tx.findIndex(t=>t.id==d.v);if(i<0)return;
   const arr=S.tx,o=arr[i],pid=S.pid,go=()=>{const j=arr.indexOf(o);if(j<0)return;arr.splice(j,1);gone(o.id);save();render();hap(15);toast('تم حذف العملية',()=>{flush();const g=S.pages.find(x=>x.id===pid);if(!g||g.tx.some(t=>t.id===o.id))return;o.r=Date.now();if(S.gone)delete S.gone[o.id];g.tx.push(o);g.tx.sort((x,y)=>tm(y)-tm(x));if(g.id===S.pid)S.tx=g.tx;save();render()})};
   if(row&&fx()){row.classList.add('out');setTimeout(go,300)}else go()},
- editp:()=>{dr=JSON.parse(JSON.stringify(S.p));psheet()},
+ editp:()=>{dr=JSON.parse(JSON.stringify(S.p));psO={};psNew=0;psheet()},
+ avt:()=>{psO.av=!psO.av;const e=$('pea');if(e)psFold(e,psO.av)},
  close:closeS,
- savep:()=>{sync();dr.costs=dr.costs.map(k=>({l:String(k.l||'').trim(),v:parseFloat(k.v)||0})).filter(k=>k.l||k.v);if(dr.loan)['down','months','rate'].forEach(k=>dr.loan[k]=parseFloat(dr.loan[k])||0);{const t=costT(dr);if(t)dr.price=Math.round(t.need*100)/100}dr.price=parseFloat(dr.price)||0;dr.name=dr.name.trim()||'منتج';dr.links=dr.links.filter(k=>k.u.trim());S.p=dr;save();closeS();resetPrev();render();toast('تم حفظ المنتج')},
- alink:()=>{sync();dr.links.push({l:'',u:''});psheet()},
+ savep:()=>{sync();dr.costs=dr.costs.map(k=>({l:String(k.l||'').trim(),v:parseFloat(k.v)||0})).filter(k=>k.l||k.v);if(dr.loan)['down','months','rate'].forEach(k=>dr.loan[k]=parseFloat(dr.loan[k])||0);{const t=costT(dr);if(t)dr.price=Math.round(t.need*100)/100}dr.price=parseFloat(dr.price)||0;dr.name=dr.name.trim()||psW().d;dr.links=dr.links.filter(k=>k.u.trim());S.p=dr;save();closeS();resetPrev();render();toast('تم الحفظ')},
+ alink:()=>{sync();dr.links.push({l:'',u:''});psheet();const e=$('ll'+(dr.links.length-1));if(e)psNewLine(e.closest('.pel'))},
  dlink:d=>{sync();dr.links.splice(+d.v,1);psheet()},
  dimg:d=>{sync();dr.imgs.splice(+d.v,1);psheet()},
  aimgf:()=>{sync();pick(900,.8,u=>{dr.imgs.push(u);psheet()})},
@@ -5366,10 +5411,10 @@ A.crgo=d=>{crmHide();setTimeout(()=>A[d.v]({},null),fx()?150:0)};
 
 /* ----- 3. going from page to page: the new one grows in its place while the old one melts away over it -----
    xAt = the point it grows from (a goal picked at the top grows from the switcher), else the middle of the screen */
-let xAt=null,xTab='';const pgOn=()=>xOn('pg')&&fx()&&!LITE;
+let xAt=null,xTab='',pgStill=false;/* pgStill: the page changes behind an open window, so it only fades */const pgOn=()=>xOn('pg')&&fx()&&!LITE;
 {const f=reveal;reveal=el=>{if(!pgOn())f(el)}}
 {const f=setTab;setTab=function(t){/* fast taps move too: the app's own shortcut dropped the motion and counted the money up from zero */if(pgOn())lastSw=-1e9;f(t);const el=$('app');if(pgOn()&&el.classList.contains('leave')){clearTimeout(lvT);el.classList.remove('leave');nextDx=0;render(true)}}}
-{const f=render;render=function(enter){const el=$('app'),go=enter&&pgOn()&&!$('intro')&&el.children.length,vh=innerHeight,sm=xTab===tab;xTab=tab;document.documentElement.classList.toggle('xpg',!!go);el.style.setProperty('--xs',sm?.985:.955);el.style.setProperty('--xd',sm?'0ms':'45ms');
+{const f=render;render=function(enter){const el=$('app'),go=enter&&pgOn()&&!$('intro')&&el.children.length,vh=innerHeight,sm=xTab===tab;xTab=tab;document.documentElement.classList.toggle('xpg',!!go);el.style.setProperty('--xs',sm?.985:.955);el.style.setProperty('--xd',sm||pgStill?'0ms':'45ms');pgStill?el.style.setProperty('--xn','xstill'):el.style.removeProperty('--xn');
  if(!go){xAt=null;return f(enter)}
  const old=[],h0=el.querySelector(':scope>.hd'),t0=h0?h0.getBoundingClientRect().top:0;for(const c of el.children){if(c===h0||c.matches('.hpk'))continue;const r=c.getBoundingClientRect();if(r.bottom>0&&r.top<vh&&r.height){const q=getComputedStyle(c),k=q.transform.startsWith('matrix(')?parseFloat(q.transform.slice(7))||1:1;old.push([c,r,k,q.opacity])}}
  // the numbers and the bar are already right when the page opens: counting up from zero made it jump
@@ -5380,9 +5425,9 @@ let xAt=null,xTab='';const pgOn=()=>xOn('pg')&&fx()&&!LITE;
  const [x,y]=xAt||[innerWidth/2,vh*.42];xAt=null;const K=[...el.children],P=K.map(c=>[c.offsetLeft,c.offsetTop]),sy=scrollY,t1=h?h.getBoundingClientRect().top:0;
  K.forEach((c,i)=>{c.style.setProperty('--i',i);c.style.setProperty('--ox',x-P[i][0]+'px');c.style.setProperty('--oy',y+sy-P[i][1]+'px');if(P[i][1]-sy>vh*1.1)c.classList.add('xoff')});
  if(h&&Math.abs(t0-t1)>.5)h.animate([{transform:`translateY(${t0-t1}px)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'});
- const g=document.querySelector('.xgh');if(g)g.remove();const o=document.createElement('div');o.className='xgh'+(sm?' same':'');o.setAttribute('aria-hidden','true');
+ const g=document.querySelector('.xgh');if(g)g.remove();const o=document.createElement('div');o.className='xgh'+(pgStill?' still':sm?' same':'');o.setAttribute('aria-hidden','true');
  for(const [c,r,k,a] of old){c.style.cssText+=`;position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width/k}px;height:${r.height/k}px;margin:0;animation:none;opacity:${a};transform-origin:0 0;transform:scale(${k})`;o.appendChild(c)}
- o.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));document.body.appendChild(o);setTimeout(()=>o.remove(),260)}}
+ o.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));document.body.appendChild(o);setTimeout(()=>o.remove(),pgStill?460:260)}}
 
 /* ----- 1. gooey melt: move money from one goal to another ----- */
 let mv=null;
@@ -5584,9 +5629,9 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){const b=document.crea
 /* ----- a window grows out of what was pressed, and goes back into it -----
    The sheet stands in its place at full size; only the part that shows (clip-path) and where it sits move, so the text
    is never squeezed. From the + menu or the goals menu the menu box itself becomes the sheet. */
-let pFrom=null,pTo=null,pAn=[],pHand=null;
+let pFrom=null,pTo=null,pAn=[],pHand=null,pWas=null;/* pWas: a window closed in this very moment; the next one takes its place instead of starting again */
 const popOn=()=>xOn('pop')&&fx();
-addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,[data-a],summary');if(b&&b.id!=='sheet')pFrom=pBox(b)},true);
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,[data-a],summary');if(b&&b.id!=='sheet'){pFrom=pBox(b);pFrom.sh=!!b.closest('#sheet,#vx')}},true);
 function pBox(b){const i=b.matches('.nadd')&&b.querySelector('i')||b,r=i.getBoundingClientRect(),c=getComputedStyle(i);return{b,r,t:performance.now(),d:b.dataset,rad:Math.min(r.height/2,r.width/2,parseFloat(c.borderTopLeftRadius)||10),bg:/rgba?\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor)?'':c.backgroundColor}}
 const pStop=()=>{pAn.forEach(a=>a.cancel());pAn=[];clearTimeout(pStop.t)},
  pEase=()=>PXL()?'steps(8)':'cubic-bezier(.2,1.08,.32,1)',
@@ -5594,7 +5639,7 @@ const pStop=()=>{pAn.forEach(a=>a.cancel());pAn=[];clearTimeout(pStop.t)},
  pAt=(o,z)=>{const w=Math.min(o.r.width,z.width),h=Math.min(o.r.height,z.height),x=(z.width-w)/2,y=(z.height-h)/2;return{transform:`translate(${o.r.left+o.r.width/2-z.left-z.width/2}px,${o.r.top+o.r.height/2-z.top-z.height/2}px)`,clipPath:`inset(${y}px ${x}px ${y}px ${x}px round ${Math.min(o.rad,h/2)}px)`}},
  pFull=()=>{const c=getComputedStyle($('sc'));return{transform:'none',clipPath:`inset(-12px -12px -12px -12px round ${parseFloat(c.borderTopLeftRadius)||0}px)`}},
  // the lines of the sheet come in one after the other
- pRows=(c,d)=>{if(LITE)return;[...c.children].slice(0,9).forEach((e,i)=>pAn.push(e.animate([{opacity:.25,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:PXL()?160:240,delay:d+i*16,easing:PXL()?'steps(4)':'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})))};
+ pRows=(c,d)=>{if(LITE)return;[...c.children].filter(e=>!e.matches('.pef')).slice(0,9).forEach((e,i)=>pAn.push(e.animate([{opacity:.25,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:PXL()?160:240,delay:d+i*16,easing:PXL()?'steps(4)':'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})))};
 function popIn(o){const c=$('sc');pStop();const z=c.getBoundingClientRect();if(!z.width||!c.animate)return;
  const col=getComputedStyle(c).backgroundColor,k=o?[pAt(o,z),pFull()]:[{opacity:0,transform:'translateY(26px) scale(.94)'},{opacity:1,transform:'none'}];
  if(o&&o.bg&&col){k[0].backgroundColor=o.bg;k.splice(1,0,{backgroundColor:col,offset:.45});delete k[1].transform}
@@ -5609,10 +5654,11 @@ function popOut(){const c=$('sc'),o=pTo;pTo=null;pStop();if(!c.animate)return;co
  pStop.t=setTimeout(pStop,460)}
 // one sheet over another: the box takes its new height and the new lines come in
 function popSwap(h0){const c=$('sc');pStop();if(!popOn()||!c.animate)return;const h=c.offsetHeight;if(h0&&Math.abs(h-h0)>3)pAn.push(c.animate([{height:h0+'px'},{height:h+'px'}],{duration:340,easing:PXL()?'steps(6)':'cubic-bezier(.2,.85,.3,1)'}));pRows(c,30)}
-{const f=sheet;sheet=function(h){const on=$('sheet').classList.contains('on'),k=shK,h0=on?$('sc').offsetHeight:0;if(!on)pStop();f(h);document.documentElement.classList.toggle('xpop',popOn());if(!popOn())return;
+{const f=sheet;sheet=function(h){const on=$('sheet').classList.contains('on'),k=shK,h0=on?$('sc').offsetHeight:0,w=!on&&pWas;pWas=null;if(!on)pStop();f(h);document.documentElement.classList.toggle('xpop',popOn());if(!popOn())return;
  if(on){if(k!==shK)popSwap(h0);return}
- const o=pHand||(pFrom&&performance.now()-pFrom.t<1500&&!pFrom.b.closest('#sheet,#vx')?pFrom:null);pTo=o&&(o.back||o);pHand=null;popIn(o)}}
-{const f=closeS;closeS=function(){const on=$('sheet').classList.contains('on');if(on&&popOn()&&!shOff)popOut();f()}}
+ if(w&&!pHand){pTo=w.to;popSwap(w.h);return}
+ const o=pHand||(pFrom&&performance.now()-pFrom.t<1500&&!pFrom.sh?pFrom:null);pTo=o&&(o.back||o);pHand=null;popIn(o)}}
+{const f=closeS;closeS=function(){const on=$('sheet').classList.contains('on'),w=on&&popOn()&&!shOff&&{h:$('sc').offsetHeight,to:pTo};if(w)popOut();f();if(w){pWas=w;requestAnimationFrame(()=>{if(pWas===w)pWas=null})}}}
 /* the + menu and the goals menu hand their box over to the sheet */
 function popHand(id,go,hide){const o=$(id),m=o&&o.firstChild;if(!m||!popOn())return false;const x=pBox(m);x.rad=parseFloat(getComputedStyle(m).borderTopLeftRadius)||20;const q=document.querySelector(id==='crm'?'.nadd':'#app .hsw');x.back=q&&{b:q,d:q.dataset};
  pHand=x;go();const open=!pHand;if(open)$('sheet').animate([{backgroundColor:'#0006'},{backgroundColor:'#000a'}],{duration:300});/* the dark behind the menu stays, no flash */pHand=null;if(!open){hide();return true}
