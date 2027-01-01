@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>API لأهدافك - tajmi3</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="اقرأ نسبة هدفك وصورته من tajmi3 في مشروعك: راسبيري باي أو شاشة أو أي جهاز. Read your own tajmi3 savings goals from your own project.">
+<link rel="canonical" href="https://7osni-dev.github.io/tajmi3/api.html">
+<link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="icon" type="image/png" href="logo.png"><meta name="theme-color" content="#070605">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
+<style>
+:root{--o:#f5a400;--n:#0d0b08;--cr:#fff8ea;--m:#fff8eac7;--l:#fff8ea26}
+*{box-sizing:border-box}
+body{margin:0;background:var(--n);color:var(--cr);font:400 17px/1.85 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+.w{max-width:800px;margin:0 auto;padding:22px 20px 72px}
+header a{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font:700 20px Alexandria,Tahoma,sans-serif}
+header img{width:36px;height:36px;border-radius:10px}
+h1{font:700 clamp(28px,5vw,42px)/1.3 Alexandria,Tahoma,sans-serif;margin:36px 0 10px;text-wrap:balance}
+h2{font:700 22px/1.4 Alexandria,Tahoma,sans-serif;margin:44px 0 8px}
+p,ol,ul{margin:0 0 12px;color:var(--m);max-width:65ch}ol,ul{padding-inline-start:24px}li{margin-bottom:4px}
+b{color:var(--cr)}a{color:var(--o)}
+.b{display:inline-block;padding:12px 26px;border-radius:99px;font-weight:600;text-decoration:none;background:var(--o);color:#14110a;margin:6px 0 4px}
+code,pre{font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace;direction:ltr;unicode-bidi:isolate}
+code{font-size:.9em;color:var(--cr);background:#fff8ea17;padding:2px 6px;border-radius:6px}
+pre{position:relative;text-align:left;background:#1b160e;border:1px solid var(--l);border-radius:14px;padding:16px 18px;overflow-x:auto;font-size:14px;line-height:1.65;margin:0 0 14px}
+pre code{background:none;padding:0;font-size:1em}
+.s{overflow-x:auto;margin-bottom:14px}table{border-collapse:collapse;width:100%;min-width:480px;font-size:16px}
+th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--l);vertical-align:top}th{font-weight:600}td{color:var(--m)}
+[dir=ltr]{text-align:left}:focus-visible{outline:3px solid var(--cr);outline-offset:3px}
+hr{border:0;border-top:1px solid var(--l);margin:56px 0 0}
+</style></head>
+<body><div class="w">
+<header><a href="./"><img src="logo.svg" alt="">tajmi3</a></header>
+
+<h1>أهدافك في مشروعك</h1>
+<p>اقرأ نسبة هدفك وصورته من أي جهاز أو برنامج تصنعه: لافتة راسبيري باي، أو شاشة على المكتب، أو صفحة خاصة بك. تحتاج إلى مفتاح من التطبيق وطلب واحد.</p>
+
+<h2>بدون برمجة</h2>
+<p>افتح اللافتة الجاهزة على أي شاشة فيها متصفح، وضع المفتاح مرة واحدة. تتحدّث وحدها كل دقيقة.</p>
+<a class="b" href="sign.html">افتح اللافتة</a>
+<p>على راسبيري باي، هذا الأمر يفتحها بملء الشاشة:</p>
+<pre><code>chromium --kiosk https://7osni-dev.github.io/tajmi3/sign.html</code></pre>
+
+<h2>احصل على مفتاح</h2>
+<ol><li>سجّل الدخول في التطبيق بحساب جوجل، لأن الـ API يقرأ النسخة المحفوظة على الخادم.</li><li>افتح الإعدادات ← الحساب والمزامنة ← <b>أهدافك في مشاريعك</b>.</li><li>اضغط «مفتاح جديد» وانسخه. يظهر مرة واحدة فقط.</li></ol>
+<p>المفتاح يقرأ أهدافك فقط. لا يغيّر شيئاً، ولا يرى سجلّ عملياتك أو ملاحظاتك أو راتبك أو مصاريفك أو بريدك.</p>
+
+<h2>اقرأ أهدافك</h2>
+<pre><code>curl https://hosni-server-h-cloud.tailac190.ts.net/v1/goals \
+  -H "Authorization: Bearer tj3_YOUR_KEY"</code></pre>
+<p>الجواب:</p>
+<pre><code>{
+  "goals": [
+    {
+      "id": 1767283200000,
+      "name": "DJI Mini 5 Pro",
+      "kind": "item",
+      "percent": 62.5,
+      "saved": 2625,
+      "price": 4200,
+      "remaining": 1575,
+      "done": false,
+      "currency": "$",
+      "image": "/v1/goals/1767283200000/image?v=3f1c9a72be04",
+      "image_link": null
+    }
+  ],
+  "updated": 1798822800
+}</code></pre>
+<div class="s"><table>
+<tr><th>الحقل</th><th>معناه</th></tr>
+<tr><td><code>id</code></td><td>رقم الهدف، لا يتغيّر إذا غيّرت اسمه</td></tr>
+<tr><td><code>kind</code></td><td><code>item</code> منتج، <code>car</code> سيارة، <code>trip</code> رحلة</td></tr>
+<tr><td><code>percent</code></td><td>من 0 إلى 100، برقم واحد بعد الفاصلة. لا يصل إلى 100 إلا عند اكتمال الهدف</td></tr>
+<tr><td><code>saved</code> <code>price</code> <code>remaining</code></td><td>ما جمعته، والسعر، والمتبقي. السعر 0 يعني أنك لم تكتبه بعد</td></tr>
+<tr><td><code>image</code></td><td>عنوان الصورة على خادمنا، أو <code>null</code></td></tr>
+<tr><td><code>image_link</code></td><td>إذا كانت الصورة رابطاً من موقع آخر. <b>لا ترسل المفتاح إلى هذا الرابط</b></td></tr>
+<tr><td><code>updated</code></td><td>آخر مرة حفظ فيها التطبيق بياناتك على الخادم، بثواني Unix</td></tr>
+</table></div>
+
+<h2>الصورة</h2>
+<p>أضف قيمة <code>image</code> إلى عنوان الخادم، وأرسل المفتاح نفسه. يتغيّر العنوان عندما تتغيّر الصورة فقط، فاحفظها عندك ولا تحمّلها كل مرة.</p>
+
+<h2>مثال بايثون</h2>
+<p>يطبع النسبة كل دقيقة ويحفظ الصورة في ملف، ويكمل بآخر رقم إذا توقّف الخادم.</p>
+<pre><code>import time
+import requests
+
+SERVER = "https://hosni-server-h-cloud.tailac190.ts.net"
+HEADERS = {"Authorization": "Bearer tj3_YOUR_KEY"}
+last_image = None
+
+while True:
+    try:
+        r = requests.get(SERVER + "/v1/goals", headers=HEADERS, timeout=20)
+        r.raise_for_status()
+        goals = r.json()["goals"]
+        if goals:
+            goal = goals[0]
+            print(goal["name"], goal["percent"], "%")
+            if goal["image"] and goal["image"] != last_image:
+                picture = requests.get(SERVER + goal["image"], headers=HEADERS, timeout=20)
+                picture.raise_for_status()
+                with open("goal.jpg", "wb") as f:
+                    f.write(picture.content)
+                last_image = goal["image"]
+    except requests.RequestException as e:
+        print("no answer, keeping the last numbers:", e)
+    time.sleep(60)</code></pre>
+
+<h2>إذا لم ينجح الطلب</h2>
+<div class="s"><table>
+<tr><th>الرمز</th><th>السبب وما تفعله</th></tr>
+<tr><td><code>401</code></td><td>المفتاح خطأ أو أُلغي. أنشئ غيره من التطبيق</td></tr>
+<tr><td><code>404</code></td><td>لا توجد صورة لهذا الهدف، أو حُذف الهدف</td></tr>
+<tr><td><code>429</code></td><td>طلبات كثيرة. انتظر عدد الثواني المكتوب في <code>Retry-After</code></td></tr>
+<tr><td>لا جواب، أو <code>5xx</code></td><td>الخادم متوقف. اعرض آخر أرقام عندك وحاول بعد دقيقة</td></tr>
+</table></div>
+<ul><li>الحد 60 طلباً في الدقيقة لكل حساب، منها 30 للصور. طلب كل دقيقة يكفي.</li><li>الخادم جهاز واحد في البيت وقد يتوقف أحياناً، فاجعل مشروعك يحفظ آخر جواب.</li><li>ما تسجّله في التطبيق يصل إلى الخادم بعد ثوانٍ إذا كان جهازك متصلاً بالإنترنت.</li></ul>
+
+<h2>احمِ مفتاحك</h2>
+<ul><li>من يملك المفتاح يرى أهدافك ومبالغها. لا تضعه في مستودع عام أو صفحة ينشرها غيرك.</li><li>أنشئ مفتاحاً لكل جهاز، حتى 5 مفاتيح، لتلغي واحداً دون إيقاف الباقي.</li><li>إذا ضاع الجهاز، ألغِ مفتاحه من التطبيق فيتوقف فوراً.</li></ul>
+<p>ما الذي يحفظه الخادم عن المفاتيح: <a href="privacy.html">سياسة الخصوصية</a>.</p>
+
+<hr>
+<div dir="ltr" lang="en">
+<h2>In English</h2>
+<p>Read your own tajmi3 goals from your own project. Sign in to the app, open Settings → Account and sync → <span lang="ar" dir="rtl">أهدافك في مشاريعك</span>, and make a key. It is shown once, only reads your goals, and can be cancelled at any time.</p>
+<p><code>GET /v1/goals</code> with <code>Authorization: Bearer tj3_…</code> returns every goal with its name, percent, amounts and picture. Add <code>image</code> to the server address and send the same key to get the picture; its address changes only when the picture does. <code>image_link</code> is a picture on another website: never send the key there.</p>
+<p>Limits: 60 requests a minute per account, 30 of them for pictures. Once a minute is plenty. The server is one computer at home and is sometimes off, so keep the last answer and try again later. Pages on any website may call <code>/v1</code>.</p>
+</div>
+</div></body></html>

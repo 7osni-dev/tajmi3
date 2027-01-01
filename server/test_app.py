@@ -606,7 +606,7 @@ def test_each_account_sees_only_its_own_data(pair):
 def rows(sub):
     with A.closing(A.db()) as con:
         return {t: con.execute(f"SELECT COUNT(*) FROM {t} WHERE sub=?", (sub,)).fetchone()[0]
-                for t in ("users", "blobs", "ai_use", "gift_levels", "friend_members")}
+                for t in ("users", "blobs", "ai_use", "gift_levels", "friend_members", "api_keys")}
 
 
 def test_delete_account(pair):
@@ -616,6 +616,8 @@ def test_delete_account(pair):
     A.give_levels(sa + "@gmail.com", 3)
     A.save_role(sa + "@gmail.com", "tester")
     A.ai_count(sa)
+    key = new_key(a)
+    assert c.get("/v1/goals", headers=key).status_code == 200
     g = c.post("/friends/new", headers=a, json={"title": "t", "name": "Ann", "n": 30, "d0": A.day_now(), "cid": 1}).json()
     code = g["groups"][0]["code"]
     c.post("/friends/join", headers=b, json={"code": code, "name": "Bob", "cid": 2})
@@ -627,6 +629,7 @@ def test_delete_account(pair):
     assert c.post("/account/delete", headers=a, json={"confirm": "delete", "sub": sb}).json() == {"ok": True}
     assert not any(rows(sa).values())
     assert A.role_of(sa + "@gmail.com") == ""
+    assert c.get("/v1/goals", headers=key).status_code == 401 and sa not in A.GOALS
     with A.closing(A.db()) as con:  # the question still counts toward the total of the day
         assert con.execute("SELECT COUNT(*) FROM ai_use WHERE sub LIKE 'gone-%'").fetchone()[0] >= 1
     # the old session is dead, for reading and for a write that was already on its way
@@ -916,3 +919,131 @@ def test_the_server_makes_a_missing_backup_itself(user, monkeypatch, tmp_path):
     assert A.backup_now() and time.time() - A.backup_at() < 60
     monkeypatch.setattr(A, "DB_PATH", str(tmp_path / "none.db"))
     assert A.backup_now() is False
+
+
+# ---------- public API ----------
+JPG = b"\xff\xd8\xff picture"
+PIC = "data:image/jpeg;base64," + A.base64.b64encode(JPG).decode()
+
+
+def new_key(H, name="sign"):
+    for lim in (A.KEYS_LIMIT, A.API_LIMIT, A.API_IMAGE_LIMIT):
+        lim.hits.clear()
+    r = c.post("/keys", headers=H, json={"name": name})
+    assert r.status_code == 200, r.text
+    return {"Authorization": "Bearer " + r.json()["key"]}
+
+
+def goal(i, price, amounts, **p):
+    return {"id": i, "p": {"name": f"goal {i}", "price": price, "kind": "item", "imgs": [], **p},
+            "tx": [{"id": n, "a": a, "n": "secret note"} for n, a in enumerate(amounts)]}
+
+
+def test_api_reads_goals(pair):
+    (_, a), _ = pair
+    key = new_key(a)
+    assert c.get("/v1/goals", headers=key).json() == {"goals": [], "updated": 0}  # never synced
+    put(a, {"cur": "$", "exs": {"sal": 7777}, "pages": [
+        goal(1, 300, [100, 99.99], imgs=[PIC], store="secret store"), goal(2, 1000, [999.99]), goal(3, 50, [80, -10]),
+        goal(4, 0, [5]), goal(5, 10, [-4], avatar="https://example.com/a.jpg", imgs=[PIC])]}, 100, 0)
+    r = c.get("/v1/goals", headers=key)
+    assert r.headers["cache-control"] == "private, no-cache"
+    g = {x["id"]: x for x in r.json()["goals"]}
+    assert abs(r.json()["updated"] - time.time()) < 60
+    image = g[1].pop("image")
+    assert g[1] == {"id": 1, "name": "goal 1", "kind": "item", "percent": 66.6, "saved": 199.99, "price": 300,
+                    "remaining": 100.01, "done": False, "currency": "$", "image_link": None}
+    assert (g[2]["percent"], g[2]["done"]) == (99.9, False)   # not 100 before it is reached
+    assert (g[3]["percent"], g[3]["saved"], g[3]["remaining"], g[3]["done"]) == (100, 70, 0, True)
+    assert (g[4]["percent"], g[4]["done"]) == (0, False)      # no price yet
+    assert (g[5]["saved"], g[5]["image"], g[5]["image_link"]) == (0, None, "https://example.com/a.jpg")
+    assert "secret" not in r.text and "7777" not in r.text and "@gmail.com" not in r.text
+    p = c.get(image, headers=key)
+    assert p.content == JPG and p.headers["content-type"] == "image/jpeg" and p.headers["x-content-type-options"] == "nosniff"
+    for gone in (2, 5, 99):
+        assert c.get(f"/v1/goals/{gone}/image", headers=key).status_code == 404
+    # a new amount shows at once; the picture keeps its path, a new picture gets a new one
+    put(a, {"pages": [goal(1, 300, [300], imgs=[PIC])]}, 200, 1)
+    n = c.get("/v1/goals", headers=key).json()["goals"][0]
+    assert n["done"] and n["image"] == image and n["currency"] == "₪"
+    put(a, {"pages": [goal(1, 300, [300], imgs=[PIC + "AAAA"])]}, 300, 2)
+    assert c.get("/v1/goals", headers=key).json()["goals"][0]["image"] != image
+
+
+def test_api_key_opens_only_its_owners_goals(pair):
+    (sa, a), (_, b) = pair
+    ka, kb = new_key(a, "ann"), new_key(b, "bob")
+    put(a, {"pages": [goal(1, 10, [1], name="ann", imgs=[PIC])]}, 100, 0)
+    put(b, {"pages": [goal(2, 10, [1], name="bob")]}, 100, 0)
+    assert [g["name"] for g in c.get("/v1/goals", headers=kb, params={"sub": sa}).json()["goals"]] == ["bob"]
+    assert c.get("/v1/goals/1/image", headers=kb).status_code == 404
+    # a key is not a session, and a session is not a key
+    for m, path in (("GET", "/sync"), ("PUT", "/sync"), ("GET", "/me"), ("GET", "/keys"), ("POST", "/keys"),
+                    ("POST", "/keys/cancel"), ("POST", "/account/delete"), ("GET", "/friends"), ("POST", "/ai")):
+        assert c.request(m, path, headers=ka, json={} if m != "GET" else None).status_code in (401,), path
+    for H in (a, {}, {"Authorization": "Bearer "}, {"Authorization": "Bearer tj3_x"}):
+        assert c.get("/v1/goals", headers=H).status_code == 401
+    assert c.get("/v1/goals", params={"key": ka["Authorization"][7:]}).status_code == 401  # never in an address
+    # only the owner can cancel it, and then it stops at once
+    mine = c.get("/keys", headers=a).json()["keys"]
+    assert [k["name"] for k in mine] == ["ann"] and mine[0]["used"] == 0
+    c.get("/v1/goals", headers=ka)
+    assert c.get("/keys", headers=a).json()["keys"][0]["used"] > 0
+    c.post("/keys/cancel", headers=b, json={"id": mine[0]["id"]})
+    assert c.get("/v1/goals", headers=ka).status_code == 200
+    assert c.post("/keys/cancel", headers=a, json={"id": mine[0]["id"]}).json()["keys"] == []
+    assert c.get("/v1/goals", headers=ka).status_code == 401
+    assert c.get("/v1/goals", headers=kb).status_code == 200
+
+
+def test_api_key_is_not_stored_and_is_limited(pair, monkeypatch):
+    (sa, a), _ = pair
+    key = new_key(a)
+    k = key["Authorization"][7:]
+    assert k.startswith("tj3_") and len(k) == 36
+    assert k not in c.get("/keys", headers=a).text
+    with A.closing(A.db()) as con:
+        assert k not in "\n".join(con.iterdump())
+    assert c.post("/keys", headers=a, json={"name": " "}).status_code == 400
+    for _ in range(A.KEYS_MAX - 1):
+        new_key(a)
+    assert c.post("/keys", headers=a, json={"name": "one more"}).status_code == 409
+    A.API_LIMIT.hits.clear()
+    monkeypatch.setattr(A.API_LIMIT, "n", 3)
+    codes = [c.get("/v1/goals", headers=key) for _ in range(4)]
+    assert [r.status_code for r in codes] == [200, 200, 200, 429] and int(codes[3].headers["retry-after"]) > 0
+    assert c.get("/sync", headers=a).status_code == 200     # a wild device does not stop the app
+    monkeypatch.setattr(A, "ALLOWED", {"someone@else.com"})
+    A.API_LIMIT.hits.clear()
+    assert c.get("/v1/goals", headers=key).status_code == 403
+
+
+def test_api_survives_strange_copies(pair):
+    (_, a), _ = pair
+    key, rev = new_key(a), 0
+    bad = goal(1, "x", [None, "7", [], 1e300], imgs="no", avatar=5, name=None, kind=[])
+    for data in ('[]', '{"pages":5}', '{"pages":[1,null,{"id":"1","p":{}},{"id":1}]}', '{"pages":[{"id":1,"p":{},"tx":5}]}',
+                 json.dumps({"pages": [bad], "cur": 5}), '{"pages":[{"id":1,"p":{"price":NaN,"name":"\\ud83d"},"tx":[{"a":Infinity}]}]}',
+                 '{"pages":[{"id":1,"p":{"price":1' + "0" * 400 + '}}]}',
+                 json.dumps({"pages": [goal(1, 5, [], imgs=["data:text/html;base64,AAAA"])]}), "[" * 200_000 + "]" * 200_000):
+        sub = pair[0][0]
+        with A.closing(A.db()) as con:  # past the checks of /sync on purpose
+            rev += 1
+            con.execute("INSERT OR REPLACE INTO blobs(sub,data,ts,updated,rev) VALUES(?,?,1,1,?)", (sub, data, rev))
+            con.commit()
+        r = c.get("/v1/goals", headers=key)
+        assert r.status_code == 200, data[:80]
+        assert all(g["image"] is None for g in r.json()["goals"])
+        assert c.get("/v1/goals/1/image", headers=key).status_code == 404
+
+
+def test_api_opens_from_any_page_but_the_rest_does_not(pair):
+    key = new_key(pair[0][1])
+    pre = {"Origin": "https://my-sign.example", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization"}
+    r = c.options("/v1/goals", headers=pre)
+    assert r.status_code == 200 and r.headers["access-control-allow-origin"] == "*"
+    r = c.get("/v1/goals", headers={**key, "Origin": "https://my-sign.example"})
+    assert r.headers["access-control-allow-origin"] == "*" and "access-control-allow-credentials" not in r.headers
+    for path in ("/keys", "/sync", "/v1/../keys"):
+        r = c.options(path, headers=pre)
+        assert "access-control-allow-origin" not in r.headers, path

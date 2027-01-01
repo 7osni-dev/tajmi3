@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>لافتة هدفي - tajmi3</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<!-- A ready sign for any screen: reads the goals with the person's own API key (see api.html). The key stays in this
+     browser and goes only to the tajmi3 server; the line below lets the page talk to nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https: http:; connect-src https://hosni-server-h-cloud.tailac190.ts.net; base-uri 'none'; form-action 'none'">
+<link rel="icon" type="image/svg+xml" href="logo.svg"><meta name="theme-color" content="#070605">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
+<style>
+:root{--o:#f5a400;--n:#070605;--cr:#fff8ea;--m:#fff8eab8}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(90vmax 60vmax at 50% 112%,#5a3a04 0,#1d1406 48%,transparent 75%) fixed,var(--n);color:var(--cr);font:400 18px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+#set{max-width:520px;margin:0 auto;padding:clamp(24px,7vh,80px) 20px 40px}
+h1{font:700 30px/1.35 Alexandria,Tahoma,sans-serif;margin:0 0 6px}
+p{margin:0 0 18px;color:var(--m)}a{color:var(--o)}
+label,legend{display:block;font-weight:600;margin:0 0 6px;padding:0}
+input[type=text]{width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid #fff8ea45;background:#fff8ea12;color:inherit;font:600 17px/1.4 ui-monospace,Consolas,monospace;direction:ltr}
+#k:not(:focus){-webkit-text-security:disc} /* the screen may hang where others see it */
+button{font:600 17px/1.4 "IBM Plex Sans Arabic",Tahoma,sans-serif;cursor:pointer}
+.go{width:100%;margin-top:16px;padding:14px;border:0;border-radius:99px;background:var(--o);color:#14110a}
+.go:disabled{opacity:.6;cursor:default}
+fieldset{border:0;margin:22px 0 0;padding:0}
+.o{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #fff8ea1f;font-weight:400;margin:0;cursor:pointer}
+.o input{width:20px;height:20px;accent-color:var(--o);flex:none;margin:0}.o span{min-width:0;overflow-wrap:anywhere}
+#err{color:#ffb4a4;margin:12px 0 0;min-height:1.7em}
+#sign{height:100vh;height:100svh;display:flex;align-items:center;justify-content:center;gap:6vw;padding:5vmin;overflow:hidden}
+.ring{position:relative;width:min(78vh,42vw);aspect-ratio:1;flex:none}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}.t{stroke:#fff8ea24}
+.p{stroke:var(--o);stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.ph{position:absolute;inset:8.5%;border-radius:50%;overflow:hidden;background:#fff8ea12;display:grid;place-items:center}
+.ph img{width:100%;height:100%;object-fit:cover}.ph .no{width:42%;height:42%;object-fit:contain}
+.tx{min-width:0;max-width:42vw}
+#pc{font:700 min(21vw,46vh)/1 Alexandria,Tahoma,sans-serif;letter-spacing:-.03em;direction:ltr;text-align:right;white-space:nowrap;color:var(--o)}
+#pc.f{font-size:min(15vw,46vh)}#pc small{font-size:.42em;letter-spacing:0;margin-left:.06em}
+#nm{font:700 min(4.4vw,9vh)/1.35 Alexandria,Tahoma,sans-serif;margin:.5em 0 0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#rm{font-size:min(2.6vw,5.4vh);color:var(--m);margin:.3em 0 0}
+#old{position:fixed;bottom:2.5vmin;inset-inline:0;text-align:center;color:var(--m);font-size:max(14px,1.9vmin);margin:0}
+#gear{position:fixed;top:14px;inset-inline-end:14px;border:0;border-radius:99px;padding:10px 20px;background:var(--cr);color:#14110a;opacity:0;pointer-events:none;transition:opacity .2s}
+body.tap #gear,#gear:focus-visible{opacity:1;pointer-events:auto}body.run:not(.tap){cursor:none}
+:focus-visible{outline:3px solid var(--cr);outline-offset:3px}
+@media (orientation:portrait){#sign{flex-direction:column;gap:5vh}.ring{width:min(80vw,48vh)}.tx{max-width:90vw;text-align:center}#pc,#pc.f{font-size:min(30vw,19vh);text-align:center}#nm{font-size:min(7.4vw,4.4vh)}#rm{font-size:min(5vw,3vh)}}
+@media (prefers-reduced-motion:reduce){.p{transition:none}}
+</style></head>
+<body>
+<main id="set">
+<h1>لافتة هدفك</h1>
+<p>نسبة هدفك وصورته على أي شاشة. أنشئ مفتاحاً من تطبيق tajmi3: الإعدادات ← الحساب والمزامنة ← أهدافك في مشاريعك، ثم ضعه هنا. يبقى المفتاح في هذا المتصفح. <a href="api.html">شرح أكثر</a></p>
+<label for="k">المفتاح</label>
+<input id="k" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tj3_…">
+<fieldset id="ch" hidden><legend>ماذا تعرض اللافتة؟</legend><div id="gs"></div>
+<label class="o"><input type="checkbox" id="am"><span>أظهر المبلغ المتبقي أيضاً</span></label></fieldset>
+<p id="err" role="alert"></p>
+<button class="go" id="go">متابعة</button>
+<button class="go" id="forget" style="background:none;color:var(--cr);border:1.5px solid #fff8ea55" hidden>انسَ المفتاح على هذه الشاشة</button>
+</main>
+<main id="sign" hidden>
+<div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46.500"/><circle class="p" id="arc" cx="50" cy="50" r="46.500" pathLength="100" stroke-dasharray="100 200" stroke-dashoffset="100"/></svg><div class="ph"><img id="im" alt="" referrerpolicy="no-referrer"></div></div>
+<div class="tx"><div id="pc"></div><div id="nm"></div><p id="rm"></p></div>
+<p id="old" role="status"></p>
+<button id="gear">الإعدادات</button>
+</main>
+<script>
+'use strict';
+const SRV='https://hosni-server-h-cloud.tailac190.ts.net',K='tajmi3_sign',$=i=>document.getElementById(i);
+const EVERY=60e3,TURN=12e3; // a new look at the goals each minute; with several goals, 12 seconds for each
+// key, goal (0 = all of them in turn), amount, and the last goals and pictures seen, for when the server is off
+let C={key:'',goal:0,amount:false,goals:[],at:0,pics:{}},turn=0,poll=0,step=0,tapT=0,ok=true;
+try{Object.assign(C,JSON.parse(localStorage.getItem(K)))}catch(e){}
+function keep(){try{localStorage.setItem(K,JSON.stringify(C))}catch(e){try{localStorage.setItem(K,JSON.stringify({...C,pics:{}}))}catch(x){}}}
+async function get(path){
+  const r=await fetch(SRV+path,{headers:{Authorization:'Bearer '+C.key},signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined});
+  if(!r.ok)throw Object.assign(new Error('http'),{status:r.status});return r}
+const shown=()=>C.goals.filter(g=>!C.goal||g.id===C.goal);
+async function load(){
+  const j=await(await get('/v1/goals')).json();
+  C.goals=j.goals;C.at=Date.now();
+  const pics={};
+  for(const g of shown())if(g.image){ // the address changes only with the picture, so each one is fetched once
+    if(C.pics[g.image])pics[g.image]=C.pics[g.image];
+    else try{const b=await(await get(g.image)).blob();pics[g.image]=await new Promise((y,n)=>{const f=new FileReader;f.onload=()=>y(f.result);f.onerror=n;f.readAsDataURL(b)})}catch(e){}}
+  C.pics=pics;keep()}
+const num=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+function draw(){
+  const L=shown(),g=L[turn%Math.max(1,L.length)];
+  if(!g){$('im').className='no';$('im').src='logo.svg';$('pc').textContent='';$('nm').textContent=C.goals.length?'هذا الهدف لم يعد موجوداً':'لا توجد أهداف بعد';$('rm').textContent='';$('arc').style.strokeDashoffset=100}
+  else{
+    const src=g.image?C.pics[g.image]:g.image_link,i=$('im'),want=src||'logo.svg';
+    i.onerror=()=>{i.onerror=null;i.className='no';i.src='logo.svg'};
+    if(i.dataset.s!==want){i.dataset.s=want;i.className=src?'':'no';i.src=want}
+    $('pc').textContent=String(g.percent);$('pc').className=String(g.percent).length>3?'f':'';$('pc').append(Object.assign(document.createElement('small'),{textContent:'%'}));
+    $('nm').textContent=g.name;$('rm').textContent=g.done?'وصلت إلى الهدف':C.amount&&g.price?'بقي '+num(g.remaining)+' '+g.currency:'';
+    $('arc').style.strokeDashoffset=100-g.percent;$('arc').style.opacity=g.percent?1:0}
+  const m=Math.round((Date.now()-C.at)/6e4);
+  $('old').textContent=ok?'':'الخادم لا يستجيب. آخر تحديث '+(m<2?'قبل لحظات':m<120?'قبل '+m+' دقيقة':m<2880?'قبل '+Math.round(m/60)+' ساعة':'قبل '+Math.round(m/1440)+' يوماً')}
+const why=e=>e.status===401||e.status===403?'هذا المفتاح لا يعمل. ربما أُلغي، أنشئ مفتاحاً جديداً من التطبيق.':e.status===429?'طلبات كثيرة. انتظر دقيقة ثم حاول.':'الخادم لا يستجيب الآن. حاول بعد قليل.';
+async function tick(){
+  try{await load();ok=true}catch(e){if(e.status===401||e.status===403)return setup(why(e));ok=false}
+  if(!$('sign').hidden)draw()}
+function run(){
+  $('set').hidden=true;$('sign').hidden=false;document.body.classList.add('run');draw();tick();
+  clearInterval(poll);clearInterval(step);poll=setInterval(tick,EVERY);step=setInterval(()=>{turn++;draw()},TURN);awake()}
+async function awake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
+function setup(msg){
+  clearInterval(poll);clearInterval(step);document.body.className='';$('sign').hidden=true;$('set').hidden=false;
+  $('ch').hidden=true;$('go').textContent='متابعة';$('k').value=C.key;$('err').textContent=msg||'';$('forget').hidden=!C.key}
+function choose(){
+  const row=(v,t)=>{const l=document.createElement('label'),i=document.createElement('input'),s=document.createElement('span');l.className='o';i.type='radio';i.name='g';i.value=v;i.checked=v===C.goal;s.textContent=t;l.append(i,s);return l};
+  if(!C.goals.some(g=>g.id===C.goal))C.goal=0;
+  $('gs').replaceChildren(row(0,C.goals.length>1?'كل أهدافي، واحداً بعد الآخر':'هدفي'),...(C.goals.length>1?C.goals.map(g=>row(g.id,g.name+' ('+g.percent+'%)')):[]));
+  $('am').checked=C.amount;$('ch').hidden=false;$('go').textContent='اعرض اللافتة'}
+$('go').onclick=async()=>{
+  const k=$('k').value.trim();$('err').textContent='';
+  if(!$('ch').hidden&&k===C.key){C.goal=+(document.querySelector('[name=g]:checked')||{value:0}).value;C.amount=$('am').checked;turn=0;keep();try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}return run()}
+  if(!/^tj3_[\w-]{32}$/.test(k)){$('err').textContent='المفتاح يبدأ بـ tj3_ وطوله 36 حرفاً. انسخه كاملاً.';return}
+  if(k!==C.key)C={...C,key:k,goal:0,goals:[],at:0,pics:{}};
+  $('go').disabled=true;
+  try{C.goals=(await(await get('/v1/goals')).json()).goals;C.at=Date.now();keep();$('forget').hidden=false;choose()}catch(e){$('err').textContent=why(e)}
+  $('go').disabled=false};
+$('k').oninput=()=>{$('ch').hidden=true;$('go').textContent='متابعة'};
+$('k').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('forget').onclick=()=>{try{localStorage.removeItem(K)}catch(e){}C={key:'',goal:0,amount:false,goals:[],at:0,pics:{}};setup()};
+$('gear').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});setup();if(C.goals.length)choose()};
+const tap=()=>{if($('sign').hidden)return;document.body.classList.add('tap');clearTimeout(tapT);tapT=setTimeout(()=>document.body.classList.remove('tap'),4000)};
+addEventListener('pointermove',tap);addEventListener('pointerdown',tap);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('sign').hidden){awake();tick()}});
+if(C.key&&C.at)run();else setup();
+</script>
+</body></html>
