@@ -644,19 +644,21 @@ if(!gl)q('zhint').hidden=true;
 wk.onclick=()=>{tapW=still?-9:performance.now()/1000;wake()};
 size();document.fonts&&document.fonts.ready.then(()=>{rays();seaSize();winkSize();wake()});
 }
-/* ----- a soft white box under the mouse, the one the goals menu has -----
-   Only a real mouse (pointerType "mouse"): it slides from one thing that can be pressed to the next. It never takes a
-   click and never opens anything. A finger never shows it. */
+/* ----- the mouse: a button grows a little, a line of a list gets a soft white box (the one the goals menu has) -----
+   Only a real mouse (pointerType "mouse"). Nothing here takes a click or opens anything. A finger never sees it. */
 function mouseLight(C){
  const s=document.createElement('div'),P=document.createElement('i');s.id='hv';s.setAttribute('aria-hidden','true');s.append(P);
  const SEL=C.only||'button,a[href],summary,select,textarea,input:not([type=range]):not([type=hidden]):not([type=file]),[role=button],[role=tab],[role=menuitem]'+(C.more?','+C.more:'');
- let mx=-1,my=-1,T=null,tr=null,rad=0,own=0,ax=0,ay=0,q=null,v=[0,0,0,0],on=false,out=0,run=false,last=0,till=0,down=null,box=null;
+ let mx=-1,my=-1,T=null,tr=null,rad=0,own=0,L0=0,R0=0,hot=null,q=null,v=[0,0,0,0],on=false,out=0,run=false,last=0,till=0,down=null,box=null;
  const shown=()=>C.on()&&!(down&&down.m),
  pick=()=>{if(mx<0||!shown())return null;let e=document.elementFromPoint(mx,my);e=e&&e.closest&&e.closest(SEL);if(!e||e.disabled||C.skip&&e.closest(C.skip))return null;const r=e.getBoundingClientRect();return r.width<12||r.height<12||r.width*r.height>innerWidth*innerHeight*.5?null:e},
  // left, top, right, bottom of the thing under the mouse; plain text links get some air
- rect=e=>{const r=e.getBoundingClientRect(),k=down?2:0;return[r.left-ax+k,r.top-ay+k,r.right+ax-k,r.bottom+ay-k]},
+ rect=e=>{const r=e.getBoundingClientRect(),k=down?2:0;return[r.left-L0+k,r.top+k,r.right+R0-k,r.bottom-k]},
  look=e=>{const c=getComputedStyle(e),w=e.getBoundingClientRect(),m=Math.min(w.width,w.height)/2,x=parseFloat(c.borderTopLeftRadius)||0,bg=(c.backgroundColor.match(/[\d.]+/g)||[]).map(Number),al=bg.length>3?bg[3]:1;
-  own=x>0||al>.1||c.backgroundImage!=='none';ax=own||parseFloat(c.paddingLeft)>7||w.height>=56?0:w.width>innerWidth*.3?4:9;ay=own||w.height>=34?0:5;rad=C.sq&&C.sq()?0:Math.min(m+5,/%/.test(c.borderTopLeftRadius)?m*Math.min(1,x/50):x||(own?C.r||14:10));
+  own=x>0||al>.1||c.backgroundImage!=='none';rad=own&&x?Math.min(m,x):18;L0=R0=own?0:12;
+  if(!own){const pad=parseFloat(c.paddingLeft)||0;L0=R0=Math.max(0,12-pad);let n=e.parentElement;while(n&&n!==document.body&&getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)')n=n.parentElement;
+   if(n&&n!==document.body){const k=n.getBoundingClientRect();L0=Math.max(0,Math.min(L0,w.left-k.left-6));R0=Math.max(0,Math.min(R0,k.right-w.right-6))}
+   for(const z of e.parentElement.children){if(z===e)continue;const k=z.getBoundingClientRect();if(!k.width||k.bottom<w.top+4||k.top>w.bottom-4)continue;if(k.right<=w.left+1)L0=Math.min(L0,Math.max(0,w.left-k.right-2));if(k.left>=w.right-1)R0=Math.min(R0,Math.max(0,k.left-w.right-2))}}
   // dark text = a light surface, where white has to be stronger to show; on a filled colour too
   const tc=(c.color.match(/[\d.]+/g)||[255,255,255]).map(Number);s.classList.toggle('l',tc[0]+tc[1]+tc[2]<330);s.classList.toggle('f',al>.6&&Math.max(bg[0],bg[1],bg[2])-Math.min(bg[0],bg[1],bg[2])>110);
   // what scrolls or stays on top cuts it, as it cuts the thing itself
@@ -664,7 +666,9 @@ function mouseLight(C){
   for(const[sel,side]of C.bars||[])for(const b of document.querySelectorAll(sel)){if(b.contains(e))continue;if(C.over&&e.closest(C.over))continue;const z=b.getBoundingClientRect();if(!z.height)continue;if(side==='t'&&z.top<60&&w.bottom>z.bottom)box[1]=Math.max(box[1],z.bottom);if(side==='b'&&z.bottom>innerHeight-60&&w.top<z.top)box[3]=Math.min(box[3],z.top)}},
  hide=()=>{on=false;s.classList.remove('on');T=null},
  go=()=>{if(!run){run=true;last=performance.now();requestAnimationFrame(step)}},
- check=()=>{clearTimeout(out);out=0;const e=pick();
+ // a line of a list = wide and without a shape of its own; everything else that can be pressed is a button
+ line=e=>{if(C.rows&&e.matches(C.rows))return true;if(C.grow&&e.matches(C.grow))return false;const c=getComputedStyle(e),a=c.backgroundColor.match(/[\d.]+/g)||[];return e.offsetWidth>200&&!parseFloat(c.borderTopLeftRadius)&&c.backgroundImage==='none'&&(a.length<4||+a[3]<.1)&&!/INPUT|SELECT|TEXTAREA/.test(e.tagName)},
+ check=()=>{clearTimeout(out);out=0;let e=pick();const h=e&&!/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&!line(e)?e:null;if(h!==hot){hot=h;soon()}if(h||e&&!line(e))e=null;
   if(!e){if(T||on)out=setTimeout(hide,shown()?130:0);return}
   if(e===T&&on)return;const was=on&&q;T=e;look(e);tr=rect(e);
   const gap=was?Math.hypot(Math.max(0,tr[0]-q[2],q[0]-tr[2]),Math.max(0,tr[1]-q[3],q[1]-tr[3])):1e9;
@@ -684,12 +688,12 @@ function mouseLight(C){
   s.style.clipPath=box?`inset(${Math.max(0,box[1])}px ${Math.max(0,innerWidth-box[2])}px ${Math.max(0,innerHeight-box[3])}px ${Math.max(0,box[0])}px)`:'';
   if(busy)requestAnimationFrame(step);else run=false},
  again=()=>{for(const m of[60,260,620])setTimeout(()=>{if(mx>=0){till=performance.now()+200;check();if(on)go()}},m)};
- // the buttons for money grow a little as the mouse comes near, the nearest the most
- let big=[],nt=0;const near=()=>{nt=0;const L=C.grow&&C.move()&&mx>=0&&C.on()?[...document.querySelectorAll(C.grow)]:[],n=[];
-  for(const b of L){if(b.disabled||C.cover&&C.cover(b))continue;const w=b.offsetWidth,h=b.offsetHeight,r=b.getBoundingClientRect(),d=Math.hypot(Math.max(0,Math.abs(mx-r.left-r.width/2)-w/2),Math.max(0,Math.abs(my-r.top-r.height/2)-h/2));if(!w||d>70)continue;
-   const g=Math.min(.08,10/w)*(1-d/70)**1.5*(down&&d<1?.2:1);b.style.transition='scale .2s cubic-bezier(.3,1.25,.5,1)';b.style.scale=(1+g).toFixed(4);n.push(b)}
-  for(const b of big)if(!n.includes(b))b.style.scale='';big=n;if(on&&n.length){till=performance.now()+260;go()}},
- soon=()=>{if(C.grow&&!nt)nt=requestAnimationFrame(near)};
+ // the button under the mouse grows a little; the ones for money start as the mouse comes near
+ let big=[],nt=0;const near=()=>{nt=0;const ok=C.move()&&mx>=0&&C.on(),n=[],L=new Set(ok&&C.grow?document.querySelectorAll(C.grow):[]);if(ok&&hot&&hot.isConnected)L.add(hot);
+  for(const b of L){if(b.disabled||b!==hot&&C.cover&&C.cover(b))continue;const w=b.offsetWidth,h=b.offsetHeight,r=b.getBoundingClientRect(),d=b===hot?0:Math.hypot(Math.max(0,Math.abs(mx-r.left-r.width/2)-w/2),Math.max(0,Math.abs(my-r.top-r.height/2)-h/2));if(!w||d>60)continue;
+   const g=Math.min(.1,14/w)*(d?.6*(1-d/60):1)*(down&&!d?.2:1);if(!b._ht)b._ht=getComputedStyle(b).transition;b.style.transition=b._ht+',scale .2s cubic-bezier(.3,1.25,.5,1)';b.style.scale=(1+g).toFixed(4);n.push(b)}
+  for(const b of big)if(!n.includes(b)){b.style.scale='';setTimeout(()=>{if(!big.includes(b)){b.style.transition='';b._ht=''}},230)}big=n},
+ soon=()=>{if(!nt)nt=requestAnimationFrame(near)};
  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){if(mx>=0){mx=-1;hide();soon()}return}mx=e.clientX;my=e.clientY;soon();if(down&&!down.m&&Math.hypot(mx-down.x,my-down.y)>9){down.m=1;hide();return}if(!down)check();if(on)go()},{passive:true,capture:true});
  addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){mx=-1;hide();return}down={x:e.clientX,y:e.clientY,m:0};soon();if(on){till=performance.now()+300;go()}},{passive:true,capture:true});
  const up=()=>{if(!down)return;down=null;soon();again()};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
@@ -697,7 +701,7 @@ function mouseLight(C){
  addEventListener('keydown',()=>{if(on)hide()},true);addEventListener('blur',hide);addEventListener('resize',hide);
  document.documentElement.addEventListener('mouseleave',()=>{mx=-1;hide();soon()})}
 {const calm=matchMedia('(prefers-reduced-motion: reduce)');
-mouseLight({skip:'.nohv,#faq summary,.down>a,.btn,#wink,.chip3',grow:'.amts button,#plus',r:16,on:()=>true,move:()=>!calm.matches,bars:[]})}
+mouseLight({rows:'#sheet a,.links a',skip:'.nohv,#faq summary,.down>a,#wink',grow:'.amts button,#plus',r:16,on:()=>true,move:()=>!calm.matches,bars:[]})}
 </script><script>
 /* one visit a day for each browser: a number on the app's server goes up by one, with nothing about the visitor */
 (function(){try{var d=String(Math.floor(Date.now()/864e5));if(navigator.webdriver||location.hostname!=='7osni-dev.github.io'||localStorage.getItem('tajmi3-visit')===d)return;
